@@ -1,0 +1,73 @@
+import { z } from "zod";
+
+export const ACTIVITY_PAGE_SIZE = 20;
+export const ACTIVITY_MAX_PAGE = 1000;
+export const ACTIVITY_HISTORY_PATH = "/dashboard/admin/activity-logs";
+export const ACTIVITY_CATEGORIES = [
+    { value: "all", label: "All categories" },
+    { value: "users", label: "User Management" },
+    { value: "groups", label: "Research Groups" },
+    { value: "reviews", label: "Adviser Reviews" },
+    { value: "progress", label: "Research Progress" },
+    { value: "evaluation", label: "Evaluation Criteria" },
+    { value: "other", label: "Other" },
+] as const;
+export const ACTIVITY_ACTIONS = {
+    users: ["User Activated", "User Deactivated", "User Role Changed", "Main Adviser Designated"],
+    groups: ["Research Group Created", "Research Group Activated", "Research Group Archived"],
+    reviews: ["Research Submission Approved", "Research Submission Revision Required", "Co-Adviser Review Delegated", "Co-Adviser Assignment Closed", "Co-Adviser Recommendation Completed"],
+    progress: ["Research Milestone Created", "Research Milestone Edited", "Research Milestone Evidence Linked", "Research Milestone Verified", "Revision Action Taken Saved"],
+    evaluation: ["Evaluation Template Created", "Evaluation Template Updated", "Evaluation Template Duplicated", "Evaluation Template Archived", "Evaluation Template Assigned", "Evaluation Template Cleared"],
+} satisfies Record<string, string[]>;
+export const KNOWN_ACTIVITY_ACTIONS = Object.values(ACTIVITY_ACTIONS).flat();
+export type ActivityCategory = typeof ACTIVITY_CATEGORIES[number]["value"];
+export function activityCategory(action: string): Exclude<ActivityCategory, "all"> {
+    return (Object.keys(ACTIVITY_ACTIONS) as (keyof typeof ACTIVITY_ACTIONS)[])
+        .find(category => ACTIVITY_ACTIONS[category].includes(action)) ?? "other";
+}
+
+const controls = /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
+const sensitive = /(?:password|passcode|otp|token|jwt|cookie|secret|authorization|api[ _-]?key)\s*[:=]|\bbearer\s|(?:https?|postgres(?:ql)?):\/\/|-----BEGIN|\b(?:gsk_|sk_live_|sb_secret_|ghp_)[\w-]+|\beyJ[\w-]+\.[\w-]+\.[\w-]+|[A-Za-z0-9_-]{32,}/i;
+export function safeActivityLabel(value: unknown, maximum: number): string | null {
+    if (typeof value !== "string" || controls.test(value) || sensitive.test(value) || !/\p{L}/u.test(value)) return null;
+    return value.trim().slice(0, maximum) || null;
+}
+
+export const adminActivityQuerySchema = z.strictObject({
+    page: z.string().regex(/^[1-9][0-9]{0,3}$/).transform(Number).pipe(z.number().max(ACTIVITY_MAX_PAGE)).default(1),
+    q: z.string().max(100).refine(value => !controls.test(value) && !sensitive.test(value)).trim().default(""),
+    category: z.enum(["all", "users", "groups", "reviews", "progress", "evaluation", "other"]).default("all"),
+});
+export type AdminActivityQuery = z.infer<typeof adminActivityQuerySchema>;
+export const DEFAULT_ACTIVITY_QUERY: AdminActivityQuery = { page: 1, q: "", category: "all" };
+export function activityHistoryHref(query: AdminActivityQuery, page = 1) {
+    const parameters = new URLSearchParams({ page: String(page) });
+    if (query.q) parameters.set("q", query.q);
+    if (query.category !== "all") parameters.set("category", query.category);
+    return `${ACTIVITY_HISTORY_PATH}?${parameters}`;
+}
+
+// Only reviewed, anchored metadata formats may leave the database as descriptions.
+// Free-form historical names, comments and unknown event payloads are deliberately withheld.
+export const ACTIVITY_DESCRIPTION_RULES = [
+    { actions: ["Main Adviser Designated"], pattern: "^Main Adviser changed from user (unconfigured|[0-9]+) to user [0-9]+; designation revision [0-9]+ -> [0-9]+[.]$" },
+    { actions: ["Research Submission Approved", "Research Submission Revision Required"], pattern: "^Submission v[0-9]+ for research paper [0-9]+ was (approved|marked for revision)[.]$" },
+    { actions: ["Co-Adviser Review Delegated"], pattern: "^Assignment [0-9]+; submission [0-9]+; Co-Adviser [0-9]+[.]$" },
+    { actions: ["Co-Adviser Recommendation Completed"], pattern: "^Assignment [0-9]+; submission [0-9]+[.]$" },
+    { actions: ["Co-Adviser Assignment Closed"], pattern: "^Assignment [0-9]+; submission [0-9]+; (main-cancelled|official-decision)[.]$" },
+    { actions: ["Evaluation Template Created", "Evaluation Template Updated", "Evaluation Template Duplicated", "Evaluation Template Archived"], pattern: "^Evaluation template [0-9]+; revision [0-9]+; [0-9]+ criteria; [0-9]+ rating levels[.]$" },
+    { actions: ["Evaluation Template Assigned", "Evaluation Template Cleared"], pattern: "^Submission [0-9]+; assignment revision [0-9]+[.]$" },
+    { actions: ["Revision Action Taken Saved"], pattern: "^Paper [0-9]+; feedback [0-9]+; correction [0-9]+; response revision [0-9]+ -> [0-9]+; (Addressed|Pending)[.]$" },
+];
+export function safeActivityDescription(action: string, description: unknown): string | null {
+    if (typeof description !== "string" || description.length > 400 || controls.test(description)) return null;
+    return ACTIVITY_DESCRIPTION_RULES.some(rule => rule.actions.includes(action) && new RegExp(rule.pattern).test(description)) ? description : null;
+}
+
+export type AdminActivityRecord = {
+    id: number; actorId: number; actorName: string | null; action: string;
+    category: Exclude<ActivityCategory, "all">; description: string | null; recordedAt: string;
+};
+export type AdminActivityResult =
+    { success: true; query: AdminActivityQuery; records: AdminActivityRecord[]; total: number; hasPrevious: boolean; hasNext: boolean }
+    | { success: false; kind: "denied" | "invalid" | "unavailable"; message: string };

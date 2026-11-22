@@ -3,6 +3,7 @@ import type { ServiceResult } from "@/types/auth";
 import styles from "./admin-overview.module.css";
 import NavigationIcon from "./navigation-icon";
 import CompactBarChart from "./compact-bar-chart";
+import Link from "next/link";
 
 export function AdminUserDistribution({ stats }: { stats: Pick<AdminDashboardStats, "usersByRole"> }) {
     const rows = ["Admin", "Adviser", "Student", "Panel"].map(role => ({
@@ -43,5 +44,6 @@ export function AdminActivity({ title, result }: { title: string; result: Servic
                         day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila",
                     })}</time>
                 </li>)}</ul>}
+        <Link className="context-detail" href="/dashboard/admin/activity-logs" prefetch={false}>View All Activity</Link>
     </section>;
 }

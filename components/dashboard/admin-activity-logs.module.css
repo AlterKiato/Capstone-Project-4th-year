@@ -1,0 +1,21 @@
+.panel { margin-top: 1rem; }
+.panel > p + p { margin-top: .5rem; }
+.filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; gap: 1rem; margin: 1.25rem 0; }
+.filters label { display: grid; gap: .4rem; min-width: 0; font-weight: 600; }
+.filters input:not([type="hidden"]), .filters select, .filters button { width: 100%; min-width: 0; min-height: 44px; }
+.scroll { max-width: 100%; overflow-x: auto; }
+.scroll:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.scroll table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .9375rem; }
+.scroll caption { text-align: left; font-weight: 650; padding-bottom: .75rem; }
+.scroll th, .scroll td { text-align: left; vertical-align: top; padding: .8rem; border-bottom: 1px solid var(--border-subtle); overflow-wrap: anywhere; }
+.scroll thead { background: var(--surface-secondary); }
+.scroll tbody th { width: 22%; font-weight: 600; }
+.scroll td:nth-child(2) { width: 22%; }
+.scroll td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.actorId { display: block; margin-top: .3rem; color: var(--muted); }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1rem; }
+.pagination > * { display: inline-flex; align-items: center; min-height: 44px; }
+.pagination a { font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.pagination [aria-disabled] { color: var(--muted); }
+.empty { margin: 1rem 0; }
+@media (max-width: 700px) { .filters { grid-template-columns: minmax(0, 1fr); } }

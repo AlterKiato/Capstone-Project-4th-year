@@ -1,6 +1,6 @@
 import { ROLE_IDS } from "@/lib/auth/roles";
 
-export type NavigationIcon = "home" | "document" | "group" | "book" | "bell" | "users" | "report" | "guide" | "menu" | "close" | "collapse" | "logout" | "settings" | "checklist";
+export type NavigationIcon = "home" | "document" | "group" | "book" | "bell" | "users" | "report" | "guide" | "menu" | "close" | "collapse" | "logout" | "settings" | "checklist" | "history";
 export type DashboardLink = { href: string; label: string; icon: NavigationIcon; exact?: boolean; bottomLabel?: string; bottomOrder?: number };
 export const EVALUATION_CRITERIA_HREF = "/dashboard/adviser/evaluation-criteria";
 
@@ -44,7 +44,8 @@ export function dashboardLinks(roleId: number): DashboardLink[] {
             { href: "/dashboard/admin/users", label: "Manage Users", icon: "users", bottomLabel: "Users", bottomOrder: 1 },
             { href: "/dashboard/admin/groups", label: "Manage Groups", icon: "group", bottomLabel: "Groups", bottomOrder: 2 },
             { href: "/dashboard/admin/repository", label: "Repository Management", icon: "document", bottomLabel: "Repository", bottomOrder: 3 },
-            { href: "/dashboard/admin/reports", label: "Reports", icon: "report" }, repository,
+            { href: "/dashboard/admin/reports", label: "Reports", icon: "report" },
+            { href: "/dashboard/admin/activity-logs", label: "Activity Logs", icon: "history" }, repository,
             guide, settings];
         case ROLE_IDS.PANEL: return [home, repository, settings];
         default: return [];
