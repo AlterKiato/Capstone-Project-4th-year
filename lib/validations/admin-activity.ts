@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ROLE_NAMES } from "@/lib/auth/roles";
 
 export const ACTIVITY_PAGE_SIZE = 20;
 export const ACTIVITY_MAX_PAGE = 1000;
@@ -7,14 +8,18 @@ export const ACTIVITY_CATEGORIES = [
     { value: "all", label: "All categories" },
     { value: "users", label: "User Management" },
     { value: "groups", label: "Research Groups" },
+    { value: "submissions", label: "Research Submissions" },
+    { value: "repository", label: "Repository" },
     { value: "reviews", label: "Adviser Reviews" },
     { value: "progress", label: "Research Progress" },
     { value: "evaluation", label: "Evaluation Criteria" },
     { value: "other", label: "Other" },
 ] as const;
 export const ACTIVITY_ACTIONS = {
-    users: ["User Activated", "User Deactivated", "User Role Changed", "Main Adviser Designated"],
-    groups: ["Research Group Created", "Research Group Activated", "Research Group Archived"],
+    users: ["User Activated", "User Deactivated", "User Role Changed", "Main Adviser Designated", "User Account Created"],
+    groups: ["Research Group Created", "Research Group Activated", "Research Group Archived", "Research Group Member Added", "Research Group Member Removed"],
+    submissions: ["Research Submission Created"],
+    repository: ["Research Repository Published", "Research Repository Unpublished"],
     reviews: ["Research Submission Approved", "Research Submission Revision Required", "Co-Adviser Review Delegated", "Co-Adviser Assignment Closed", "Co-Adviser Recommendation Completed"],
     progress: ["Research Milestone Created", "Research Milestone Edited", "Research Milestone Evidence Linked", "Research Milestone Verified", "Revision Action Taken Saved"],
     evaluation: ["Evaluation Template Created", "Evaluation Template Updated", "Evaluation Template Duplicated", "Evaluation Template Archived", "Evaluation Template Assigned", "Evaluation Template Cleared"],
@@ -36,7 +41,7 @@ export function safeActivityLabel(value: unknown, maximum: number): string | nul
 export const adminActivityQuerySchema = z.strictObject({
     page: z.string().regex(/^[1-9][0-9]{0,3}$/).transform(Number).pipe(z.number().max(ACTIVITY_MAX_PAGE)).default(1),
     q: z.string().max(100).refine(value => !controls.test(value) && !sensitive.test(value)).trim().default(""),
-    category: z.enum(["all", "users", "groups", "reviews", "progress", "evaluation", "other"]).default("all"),
+    category: z.enum(["all", "users", "groups", "submissions", "repository", "reviews", "progress", "evaluation", "other"]).default("all"),
 });
 export type AdminActivityQuery = z.infer<typeof adminActivityQuerySchema>;
 export const DEFAULT_ACTIVITY_QUERY: AdminActivityQuery = { page: 1, q: "", category: "all" };
@@ -50,6 +55,13 @@ export function activityHistoryHref(query: AdminActivityQuery, page = 1) {
 // Only reviewed, anchored metadata formats may leave the database as descriptions.
 // Free-form historical names, comments and unknown event payloads are deliberately withheld.
 export const ACTIVITY_DESCRIPTION_RULES = [
+    { actions: ["Research Submission Created"], pattern: "^Paper [0-9]+; submission [0-9]+; version v[1-9][0-9]*[.]$" },
+    { actions: ["Research Repository Published", "Research Repository Unpublished"], pattern: "^Paper [0-9]+; repository [0-9]+[.]$" },
+    { actions: ["Research Group Member Added", "Research Group Member Removed"], pattern: "^Group [0-9]+; member [0-9]+; user [0-9]+[.]$" },
+    { actions: ["User Account Created"], pattern: "^User [0-9]+; role [1-4][.]$" },
+    { actions: ["User Role Changed"], pattern: "^User [0-9]+; role set to [1-4][.]$" },
+    { actions: ["User Activated"], pattern: "^User [0-9]+; active set to true[.]$" },
+    { actions: ["User Deactivated"], pattern: "^User [0-9]+; active set to false[.]$" },
     { actions: ["Main Adviser Designated"], pattern: "^Main Adviser changed from user (unconfigured|[0-9]+) to user [0-9]+; designation revision [0-9]+ -> [0-9]+[.]$" },
     { actions: ["Research Submission Approved", "Research Submission Revision Required"], pattern: "^Submission v[0-9]+ for research paper [0-9]+ was (approved|marked for revision)[.]$" },
     { actions: ["Co-Adviser Review Delegated"], pattern: "^Assignment [0-9]+; submission [0-9]+; Co-Adviser [0-9]+[.]$" },
@@ -62,6 +74,35 @@ export const ACTIVITY_DESCRIPTION_RULES = [
 export function safeActivityDescription(action: string, description: unknown): string | null {
     if (typeof description !== "string" || description.length > 400 || controls.test(description)) return null;
     return ACTIVITY_DESCRIPTION_RULES.some(rule => rule.actions.includes(action) && new RegExp(rule.pattern).test(description)) ? description : null;
+}
+
+// Presentation only: validate the stored metadata before interpreting any identifiers.
+export function formatActivityDescription(action: string, description: unknown): string | null {
+    const safe = safeActivityDescription(action, description);
+    if (safe === null) return null;
+    const ids = safe.match(/[0-9]+/g) ?? [];
+    switch (action) {
+        case "Research Submission Created":
+            return `Version ${ids[2]} of research paper #${ids[0]} was submitted (submission #${ids[1]}).`;
+        case "Research Repository Published":
+            return `Research paper #${ids[0]} was published in the repository (entry #${ids[1]}).`;
+        case "Research Repository Unpublished":
+            return `Research paper #${ids[0]} was unpublished from the repository (entry #${ids[1]}).`;
+        case "Research Group Member Added":
+            return `User #${ids[2]} was added to research group #${ids[0]} (membership #${ids[1]}).`;
+        case "Research Group Member Removed":
+            return `User #${ids[2]} was removed from research group #${ids[0]} (membership #${ids[1]}).`;
+        case "User Account Created":
+            return `User account #${ids[0]} was created with the ${ROLE_NAMES[Number(ids[1])]} role (role ID ${ids[1]}).`;
+        case "User Role Changed":
+            return `User account #${ids[0]} was assigned the ${ROLE_NAMES[Number(ids[1])]} role (role ID ${ids[1]}).`;
+        case "User Activated":
+            return `User account #${ids[0]} was activated.`;
+        case "User Deactivated":
+            return `User account #${ids[0]} was deactivated.`;
+        default:
+            return safe;
+    }
 }
 
 export type AdminActivityRecord = {

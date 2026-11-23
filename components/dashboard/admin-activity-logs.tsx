@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Form from "next/form";
 import ActivityFilterSubmit from "./activity-filter-submit";
-import { ACTIVITY_CATEGORIES, ACTIVITY_HISTORY_PATH, ACTIVITY_PAGE_SIZE, DEFAULT_ACTIVITY_QUERY, activityHistoryHref, type AdminActivityResult } from "@/lib/validations/admin-activity";
+import { ACTIVITY_CATEGORIES, ACTIVITY_HISTORY_PATH, ACTIVITY_PAGE_SIZE, DEFAULT_ACTIVITY_QUERY, activityHistoryHref, formatActivityDescription, type AdminActivityResult } from "@/lib/validations/admin-activity";
 import styles from "./admin-activity-logs.module.css";
 
 export default function AdminActivityLogs({ result }: { result: AdminActivityResult }) {
@@ -26,7 +26,7 @@ export default function AdminActivityLogs({ result }: { result: AdminActivityRes
                     </tr></thead><tbody>{result.records.map(record => <tr key={record.id}>
                         <th scope="row">{record.action}</th>
                         <td>{record.actorName ?? "Account name unavailable"}<span className={styles.actorId}>User ID {record.actorId}</span></td>
-                        <td>{record.description ?? "Description unavailable."}</td>
+                        <td>{formatActivityDescription(record.action, record.description) ?? "Description unavailable."}</td>
                         <td>{record.recordedAt}</td>
                     </tr>)}</tbody></table>
                 </div>}

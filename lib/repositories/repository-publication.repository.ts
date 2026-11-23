@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
-import { users, researchPapers, submissions, repositories } from "@/db/schema";
-import { and, desc, eq } from "drizzle-orm";
+import { users, researchPapers, submissions, repositories, activityLogs } from "@/db/schema";
+import { and, desc, eq, ne } from "drizzle-orm";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -29,16 +29,22 @@ export async function withPublicationContext<T>(paperId: number, userId: number,
     });
 }
 
-export async function writePublication(tx: Transaction, paperId: number, entryId: number | undefined, published: boolean) {
+export async function writePublication(tx: Transaction, paperId: number, entryId: number | undefined, published: boolean, actorId: number) {
     const state = { isPublished: published, publishedAt: published ? new Date() : null };
+    let saved: { id: number; paperId: number } | undefined;
     if (entryId !== undefined) {
         const [entry] = await tx.update(repositories).set(state).where(and(
-            eq(repositories.id, entryId), eq(repositories.paperId, paperId)
+            eq(repositories.id, entryId), eq(repositories.paperId, paperId), ne(repositories.isPublished, published)
         )).returning({ id: repositories.id, paperId: repositories.paperId });
-        return entry;
+        saved = entry;
+    } else {
+        const [entry] = await tx.insert(repositories).values({ paperId, ...state })
+            .onConflictDoNothing({ target: repositories.paperId })
+            .returning({ id: repositories.id, paperId: repositories.paperId });
+        saved = entry;
     }
-    const [entry] = await tx.insert(repositories).values({ paperId, ...state })
-        .onConflictDoNothing({ target: repositories.paperId })
-        .returning({ id: repositories.id, paperId: repositories.paperId });
-    return entry;
+    if (saved) await tx.insert(activityLogs).values({ userId: actorId,
+        action: published ? "Research Repository Published" : "Research Repository Unpublished",
+        description: `Paper ${paperId}; repository ${saved.id}.` });
+    return saved;
 }

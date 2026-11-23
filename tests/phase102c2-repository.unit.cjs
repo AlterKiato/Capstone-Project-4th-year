@@ -5,14 +5,23 @@ const { test } = require('node:test');
 const { randomUUID } = require('node:crypto');
 const { drizzle } = require('drizzle-orm/pg-proxy');
 const schema = require('../db/schema/index.ts');
+const Module = require('node:module');
+const original = Module._load;
+Module._load = function(id, ...args) {
+    if (id === 'server-only') return {};
+    // The real revision repository uses the injected transaction, never the runtime database.
+    if (id === '@/lib/db') return { db: new Proxy({}, { get() { throw Error('Unexpected runtime database access in offline test'); } }) };
+    return original.call(this, id, ...args);
+};
 const { createSubmissionUploadRepository } = require('../lib/repositories/submission-upload.repository.ts');
+Module._load = original;
 test('repository SQL locks current scope, uses server clocks/encoded timestamps, and persists submission plus intent together', async () => {
     const queries = [], events = [], id = randomUUID(), key = randomUUID(), now = new Date();
     const row = [id, 11, 10, key, `staging/submissions/${id}/upload.pdf`, 'synthetic.pdf', 20, null,
         now.toISOString(), new Date(now.getTime() + 900000).toISOString(), null, 'pending', null, null, null];
     const db = drizzle(async (query, params) => {
         queries.push({ query, params });
-        if (query.includes('clock_timestamp()')) return { rows: [{ now: now.toISOString() }] };
+        if (query === 'select clock_timestamp() as now') return { rows: [{ now: now.toISOString() }] };
         if (query.startsWith('select')) {
             if (query.includes('from "users"')) return { rows: [[3, true]] };
             if (query.includes('from "research_groups"')) return { rows: [[1, 'active', 22]] };

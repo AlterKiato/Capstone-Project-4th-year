@@ -38,7 +38,7 @@ export async function publishResearch(paperId: number, userId: number, published
                 await createResearchDocumentSignedUrl(submission.fileUrl, 300);
             } else if (!entry) return denied();
             writeAttempted = true;
-            const saved = await writePublication(tx, paper.id, entry?.id, published);
+            const saved = await writePublication(tx, paper.id, entry?.id, published, userId);
             if (!saved) return denied();
             return { success: true, message: published ? "Research published successfully." : "Research hidden successfully." };
         });

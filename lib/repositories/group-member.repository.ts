@@ -6,6 +6,7 @@ import { lockCurrentMainAdviser } from "./research-supervision.repository";
 import {
     groupMembers,
     researchGroups,
+    activityLogs,
 } from "@/db/schema";
 
 import {
@@ -36,9 +37,16 @@ export async function withMainGroupMemberScope<T>(actorId: number, groupId: numb
             add: async () => {
                 const [member] = await tx.insert(groupMembers).values({ groupId, userId }).returning();
                 if (!member) throw new Error("Membership change could not be confirmed.");
+                await tx.insert(activityLogs).values({ userId: actorId, action: "Research Group Member Added",
+                    description: `Group ${groupId}; member ${member.id}; user ${userId}.` });
                 return member;
             },
-            remove: async () => { await tx.delete(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId))); },
+            remove: async () => {
+                const [member] = await tx.delete(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)))
+                    .returning({ id: groupMembers.id });
+                if (member) await tx.insert(activityLogs).values({ userId: actorId, action: "Research Group Member Removed",
+                    description: `Group ${groupId}; member ${member.id}; user ${userId}.` });
+            },
         });
     });
 }

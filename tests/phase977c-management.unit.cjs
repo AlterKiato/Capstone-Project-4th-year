@@ -7,6 +7,7 @@ let reads = 0, writes = 0, logs = 0, notices = 0, failure = '', lockedKind = 'up
 let paper = { id: 30, status: 'Approved' }, submission = { version: 'v1', fileUrl: 'research/30/v1/synthetic.pdf' }, entry;
 const mocks = {
     'server-only': {},
+    '@/lib/db': { db: new Proxy({}, { get() { throw Error('Unexpected runtime database access in offline test'); } }) },
     'next/cache': { revalidatePath: () => { if (failure === 'refresh') throw Error('PRIVATE_CACHE'); } },
     'next/navigation': { redirect: path => { throw Error('REDIRECT ' + path); } },
     '@/lib/auth/session': { getSession: async () => session },

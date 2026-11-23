@@ -38,12 +38,13 @@ async function updateAccount(userId: number, change: { roleId: number } | { isAc
         if (result.kind === "denied") return denied;
         if (result.kind === "missing") return { success: false, message: "User not found. Refresh the directory." };
         if (result.kind === "main-adviser-protected") return { success: false, message: "Designate a replacement Main Research Adviser before deactivating this account or changing it to another role." };
+        if (result.kind === "unchanged") return { success: true, message: "No account changes were needed." };
         const action = roleChange ? "User Role Changed" : change.isActive ? "User Activated" : "User Deactivated";
         const message = roleChange ? "User role updated successfully." : change.isActive ? "User activated successfully." : "User deactivated successfully.";
         try {
             await logActivity(actorId, action, roleChange
-                ? `${result.user.firstName} ${result.user.lastName}'s role was changed to role ID ${change.roleId}.`
-                : `${result.user.firstName} ${result.user.lastName} was ${change.isActive ? "activated" : "deactivated"}.`);
+                ? `User ${result.user.id}; role set to ${change.roleId}.`
+                : `User ${result.user.id}; active set to ${change.isActive}.`);
         } catch {
             // The transaction already confirmed the mutation. Do not invite a duplicate write.
             return { success: true, message: `${message} Activity recording was unavailable.` };

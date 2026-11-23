@@ -75,6 +75,8 @@ export function createSubmissionUploadRepository(database: Database): UploadRepo
                             remarks: intent.remarks, status: "Submitted", submittedAt: sql<Date>`(clock_timestamp() at time zone 'UTC')` }).returning();
                         if (!row) throw new UploadFailure("unavailable");
                         await freezeRevisionResponses(tx, paperId, row.id);
+                        await tx.insert(schema.activityLogs).values({ userId: studentId, action: "Research Submission Created",
+                            description: `Paper ${paperId}; submission ${row.id}; version ${row.version}.` });
                         return row;
                     },
                 };

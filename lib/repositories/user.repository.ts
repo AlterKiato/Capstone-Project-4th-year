@@ -1,7 +1,7 @@
 // Database layer, can do CRUD only
 
 import { db } from "@/lib/db";
-import { mainAdviserDesignation, users } from "@/db/schema";
+import { activityLogs, mainAdviserDesignation, users } from "@/db/schema";
 import { eq, desc, inArray, asc, sql } from "drizzle-orm";
 
 // Explicit insert columns preserve managed-account defaults and legacy fields.
@@ -154,7 +154,10 @@ export async function createManagedUserForAdmin(data: LegacyUserInsert, actorId:
     return db.transaction(async tx => {
         const [actor] = await tx.select({roleId: users.roleId, isActive: users.isActive}).from(users).where(eq(users.id, actorId)).for("update");
         if (!actor?.isActive || actor.roleId !== 1) return null;
-        return insertLegacyUser(data, tx);
+        const created = await insertLegacyUser(data, tx);
+        await tx.insert(activityLogs).values({ userId: actorId, action: "User Account Created",
+            description: `User ${created.id}; role ${data.roleId}.` });
+        return created;
     });
 }
 
@@ -166,7 +169,8 @@ export async function updateManagedUserForAdmin(actorId: number, userId: number,
             .from(users).where(inArray(users.id, [actorId, userId])).orderBy(asc(users.id)).for("update");
         const actor = accounts.find(account => account.id === actorId);
         if (!actor?.isActive || actor.roleId !== 1 || actorId === userId) return { kind: "denied" } as const;
-        if (!accounts.some(account => account.id === userId)) return { kind: "missing" } as const;
+        const target = accounts.find(account => account.id === userId);
+        if (!target) return { kind: "missing" } as const;
         // Designation writes take these locks in the same order. Missing schema/row
         // fails closed; a stale client cannot invalidate a concurrently selected Main.
         const [designation] = await tx.select({ mainAdviserId: mainAdviserDesignation.mainAdviserId })
@@ -175,6 +179,8 @@ export async function updateManagedUserForAdmin(actorId: number, userId: number,
         if (designation.mainAdviserId === userId &&
             (("isActive" in change && !change.isActive) || ("roleId" in change && change.roleId !== 2)))
             return { kind: "main-adviser-protected" } as const;
+        if (("roleId" in change && target.roleId === change.roleId) ||
+            ("isActive" in change && target.isActive === change.isActive)) return { kind: "unchanged" } as const;
         const [updated] = await tx.update(users).set({ ...change, updatedAt: new Date() }).where(eq(users.id, userId))
             .returning({ id: users.id, firstName: users.firstName, lastName: users.lastName });
         return updated ? { kind: "updated", user: updated } as const : { kind: "missing" } as const;
