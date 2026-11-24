@@ -16,14 +16,17 @@ import ResearchProgress from "./research-progress";
 import RevisionChecklist from "./revision-checklist";
 import StudentEvaluationDialog from "./student-evaluation-dialog";
 import type { StudentEvaluationRequest } from "@/lib/student-evaluation";
+import Link from "next/link";
 
-export default function StudentResearch({ workspace, target }: { workspace: StudentWorkspace; target: ResearchTarget }) {
+type PdfCapabilities = Record<number, { legacy: boolean; leaderPresent: boolean; canSubmit: boolean } | null>;
+
+export default function StudentResearch({ workspace, target, capabilities = {} }: { workspace: StudentWorkspace; target: ResearchTarget; capabilities?: PdfCapabilities }) {
     const [notice, setNotice] = useState("");
-    return <StudentResearchContent key={JSON.stringify([target.project, target.submission, target.feedback])} workspace={workspace} target={target} notice={notice} setNotice={setNotice} />;
+    return <StudentResearchContent key={JSON.stringify([target.project, target.submission, target.feedback])} workspace={workspace} target={target} capabilities={capabilities} notice={notice} setNotice={setNotice} />;
 }
 
-function StudentResearchContent({ workspace, target, notice, setNotice }: {
-    workspace: StudentWorkspace; target: ResearchTarget; notice: string; setNotice: (message: string) => void;
+function StudentResearchContent({ workspace, target, notice, setNotice, capabilities }: {
+    workspace: StudentWorkspace; target: ResearchTarget; notice: string; setNotice: (message: string) => void; capabilities: PdfCapabilities;
 }) {
     const router = useRouter();
     const initial = resolveResearchTarget(workspace, target);
@@ -38,6 +41,9 @@ function StudentResearchContent({ workspace, target, notice, setNotice }: {
     const [feedback, setFeedback] = useState<{ submissionId: number; feedbackId: number } | null>(initial.feedbackId && initial.expandedId ? { submissionId: initial.expandedId, feedbackId: initial.feedbackId } : null);
     const project = workspace.projects.find(item => item.id === selectedId);
     const history = resolveResearchTarget(workspace, { project: String(selectedId), submission: undefined, feedback: undefined }).submissions;
+    const capability = project ? capabilities[project.groupId] : null;
+    const canSubmit = Boolean(capability && (capability.legacy || capability.canSubmit));
+    const lifecycleAllows = !history.length || history[0].status === "Revision Required";
     const choices = ["history", "progress", "revisions"] as const;
     const panels = { history: "research-history", progress: "research-progress", revisions: "research-revisions-panel" };
     const viewedSubmission = history.find(row => row.id === feedback?.submissionId);
@@ -86,7 +92,8 @@ function StudentResearchContent({ workspace, target, notice, setNotice }: {
                         const next = event.key === "ArrowRight" ? (index + 1) % 3 : event.key === "ArrowLeft" ? (index + 2) % 3 : event.key === "Home" ? 0 : event.key === "End" ? 2 : null;
                         if (next !== null) { event.preventDefault(); tabs.current[next]?.focus(); }
                     }}>{choice === "history" ? "History" : choice === "progress" ? "Progress" : "Revisions"}</button>)}
-            </div>{project && <button type="button" className={styles.primary} onClick={() => setModal("upload")}>Submit PDF</button>}</div>
+            </div>{project && canSubmit && lifecycleAllows && <button type="button" className={styles.primary} onClick={() => setModal("upload")}>Submit PDF</button>}</div>
+            {project && (!canSubmit || !lifecycleAllows) && <p className="research-notice">{!capability ? "Submission permission could not be verified. Reload to try again." : !canSubmit ? !capability.leaderPresent ? "Awaiting Group Leader. PDF submission permissions are suspended." : "Submit PDFs permission is required to upload." : "A new version can be submitted after the latest version is marked Revision Required."} <Link href="/dashboard/student/group">View My Group</Link></p>}
             <div id="research-history" role="tabpanel" aria-labelledby="research-history-tab" hidden={tab !== "history"} className={styles.tabPanel}>
             <h2 id="history-heading" className={`${styles.historyHeading} dashboard-label`}><NavigationIcon name="history" size={18} />Submission History</h2>
             {!history.length ? <p>{project ? "Not yet submitted. Submit a PDF for this project’s first version." : "Submission versions will appear here after you create a project and submit a PDF."}</p> :

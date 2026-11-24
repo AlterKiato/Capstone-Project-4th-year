@@ -1,7 +1,7 @@
 // Server business rules with explicit I/O boundaries for isolated tests and future secured API reuse.
 import { createHash, randomUUID } from "node:crypto";
 import { UploadFailure, UPLOAD_LIFETIME_MS, nextUploadVersion, safeUploadFileName, stagingPathFor,
-    uploadIdSchema, uploadInputSchema, validIntentPaths } from "./contract";
+    uploadIdSchema, uploadInputSchema, validIntentPaths, authorizeUploadContext as authorize } from "./contract";
 import type { UploadContext, UploadIntent, UploadRepository, UploadResult, UploadStorage, UploadTransaction } from "./contract";
 
 const unavailable = (): UploadResult => ({ success: false, code: "unavailable", message: "The upload could not be confirmed. Check its status before retrying." });
@@ -13,11 +13,6 @@ const failure = (error: unknown): UploadResult => {
             : "The project or upload state changed. Refresh its status before continuing." };
 };
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-function authorize(context: UploadContext) {
-    if (!context.account?.isActive || context.account.roleId !== 3 || !context.paper || !context.group ||
-        context.group.status !== "active" || context.paper.groupId !== context.group.id || !context.member)
-        throw new UploadFailure("unavailable");
-}
 function pending(intent: UploadIntent, now: Date) {
     if (intent.state !== "pending" || intent.expiresAt.getTime() <= now.getTime()) throw new UploadFailure("closed");
     if (!validIntentPaths(intent)) throw new UploadFailure("unavailable");

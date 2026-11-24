@@ -1,6 +1,7 @@
 import "server-only";
 import type { z } from "zod";
 import { ROLE_IDS } from "@/lib/auth/roles";
+import { eligibleGroupStudent, managedGroupAuthority } from "@/lib/auth/group-permissions";
 import type { AuthTokenPayload } from "@/types/auth";
 import * as inputs from "@/lib/validations/collaborative-workspace";
 import type { NoteData, NotePatch, NoteRow, TaskData, TaskRow, WorkspaceContext, WorkspaceRepository, WorkspaceResult,
@@ -12,13 +13,14 @@ const taskData = (row: TaskRow): TaskData => ({ ...row, createdAt: row.createdAt
 const noteData = (row: NoteRow): NoteData => ({ ...row, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(), deletedAt: row.deletedAt?.toISOString() ?? null });
 
 function eligibleStudent(scope: WorkspaceScope, userId: number) {
-    return scope.accounts.some(user => user.id === userId && user.isActive && user.roleId === ROLE_IDS.STUDENT)
+    return scope.accounts.some(user => user.id === userId && eligibleGroupStudent(user))
         && scope.members.some(member => member.userId === userId);
 }
 
 /** Claims must come from getSession's JWT verifier, never action/form input. Scope is read in the same transaction. */
 export function authorizeStudentWorkspace(session: AuthTokenPayload, paperId: number, scope: WorkspaceScope): WorkspaceContext | null {
     if (session.roleId !== ROLE_IDS.STUDENT || !eligibleStudent(scope, session.userId) || scope.group?.status !== "active"
+        || !["legacy", "leader_managed"].includes(scope.group.permissionMode)
         || scope.paper?.id !== paperId || scope.paper.groupId !== scope.group.id) return null;
     return { studentId: session.userId, groupId: scope.group.id, paperId };
 }
@@ -34,7 +36,8 @@ export function createCollaborativeWorkspaceService(deps: { session(): Promise<A
             const session = await deps.session();
             if (!session || session.roleId !== ROLE_IDS.STUDENT || !Number.isInteger(session.userId) || session.userId <= 0 || session.userId > 2147483647)
                 return unavailable();
-            return await deps.repository.withScope(session.userId, parsed.data.paperId, mode, selection(parsed.data), async tx => {
+            const selected = selection(parsed.data);
+            return await deps.repository.withScope(session.userId, parsed.data.paperId, mode, selected, async tx => {
                 const context = authorizeStudentWorkspace(session, parsed.data.paperId, tx.scope);
                 return context ? operation(parsed.data, context, tx) : unavailable();
             });
@@ -63,12 +66,16 @@ export function createCollaborativeWorkspaceService(deps: { session(): Promise<A
                 const directory = await tx.taskDirectory(tasks.flatMap(task => [task.createdBy, ...(task.assignedStudentId === null ? [] : [task.assignedStudentId])]));
                 const eligible = new Set(directory.members.map(member => member.id));
                 const names = new Map([...directory.people, ...directory.members].map(member => [member.id, member.name]));
-                return success({ members: directory.members, tasks: tasks.map(task => {
+                return success({ canCreate: tx.scope.group?.permissionMode === "legacy" || managedGroupAuthority(context.studentId, tx.scope.group, tx.scope.members, tx.scope.accounts).canManageTasks,
+                    members: directory.members, tasks: tasks.map(task => {
                     const own = task.createdBy === context.studentId, creatorEligible = eligible.has(task.createdBy);
+                    const legacy = tx.scope.group?.permissionMode === "legacy";
+                    const manager = managedGroupAuthority(context.studentId, tx.scope.group, tx.scope.members, tx.scope.accounts).canManageTasks;
                     return { ...taskData(task), creator: { name: names.get(task.createdBy) ?? "Former member", eligible: creatorEligible },
                         assignee: task.assignedStudentId === null ? null : { name: names.get(task.assignedStudentId) ?? "Former member", eligible: eligible.has(task.assignedStudentId) },
-                        permissions: { edit: own, assign: own || !creatorEligible, status: own || task.assignedStudentId === context.studentId,
-                            delete: own, recovery: !own && !creatorEligible } };
+                        permissions: { edit: legacy ? own : manager, assign: legacy ? own || !creatorEligible : manager,
+                            status: legacy ? own || task.assignedStudentId === context.studentId : manager || task.assignedStudentId === context.studentId,
+                            delete: legacy ? own : manager, recovery: !own && !creatorEligible && (legacy || manager) } };
                 }) });
             });
         },
@@ -77,13 +84,15 @@ export function createCollaborativeWorkspaceService(deps: { session(): Promise<A
         },
         createTask(raw: unknown) {
             return run(inputs.workspaceCreateTaskSchema, raw, "write", input => ({ assignedStudentId: input.assignedStudentId }), async (input, context, tx) => {
+                if (tx.scope.group?.permissionMode !== "legacy" && !managedGroupAuthority(context.studentId, tx.scope.group, tx.scope.members, tx.scope.accounts).canManageTasks) return unavailable();
                 if (input.assignedStudentId !== null && !eligibleStudent(tx.scope, input.assignedStudentId)) return unavailable();
                 return success(taskData(await tx.createTask({ ...input, createdBy: context.studentId })));
             });
         },
         editTask(raw: unknown) {
             return run(inputs.workspaceEditTaskSchema, raw, "write", input => ({ taskId: input.taskId }), async (input, context, tx) => {
-                if (tx.scope.task?.createdBy !== context.studentId) return unavailable();
+                if (!tx.scope.task || (tx.scope.group?.permissionMode === "legacy" ? tx.scope.task.createdBy !== context.studentId :
+                    !managedGroupAuthority(context.studentId, tx.scope.group, tx.scope.members, tx.scope.accounts).canManageTasks)) return unavailable();
                 const row = await tx.patchTask(input.taskId, { title: input.title, description: input.description, dueDate: input.dueDate });
                 return row ? success(taskData(row)) : unavailable();
             });
@@ -91,7 +100,8 @@ export function createCollaborativeWorkspaceService(deps: { session(): Promise<A
         assignTask(raw: unknown) {
             return run(inputs.workspaceAssignmentSchema, raw, "write", input => ({ taskId: input.taskId, assignedStudentId: input.assignedStudentId }), async (input, context, tx) => {
                 const task = tx.scope.task;
-                if (!task || task.createdBy !== context.studentId && eligibleStudent(tx.scope, task.createdBy)) return unavailable();
+                if (!task || (tx.scope.group?.permissionMode === "legacy" ? task.createdBy !== context.studentId && eligibleStudent(tx.scope, task.createdBy) :
+                    !managedGroupAuthority(context.studentId, tx.scope.group, tx.scope.members, tx.scope.accounts).canManageTasks)) return unavailable();
                 if (input.assignedStudentId !== null && !eligibleStudent(tx.scope, input.assignedStudentId)) return unavailable();
                 const row = await tx.patchTask(input.taskId, { assignedStudentId: input.assignedStudentId });
                 return row ? success(taskData(row)) : unavailable();
@@ -100,14 +110,16 @@ export function createCollaborativeWorkspaceService(deps: { session(): Promise<A
         updateTaskStatus(raw: unknown) {
             return run(inputs.workspaceTaskStatusSchema, raw, "write", input => ({ taskId: input.taskId }), async (input, context, tx) => {
                 const task = tx.scope.task;
-                if (!task || task.createdBy !== context.studentId && task.assignedStudentId !== context.studentId) return unavailable();
+                if (!task || (tx.scope.group?.permissionMode === "legacy" ? task.createdBy !== context.studentId && task.assignedStudentId !== context.studentId :
+                    !managedGroupAuthority(context.studentId, tx.scope.group, tx.scope.members, tx.scope.accounts).canManageTasks && task.assignedStudentId !== context.studentId)) return unavailable();
                 const row = await tx.patchTask(input.taskId, { status: input.status });
                 return row ? success(taskData(row)) : unavailable();
             });
         },
         deleteTask(raw: unknown) {
             return run(inputs.workspaceTaskSchema, raw, "write", input => ({ taskId: input.taskId }), async (input, context, tx) => {
-                if (tx.scope.task?.createdBy !== context.studentId) return unavailable();
+                if (!tx.scope.task || (tx.scope.group?.permissionMode === "legacy" ? tx.scope.task.createdBy !== context.studentId :
+                    !managedGroupAuthority(context.studentId, tx.scope.group, tx.scope.members, tx.scope.accounts).canManageTasks)) return unavailable();
                 await tx.unlinkTaskNotes(input.taskId);
                 if (!await tx.deleteTask(input.taskId)) throw new Error("Task deletion unconfirmed.");
                 return success({ id: input.taskId });

@@ -31,9 +31,10 @@ function fixture() {
     let actorId = 1, sessionRole = 3, signedIn = true, fail = '', queue = Promise.resolve();
     const state = {
         accounts: new Map([1, 2, 3, 4, 5].map(id => [id, { id, roleId: 3, isActive: true }])),
-        groups: new Map([[50, { id: 50, status: 'active' }], [60, { id: 60, status: 'active' }]]),
+        groups: new Map([[50, { id: 50, status: 'active', permissionMode: 'legacy' }], [60, { id: 60, status: 'active', permissionMode: 'legacy' }]]),
         papers: new Map([[100, { id: 100, groupId: 50 }], [101, { id: 101, groupId: 50 }], [200, { id: 200, groupId: 60 }]]),
         members: new Map([[50, [1, 2, 3]], [60, [4]]]),
+        delegations: new Map(),
         tasks: new Map([[10, taskRow()], [11, taskRow(11, 101)], [12, taskRow(12, 200, 4)]]),
         notes: new Map([[20, noteRow()], [21, noteRow(21, 100, 2)], [22, { ...noteRow(22), deletedAt: at }], [23, { ...noteRow(23, 101), taskId: 11 }]]),
     };
@@ -57,8 +58,12 @@ function fixture() {
             };
             const tx = {
                 scope: { accounts: [...state.accounts.values()], paper, group,
-                    members: (state.members.get(group?.id) ?? []).map(userId => ({ userId })), task: scoped(task), linkedTask: scoped(linkedTask) },
+                    members: (state.members.get(group?.id) ?? []).map(userId => ({ id: userId, userId, ...state.delegations.get(userId) })), task: scoped(task), linkedTask: scoped(linkedTask) },
                 async listTasks() { return [...state.tasks.values()].filter(row => row.paperId === paperId); },
+                async taskDirectory() {
+                    const people = [...state.accounts.keys()].map(id => ({ id, name: `Synthetic ${id}` }));
+                    return { people, members: people.filter(p => state.members.get(group?.id)?.includes(p.id) && state.accounts.get(p.id).isActive) };
+                },
                 async createTask(data) { trace.push('createTask'); const row = { ...taskRow(30), ...data }; state.tasks.set(30, row); return row; },
                 async patchTask(id, patch) { trace.push('patchTask'); const row = scoped(state.tasks.get(id)); if (row) { const saved = { ...row, ...patch }; state.tasks.set(id, saved); return saved; } },
                 async unlinkTaskNotes(id) {
@@ -87,6 +92,21 @@ function fixture() {
     return { state, service, trace, actor(id, role = 3) { actorId = id; sessionRole = role; }, signOut() { signedIn = false; }, fail(value) { fail = value; } };
 }
 const expectKind = (result, kind) => { assert.equal(result.kind, kind); assert.equal(result.success, kind === 'success'); return result; };
+
+test('WP2-A5 taskboard create and row capabilities match manager, ordinary assignee, vacancy and Legacy rules', async () => {
+    const f = fixture();
+    let board = expectKind(await f.service.taskBoard({ paperId: 100 }), 'success').data;
+    assert.equal(board.canCreate, true);
+    Object.assign(f.state.groups.get(50), { permissionMode: 'leader_managed', leaderMemberId: 1 });
+    f.actor(2); board = expectKind(await f.service.taskBoard({ paperId: 100 }), 'success').data;
+    assert.equal(board.canCreate, false); assert.equal(board.tasks[0].permissions.status, true); assert.equal(board.tasks[0].permissions.edit, false);
+    f.state.delegations.set(2, { canManageTasks: true });
+    board = expectKind(await f.service.taskBoard({ paperId: 100 }), 'success').data;
+    assert.equal(board.canCreate, true); assert.equal(board.tasks[0].permissions.edit, true);
+    f.state.groups.get(50).leaderMemberId = null;
+    board = expectKind(await f.service.taskBoard({ paperId: 100 }), 'success').data;
+    assert.equal(board.canCreate, false); assert.equal(board.tasks[0].permissions.status, true); assert.equal(board.tasks[0].permissions.assign, false);
+});
 
 test('schema defines only two new project-scoped tables, restrictive composite FK, bounded text and intended indexes', () => {
     const tasks = getTableConfig(schema.groupTasks), notes = getTableConfig(schema.taskNotes);
@@ -139,6 +159,58 @@ test('same-group students list/create scoped tasks and notes; actor attribution 
     assert.equal(typeof note.data.updatedAt, 'string');
     assert.ok((await f.service.listTasks({ paperId: 100 })).data.some(row => row.id === task.data.id));
     assert.equal(JSON.stringify(note).includes('synthetic@example.invalid'), false);
+});
+
+test('WP2-A3 managed task mutations stay closed while Notes collaboration and task reading remain available', async () => {
+    const f = fixture(); f.state.groups.get(50).permissionMode = 'leader_managed';
+    for (const change of [
+        () => f.service.createTask({ paperId: 100, title: 'Blocked' }),
+        () => f.service.editTask({ paperId: 100, taskId: 10, title: 'Blocked', description: null, dueDate: null }),
+        () => f.service.assignTask({ paperId: 100, taskId: 10, assignedStudentId: 2 }),
+        () => f.service.updateTaskStatus({ paperId: 100, taskId: 10, status: 'Done' }),
+        () => f.service.deleteTask({ paperId: 100, taskId: 10 }),
+    ]) expectKind(await change(), 'unavailable');
+    assert.equal(f.state.tasks.size, 3); assert.equal((await f.service.listTasks({ paperId: 100 })).success, true);
+    expectKind(await f.service.createNote({ paperId: 100, title: 'Preserved', content: 'Notes remain collaborative' }), 'success');
+    expectKind(await f.service.editNote({ paperId: 100, noteId: 20, expectedVersion: 1, title: 'Preserved', content: 'Still editable by its author' }), 'success');
+});
+
+test('WP2-A4 leader and delegate manage others tasks across group projects, without gaining Notes authorship', async () => {
+    for (const role of ['leader', 'delegate']) {
+        const f = fixture(); Object.assign(f.state.groups.get(50), { permissionMode: 'leader_managed', leaderMemberId: role === 'leader' ? 1 : 2 });
+        if (role === 'delegate') f.state.delegations.set(1, { canManageTasks: true });
+        f.state.tasks.get(10).createdBy = 3;
+        expectKind(await f.service.createTask({ paperId: 100, title: 'Managed' }), 'success');
+        expectKind(await f.service.editTask({ paperId: 100, taskId: 10, title: 'Changed', description: null, dueDate: null }), 'success');
+        expectKind(await f.service.editTask({ paperId: 101, taskId: 11, title: 'Other project', description: null, dueDate: null }), 'success');
+        expectKind(await f.service.assignTask({ paperId: 100, taskId: 10, assignedStudentId: 2 }), 'success');
+        expectKind(await f.service.updateTaskStatus({ paperId: 100, taskId: 10, status: 'Done' }), 'success');
+        expectKind(await f.service.editNote({ paperId: 100, noteId: 21, expectedVersion: 1, title: 'No', content: 'No' }), 'unavailable');
+        expectKind(await f.service.deleteTask({ paperId: 100, taskId: 10 }), 'success');
+        expectKind(await f.service.deleteTask({ paperId: 200, taskId: 12 }), 'unavailable');
+    }
+});
+
+test('WP2-A4 assignee status exception survives vacancy but cannot smuggle details, assignments or management', async () => {
+    const f = fixture(); Object.assign(f.state.groups.get(50), { permissionMode: 'leader_managed', leaderMemberId: null }); f.actor(2);
+    expectKind(await f.service.updateTaskStatus({ paperId: 100, taskId: 10, status: 'Done' }), 'success');
+    for (const extra of [{ title: 'Smuggled' }, { assignedStudentId: 3 }, { description: 'Smuggled' }])
+        expectKind(await f.service.updateTaskStatus({ paperId: 100, taskId: 10, status: 'To Do', ...extra }), 'validation');
+    expectKind(await f.service.assignTask({ paperId: 100, taskId: 10, assignedStudentId: 3 }), 'unavailable');
+    expectKind(await f.service.createTask({ paperId: 100, title: 'No' }), 'unavailable');
+    f.actor(1); expectKind(await f.service.updateTaskStatus({ paperId: 100, taskId: 10, status: 'To Do' }), 'unavailable');
+    f.actor(2); f.state.members.set(50, [1, 3]); expectKind(await f.service.updateTaskStatus({ paperId: 100, taskId: 10, status: 'To Do' }), 'unavailable');
+});
+
+test('WP2-A4 revoked delegates, invalid leaders and ineligible Students lose managed authority', async () => {
+    const f = fixture(); Object.assign(f.state.groups.get(50), { permissionMode: 'leader_managed', leaderMemberId: 2 });
+    f.state.delegations.set(1, { canManageTasks: true });
+    expectKind(await f.service.createTask({ paperId: 100, title: 'Allowed' }), 'success');
+    f.state.delegations.set(1, { canManageTasks: false }); expectKind(await f.service.createTask({ paperId: 100, title: 'No' }), 'unavailable');
+    f.state.delegations.set(1, { canManageTasks: true }); f.state.accounts.get(2).isActive = false;
+    expectKind(await f.service.createTask({ paperId: 100, title: 'No' }), 'unavailable');
+    f.state.accounts.get(2).isActive = true; f.state.accounts.get(1).emailVerificationRequired = true;
+    expectKind(await f.service.createTask({ paperId: 100, title: 'No' }), 'unavailable');
 });
 
 test('every operation independently rejects anonymous, foreign-group, inactive, removed, changed-role and archived-group access', async () => {
@@ -285,9 +357,9 @@ function sqlFixture({ failDelete = false, noteUpdate = true, paperGroup = 50, ta
     const db = drizzle(async (query, params) => {
         queries.push({ query, params });
         if (query.startsWith('select')) {
-            if (query.includes('from "users"')) return { rows: [...new Set(params)].sort((a, b) => a - b).map(id => [id, 3, true]) };
-            if (query.includes('from "research_groups"')) return { rows: [[50, 'active']] };
-            if (query.includes('from "group_members"')) return { rows: [[1], [2], [3]] };
+            if (query.includes('from "users"')) return { rows: [...new Set(params)].sort((a, b) => a - b).map(id => [id, 3, true, false, null]) };
+            if (query.includes('from "research_groups"')) return { rows: [query.includes('select "leader_member_id"') ? [null] : [50, 'active', 'legacy', null]] };
+            if (query.includes('from "group_members"')) return { rows: [1, 2, 3].map(id => [id, id, false, false, false]) };
             if (query.includes('from "research_papers"')) return { rows: [query.includes('for share') ? [100, paperGroup] : [50]] };
             if (query.includes('from "group_tasks"')) return { rows: query.includes('select "created_by"') ? [[3]] : [encode(schema.groupTasks, { ...taskRow(), createdBy: taskCreator })] };
             if (query.includes('from "task_notes"')) return { rows: [encode(schema.taskNotes, noteRow())] };

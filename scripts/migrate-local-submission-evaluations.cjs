@@ -171,5 +171,5 @@ async function main(args=process.argv.slice(2)){
  console.error(JSON.stringify({result:'BLOCKED_OR_UNCONFIRMED',executionBegan:began,durableState,code:e.code||e.name,automaticRetry:false,backupId:archive?.receipt.id??null}));process.exitCode=1;
  }finally{await sql?.end({timeout:2});}
 }
-module.exports={pending,argumentsFor,ledgerMatches,localConfiguration,shape,legacyCatalog,capture,preserve,backupReceipt,apply,SOURCE,TARGET,MIGRATIONS,BASELINE_CATALOG,main};
+module.exports={pending,argumentsFor,ledgerMatches,localConfiguration,shape,legacyCatalog,capture,preserve,backupReceipt,apply,catalog,identity,SOURCE,TARGET,MIGRATIONS,BASELINE_CATALOG,main};
 if(require.main===module)main().catch(e=>{console.error('E1C-L arguments/configuration refused ('+(e.code||e.name)+'). No execution/retry.');process.exitCode=1;});

@@ -32,7 +32,7 @@ export async function withMainGroupMemberScope<T>(actorId: number, groupId: numb
         const memberships = await tx.select().from(groupMembers).where(eq(groupMembers.userId, userId));
         const groups = await tx.select().from(researchGroups)
             .where(inArray(researchGroups.id, [...new Set([groupId, ...memberships.map(member => member.groupId)])]))
-            .orderBy(asc(researchGroups.id)).for("share");
+            .orderBy(asc(researchGroups.id)).for("update");
         return operation({ accounts, groups, memberships,
             add: async () => {
                 const [member] = await tx.insert(groupMembers).values({ groupId, userId }).returning();
@@ -42,6 +42,13 @@ export async function withMainGroupMemberScope<T>(actorId: number, groupId: numb
                 return member;
             },
             remove: async () => {
+                const group = groups.find(g => g.id === groupId);
+                const leader = memberships.find(m => m.groupId === groupId && m.id === group?.leaderMemberId);
+                if (leader) {
+                    await tx.update(researchGroups).set({ leaderMemberId: null, updatedAt: new Date() }).where(eq(researchGroups.id, groupId));
+                    await tx.insert(activityLogs).values({ userId: actorId, action: "Research Group Leader Revoked",
+                        description: `Group ${groupId}; leader member ${leader.id}; user ${leader.userId}.` });
+                }
                 const [member] = await tx.delete(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)))
                     .returning({ id: groupMembers.id });
                 if (member) await tx.insert(activityLogs).values({ userId: actorId, action: "Research Group Member Removed",

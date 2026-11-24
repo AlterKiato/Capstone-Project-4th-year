@@ -2,13 +2,23 @@ import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 
-import { submissions } from "@/db/schema";
+import { submissions, researchPapers, researchGroups, groupMembers } from "@/db/schema";
 import { lockCurrentMainAdviser } from "./research-supervision.repository";
 import { SUBMISSION_LOCK_NAMESPACE } from "@/lib/constants/submission-lock";
 import { SUBMISSION_STATUS } from "@/lib/constants/submission-status";
 import { freezeRevisionResponses } from "./revision.repository";
 
 type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/** Retained old service: recheck membership/mode after Storage I/O, holding locks to commit. */
+export async function lockLegacySubmissionScope(tx: DbTransaction, paperId: number, studentId: number) {
+    const [hint] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, paperId));
+    const [group] = hint ? await tx.select().from(researchGroups).where(eq(researchGroups.id, hint.groupId)).for("share") : [];
+    const [member] = group ? await tx.select({ id: groupMembers.id }).from(groupMembers)
+        .where(and(eq(groupMembers.groupId, group.id), eq(groupMembers.userId, studentId))).for("share") : [];
+    const [paper] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, paperId)).for("share");
+    return Boolean(group?.status === "active" && group.permissionMode === "legacy" && member && paper?.groupId === group.id);
+}
 
 /**
  * Serializes submission version decisions for a paper. The lock is held
@@ -121,6 +131,11 @@ export async function createSubmission(
     executor: typeof db | DbTransaction = db
 ): Promise<typeof submissions.$inferSelect> {
     if (executor === db) return withPaperSubmissionLock(data.paperId, tx => createSubmission(data, tx));
+    // Retained legacy insert is deliberately unavailable to managed groups. Their only
+    // writer is the permission-checked upload-intent workflow, including final persistence.
+    if (!await lockLegacySubmissionScope(executor as DbTransaction, data.paperId, data.submittedBy)) {
+        throw new Error("Legacy submission access unavailable. Use the direct PDF upload workflow.");
+    }
     const [submission] = await executor
         .insert(submissions)
         // Naive timestamp column: store UTC wall time for Drizzle's UTC reader.

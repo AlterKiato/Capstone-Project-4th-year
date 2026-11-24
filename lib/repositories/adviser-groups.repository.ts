@@ -1,6 +1,6 @@
 import { currentMainAdviserPredicate } from "./research-supervision.repository";
 import "server-only";
-import { and, asc, desc, eq, notExists } from "drizzle-orm";
+import { and, asc, desc, eq, notExists, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { groupMembers, researchGroups, researchPapers, users } from "@/db/schema";
 import { ROLE_IDS } from "@/lib/auth/roles";
@@ -12,9 +12,11 @@ export async function readAdviserGroups(adviserId: number) {
         db.select({ id: researchGroups.id, groupName: researchGroups.groupName,
             strand: researchGroups.strand, section: researchGroups.section,
             schoolYear: researchGroups.schoolYear, status: researchGroups.status,
+            permissionMode: researchGroups.permissionMode, leaderMemberId: researchGroups.leaderMemberId,
         }).from(researchGroups).where(supervised).orderBy(desc(researchGroups.createdAt), desc(researchGroups.id)),
         db.select({ id: groupMembers.id, groupId: groupMembers.groupId, userId: users.id,
             firstName: users.firstName, lastName: users.lastName, email: users.email,
+            eligible: sql<boolean>`${users.isActive} and ${users.roleId} = ${ROLE_IDS.STUDENT} and (not ${users.emailVerificationRequired} or ${users.emailVerifiedAt} is not null)`,
         }).from(groupMembers).innerJoin(researchGroups, eq(groupMembers.groupId, researchGroups.id))
             .innerJoin(users, eq(groupMembers.userId, users.id)).where(supervised)
             .orderBy(asc(users.lastName), asc(users.firstName), asc(groupMembers.id)),
@@ -23,10 +25,14 @@ export async function readAdviserGroups(adviserId: number) {
         }).from(researchPapers).innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
             .where(supervised).orderBy(desc(researchPapers.createdAt), desc(researchPapers.id)),
     ]);
-    return groups.map(group => ({ ...group,
-        members: members.filter(member => member.groupId === group.id),
-        projects: projects.filter(project => project.groupId === group.id),
-    }));
+    return groups.map(group => {
+        const directory = members.filter(member => member.groupId === group.id);
+        const leader = directory.find(member => member.id === group.leaderMemberId && member.eligible);
+        return { ...group, leaderName: leader ? `${leader.firstName} ${leader.lastName}`.trim() : null,
+            members: directory.map(member => ({ id: member.id, groupId: member.groupId, userId: member.userId,
+                firstName: member.firstName, lastName: member.lastName, email: member.email })),
+            projects: projects.filter(project => project.groupId === group.id) };
+    });
 }
 
 export async function readEligibleGroupStudents(groupId: number, adviserId: number) {

@@ -64,9 +64,10 @@ export default function StudentTaskBoard({ projects, project, invalidProject, bo
                     {!project && <option value="" disabled>Choose a research project</option>}
                     {projects.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
                 </select></div>}
-            {project && data && <button type="button" disabled={blocked} onClick={() => { setNotice(""); openModal({ kind: "create" }); }}>New Task</button>}
+            {project && data?.canCreate && <button type="button" disabled={blocked} onClick={() => { setNotice(""); openModal({ kind: "create" }); }}>New Task</button>}
         </div>
         <p role="status" className={styles.notice}>{pending ? "Updating workspace…" : notice}</p>
+        {data && !data.canCreate && <p className="form-help">Task management requires current Group Leader authority or Manage Tasks permission. Assigned-task status updates remain available. <Link href="/dashboard/student/group">View My Group</Link></p>}
         {unconfirmed && <div role="alert" className={styles.warning}><p>Further changes are paused. Reload and verify the latest tasks before retrying.</p><button type="button" onClick={() => window.location.reload()}>Reload workspace</button></div>}
         {invalidProject ? <section className="dashboard-panel"><h2>Project unavailable</h2><p>Choose one of your group’s projects or return to the default selection.</p><Link href="/dashboard/student/workspace">Open your workspace</Link></section> :
             !project ? <section className="dashboard-panel"><h2>No research projects yet</h2><p>Your active group’s projects will appear here. Create a project in Research Submissions, or ask your Adviser to check your group membership.</p><Link href="/dashboard/student/submissions">Open Research Submissions</Link></section> :
@@ -93,7 +94,7 @@ export default function StudentTaskBoard({ projects, project, invalidProject, bo
                                                     {task.permissions.assign && <button type="button" disabled={blocked} onClick={() => openModal({ kind: "assign", task })}>{task.permissions.recovery ? "Recover assignment" : "Assign"}</button>}
                                                     {task.permissions.status && <button type="button" disabled={blocked} onClick={() => openModal({ kind: "status", task })}>Change status</button>}
                                                     {task.permissions.delete && <button type="button" disabled={blocked} onClick={() => openModal({ kind: "delete", task })}>Delete</button>}
-                                                    {!Object.values(task.permissions).some(Boolean) && <p className="form-help">Only the creator or assigned Student can update this task.</p>}
+                                                    {!Object.values(task.permissions).some(Boolean) && <p className="form-help">You have view-only access to this task.</p>}
                                                 </div>
                                             </div>
                                         </details>

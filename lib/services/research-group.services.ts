@@ -1,5 +1,6 @@
 import "server-only";
 import { getCurrentMainAdviser } from "@/lib/auth/main-adviser";
+import { MANAGED_GROUP_CREATION_ENABLED } from "@/lib/validations/group-leadership";
 import { createResearchGroupSchema } from "@/lib/validations/research-group";
 import { getActiveAIAccount } from "@/lib/auth/ai-authorization";
 import { researchGroupStatusSchema } from "@/lib/validations/research-group";
@@ -81,6 +82,7 @@ export async function createResearchGroup(
 ): Promise<ServiceResult<ManagedResearchGroup>> {
     const actor = await getCurrentMainAdviser(adviserId);
     if (!actor) return { success: false, message: "Current Main Research Adviser authority is required." };
+    if (!MANAGED_GROUP_CREATION_ENABLED) return { success: false, message: "New group creation is temporarily unavailable until managed task and PDF permissions are enabled." };
     const parsed = createResearchGroupSchema.safeParse(data);
     if (!parsed.success) return { success: false, message: "Invalid research group information." };
     const group = await createResearchGroupRecord(parsed.data, actor.userId);

@@ -23,9 +23,9 @@ test('repository SQL locks current scope, uses server clocks/encoded timestamps,
         queries.push({ query, params });
         if (query === 'select clock_timestamp() as now') return { rows: [{ now: now.toISOString() }] };
         if (query.startsWith('select')) {
-            if (query.includes('from "users"')) return { rows: [[3, true]] };
-            if (query.includes('from "research_groups"')) return { rows: [[1, 'active', 22]] };
-            if (query.includes('from "group_members"')) return { rows: [[30]] };
+            if (query.includes('from "users"')) return { rows: [[11, 3, true, false, null]] };
+            if (query.includes('from "research_groups"')) return { rows: [query.includes('select "leader_member_id"') ? [null] : [1, 'active', 22, 'legacy', null]] };
+            if (query.includes('from "group_members"')) return { rows: [[30, 11, false, false, false]] };
             if (query.includes('from "submissions"')) return { rows: [] };
             if (query.includes('from "research_papers"')) return { rows: query.includes('for share') ? [[10, 1, 'Synthetic']] : [[1]] };
             if (query.includes('from "submission_upload_intents"')) return { rows: [row] };
@@ -37,7 +37,7 @@ test('repository SQL locks current scope, uses server clocks/encoded timestamps,
     db.transaction = async work => { events.push('begin'); const result = await work(db); events.push('commit'); return result; };
     const repository = createSubmissionUploadRepository(db);
     await repository.locked(11, 10, async tx => {
-        assert.deepEqual(tx.context.account, { roleId: 3, isActive: true }); assert.equal(tx.context.member, true);
+        assert.deepEqual(tx.context.account, { id: 11, roleId: 3, isActive: true, emailVerificationRequired: false, emailVerifiedAt: null }); assert.equal(tx.context.member, true);
         assert.equal((await tx.now()).getTime(), now.getTime());
         const intent = await tx.intent(id); assert.equal(intent.studentId, 11); assert.equal(intent.paperId, 10);
         await tx.recent(); await tx.patch(id, { capabilityExpiresAt: new Date(now.getTime() + 7200000) });

@@ -16,18 +16,24 @@ export function createCollaborativeWorkspaceRepository(database: Database): Work
                 await tx.execute(sql`set local statement_timeout = '5s'`);
                 // These are hints only. Recheck the paper and immutable task creator after locking.
                 const [paperHint] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, paperId));
+                const [groupHint] = paperHint ? await tx.select({ leaderMemberId: researchGroups.leaderMemberId }).from(researchGroups)
+                    .where(eq(researchGroups.id, paperHint.groupId)) : [];
+                const [leaderHint] = groupHint?.leaderMemberId == null ? [] : await tx.select({ userId: groupMembers.userId }).from(groupMembers)
+                    .where(and(eq(groupMembers.id, groupHint.leaderMemberId), eq(groupMembers.groupId, paperHint!.groupId)));
                 const [taskHint] = selection.taskId === undefined ? [] : await tx.select({ createdBy: tasks.createdBy }).from(tasks)
                     .where(and(eq(tasks.id, selection.taskId), eq(tasks.paperId, paperId)));
-                const accountIds = [...new Set([studentId, taskHint?.createdBy, selection.assignedStudentId]
+                const accountIds = [...new Set([studentId, taskHint?.createdBy, selection.assignedStudentId, leaderHint?.userId]
                     .filter((id): id is number => id !== undefined && id !== null))].sort((a, b) => a - b);
                 // Same ascending account order as Admin account changes. FOR UPDATE also conflicts
                 // with the users FK KEY SHARE check of a concurrent membership insertion. This
                 // protects an absent creator membership during orphan recovery, without a flag.
-                const accounts = await tx.select({ id: users.id, roleId: users.roleId, isActive: users.isActive }).from(users)
+                const accounts = await tx.select({ id: users.id, roleId: users.roleId, isActive: users.isActive,
+                    emailVerificationRequired: users.emailVerificationRequired, emailVerifiedAt: users.emailVerifiedAt }).from(users)
                     .where(inArray(users.id, accountIds)).orderBy(asc(users.id)).for(mode === "write" ? "update" : "share");
-                const [group] = paperHint ? await tx.select({ id: researchGroups.id, status: researchGroups.status }).from(researchGroups)
+                const [group] = paperHint ? await tx.select({ id: researchGroups.id, status: researchGroups.status, permissionMode: researchGroups.permissionMode, leaderMemberId: researchGroups.leaderMemberId }).from(researchGroups)
                     .where(eq(researchGroups.id, paperHint.groupId)).for("share") : [];
-                const members = group ? await tx.select({ userId: groupMembers.userId }).from(groupMembers)
+                const members = group ? await tx.select({ id: groupMembers.id, userId: groupMembers.userId,
+                    canManageTasks: groupMembers.canManageTasks, canSubmitPdfs: groupMembers.canSubmitPdfs, canSendMessages: groupMembers.canSendMessages }).from(groupMembers)
                     .where(and(eq(groupMembers.groupId, group.id), inArray(groupMembers.userId, accountIds)))
                     .orderBy(asc(groupMembers.id)).for("share") : [];
                 const [paper] = await tx.select({ id: researchPapers.id, groupId: researchPapers.groupId }).from(researchPapers)

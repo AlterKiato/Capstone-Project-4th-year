@@ -1,9 +1,10 @@
 // Explicit database injection also permits read-only operator inspection without runtime credentials.
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import type { UploadContext, UploadIntent, UploadRepository, UploadTransaction } from "@/lib/uploads/contract";
-import { UploadFailure } from "@/lib/uploads/contract";
+import { UploadFailure, authorizeUploadContext } from "@/lib/uploads/contract";
+import { managedGroupAuthority } from "@/lib/auth/group-permissions";
 import { SUBMISSION_LOCK_NAMESPACE } from "@/lib/constants/submission-lock";
 import { freezeRevisionResponses } from "./revision.repository";
 
@@ -24,18 +25,29 @@ export function createSubmissionUploadRepository(database: Database): UploadRepo
                 // Same namespace as withPaperSubmissionLock; no Storage I/O occurs in this callback.
                 await tx.execute(sql`select pg_advisory_xact_lock(${SUBMISSION_LOCK_NAMESPACE}, ${paperId})`);
                 checkDeadline();
-                const [account] = await tx.select({ roleId: schema.users.roleId, isActive: schema.users.isActive })
-                    .from(schema.users).where(eq(schema.users.id, studentId)).for("update");
                 const [scope] = await tx.select({ groupId: schema.researchPapers.groupId }).from(schema.researchPapers).where(eq(schema.researchPapers.id, paperId));
-                const [group] = scope ? await tx.select({ id: schema.researchGroups.id, status: schema.researchGroups.status, adviserId: schema.researchGroups.adviserId })
+                const [groupHint] = scope ? await tx.select({ leaderMemberId: schema.researchGroups.leaderMemberId }).from(schema.researchGroups)
+                    .where(eq(schema.researchGroups.id, scope.groupId)) : [];
+                const [leaderHint] = groupHint?.leaderMemberId == null ? [] : await tx.select({ userId: schema.groupMembers.userId }).from(schema.groupMembers)
+                    .where(and(eq(schema.groupMembers.id, groupHint.leaderMemberId), eq(schema.groupMembers.groupId, scope!.groupId)));
+                // Lock every required account before the group, never after discovering a changed leader.
+                const accountIds = [...new Set([studentId, ...(leaderHint ? [leaderHint.userId] : [])])];
+                const accounts = await tx.select({ id: schema.users.id, roleId: schema.users.roleId, isActive: schema.users.isActive,
+                    emailVerificationRequired: schema.users.emailVerificationRequired, emailVerifiedAt: schema.users.emailVerifiedAt })
+                    .from(schema.users).where(inArray(schema.users.id, accountIds)).orderBy(asc(schema.users.id)).for("update");
+                const account = accounts.find(a => a.id === studentId);
+                const [group] = scope ? await tx.select({ id: schema.researchGroups.id, status: schema.researchGroups.status, adviserId: schema.researchGroups.adviserId,
+                    permissionMode: schema.researchGroups.permissionMode, leaderMemberId: schema.researchGroups.leaderMemberId })
                     .from(schema.researchGroups).where(eq(schema.researchGroups.id, scope.groupId)).for("share") : [];
-                const members = group ? await tx.select({ id: schema.groupMembers.id }).from(schema.groupMembers)
-                    .where(and(eq(schema.groupMembers.groupId, group.id), eq(schema.groupMembers.userId, studentId))).for("share") : [];
+                const members = group ? await tx.select({ id: schema.groupMembers.id, userId: schema.groupMembers.userId,
+                    canManageTasks: schema.groupMembers.canManageTasks, canSubmitPdfs: schema.groupMembers.canSubmitPdfs, canSendMessages: schema.groupMembers.canSendMessages }).from(schema.groupMembers)
+                    .where(and(eq(schema.groupMembers.groupId, group.id), inArray(schema.groupMembers.userId, accountIds))).orderBy(asc(schema.groupMembers.id)).for("share") : [];
                 // Match Adviser decision ordering: submission rows before the paper row.
                 const existing = await tx.select().from(schema.submissions).where(eq(schema.submissions.paperId, paperId)).for("share");
                 const [paper] = await tx.select({ id: schema.researchPapers.id, groupId: schema.researchPapers.groupId, title: schema.researchPapers.title })
                     .from(schema.researchPapers).where(eq(schema.researchPapers.id, paperId)).for("share");
-                const context: UploadContext = { account, group, paper, member: members.length > 0 && paper?.groupId === group?.id, submissions: existing };
+                const context: UploadContext = { account, group, paper, member: members.some(m => m.userId === studentId) && paper?.groupId === group?.id,
+                    authority: managedGroupAuthority(studentId, group, members, accounts), submissions: existing };
                 const clock = async () => {
                     checkDeadline();
                     const [row] = await tx.execute<{ now: Date | string }>(sql`select clock_timestamp() as now`);
@@ -69,6 +81,7 @@ export function createSubmissionUploadRepository(database: Database): UploadRepo
                     },
                     async submit(intent: UploadIntent, version) {
                         checkDeadline();
+                        authorizeUploadContext(context);
                         if (!intent.finalPath) throw new UploadFailure("unavailable");
                         const [row] = await tx.insert(schema.submissions).values({ paperId, submittedBy: studentId, version, fileUrl: intent.finalPath,
                             // Stamp successful persistence, not upload initiation; the naive column stores UTC.

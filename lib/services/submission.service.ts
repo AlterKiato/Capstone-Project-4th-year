@@ -10,6 +10,7 @@ import {
     findSubmissionsByUserId,
     createSubmission,
     withPaperSubmissionLock,
+    lockLegacySubmissionScope,
 } from "@/lib/repositories/submission.repository";
 
 import {
@@ -213,7 +214,7 @@ export async function submitResearch(
         };
     }
 
-    if (group.status !== "active") {
+    if (group.status !== "active" || group.permissionMode !== "legacy") {
         return {
             success: false,
             message:
@@ -294,6 +295,9 @@ export async function submitResearch(
                     throw new Error("An active Student account is required to submit research.");
                 }
 
+                if (!await lockLegacySubmissionScope(tx, paperId, studentId)) {
+                    throw new Error("Group submission access changed. Refresh before submitting.");
+                }
                 return createSubmission(
                     {
                         paperId,

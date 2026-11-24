@@ -46,6 +46,7 @@ const db = drizzle(async (query, params, method) => {
         row.id ??= Math.max(0, ...state[table].map(r => r.id ?? 0)) + 1;
         row.created_at ??= now; row.updated_at ??= now; row.joined_at ??= now; row.submitted_at ??= now;
         if (table === 'users') { row.is_active ??= true; row.email_verification_required ??= false; }
+        if (table === 'group_members') { row.can_manage_tasks ??= false; row.can_submit_pdfs ??= false; row.can_send_messages ??= false; }
         if (table === 'submissions') assert.ok(!state[table].some(r => r.paper_id === row.paper_id && r.version === row.version), 'Version uniqueness');
         if (table === 'users' && state[table].some(r => r.email === row.email)) throw Error('Synthetic unique email conflict');
         state[table].push(row); if (table === 'activity_logs') state.auditDepths.push(depth);
@@ -76,6 +77,11 @@ db.transaction = work => {
 };
 const original = Module._load;
 Module._load = function(id, ...args) {
+    if (id === '@/lib/validations/group-leadership') {
+        const policy = original.call(this, id, ...args);
+        return { ...policy, get MANAGED_GROUP_ACTIVATION_ENABLED() { return state?.allowManagedActivation === true; },
+            get MANAGED_GROUP_CREATION_ENABLED() { return state?.allowManagedCreation === true; } };
+    }
     if (id === 'server-only') return {};
     if (id === '@/lib/db') return { db };
     if (id === '@/lib/auth/session') return { getSession: async () => state.actor ? { userId: state.actor, roleId: state.claimedRole, email: 'actor@example.invalid' } : null };
@@ -91,12 +97,13 @@ const { createSubmissionUploadWorkflow } = require('../lib/uploads/submission-up
 const publications = require('../lib/services/repository-publication.service.ts');
 const members = require('../lib/services/group-member.services.ts');
 const accounts = require('../lib/services/user.service.ts');
+const leadership = require('../lib/services/group-leadership.service.ts');
 beforeEach(() => {
     state = { actor: 1, claimedRole: 1, failAudit: false, failSigning: false, failComplete: false, queries: [], auditDepths: [],
         users: [1, 2, 3, 4].map(id => ({ id, role_id: id === 4 ? 2 : id, is_active: true, first_name: 'Synthetic', last_name: 'Account',
             email: `synthetic${id}@example.invalid`, password: 'SYNTHETIC_HASH', email_verification_required: false, email_verified_at: null, created_at: now, updated_at: now })),
         main_adviser_designation: [{ id: 1, main_adviser_id: 2 }],
-        research_groups: [{ id: 10, status: 'active', adviser_id: 2, group_name: 'Synthetic' }, { id: 11, status: 'active', adviser_id: 2 }],
+        research_groups: [{ id: 10, status: 'active', adviser_id: 2, group_name: 'Synthetic', permission_mode: 'legacy', leader_member_id: null }, { id: 11, status: 'active', adviser_id: 2, permission_mode: 'legacy', leader_member_id: null }],
         research_papers: [{ id: 20, group_id: 10, title: 'Synthetic', status: 'Approved' }],
         submissions: [], repositories: [], group_members: [], submission_upload_intents: [], activity_logs: [],
     };
@@ -267,4 +274,199 @@ test('WP1-B category/description compatibility remains strict, unknown events an
             records: [{ ...records[0], description: 'private@example.invalid password=private' }], total: 1, hasPrevious: false, hasNext: false } }));
         assert.ok(unsafe.includes('Description unavailable.')); assert.ok(!unsafe.includes('private@example.invalid'));
     } finally { if (previousCss) require.extensions['.css'] = previousCss; else delete require.extensions['.css']; }
+});
+
+// WP2-A3 reuses this exact transactional Drizzle/actor double. No persistent fixtures.
+function leadershipFixture() {
+    actor(2);
+    // Conversion semantics are exercised in isolation; the actual activation gate stays false.
+    state.allowManagedActivation = true;
+    for (const id of [5, 6, 7, 8]) state.users.push({ ...state.users[2], id, role_id: 3 });
+    state.group_members = [3, 5, 6, 7].map((user_id, i) => ({ id: i + 1, group_id: 10, user_id,
+        can_manage_tasks: false, can_submit_pdfs: false, can_send_messages: false, joined_at: now }));
+    state.group_members.push({ ...state.group_members[0], id: 5, user_id: 8, group_id: 11 });
+    state.research_groups[0].adviser_id = 4; // Historical attribution never grants Main authority.
+}
+const appoint = memberId => leadership.appointGroupLeader({ groupId: 10, memberId });
+const grant = (memberId, permission = 'can_manage_tasks', granted = true) => leadership.delegateGroupPermission({ groupId: 10, memberId, permission, granted });
+
+test('WP2-A5 authorized directory withholds other member grants; own effective state follows vacancy and Legacy policy', async () => {
+    leadershipFixture(); await appoint(1); await grant(2, 'can_submit_pdfs');
+    state.research_groups[0].permission_mode = 'leader_managed';
+    actor(5);
+    let result = await leadership.getGroupPermissionsView({ groupId: 10 });
+    assert.equal(result.success, true); assert.equal(result.data.canManage, false);
+    assert.equal(result.data.own.canSubmitPdfs, true);
+    assert.equal(result.data.members.find(m => m.userId === 3).grants, null);
+    assert.equal(result.data.senderCount, null);
+    assert.equal(result.data.members.find(m => m.isSelf).grants.can_submit_pdfs, true);
+    assert.doesNotMatch(JSON.stringify(result), /email|password|token|verification/i);
+    actor(3); result = await leadership.getGroupPermissionsView({ groupId: 10 });
+    assert.equal(result.data.canManage, true); assert.ok(result.data.members.every(m => m.grants));
+    actor(2); await leadership.revokeGroupLeader({ groupId: 10 });
+    actor(5); result = await leadership.getGroupPermissionsView({ groupId: 10 });
+    assert.equal(result.data.leaderPresent, false); assert.equal(result.data.own.canSubmitPdfs, false);
+    assert.equal(result.data.members.find(m => m.isSelf).grants.can_submit_pdfs, true);
+    actor(4); assert.equal((await leadership.getGroupPermissionsView({ groupId: 10 })).success, false);
+    actor(8); assert.equal((await leadership.getGroupPermissionsView({ groupId: 10 })).success, false);
+    actor(2); state.research_groups[0].permission_mode = 'legacy'; await appoint(1);
+    actor(3); result = await leadership.getGroupPermissionsView({ groupId: 10 });
+    assert.equal(result.data.mode, 'legacy'); assert.equal(result.data.canManage, true);
+});
+
+test('WP2-A3 Main appoints; historical Adviser, Student self-appointment, cross-group and ineligible targets are denied', async () => {
+    leadershipFixture();
+    for (const id of [4, 3]) { actor(id); assert.equal((await appoint(1)).success, false); }
+    actor(2); assert.equal((await appoint(5)).success, false);
+    state.users.find(u => u.id === 3).is_active = false; assert.equal((await appoint(1)).success, false);
+    state.users.find(u => u.id === 3).is_active = true;
+    state.users.find(u => u.id === 3).email_verification_required = true; assert.equal((await appoint(1)).success, false);
+    state.users.find(u => u.id === 3).email_verification_required = false;
+    assert.equal((await appoint(99)).success, false);
+    assert.equal((await appoint(1)).success, true);
+    assert.equal(state.research_groups[0].leader_member_id, 1);
+    assert.equal(state.research_groups[0].permission_mode, 'legacy');
+    assert.ok(state.group_members.every(m => !m.can_manage_tasks && !m.can_submit_pdfs && !m.can_send_messages));
+    assertEvents([[2, 'Research Group Leader Appointed', 'Group 10; leader member 1; user 3.']]);
+    assert.equal((await appoint(1)).kind, 'unchanged'); assert.equal(state.activity_logs.length, 1);
+});
+
+test('WP2-A3 replacement transfers derived authority, preserves grants; revocation suspends stored grants', async () => {
+    leadershipFixture(); await appoint(1); await grant(3, 'can_submit_pdfs');
+    assert.equal((await leadership.convertGroupToLeaderManaged({ groupId: 10 })).success, true);
+    actor(3); assert.equal((await grant(2)).success, true);
+    actor(2); assert.equal((await appoint(2)).success, true);
+    actor(3); assert.equal((await grant(3)).success, false);
+    actor(5); const view = await leadership.getGroupLeadership({ groupId: 10 });
+    assert.equal(view.data.leader.userId, 5); assert.equal(view.data.restrictedOperationsAvailable, state.allowManagedActivation);
+    assert.equal(view.data.members.find(m => m.userId === 5).authority.can_submit_pdfs, true);
+    assert.equal(view.data.members.find(m => m.userId === 3).authority.can_manage_tasks, false);
+    assert.equal(state.group_members.find(m => m.id === 3).can_submit_pdfs, true);
+    actor(2); assert.equal((await leadership.revokeGroupLeader({ groupId: 10 })).success, true);
+    const vacant = await leadership.getGroupLeadership({ groupId: 10 });
+    assert.equal(vacant.data.leader, null);
+    assert.ok(vacant.data.members.every(m => Object.values(m.authority).every(v => v === false)));
+    assert.equal(state.group_members.find(m => m.id === 3).can_submit_pdfs, true);
+    actor(5); assert.equal((await grant(3)).success, false);
+});
+
+test('WP2-A3 Main and leader delegate independently; ordinary, removed, stale and deactivated actors are denied', async () => {
+    leadershipFixture(); await appoint(1);
+    assert.equal((await grant(2)).success, true);
+    actor(3); assert.equal((await grant(2, 'can_submit_pdfs')).success, true);
+    assert.equal((await grant(2, 'can_manage_tasks', false)).success, true);
+    const target = state.group_members.find(m => m.id === 2);
+    assert.equal(target.can_manage_tasks, false); assert.equal(target.can_submit_pdfs, true); assert.equal(target.can_send_messages, false);
+    actor(5); assert.equal((await grant(3)).success, false); assert.equal((await leadership.getGroupLeadership({ groupId: 10 })).success, false);
+    actor(3); state.users.find(u => u.id === 3).is_active = false; assert.equal((await grant(3)).success, false);
+    state.users.find(u => u.id === 3).is_active = true; state.claimedRole = 2; assert.equal((await grant(3)).success, false);
+    actor(2); state.group_members = state.group_members.filter(m => m.id !== 3); assert.equal((await grant(3)).success, false);
+    state.main_adviser_designation[0].main_adviser_id = 4; assert.equal((await appoint(2)).success, false);
+});
+
+test('WP2-A3 serialized permission patches preserve independent flags and reject a concurrent third sender', async () => {
+    leadershipFixture(); await appoint(1);
+    const independent = await Promise.all([grant(2), grant(2, 'can_submit_pdfs')]); assert.ok(independent.every(r => r.success));
+    assert.equal(state.group_members[1].can_manage_tasks, true); assert.equal(state.group_members[1].can_submit_pdfs, true);
+    await Promise.all([grant(2, 'can_manage_tasks', false), grant(2)]); assert.equal(state.group_members[1].can_manage_tasks, true);
+    const senders = await Promise.all([grant(2, 'can_send_messages'), grant(3, 'can_send_messages'), grant(4, 'can_send_messages')]);
+    assert.equal(senders.filter(r => r.success).length, 2); assert.equal(state.group_members.filter(m => m.can_send_messages).length, 2);
+    const before = state.activity_logs.length; assert.equal((await grant(2, 'can_send_messages')).kind, 'unchanged'); assert.equal(state.activity_logs.length, before);
+    // Leader's stored grant must not silently produce a third additional sender on replacement.
+    await grant(1, 'can_send_messages'); assert.equal((await appoint(4)).success, false);
+    state.users.find(u => u.id === 6).is_active = false; assert.equal((await grant(4, 'can_send_messages')).success, false);
+    assert.ok(state.queries.some(q => q.includes('from "research_groups"') && q.endsWith('for update')));
+    assert.ok(state.queries.some(q => q.includes('from "users"') && q.includes('order by "users"."id" asc for update')));
+});
+
+test('WP2-A3 explicit one-way conversion requires Main and eligible leader; malformed reverse request denied', async () => {
+    leadershipFixture(); assert.equal((await leadership.convertGroupToLeaderManaged({ groupId: 10 })).success, false);
+    await appoint(1); actor(3); assert.equal((await leadership.convertGroupToLeaderManaged({ groupId: 10 })).success, false);
+    actor(2); assert.equal((await leadership.convertGroupToLeaderManaged({ groupId: 10, mode: 'legacy' })).success, false);
+    assert.equal((await leadership.convertGroupToLeaderManaged({ groupId: 10 })).success, true);
+    assert.equal(state.research_groups[0].permission_mode, 'leader_managed'); assert.equal(state.research_groups[1].permission_mode, 'legacy');
+    assert.equal((await leadership.convertGroupToLeaderManaged({ groupId: 10 })).kind, 'unchanged');
+    state.research_groups[0].status = 'archived'; assert.equal((await grant(2)).success, false);
+    assert.ok(state.activity_logs.some(r => r.action === 'Research Group Permissions Managed'));
+});
+
+test('WP2-A3 membership removal clears leader first, preserves other grants/history and excludes former member authority', async () => {
+    leadershipFixture(); await appoint(1); await grant(2); state.submissions = [submission()];
+    assert.equal((await members.removeGroupMember(10, 3)).success, true);
+    assert.equal(state.research_groups[0].leader_member_id, null); assert.equal(state.group_members.find(m => m.id === 2).can_manage_tasks, true);
+    assert.equal(state.submissions.length, 1); assert.equal(state.research_papers.length, 1);
+    actor(3); assert.equal((await grant(2)).success, false);
+    assert.deepEqual(state.activity_logs.slice(-2).map(r => r.action), ['Research Group Leader Revoked', 'Research Group Member Removed']);
+    actor(2); assert.equal((await members.removeGroupMember(10, 5)).success, true); assert.ok(!state.group_members.some(m => m.user_id === 5));
+});
+
+test('WP2-A3 audit failure rolls back appointment, replacement, delegation, conversion, revocation and leader removal', async () => {
+    leadershipFixture(); state.failAudit = true; assert.equal((await appoint(1)).success, false); assert.equal(state.research_groups[0].leader_member_id, null);
+    state.failAudit = false; await appoint(1); const baseline = state.activity_logs.length; state.failAudit = true;
+    for (const change of [() => appoint(2), () => grant(2), () => leadership.convertGroupToLeaderManaged({ groupId: 10 }), () => leadership.revokeGroupLeader({ groupId: 10 })]) {
+        assert.equal((await change()).success, false); assert.equal(state.research_groups[0].leader_member_id, 1);
+        assert.equal(state.research_groups[0].permission_mode, 'legacy'); assert.equal(state.group_members[1].can_manage_tasks, false); assert.equal(state.activity_logs.length, baseline);
+    }
+    await assert.rejects(members.removeGroupMember(10, 3)); assert.equal(state.research_groups[0].leader_member_id, 1); assert.ok(state.group_members.some(m => m.id === 1));
+});
+
+test('WP2-A3 temporary managed upload and creation gates reject old entry points without database/Storage writes', async () => {
+    leadershipFixture(); const groupRepo = require('../lib/repositories/research-group.repository.ts');
+    const count = state.queries.length; assert.equal(await groupRepo.createResearchGroupForMainAdviser({}, 2), null);
+    await assert.rejects(groupRepo.createResearchGroup({})); assert.equal(state.queries.length, count);
+    const attempt = upload(); state.research_groups[0].permission_mode = 'leader_managed';
+    assert.equal((await attempt.workflow.finalize(attempt.id)).success, false); assert.equal(state.submissions.length, 0);
+    for (const event of ['Research Group Leader Appointed', 'Research Group Leader Replaced', 'Research Group Leader Revoked', 'Research Group Permission Granted', 'Research Group Permission Revoked', 'Research Group Permissions Managed']) {
+        assert.equal(activity.activityCategory(event), 'groups');
+        assert.equal(activity.safeActivityDescription(event, 'private@example.invalid password=hidden'), null);
+    }
+});
+
+test('WP2-A3 retained submission scope rechecks mode, membership and paper association under share locks', async () => {
+    leadershipFixture(); const { lockLegacySubmissionScope } = require('../lib/repositories/submission.repository.ts');
+    assert.equal(await lockLegacySubmissionScope(db, 20, 3), true);
+    state.research_groups[0].permission_mode = 'leader_managed'; assert.equal(await lockLegacySubmissionScope(db, 20, 3), false);
+    state.research_groups[0].permission_mode = 'legacy'; state.group_members = state.group_members.filter(m => m.user_id !== 3);
+    assert.equal(await lockLegacySubmissionScope(db, 20, 3), false);
+    assert.ok(state.queries.some(q => q.includes('from "group_members"') && q.endsWith('for share')));
+});
+
+test('WP2-A3 successful lifecycle audits remain allowlisted and readable; exact metadata and actors are preserved', async () => {
+    leadershipFixture(); await appoint(1); await grant(2); await grant(2, 'can_manage_tasks', false);
+    await appoint(2); await leadership.convertGroupToLeaderManaged({ groupId: 10 }); await leadership.revokeGroupLeader({ groupId: 10 });
+    assertEvents([
+        [2, 'Research Group Leader Appointed', 'Group 10; leader member 1; user 3.'],
+        [2, 'Research Group Permission Granted', 'Group 10; member 2; user 5; permission can_manage_tasks.'],
+        [2, 'Research Group Permission Revoked', 'Group 10; member 2; user 5; permission can_manage_tasks.'],
+        [2, 'Research Group Leader Replaced', 'Group 10; previous leader member 1; leader member 2; user 5.'],
+        [2, 'Research Group Permissions Managed', 'Group 10; leader member 2; mode leader_managed.'],
+        [2, 'Research Group Leader Revoked', 'Group 10; leader member 2; user 5.'],
+    ]);
+    for (const row of state.activity_logs) assert.ok(activity.formatActivityDescription(row.action, row.description).includes('group #10'));
+    assert.ok(state.auditDepths.every(d => d === 1));
+});
+
+test('WP2-A4 activation fails closed when disabled and the old insert cannot write a managed submission', async () => {
+    leadershipFixture(); await appoint(1); state.allowManagedActivation = false;
+    assert.equal((await leadership.convertGroupToLeaderManaged({ groupId: 10 })).success, false);
+    assert.equal(state.research_groups[0].permission_mode, 'legacy');
+    state.research_groups[0].permission_mode = 'leader_managed';
+    const { createSubmission } = require('../lib/repositories/submission.repository.ts');
+    const tx = new Proxy(db, {}); // A transaction executor is distinct from the runtime singleton.
+    await assert.rejects(createSubmission({ paperId: 20, submittedBy: 3, version: 'v1', fileUrl: 'synthetic.pdf' }, tx));
+    assert.equal(state.submissions.length, 0);
+});
+
+test('WP2-A4 actual upload repository derives current permissions, rechecks final insert and handles leadership changes', async () => {
+    leadershipFixture(); await appoint(2); await grant(1, 'can_submit_pdfs');
+    state.research_groups[0].permission_mode = 'leader_managed'; actor(3);
+    const repository = uploads.createSubmissionUploadRepository(db);
+    assert.equal(await repository.locked(3, 20, tx => tx.context.authority.canSubmitPdfs), true);
+    state.group_members[0].can_submit_pdfs = false;
+    await assert.rejects(repository.locked(3, 20, tx => tx.submit({ finalPath: 'synthetic.pdf', remarks: null }, 'v1')));
+    assert.equal(state.submissions.length, 0);
+    state.research_groups[0].leader_member_id = 1;
+    assert.equal(await repository.locked(3, 20, tx => tx.context.authority.isLeader), true);
+    state.research_groups[0].leader_member_id = null;
+    assert.equal(await repository.locked(3, 20, tx => tx.context.authority.canSubmitPdfs), false);
 });

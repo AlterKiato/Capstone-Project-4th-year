@@ -11,6 +11,11 @@
 .directory > button { margin-top: .5rem; }
 .groups { list-style: none; margin: 1rem 0 0; padding: 0; }
 .groups > li + li { border-top: 1px solid var(--border); }
+.groupRow { display: flex; align-items: center; gap: .75rem; }
+.groupRow h3 { flex: 1; min-width: 0; }
+.groupRow > button { flex-shrink: 0; }
+.permissionsDialog { width: min(960px, calc(100vw - 2rem)); max-width: 960px; max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.permissionsDialog :global(.dashboard-panel) { border: 0; padding: 0; box-shadow: none; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: 1rem .25rem; border: 0; border-radius: 0; background: transparent; color: var(--foreground); text-align: left; }
 .row:hover:not(:disabled) { background: var(--surface-hover); }
 .summary { min-width: 0; }
@@ -32,4 +37,7 @@
     .metrics { grid-template-columns: 1fr; gap: .75rem; }
     .metrics > div, .directory { padding: 1rem; }
     .row { align-items: flex-start; gap: .5rem; }
+    .permissionsDialog { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); padding: 1rem; }
+    .groupRow { align-items: flex-start; }
+    .groupRow > button { margin-top: 1rem; }
 }

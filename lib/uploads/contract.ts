@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { GroupPermissionAccount, managedGroupAuthority } from "@/lib/auth/group-permissions";
 
 export const UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 export const UPLOAD_LIFETIME_MS = 15 * 60 * 1000;
@@ -23,10 +24,11 @@ export type UploadIntent = {
 };
 export type UploadSubmission = { id: number; paperId: number; submittedBy: number; version: string; fileUrl: string; status: string };
 export type UploadContext = {
-    account?: { roleId: number; isActive: boolean };
+    account?: Omit<GroupPermissionAccount, "id">;
     paper?: { id: number; groupId: number; title: string };
-    group?: { id: number; status: string; adviserId: number };
+    group?: { id: number; status: string; adviserId: number; permissionMode: string };
     member: boolean; submissions: UploadSubmission[];
+    authority?: ReturnType<typeof managedGroupAuthority>;
 };
 export interface UploadTransaction {
     context: UploadContext;
@@ -68,6 +70,14 @@ export function validIntentPaths(intent: UploadIntent) {
 }
 export class UploadFailure extends Error {
     constructor(public readonly kind: "invalid" | "conflict" | "closed" | "unavailable") { super("Upload operation unavailable."); }
+}
+/** Reused by the workflow stages AND the repository's final insert boundary. */
+export function authorizeUploadContext(context: UploadContext) {
+    if (!context.account?.isActive || context.account.roleId !== 3 ||
+        (context.account.emailVerificationRequired && !context.account.emailVerifiedAt) || !context.paper || !context.group ||
+        context.group.status !== "active" || context.paper.groupId !== context.group.id || !context.member ||
+        !(context.group.permissionMode === "legacy" || (context.group.permissionMode === "leader_managed" && context.authority?.canSubmitPdfs === true)))
+        throw new UploadFailure("unavailable");
 }
 export function nextUploadVersion(rows: UploadSubmission[]) {
     let highest = 0, latest: UploadSubmission | undefined;

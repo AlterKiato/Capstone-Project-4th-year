@@ -34,6 +34,7 @@ export function dashboardLinks(roleId: number): DashboardLink[] {
         case ROLE_IDS.STUDENT: return [home,
             { href: "/dashboard/student/submissions", label: "My Research & Submissions", icon: "document", bottomLabel: "Submissions", bottomOrder: 1 },
             { href: "/dashboard/student/workspace", label: "Group Workspace", icon: "group", bottomLabel: "Workspace", bottomOrder: 2 },
+            { href: "/dashboard/student/group", label: "My Group", icon: "users", exact: true },
             repository, guide, settings];
         case ROLE_IDS.ADVISER: return [home,
             { href: "/dashboard/adviser/groups", label: "Research Groups", icon: "group", bottomLabel: "Groups", bottomOrder: 2 },

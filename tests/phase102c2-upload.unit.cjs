@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { randomUUID, createHash } = require('node:crypto');
 const Module = require('node:module');
+const { managedGroupAuthority } = require('../lib/auth/group-permissions.ts');
 const { AsyncLocalStorage } = require('node:async_hooks');
 const original = Module._load;
 Module._load = function(id, ...args) { return id === 'server-only' ? {} : original.call(this, id, ...args); };
@@ -29,8 +30,14 @@ function fixture() {
                 try {
                     const context = { account: { isActive: state.active, roleId: state.role },
                         paper: { id: paperId, groupId: paperId === 99 ? 2 : 1, title: 'Synthetic project' },
-                        group: { id: paperId === 99 ? 2 : 1, status: state.groupStatus, adviserId: 22 },
+                        group: { id: paperId === 99 ? 2 : 1, status: state.groupStatus, adviserId: 22, permissionMode: state.permissionMode ?? 'legacy' },
                         member: state.member && paperId !== 99, submissions: state.submissions.filter(r => r.paperId === paperId) };
+                    context.group.leaderMemberId = state.leaderId ?? null;
+                    context.authority = managedGroupAuthority(studentId, context.group,
+                        [...(context.member ? [{ id: studentId, userId: studentId, canSubmitPdfs: state.canSubmitPdfs === true }] : []),
+                            ...(state.leaderId != null && state.leaderId !== studentId ? [{ id: state.leaderId, userId: state.leaderId }] : [])],
+                        [{ id: studentId, roleId: state.role, isActive: state.active },
+                            ...(state.leaderId != null && state.leaderId !== studentId ? [{ id: state.leaderId, roleId: 3, isActive: state.leaderActive !== false }] : [])]);
                     result = await transactionScope.run(true, () => work({ context, now: async () => new Date(state.time),
                         intent: async id => { const i = state.intents.get(id); return i?.studentId === studentId && i.paperId === paperId ? structuredClone(i) : undefined; },
                         byRequest: async key => structuredClone([...state.intents.values()].find(i => i.studentId === studentId && i.requestKey === key)),
@@ -74,6 +81,39 @@ function fixture() {
     const uploaded = async (paperId = 10) => { const row = await start(paperId); state.objects.set(row.intent.stagingPath, pdf()); return row; };
     return { state, workflow, repository, storage, input, start, uploaded };
 }
+
+test('WP2-A3 managed mode blocks issuance and conversion during transfer blocks final persistence', async () => {
+    const f = fixture(); f.state.permissionMode = 'leader_managed';
+    assert.equal((await f.workflow.initiate(f.input())).success, false); assert.equal(f.state.minted, 0);
+    const g = fixture(), { intent } = await g.uploaded();
+    g.state.beforeWrite = async () => { g.state.permissionMode = 'leader_managed'; };
+    assert.equal((await g.workflow.finalize(intent.id)).success, false);
+    assert.equal(g.state.submissions.length, 0); assert.equal(g.state.notifications.length, 0);
+});
+
+test('WP2-A4 managed leaders/delegates submit, renew and retry; revocation blocks every subsequent stage', async () => {
+    for (const asLeader of [false, true]) {
+        const f = fixture(); Object.assign(f.state, { permissionMode: 'leader_managed', leaderId: asLeader ? 11 : 12, canSubmitPdfs: !asLeader });
+        const { intent } = await f.uploaded(); assert.equal((await f.workflow.renew(intent.id)).success, true);
+        const result = await f.workflow.finalize(intent.id); assert.equal(result.success, true);
+        assert.equal((await f.workflow.finalize(intent.id)).submissionId, result.submissionId); assert.equal(f.state.submissions.length, 1);
+        Object.assign(f.state, { leaderId: 12, canSubmitPdfs: false });
+        assert.equal((await f.workflow.finalize(intent.id)).success, false); assert.equal((await f.workflow.renew(intent.id)).success, false);
+        assert.equal(f.state.submissions.length, 1);
+    }
+});
+
+test('WP2-A4 revocation, vacancy, replacement, removal and leader ineligibility during transfer prevent a new commit', async () => {
+    for (const change of [s => { s.canSubmitPdfs = false; }, s => { s.leaderId = null; }, s => { s.member = false; },
+        s => { s.active = false; }, s => { s.leaderActive = false; }]) {
+        const f = fixture(); Object.assign(f.state, { permissionMode: 'leader_managed', leaderId: 12, canSubmitPdfs: true });
+        const { intent } = await f.uploaded(); f.state.beforeWrite = async () => change(f.state);
+        assert.equal((await f.workflow.finalize(intent.id)).success, false); assert.equal(f.state.submissions.length, 0);
+    }
+    const f = fixture(); Object.assign(f.state, { permissionMode: 'leader_managed', leaderId: 11, canSubmitPdfs: false });
+    const { intent } = await f.uploaded(); f.state.beforeWrite = async () => { f.state.leaderId = 12; };
+    assert.equal((await f.workflow.finalize(intent.id)).success, false); assert.equal(f.state.submissions.length, 0);
+});
 
 test('S3.2 post-commit routing follows current Main; missing/failed designation keeps Student success without fallback', async () => {
     const f = fixture(), { intent } = await f.uploaded(), pushes = [];

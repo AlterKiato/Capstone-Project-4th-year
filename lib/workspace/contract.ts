@@ -1,5 +1,6 @@
 import type { groupTasks } from "@/db/schema/group-task";
 import type { taskNotes } from "@/db/schema/task-note";
+import type { GroupPermissionAccount, GroupPermissionMember } from "@/lib/auth/group-permissions";
 
 export type TaskRow = typeof groupTasks.$inferSelect;
 export type NoteRow = typeof taskNotes.$inferSelect;
@@ -11,7 +12,7 @@ export type TaskBoardTask = TaskData & {
     assignee: { name: string; eligible: boolean } | null;
     permissions: { edit: boolean; assign: boolean; status: boolean; delete: boolean; recovery: boolean };
 };
-export type TaskBoard = { tasks: TaskBoardTask[]; members: TaskBoardMember[] };
+export type TaskBoard = { tasks: TaskBoardTask[]; members: TaskBoardMember[]; canCreate: boolean };
 export type NotesBoardNote = NoteData & {
     creatorName: string;
     linkedTask: { id: number; title: string } | null;
@@ -22,12 +23,12 @@ export type WorkspaceContext = { studentId: number; groupId: number; paperId: nu
 export type WorkspaceResult<T> =
     | { success: true; kind: "success"; message: string; data: T; refreshRequired?: boolean }
     | { success: false; kind: "validation" | "unavailable" | "conflict" | "infrastructure"; message: string };
-export type WorkspaceAccount = { id: number; roleId: number; isActive: boolean };
+export type WorkspaceAccount = GroupPermissionAccount;
 export type WorkspaceScope = {
     accounts: WorkspaceAccount[];
-    group?: { id: number; status: string };
+    group?: { id: number; status: string; permissionMode: string; leaderMemberId?: number | null };
     paper?: { id: number; groupId: number };
-    members: { userId: number }[];
+    members: GroupPermissionMember[];
     task?: TaskRow;
     linkedTask?: TaskRow;
 };

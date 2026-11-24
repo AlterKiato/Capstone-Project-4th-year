@@ -17,7 +17,9 @@ export const ACTIVITY_CATEGORIES = [
 ] as const;
 export const ACTIVITY_ACTIONS = {
     users: ["User Activated", "User Deactivated", "User Role Changed", "Main Adviser Designated", "User Account Created"],
-    groups: ["Research Group Created", "Research Group Activated", "Research Group Archived", "Research Group Member Added", "Research Group Member Removed"],
+    groups: ["Research Group Created", "Research Group Activated", "Research Group Archived", "Research Group Member Added", "Research Group Member Removed",
+        "Research Group Leader Appointed", "Research Group Leader Replaced", "Research Group Leader Revoked",
+        "Research Group Permission Granted", "Research Group Permission Revoked", "Research Group Permissions Managed"],
     submissions: ["Research Submission Created"],
     repository: ["Research Repository Published", "Research Repository Unpublished"],
     reviews: ["Research Submission Approved", "Research Submission Revision Required", "Co-Adviser Review Delegated", "Co-Adviser Assignment Closed", "Co-Adviser Recommendation Completed"],
@@ -55,6 +57,10 @@ export function activityHistoryHref(query: AdminActivityQuery, page = 1) {
 // Only reviewed, anchored metadata formats may leave the database as descriptions.
 // Free-form historical names, comments and unknown event payloads are deliberately withheld.
 export const ACTIVITY_DESCRIPTION_RULES = [
+    { actions: ["Research Group Leader Appointed", "Research Group Leader Revoked"], pattern: "^Group [0-9]+; leader member [0-9]+; user [0-9]+[.]$" },
+    { actions: ["Research Group Leader Replaced"], pattern: "^Group [0-9]+; previous leader member [0-9]+; leader member [0-9]+; user [0-9]+[.]$" },
+    { actions: ["Research Group Permission Granted", "Research Group Permission Revoked"], pattern: "^Group [0-9]+; member [0-9]+; user [0-9]+; permission can_(manage_tasks|submit_pdfs|send_messages)[.]$" },
+    { actions: ["Research Group Permissions Managed"], pattern: "^Group [0-9]+; leader member [0-9]+; mode leader_managed[.]$" },
     { actions: ["Research Submission Created"], pattern: "^Paper [0-9]+; submission [0-9]+; version v[1-9][0-9]*[.]$" },
     { actions: ["Research Repository Published", "Research Repository Unpublished"], pattern: "^Paper [0-9]+; repository [0-9]+[.]$" },
     { actions: ["Research Group Member Added", "Research Group Member Removed"], pattern: "^Group [0-9]+; member [0-9]+; user [0-9]+[.]$" },
@@ -82,6 +88,19 @@ export function formatActivityDescription(action: string, description: unknown):
     if (safe === null) return null;
     const ids = safe.match(/[0-9]+/g) ?? [];
     switch (action) {
+        case "Research Group Leader Appointed":
+            return `User #${ids[2]} was appointed leader of research group #${ids[0]} (membership #${ids[1]}).`;
+        case "Research Group Leader Replaced":
+            return `User #${ids[3]} became leader of research group #${ids[0]} (membership #${ids[2]}, replacing membership #${ids[1]}).`;
+        case "Research Group Leader Revoked":
+            return `User #${ids[2]} ceased to be leader of research group #${ids[0]} (membership #${ids[1]}).`;
+        case "Research Group Permission Granted":
+        case "Research Group Permission Revoked": {
+            const permission = safe.endsWith("can_manage_tasks.") ? "manage tasks" : safe.endsWith("can_submit_pdfs.") ? "submit PDFs" : "send messages";
+            return `Permission to ${permission} was ${action.endsWith("Granted") ? "granted to" : "revoked from"} user #${ids[2]} in research group #${ids[0]} (membership #${ids[1]}).`;
+        }
+        case "Research Group Permissions Managed":
+            return `Research group #${ids[0]} switched from Legacy to Leader-managed mode (leader membership #${ids[1]}).`;
         case "Research Submission Created":
             return `Version ${ids[2]} of research paper #${ids[0]} was submitted (submission #${ids[1]}).`;
         case "Research Repository Published":

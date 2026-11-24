@@ -5,6 +5,7 @@ import { activityLogs, researchGroups, users } from "@/db/schema";
 import { currentMainAdviserPredicate, lockCurrentMainAdviser } from "./research-supervision.repository";
 
 import { desc, eq } from "drizzle-orm";
+import { MANAGED_GROUP_CREATION_ENABLED } from "@/lib/validations/group-leadership";
 
 /**
  * Retrieves all research groups.
@@ -45,12 +46,9 @@ export async function findResearchGroupById(
 export async function createResearchGroup(
     data: typeof researchGroups.$inferInsert
 ) {
-    const [group] = await db
-        .insert(researchGroups)
-        .values(data)
-        .returning();
-
-    return group;
+    void data;
+    // Retired: this older helper has no authenticated Main actor parameter.
+    throw new Error("Use the Main-authorized research group creation service.");
 }
 
 export async function findResearchGroupsForMainAdviser(adviserId: number) {
@@ -58,9 +56,10 @@ export async function findResearchGroupsForMainAdviser(adviserId: number) {
 }
 
 export async function createResearchGroupForMainAdviser(data: Omit<typeof researchGroups.$inferInsert, "adviserId">, actorId: number) {
+    if (!MANAGED_GROUP_CREATION_ENABLED) return null;
     return db.transaction(async tx => {
         if (!await lockCurrentMainAdviser(tx, actorId)) return null;
-        const [group] = await tx.insert(researchGroups).values({ ...data, adviserId: actorId }).returning();
+        const [group] = await tx.insert(researchGroups).values({ ...data, adviserId: actorId, permissionMode: "leader_managed", leaderMemberId: null }).returning();
         if (!group) throw new Error("Research group creation could not be confirmed.");
         await tx.insert(activityLogs).values({ userId: actorId, action: "Research Group Created", description: `Created research group "${group.groupName}".` });
         return group;
