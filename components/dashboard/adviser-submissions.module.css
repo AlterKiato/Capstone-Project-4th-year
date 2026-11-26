@@ -33,16 +33,7 @@
 .revision { background: var(--surface-secondary); color: var(--foreground); border-left: 3px solid var(--muted); }
 .approved { background: var(--notice); color: var(--foreground); border-left: 3px solid var(--action); }
 .empty { padding: 1rem 0; }
-.detailHeader { display: flex; align-items: start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.detailHeader p { margin: 0; }
-.metadata { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
-.metadata dt { font-size: .875rem; color: var(--muted); }
-.metadata dd { margin-top: .35rem; }
-.remarks { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-.remarks h3 { font-size: .875rem; color: var(--muted); font-weight: 400; }
-.remarks p, .feedback p { white-space: pre-wrap; margin-top: .5rem; }
-.document { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.document p { margin-top: .5rem; }
+.feedback p { white-space: pre-wrap; margin-top: .5rem; }
 .feedback { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: 1rem; }
 .feedbackHeader { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
 @media (max-width: 640px) {
@@ -55,6 +46,5 @@
     .metrics dd { font-size: 1.6rem; margin: 0; }
     .directory { padding: 1rem; }
     .toolbar > div, .toolbar > button { width: 100%; }
-    .metadata { grid-template-columns: 1fr; }
     .projectHeader > span { width: 100%; }
 }

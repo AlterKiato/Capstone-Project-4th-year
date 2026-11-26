@@ -1,16 +1,14 @@
 "use client";
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { MessagingClient, ownMessagingClient, type MessagingView } from "@/lib/messaging/messaging-client";
+import { MessagingClient, ownMessagingClient } from "@/lib/messaging/messaging-client";
 import { listMessageConversationsAction, getMessageConversationAction, getRecentGroupMessagesAction,
     getOlderGroupMessagesAction, getGroupMessageUpdatesAction, sendGroupMessageAction, getGroupMessageUnreadSummaryAction, acknowledgeGroupMessageReadAction } from "@/lib/actions/group-message.action";
 import { FloatingPanelsProvider, useFloatingPanels } from "../floating-panels";
 import { UnreadContext, UnreadAnnouncement } from "./unread-indicators";
 import MessagingShortcut from "./messaging-shortcut";
+import { Context } from "./messaging-context";
 
-const Context = createContext<{ client: MessagingClient; view: MessagingView; userId: number; roleId: number; base: string;
-    setPageConversationVisible(value: boolean): void } | null>(null);
-export function useMessaging() { const context = useContext(Context); if (!context) throw Error("Messaging workspace unavailable."); return context; }
 export function DashboardMessaging({ userId, roleId, expiresAt, children }: { userId: number; roleId: number; expiresAt: number; children: React.ReactNode }) {
     return <FloatingPanelsProvider><MessagingProvider key={`${userId}:${roleId}:${expiresAt}`} userId={userId} roleId={roleId} expiresAt={expiresAt}>{children}</MessagingProvider></FloatingPanelsProvider>;
 }

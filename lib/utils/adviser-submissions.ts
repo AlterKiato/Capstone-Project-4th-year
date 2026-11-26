@@ -12,9 +12,9 @@ export interface SubmissionDirectoryItem {
     submittedAt: string;
 }
 export type SubmissionFilter = "all" | "pending" | "reviewed";
-export const normalizeSubmissionSearch = (value: string) => value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
-export const isPendingSubmission = (status: string) => status === STATUS.SUBMITTED || status === STATUS.UNDER_REVIEW;
-export const isReviewedSubmission = (status: string) => status === STATUS.APPROVED || status === STATUS.REVISION_REQUIRED;
+const normalizeSubmissionSearch = (value: string) => value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+const isPendingSubmission = (status: string) => status === STATUS.SUBMITTED || status === STATUS.UNDER_REVIEW;
+const isReviewedSubmission = (status: string) => status === STATUS.APPROVED || status === STATUS.REVISION_REQUIRED;
 export const matchesSubmissionFilter = (status: string, filter: SubmissionFilter) => filter === "all" || (filter === "pending" ? isPendingSubmission(status) : isReviewedSubmission(status));
 export const submissionDetailsHref = (id: number) => `/dashboard/adviser/submissions/${id}`;
 const newestFirst = (a: SubmissionDirectoryItem, b: SubmissionDirectoryItem) => Date.parse(b.submittedAt) - Date.parse(a.submittedAt) || b.id - a.id;

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ROLE_NAMES } from "@/lib/auth/roles";
 import { RESEARCH_STATUS } from "@/lib/constants/research-status";
-import type { SnapshotReport, SnapshotRow, SnapshotSection } from "./snapshot-report";
+import type { SnapshotReport, SnapshotRow } from "./snapshot-report";
 
 export const REPORT_TIMEZONE = "Asia/Manila";
 export const SNAPSHOT_LABEL = "Current snapshot at generation time";
@@ -12,7 +12,7 @@ export const ADMIN_REPORT_SECTIONS = [
     { id: "papers", label: "Research Papers" },
     { id: "repository", label: "Repository Statistics" },
 ] as const;
-export const sectionIdSchema = z.enum(["users", "groups", "papers", "repository"]);
+const sectionIdSchema = z.enum(["users", "groups", "papers", "repository"]);
 export type ReportSectionId = z.infer<typeof sectionIdSchema>;
 
 // Retained helpers for deferred activity reporting; the summary request accepts no period.
@@ -82,8 +82,7 @@ export function selectedReportSections(request: AdminReportRequest): ReportSecti
     return ADMIN_REPORT_SECTIONS.filter(section => request.selection === "all" || request.sections.includes(section.id)).map(section => section.id);
 }
 
-export type ReportRow = SnapshotRow;
-export type ReportSection = SnapshotSection<ReportSectionId>;
+type ReportRow = SnapshotRow;
 export type AdminReport = SnapshotReport<"current-summary", ReportSectionId>;
 export type AdminReportSnapshot = {
     users?: number; roles?: { roleId: number; count: number }[];

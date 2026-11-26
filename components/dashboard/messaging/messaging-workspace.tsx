@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useMessaging } from "./messaging-provider";
+import { useMessaging } from "./messaging-context";
 import { UnreadBadge, unreadLabel } from "./unread-indicators";
 import styles from "./messaging.module.css";
 
 const subscribe = (notify: () => void) => { const media = matchMedia("(max-width: 767px)"); media.addEventListener("change", notify); return () => media.removeEventListener("change", notify); };
-export const useMessagingMobile = () => useSyncExternalStore(subscribe, () => matchMedia("(max-width: 767px)").matches, () => false);
+const useMessagingMobile = () => useSyncExternalStore(subscribe, () => matchMedia("(max-width: 767px)").matches, () => false);
 const time = (value: string) => new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 const date = (value: string) => new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
@@ -31,7 +31,7 @@ export default function MessagingWorkspace() {
     </main>;
 }
 
-export function ConversationList() {
+function ConversationList() {
     const { client, view, base } = useMessaging();
     const [search, setSearch] = useState("");
     const unread = (id: number) => view.unread?.groups.find(g => g.groupId === id)?.unreadCount ?? 0;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import { FloatingLauncher, floatingPanelClass, useFloatingPanels } from "../floating-panels";
 import NavigationIcon from "../navigation-icon";
-import { useMessaging } from "./messaging-provider";
+import { useMessaging } from "./messaging-context";
 import { Conversation, GroupSelector } from "./messaging-workspace";
 import { UnreadBadge, unreadLabel } from "./unread-indicators";
 import styles from "./messaging.module.css";

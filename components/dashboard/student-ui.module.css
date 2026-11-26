@@ -1,9 +1,4 @@
-.overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
-.overview > section { margin-top: 0; padding: 1.25rem; }
 /* Scope summary in gold, feedback in blue; opaque bodies keep academic badges independent. */
-.overview > section:global(.dashboard-panel) { border-color: var(--border); background: var(--surface) linear-gradient(var(--brand), var(--brand)) 1.25rem 0 / 2rem 2px no-repeat; }
-.overview > section:global(.dashboard-panel):first-child { background-image: linear-gradient(var(--brand-gold), var(--brand-gold)); }
-.overview > section > h2 { margin-bottom: .85rem; }
 /* Dashboard-only context; other Student screens retain their existing panel styles. */
 .dashboardGroup { margin-bottom: 1.25rem; }
 .dashboardGroupRow { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem 1.5rem; flex-wrap: wrap; }
@@ -53,7 +48,6 @@
 .body > h4:not(:first-child) { margin-top: .5rem; }
 .feedbackEntry { display: flex; flex-direction: column; gap: .75rem; }
 .feedbackEntry > p { margin: 0; }
-.target { background: var(--notice); border-left: 3px solid var(--focus); padding: .75rem; scroll-margin-top: 2rem; }
 .dialog { margin: auto; width: min(38rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; border: 1px solid var(--border-strong); border-radius: .75rem; color: var(--foreground); background: var(--surface); }
 .dialog::backdrop { background: #0008; }
 .dialogHeader { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
@@ -82,7 +76,6 @@
 .feedbackMeta { margin-bottom: 1rem; }
 .feedbackScroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
-    .overview { grid-template-columns: 1fr; }
     .projectSummary > div { flex: 0 0 100%; }
     .projectSummary > .badge { max-width: 100%; overflow-wrap: anywhere; }
     .toolbar { align-items: stretch; }
