@@ -1,0 +1,27 @@
+.dock {
+    position: fixed; right: calc(24px + env(safe-area-inset-right, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px) + var(--messaging-keyboard-offset, 0px));
+    display: flex; flex-direction: column; gap: 10px; z-index: 110; pointer-events: none;
+}
+.tool { pointer-events: auto; }
+.tool[data-floating-launcher="messages"] { order: 0; }
+.tool[data-floating-launcher="assistant"] { order: 1; }
+.tool > button { position: static; }
+.panel[data-floating-panel] {
+    --floating-margin: 24px; --floating-tools-height: 48px; --floating-navigation: 0px;
+    position: fixed; inset: auto; right: calc(var(--floating-margin) + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--floating-margin) + env(safe-area-inset-bottom, 0px) + var(--floating-tools-height) + 12px + var(--messaging-keyboard-offset, 0px) + var(--floating-navigation));
+    width: min(416px, calc(100dvw - 2 * var(--floating-margin) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    height: min(608px, calc(var(--messaging-visible-height, 100dvh) - 2 * var(--floating-margin) - var(--floating-tools-height) - 12px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--floating-navigation)));
+    min-height: 0; z-index: 105;
+}
+.panel[data-floating-panel="messages"] { width: min(370px, calc(100dvw - 2 * var(--floating-margin) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); height: min(490px, calc(var(--messaging-visible-height, 100dvh) - 2 * var(--floating-margin) - var(--floating-tools-height) - 12px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--floating-navigation))); }
+.panel[data-floating-panel="messages"][data-paired="true"] { right: calc(24px + env(safe-area-inset-right, 0px) + 416px + 16px); width: min(370px, calc(100dvw - 48px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 416px - 16px)); }
+:global(body:has([data-floating-dock][data-tools="2"])) .panel { --floating-tools-height: 106px; }
+.panel[data-floating-panel] > header { cursor: default; touch-action: auto; }
+@media (max-width: 767px) {
+    .dock { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--messaging-keyboard-offset, 0px)); }
+    .panel[data-floating-panel] { --floating-margin: 16px; padding-bottom: 0; }
+    :global(body:has([data-navigation-profile="mobile"])) .dock { bottom: calc(72px + 16px + env(safe-area-inset-bottom, 0px) + var(--messaging-keyboard-offset, 0px)); }
+    :global(body:has([data-navigation-profile="mobile"])) .panel { --floating-navigation: 72px; }
+}

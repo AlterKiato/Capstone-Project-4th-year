@@ -21,3 +21,5 @@ export * from "./research-milestone";
 export * from "./revision";
 export * from "./evaluation-template";
 export * from "./submission-evaluation";
+export * from "./group-message";
+export * from "./group-message-read-state";

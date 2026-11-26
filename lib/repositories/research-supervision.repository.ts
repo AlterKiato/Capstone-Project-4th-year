@@ -1,3 +1,4 @@
+import { reconcileMessageReaders } from "./group-message-read-state.repository";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { activityLogs, mainAdviserDesignation, users } from "@/db/schema";
@@ -78,6 +79,7 @@ export async function replaceMainAdviserDesignation(actorId: number, mainAdviser
         if (!saved) throw new Error("Main Adviser designation could not be confirmed.");
         await tx.insert(activityLogs).values({ userId: actorId, action: "Main Adviser Designated",
             description: `Main Adviser changed from user ${designation.mainAdviserId ?? "unconfigured"} to user ${mainAdviserId}; designation revision ${designation.revision} -> ${saved.revision}.` });
+        await reconcileMessageReaders(tx);
         return { kind: "updated" } as const;
     });
 }

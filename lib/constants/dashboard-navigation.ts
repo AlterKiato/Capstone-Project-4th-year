@@ -1,6 +1,6 @@
 import { ROLE_IDS } from "@/lib/auth/roles";
 
-export type NavigationIcon = "home" | "document" | "group" | "book" | "bell" | "users" | "report" | "guide" | "menu" | "close" | "collapse" | "logout" | "settings" | "checklist" | "history";
+export type NavigationIcon = "home" | "document" | "group" | "book" | "bell" | "users" | "report" | "guide" | "menu" | "close" | "collapse" | "logout" | "settings" | "checklist" | "history" | "messages";
 export type DashboardLink = { href: string; label: string; icon: NavigationIcon; exact?: boolean; bottomLabel?: string; bottomOrder?: number };
 export const EVALUATION_CRITERIA_HREF = "/dashboard/adviser/evaluation-criteria";
 
@@ -35,11 +35,13 @@ export function dashboardLinks(roleId: number): DashboardLink[] {
             { href: "/dashboard/student/submissions", label: "My Research & Submissions", icon: "document", bottomLabel: "Submissions", bottomOrder: 1 },
             { href: "/dashboard/student/workspace", label: "Group Workspace", icon: "group", bottomLabel: "Workspace", bottomOrder: 2 },
             { href: "/dashboard/student/group", label: "My Group", icon: "users", exact: true },
+            { href: "/dashboard/student/messages", label: "Messages", icon: "messages", exact: true },
             repository, guide, settings];
         case ROLE_IDS.ADVISER: return [home,
             { href: "/dashboard/adviser/groups", label: "Research Groups", icon: "group", bottomLabel: "Groups", bottomOrder: 2 },
             { href: "/dashboard/adviser/submissions", label: "Review Submissions", icon: "document", bottomLabel: "Submissions", bottomOrder: 1 },
             { href: EVALUATION_CRITERIA_HREF, label: "Evaluation Criteria", icon: "checklist", exact: true },
+            { href: "/dashboard/adviser/messages", label: "Messages", icon: "messages", exact: true },
             repository, guide, settings];
         case ROLE_IDS.ADMIN: return [home,
             { href: "/dashboard/admin/users", label: "Manage Users", icon: "users", bottomLabel: "Users", bottomOrder: 1 },

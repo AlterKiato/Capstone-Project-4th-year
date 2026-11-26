@@ -81,11 +81,11 @@ export default function GroupPermissions({ groupId, mainAdviser, embedded = fals
             </div>}
         </section>
         {!data.isMain && <section className={styles.section} aria-label="My Permissions"><h3>My Permissions</h3>
-            <dl className={styles.ownPermissions}>{permissions.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{key === "can_send_messages" ? <>Coming soon <ContextHelp label="About your messaging permission">Delegation: {legacy ? data.members.some(m => m.isSelf && m.grants?.can_send_messages) ? "Stored for managed mode" : "Not granted" : state(key)}. Messaging is not operational.</ContextHelp></> : state(key)}</dd></div>)}</dl>
+            <dl className={styles.ownPermissions}>{permissions.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{key === "can_send_messages" ? <>{data.own.canSendMessages ? "Can send" : "Read-only"} <ContextHelp label="About your messaging permission">Read your group conversation in Messages. Sending requires managed mode, an eligible Group Leader, and leader or delegated access.</ContextHelp></> : state(key)}</dd></div>)}</dl>
         </section>}
         <section className={styles.section} aria-label={data.canManage ? "Member Permissions" : "Members"}>
             <div className={styles.sectionHeader}><h3>{data.canManage ? "Member Permissions" : "Members"}</h3>{data.isMain && onManageMembers && <button type="button" className={styles.secondary} disabled={pending} onClick={onManageMembers}>Add / Remove</button>}</div>
-            {data.canManage && <div className={styles.caption}><span>Messaging: Coming soon</span><span>Message delegates: {data.senderCount ?? 0}/2 <ContextHelp label="About message delegates">Up to two additional Student senders, excluding the current leader. Stored grants count toward this limit; messaging is not operational.</ContextHelp></span></div>}
+            {data.canManage && <div className={styles.caption}><span>Group messaging</span><span>Message delegates: {data.senderCount ?? 0}/2 <ContextHelp label="About message delegates">Up to two additional Student senders, excluding the current leader. Stored grants count toward this limit. Student sending requires managed mode and an eligible Group Leader.</ContextHelp></span></div>}
             {!data.members.length ? <p>No members assigned.</p> : <table className={styles.members}>
                 <thead><tr><th scope="col">Member</th>{data.canManage ? permissions.map(([key, label]) => <th scope="col" key={key}>{label}</th>) : <th scope="col">Role</th>}</tr></thead>
                 <tbody>{data.members.map(member => <tr key={member.memberId}>

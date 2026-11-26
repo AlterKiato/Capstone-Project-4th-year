@@ -1,3 +1,4 @@
+import { reconcileMessageReaders } from "./group-message-read-state.repository";
 // Database layer for research group member operations.
 
 import { db } from "@/lib/db";
@@ -39,6 +40,7 @@ export async function withMainGroupMemberScope<T>(actorId: number, groupId: numb
                 if (!member) throw new Error("Membership change could not be confirmed.");
                 await tx.insert(activityLogs).values({ userId: actorId, action: "Research Group Member Added",
                     description: `Group ${groupId}; member ${member.id}; user ${userId}.` });
+                await reconcileMessageReaders(tx, [groupId]);
                 return member;
             },
             remove: async () => {
@@ -51,6 +53,7 @@ export async function withMainGroupMemberScope<T>(actorId: number, groupId: numb
                 }
                 const [member] = await tx.delete(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)))
                     .returning({ id: groupMembers.id });
+                await reconcileMessageReaders(tx, [groupId]);
                 if (member) await tx.insert(activityLogs).values({ userId: actorId, action: "Research Group Member Removed",
                     description: `Group ${groupId}; member ${member.id}; user ${userId}.` });
             },

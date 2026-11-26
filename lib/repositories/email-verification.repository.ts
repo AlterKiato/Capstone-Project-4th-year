@@ -1,3 +1,4 @@
+import { reconcileAccountMessageReaders } from "./group-message-read-state.repository";
 import "server-only";
 import { and, eq, gt, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -62,6 +63,7 @@ export async function withVerificationAccount<T>(userId: number, work: (store: V
                 )).returning({ id: users.id });
                 // Throwing rolls back BOTH updates, including the consumed marker.
                 if (!verified) throw new Error("Verification could not be completed.");
+                await reconcileAccountMessageReaders(tx, userId);
             },
         });
     });

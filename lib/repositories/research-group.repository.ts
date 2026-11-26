@@ -1,3 +1,4 @@
+import { reconcileMessageReaders } from "./group-message-read-state.repository";
 // Database layer for research group CRUD operations.
 
 import { db } from "@/lib/db";
@@ -62,6 +63,7 @@ export async function createResearchGroupForMainAdviser(data: Omit<typeof resear
         const [group] = await tx.insert(researchGroups).values({ ...data, adviserId: actorId, permissionMode: "leader_managed", leaderMemberId: null }).returning();
         if (!group) throw new Error("Research group creation could not be confirmed.");
         await tx.insert(activityLogs).values({ userId: actorId, action: "Research Group Created", description: `Created research group "${group.groupName}".` });
+        await reconcileMessageReaders(tx, [group.id]);
         return group;
     });
 }
@@ -88,6 +90,7 @@ export async function updateResearchGroupStatusForAdmin(
             return { kind: "invalid" } as const;
         const [group] = await tx.update(researchGroups).set({ status, updatedAt: new Date() })
             .where(eq(researchGroups.id, id)).returning();
+        if (group) await reconcileMessageReaders(tx, [group.id]);
         return group ? { kind: "updated", group } as const : { kind: "missing" } as const;
     });
 }

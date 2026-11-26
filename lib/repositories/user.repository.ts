@@ -1,3 +1,4 @@
+import { reconcileAccountMessageReaders } from "./group-message-read-state.repository";
 // Database layer, can do CRUD only
 
 import { db } from "@/lib/db";
@@ -183,6 +184,7 @@ export async function updateManagedUserForAdmin(actorId: number, userId: number,
             ("isActive" in change && target.isActive === change.isActive)) return { kind: "unchanged" } as const;
         const [updated] = await tx.update(users).set({ ...change, updatedAt: new Date() }).where(eq(users.id, userId))
             .returning({ id: users.id, firstName: users.firstName, lastName: users.lastName });
+        if (updated) await reconcileAccountMessageReaders(tx, userId);
         return updated ? { kind: "updated", user: updated } as const : { kind: "missing" } as const;
     });
 }

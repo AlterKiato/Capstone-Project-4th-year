@@ -1,3 +1,4 @@
+import { lockMessageGroupForSubmission, reconcileMessageReaders } from "./group-message-read-state.repository";
 import "server-only";
 import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -67,11 +68,13 @@ export async function withMainDelegationScope<T>(actorId: number, submissionId: 
         if (!accounts) return null;
         const [submission] = await tx.select().from(submissions).where(eq(submissions.id, submissionId)).for("update");
         if (!submission) return null;
+        const messageGroupId = await lockMessageGroupForSubmission(tx, submissionId);
         const rows = await tx.select().from(assignments).where(eq(assignments.submissionId, submissionId)).orderBy(asc(assignments.id)).for("update");
         return operation({ accounts, submission, assignments: rows,
             async create(coAdviserId) {
                 const [created] = await tx.insert(assignments).values({ submissionId, coAdviserId, assignedBy: actorId }).returning({ id: assignments.id });
                 if (!created) throw Error("Assignment could not be saved.");
+                await reconcileMessageReaders(tx, [messageGroupId]);
                 await tx.insert(activityLogs).values({ userId: actorId, action: "Co-Adviser Review Delegated", description: `Assignment ${created.id}; submission ${submissionId}; Co-Adviser ${coAdviserId}.` });
             },
             async cancel(assignmentId) {
@@ -79,6 +82,7 @@ export async function withMainDelegationScope<T>(actorId: number, submissionId: 
                     closedAt: sql`greatest(clock_timestamp(), ${assignments.createdAt})`, closureReason: "main-cancelled" })
                     .where(and(eq(assignments.id, assignmentId), eq(assignments.submissionId, submissionId), eq(assignments.state, "open"))).returning({ id: assignments.id });
                 if (!closed) throw Error("Assignment changed before cancellation.");
+                await reconcileMessageReaders(tx, [messageGroupId]);
                 await tx.insert(activityLogs).values({ userId: actorId, action: "Co-Adviser Assignment Closed", description: `Assignment ${assignmentId}; submission ${submissionId}; main-cancelled.` });
             },
         });
@@ -96,6 +100,7 @@ export async function withCoRecommendationScope<T>(actorId: number, submissionId
         if (!await lockCoAdviser(tx, actorId)) return null;
         const [submission] = await tx.select().from(submissions).where(eq(submissions.id, submissionId)).for("update");
         if (!submission) return null;
+        const messageGroupId = await lockMessageGroupForSubmission(tx, submissionId);
         const [assignment] = await tx.select().from(assignments).where(and(eq(assignments.id, assignmentId),
             eq(assignments.submissionId, submissionId), eq(assignments.coAdviserId, actorId))).for("update");
         if (!assignment) return null;
@@ -112,6 +117,7 @@ export async function withCoRecommendationScope<T>(actorId: number, submissionId
                     .where(and(eq(assignments.id, assignmentId), eq(assignments.coAdviserId, actorId), eq(assignments.submissionId, submissionId), eq(assignments.state, "open")))
                     .returning({ id: assignments.id });
                 if (!saved) throw Error("Assignment changed before completion.");
+                await reconcileMessageReaders(tx, [messageGroupId]);
                 await tx.insert(activityLogs).values({ userId: actorId, action: "Co-Adviser Recommendation Completed", description: `Assignment ${assignmentId}; submission ${submissionId}.` });
             },
         });
@@ -120,9 +126,11 @@ export async function withCoRecommendationScope<T>(actorId: number, submissionId
 
 /** Called only after the decision transaction has locked Main, singleton and submission. */
 export async function closeOpenDelegationsForDecision(tx: Transaction, submissionId: number, actorId: number) {
+    const messageGroupId = await lockMessageGroupForSubmission(tx, submissionId);
     const closed = await tx.update(assignments).set({ state: "closed", closedBy: actorId,
         closedAt: sql`greatest(clock_timestamp(), ${assignments.createdAt})`, closureReason: "official-decision" })
         .where(and(eq(assignments.submissionId, submissionId), eq(assignments.state, "open"))).returning({ id: assignments.id });
+    await reconcileMessageReaders(tx, [messageGroupId]);
     if (closed.length) await tx.insert(activityLogs).values(closed.map(row => ({ userId: actorId, action: "Co-Adviser Assignment Closed",
         description: `Assignment ${row.id}; submission ${submissionId}; official-decision.` })));
 }

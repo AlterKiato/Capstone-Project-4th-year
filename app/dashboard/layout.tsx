@@ -7,6 +7,7 @@ import { getDashboardAccount } from "@/lib/services/dashboard-account.service";
 import { ResearchPushProvider } from "@/components/dashboard/research-push-enrollment";
 import { pushConfiguration } from "@/lib/push/config";
 import { ROLE_IDS } from "@/lib/auth/roles";
+import { DashboardMessaging } from "@/components/dashboard/messaging/messaging-provider";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
     const account = await getDashboardAccount();
@@ -19,6 +20,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <DashboardShell links={dashboardLinks(account.roleId)}>{children}</DashboardShell>
     </NotificationProvider>;
     return account.roleId === ROLE_IDS.STUDENT || account.roleId === ROLE_IDS.ADVISER
-        ? <ResearchPushProvider userId={account.id} roleId={account.roleId} expiresAt={account.expiresAt} configured={pushConfiguration().available}>{workspace}</ResearchPushProvider>
+        ? <ResearchPushProvider userId={account.id} roleId={account.roleId} expiresAt={account.expiresAt} configured={pushConfiguration().available}>
+            <DashboardMessaging userId={account.id} roleId={account.roleId} expiresAt={account.expiresAt}>{workspace}</DashboardMessaging>
+        </ResearchPushProvider>
         : workspace;
 }

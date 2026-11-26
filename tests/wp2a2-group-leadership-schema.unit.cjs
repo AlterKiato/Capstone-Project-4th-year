@@ -17,17 +17,18 @@ const statements = sql.replace(/^--.*$/gm, '').split('--> statement-breakpoint')
 
 test('0024 appends migration history and preserves all earlier SQL/snapshots byte-for-byte', () => {
     const previousJournal = JSON.parse(execFileSync('git', ['show', `${wp2Baseline}:db/migrations/meta/_journal.json`], { encoding: 'utf8' }));
-    assert.deepEqual(journal.entries.slice(0, -1), previousJournal.entries);
-    assert.equal(journal.entries.length, 25);
-    assert.equal(journal.entries.at(-1).idx, 24);
-    assert.equal(journal.entries.at(-1).tag, '0024_group_leadership');
-    assert.ok(journal.entries.at(-1).when > journal.entries.at(-2).when);
+    const checkpoint = journal.entries.slice(0, 25); // Later approved append-only migrations do not change the A2 contract.
+    assert.deepEqual(checkpoint.slice(0, -1), previousJournal.entries);
+    assert.equal(checkpoint.length, 25);
+    assert.equal(checkpoint.at(-1).idx, 24);
+    assert.equal(checkpoint.at(-1).tag, '0024_group_leadership');
+    assert.ok(checkpoint.at(-1).when > checkpoint.at(-2).when);
     for (const entry of previousJournal.entries) {
         for (const file of [`db/migrations/${entry.tag}.sql`, `db/migrations/meta/${String(entry.idx).padStart(4, '0')}_snapshot.json`]) {
             assert.deepEqual(readFileSync(file), execFileSync('git', ['show', `${wp2Baseline}:${file}`]), file);
         }
     }
-    assert.equal(readMigrationFiles({ migrationsFolder: 'db/migrations' }).length, 25);
+    assert.equal(readMigrationFiles({ migrationsFolder: 'db/migrations' }).slice(0, 25).length, 25);
     assert.equal(after.prevId, before.id);
 });
 

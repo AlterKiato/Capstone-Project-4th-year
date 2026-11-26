@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { mobileNavigation, type DashboardLink } from "@/lib/constants/dashboard-navigation";
 import DashboardNavigation from "./dashboard-navigation";
 import DashboardBottomNavigation from "./dashboard-bottom-navigation";
@@ -18,7 +19,12 @@ export default function DashboardShell({ links, children }: { links: DashboardLi
     const { primary, secondary } = mobileNavigation(links);
     const profile = navigationProfile(displayMode, platform, primary.length > 0);
     const preferenceProfile = profile === "desktop" ? "desktop" : "browser";
-    const mode = useSidebarPreference(preferenceProfile);
+    const savedMode = useSidebarPreference(preferenceProfile);
+    const pathname = usePathname(), messagesRoute = /^\/dashboard\/(student|adviser)\/messages$/.test(pathname);
+    const [temporary, setTemporary] = useState({ path: pathname, expanded: false });
+    // Reset the route-only override on navigation, including browser Back/Forward.
+    if (temporary.path !== pathname) setTemporary({ path: pathname, expanded: false });
+    const mode = messagesRoute ? temporary.path === pathname && temporary.expanded ? "expanded" : "compact" : savedMode;
     const [open, setOpen] = useState(false);
     const menu = useRef<HTMLButtonElement>(null);
     const content = useRef<HTMLDivElement>(null);
@@ -49,12 +55,14 @@ export default function DashboardShell({ links, children }: { links: DashboardLi
         };
     }, []);
 
-    return <div className={styles.shell} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode}>
+    return <div className={styles.shell} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode} data-messaging-route={messagesRoute}>
         <aside className={styles.sidebar} aria-label="Workspace sidebar">
             <div className={styles.sidebarHeader}>
                 <span className={styles.brand} aria-label="ThesiSHS AI"><Image className={styles.brandSymbol} src="/branding/thesishs-mark.svg" width={22} height={22} alt="" /><span className={styles.label}>ThesiSHS AI</span></span>
                 <button className={styles.desktopToggle} type="button" aria-label={mode === "compact" ? "Expand sidebar" : "Collapse sidebar"} title={mode === "compact" ? "Expand sidebar" : "Collapse sidebar"}
-                    aria-expanded={mode !== "compact"} aria-controls="desktop-navigation" onClick={() => selectSidebarMode(preferenceProfile, mode === "compact" ? "expanded" : "compact")}>
+                    aria-expanded={mode !== "compact"} aria-controls="desktop-navigation" onClick={() => messagesRoute
+                        ? setTemporary({ path: pathname, expanded: mode === "compact" })
+                        : selectSidebarMode(preferenceProfile, mode === "compact" ? "expanded" : "compact")}>
                     <NavigationIcon name={mode === "compact" ? "menu" : "collapse"} />
                 </button>
             </div>

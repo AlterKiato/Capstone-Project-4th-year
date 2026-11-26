@@ -11,6 +11,7 @@ import { activateResearchDemoDraftAccount, readResearchDemoDraft, saveResearchDe
 import { researchDemoRecoveryContextSchema, type ResearchDemoRecoveryContext } from "@/lib/validations/research-demo-draft";
 import NavigationIcon from "./navigation-icon";
 import styles from "./adviser-research-assistant.module.css";
+import { FloatingLauncher, floatingPanelClass, useFloatingPanels } from "./floating-panels";
 
 type Exchange = SyntheticExchange;
 type LiveExchange = { question: string; answer: Omit<Exchange["answer"], "label"> & { label: string } };
@@ -87,6 +88,7 @@ export default function AdviserResearchAssistant(props: Props) {
     return <ResearchChat key={`${props.submissionId}:${props.assignmentId ?? "main"}`} {...props} />;
 }
 function ResearchChat({ submissionId, assignmentId, enabled = true, children }: Props) {
+    const floatingPanels = useFloatingPanels();
     const mobile = useSyncExternalStore(subscribe, isMobile, () => false);
     const id = useId(), heading = useRef<HTMLHeadingElement>(null), end = useRef<HTMLDivElement>(null);
     const launcher = useRef<HTMLButtonElement>(null), accessStatus = useRef<HTMLParagraphElement>(null);
@@ -261,13 +263,16 @@ function ResearchChat({ submissionId, assignmentId, enabled = true, children }: 
     return <div className={styles.context} data-research-assistant-context="">
         {!available && message && <p ref={accessStatus} role="status" aria-live="polite" aria-atomic="true" tabIndex={-1} className={styles.accessStatus}>{message}</p>}
         {children}
-        <Dialog.Root open={open && available} onOpenChange={value => { setOpen(value); if (!value) closeGuide(); }} modal={mobile}>
-            {available && <Dialog.Trigger asChild><button ref={launcher} type="button" className={styles.launcher} aria-label="Open AI Research Assistant" title="Open AI Research Assistant"><NavigationIcon name="feedback" /></button></Dialog.Trigger>}
+        <Dialog.Root open={open && available && (!floatingPanels || floatingPanels.visible("assistant"))} onOpenChange={value => {
+            setOpen(value); if (value) floatingPanels?.open("assistant"); else { floatingPanels?.close("assistant"); closeGuide(); }
+        }} modal={mobile && !floatingPanels}>
+            {available && <FloatingLauncher panel="assistant"><Dialog.Trigger asChild><button ref={launcher} type="button" className={styles.launcher} aria-label="Open AI Research Assistant" title="Open AI Research Assistant"><NavigationIcon name="feedback" /></button></Dialog.Trigger></FloatingLauncher>}
             <Dialog.Portal>
-                {mobile && <Dialog.Overlay className={styles.overlay} />}
-                <Dialog.Content ref={windowPanel} className={styles.panel} data-mobile={mobile} style={windowStyle}
+                {mobile && !floatingPanels && <Dialog.Overlay className={styles.overlay} />}
+                <Dialog.Content ref={windowPanel} className={styles.panel + (floatingPanels ? " " + floatingPanelClass : "")} data-floating-panel={floatingPanels ? "assistant" : undefined} data-paired={floatingPanels?.paired} data-mobile={mobile} style={floatingPanels ? undefined : windowStyle}
                     onOpenAutoFocus={event => { event.preventDefault(); onOpen(); heading.current?.focus(); }}
                     onCloseAutoFocus={event => {
+                        if (floatingPanels?.foreground === "messages") { event.preventDefault(); return; }
                         if (blocked.current) {
                             event.preventDefault();
                             if (restoreAccessFocus.current) { accessStatus.current?.focus(); restoreAccessFocus.current = false; }
@@ -294,10 +299,10 @@ function ResearchChat({ submissionId, assignmentId, enabled = true, children }: 
                     onInteractOutside={event => {
                         // Keep editing underneath; yield to existing Help, notifications and higher-priority dialogs.
                         const overlay = event.target instanceof Element && event.target.closest('dialog, [popover], [popovertarget], [aria-haspopup="dialog"]');
-                        if (!mobile && !overlay) event.preventDefault();
+                        if (floatingPanels || (!mobile && !overlay)) event.preventDefault();
                     }}>
-                    <header className={styles.header} data-dragging={dragging} title={mobile ? undefined : "Drag to move"}
-                        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
+                    <header className={styles.header} data-dragging={dragging} title={mobile || floatingPanels ? undefined : "Drag to move"}
+                        onPointerDown={floatingPanels ? undefined : onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
                         onPointerCancel={onPointerCancel} onLostPointerCapture={onLostPointerCapture}>
                         <div><Dialog.Title ref={heading} tabIndex={-1}>AI Research Assistant</Dialog.Title>
                             <Dialog.Description>{mode === "demo" ? "Demo · Prepared fictional examples" : "Live AI · Fictional material · Advisory only"}</Dialog.Description></div>
@@ -341,7 +346,7 @@ function ResearchChat({ submissionId, assignmentId, enabled = true, children }: 
                             <ConsentDialog scope="research-pilot" onChange={() => {
                                 request.current++; busy.current = false; setPending(false); setLiveExchanges([]); setLiveAvailable(false); setConsentRevision(value => value + 1);
                             }} />
-                            {!mobile && <button type="button" onClick={resetPosition}>Reset window position and size</button>}
+                            {!mobile && !floatingPanels && <button type="button" onClick={resetPosition}>Reset window position and size</button>}
                             <details className={styles.info}><summary>View fictional excerpt</summary><p className={styles.excerpt}>{RESEARCH_DEMO_EXCERPT}</p></details>
                             </details>
                         </section>
@@ -387,7 +392,7 @@ function ResearchChat({ submissionId, assignmentId, enabled = true, children }: 
                             </select>}
                             <button type="submit" disabled={disabled || !question.trim()}>Send</button></div>
                     </form>
-                    {!mobile && <button type="button" className={styles.resizeHandle} aria-label="Resize AI chat window" title="Drag or use arrow keys to resize" data-resizing={resizing}
+                    {!mobile && !floatingPanels && <button type="button" className={styles.resizeHandle} aria-label="Resize AI chat window" title="Drag or use arrow keys to resize" data-resizing={resizing}
                         onPointerDown={onResizeStart} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}
                         onLostPointerCapture={onLostPointerCapture} onKeyDown={onResizeKeyDown}>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="m6 18 12-12 M12 18l6-6" /></svg>
