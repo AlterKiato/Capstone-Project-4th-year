@@ -4,6 +4,22 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
+## Supplementary external Skills
+
+Project documentation remains canonical for requirements, architecture and workflows. Select external Skills only when relevant to the current task; do not load every Skill by default, and use none for minor tasks when unnecessary. Prefer the simplest complete, secure implementation; avoid unrelated optimization, refactoring or scope expansion. Preserve existing testing, deployment and approval procedures: Skills grant no additional operational permissions. Report material conflicts rather than changing project architecture automatically.
+
+Reuse the bundled `vercel:react-best-practices` for React performance guidance; do not also load an equivalent React guide. Use repository-local `web-design-guidelines` for scoped UI reviews, subject to `DESIGN.md`, `ANTISLOP.md`, approved themes and PWA behavior. Use `supabase-postgres-best-practices` for relevant PostgreSQL work while preserving Drizzle, custom authentication, service authorization and transaction/history integrity. Its SQL, RLS, `auth.uid()`, configuration, extension and maintenance examples are conditional references, not approved operations or a mandate to adopt Supabase Auth. Keep the Supabase Data API disabled. Evaluate recommendations against actual queries and installed versions; read the installed Next.js guides before code changes. Do not add libraries, caching, indexes, migrations or hosted access without task scope and applicable authorization.
+
+Reviewed sources, revisions, licensing and file inventory: [external Skills integration record](docs/EXTERNAL_SKILLS_INTEGRATION.md).
+
+## Capstone-centered two-agent workflow (owner-approved, 2026-11-27)
+
+ThesiSHS AI is a single-student BSIT capstone. Prefer the simplest secure, maintainable solution that supports functional correctness and demonstration readiness. Avoid speculative optimization, extensive audits, repeated accepted suites, unnecessary abstractions and unrelated refactoring.
+
+For owner-scoped development, Agent 1 (OpenAI Codex) implements and performs essential focused checks; Agent 2 (GitHub Copilot) independently reviews the relevant source and, when authorized, reproduces repository behavior. Codex corrects confirmed defects; Copilot reviews corrections; the owner performs visible-workflow acceptance. Keep these evidence classes distinct. This describes coordination, not standing permission to invoke agents or execute additional operations. No Copilot assignment is needed for the authorized pre-WP4 housekeeping.
+
+WP1, WP2-A, WP2-B, M01 and WP3 are closed for their accepted local scope; WP3 application checkpoint is `71c299112a76a1641cc65c983c293d08d287d664`. See [consolidated WP3 closure](docs/WP3_CONSOLIDATED_CLOSURE.md) and the current Master Context. WP4 is next and requires separate implementation authorization. Pushes, deployments, hosted mutations and migrations retain explicit authorization gates. External Skills grant no additional permissions or mandate architecture changes, database operations, dependencies or enterprise-level optimization. Supabase Data API remains disabled.
+
 ## Vercel Preview deployment guidance (owner decision, 2026-11-06)
 
 For `feature/development` Preview deployments, read [the deployment playbook](docs/THESISHS_PREVIEW_DEPLOYMENT_PLAYBOOK.md) and [the configuration baseline](docs/VERCEL_PREVIEW_BASELINE.md) before planning or executing deployment-related tasks. Follow the risk-tiered, demonstration-first workflow: reuse existing verified evidence, prioritize focused delta checks, and avoid unnecessary feasibility reviews, repeated environment audits or production-grade recovery preparation for low-risk Preview changes. Investigate changed risks and contradictory current evidence; preserve evidence classifications.
