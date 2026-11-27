@@ -3,13 +3,16 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import LoginForm from "@/components/auth/login-form";
 import Link from "next/link";
+import { googleAuthConfiguration } from "@/lib/auth/google-config";
+import { GoogleLogin } from "@/components/auth/google-controls";
+import { googleFeedback } from "@/lib/auth/google-feedback";
 
 /**
  * Login page.
  *
  * Redirects authenticated users to the dashboard.
  */
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
     // Check whether the visitor already has a valid session.
     const session = await getSession();
 
@@ -18,11 +21,15 @@ export default async function LoginPage() {
         redirect("/dashboard");
     }
 
+    const feedback = googleFeedback((await searchParams).google);
+
     return (
         <main className="auth-page">
             <h1>Welcome back</h1>
             <p className="dashboard-welcome">Sign in to your research workspace.</p>
             <LoginForm />
+            {googleAuthConfiguration() && <GoogleLogin />}
+            {feedback && <p className="form-message" role="status">{feedback}</p>}
             <p className="auth-switch">Need a Student account? <Link href="/register">Create an account</Link></p>
             <Link href="/" className="auth-home">Back to home</Link>
         </main>

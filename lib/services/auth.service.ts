@@ -11,7 +11,7 @@ import type {RegisterInput,LoginInput,} from "@/lib/validations/auth";
 
 import { ROLE_IDS } from "@/lib/auth/roles";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
-import { allowAuthAttempt, checkAuthAttempt } from "@/lib/services/auth-rate-limit.service";
+import { checkAuthAttempt } from "@/lib/services/auth-rate-limit.service";
 import { AUTH_RETRY_MESSAGE } from "@/lib/auth/auth-rate-limit-config";
 import { isStudentVerificationPending } from "@/lib/auth/student-verification";
 import { emailOtpKey } from "@/lib/auth/email-otp-config";
@@ -41,7 +41,14 @@ export async function registerUser(
         if (!parsed.success) return { success: false, message: parsed.error.issues[0]?.message ?? "Invalid registration information." };
         data = parsed.data;
         const email = data.email.trim().toLowerCase();
-        if (!await allowAuthAttempt("registration", email)) return { success: false, message: AUTH_RETRY_MESSAGE };
+        const admission = await checkAuthAttempt("registration", email);
+        if (admission.status === "limited") return { success: false, message: AUTH_RETRY_MESSAGE };
+        if (admission.status === "unavailable") return { success: false, message: "Registration is currently unavailable. Try again later." };
+
+        // Check signing for every account before lookup; configuration failures must
+        // not masquerade as conflicts or disclose whether an email is registered.
+        try { emailOtpKey("pending-cookie"); }
+        catch { return { success: false, message: "Registration is currently unavailable. Try again later." }; }
 
         // Check whether the email is already registered.
         const existingUser = await findUserByEmail(email);
@@ -52,9 +59,6 @@ export async function registerUser(
                 message: registrationFailure,
             };
         }
-
-        // Refuse new registration when secure pending-state signing is unavailable.
-        emailOtpKey("pending-cookie");
 
         // Hash the password before storing it in the database.
         const hashedPassword = await hashPassword(data.password);
@@ -84,10 +88,12 @@ export async function registerUser(
                 roleId: user.roleId,
             },
         };
-    } catch {
+    } catch (error) {
+        const failure = error as { code?: string; cause?: { code?: string } };
         return {
             success: false,
-            message: registrationFailure,
+            message: (failure?.code ?? failure?.cause?.code) === "23505" ? registrationFailure :
+                "Registration is currently unavailable. Try again later.",
         };
     }
 }

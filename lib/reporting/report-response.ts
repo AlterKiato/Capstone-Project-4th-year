@@ -2,9 +2,11 @@ import "server-only";
 import { renderReportPdf, renderReportXlsx, reportFileName } from "./admin-report-export";
 import type { SnapshotReport } from "./snapshot-report";
 import type { PeriodActivityReport } from "./period-activity";
+import type { ActivityLogExportReport } from "./activity-log-export";
 
+export type SuccessfulReport = { ok: true; actor: number; format: "preview" | "xlsx" | "pdf"; report: SnapshotReport | PeriodActivityReport | ActivityLogExportReport };
 type ReportResult = { ok: false; status: number; message: string; coverageStatus?: "unconfigured" | "invalid" | "before-start" } |
-    { ok: true; actor: number; format: "preview" | "xlsx" | "pdf"; report: SnapshotReport | PeriodActivityReport };
+    SuccessfulReport;
 const privateHeaders = { "Cache-Control": "private, no-store, max-age=0", "X-Content-Type-Options": "nosniff", "Vary": "Cookie" };
 function failure(message: string, status: number, coverageStatus?: string) {
     return Response.json({ message, ...(coverageStatus ? { coverageStatus } : {}) }, { status, headers: privateHeaders });
@@ -14,6 +16,7 @@ function failure(message: string, status: number, coverageStatus?: string) {
 export async function reportResponse(request: Request, handlers: {
     authorize: () => Promise<number | null>; getReport: (input: unknown) => Promise<ReportResult>;
     deniedMessage: string; unavailableMessage: string;
+    recordGeneration?: (result: SuccessfulReport) => Promise<boolean>;
 }) {
     try {
         const actor = await handlers.authorize();
@@ -40,6 +43,9 @@ export async function reportResponse(request: Request, handlers: {
         if (result.actor !== actor) return failure(handlers.deniedMessage, 403);
         const bytes = result.format === "preview" ? null : result.format === "xlsx" ? await renderReportXlsx(result.report) : await renderReportPdf(result.report);
         if (await handlers.authorize() !== actor) return failure(handlers.deniedMessage, 403);
+        if (handlers.recordGeneration) {
+            if (!await handlers.recordGeneration(result) || await handlers.authorize() !== actor) return failure(handlers.deniedMessage, 403);
+        }
         if (result.format === "preview") return Response.json(result.report, { headers: privateHeaders });
         return new Response(new Uint8Array(bytes!), { headers: {
             ...privateHeaders,

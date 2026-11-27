@@ -46,3 +46,10 @@ export interface ServiceResult<T = undefined> {
     message: string;
     data?: T;
 }
+
+export type RegistrationField = "firstName" | "lastName" | "email" | "password" | "confirmPassword";
+export type RegistrationErrors = Partial<Record<RegistrationField, string>>;
+export interface RegistrationFormState extends ServiceResult<AuthUser> {
+    fieldErrors?: RegistrationErrors;
+    values?: { firstName: string; lastName: string; email: string };
+}

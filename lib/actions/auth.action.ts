@@ -8,7 +8,7 @@ import { registerUser, loginUser,} from "@/lib/services/auth.service";
 
 import { registerSchema, loginSchema,} from "@/lib/validations/auth";
 
-import type { AuthUser, ServiceResult,} from "@/types/auth";
+import type { AuthUser, ServiceResult, RegistrationFormState, RegistrationErrors, RegistrationField } from "@/types/auth";
 import { createPendingVerification, deletePendingVerification } from "@/lib/auth/pending-verification";
 import { requestVerificationAction } from "./email-verification.action";
 
@@ -27,11 +27,18 @@ import { requestVerificationAction } from "./email-verification.action";
  * Student role for public registration.
  */
 export async function registerAction(
-    previousState: ServiceResult<AuthUser>,
+    previousState: RegistrationFormState,
     formData: FormData
-): Promise<ServiceResult<AuthUser>> {
+): Promise<RegistrationFormState> {
     // Prevent TypeScript from reporting the parameter as unused.
     void previousState;
+
+    // Only non-sensitive, bounded text may be returned to the browser.
+    const text = (name: string, limit: number) => {
+        const value = formData.get(name);
+        return typeof value === "string" ? value.slice(0, limit) : "";
+    };
+    const values = { firstName: text("firstName", 100), lastName: text("lastName", 100), email: text("email", 320) };
 
     // Validate the submitted registration data.
     // Role assignment is intentionally excluded.
@@ -45,11 +52,16 @@ export async function registerAction(
 
     // Return a validation error to the client form.
     if (!parsed.success) {
+        const fieldErrors: RegistrationErrors = {};
+        for (const issue of parsed.error.issues) {
+            const field = issue.path[0] as RegistrationField;
+            if (field && !fieldErrors[field]) fieldErrors[field] = issue.message;
+        }
         return {
             success: false,
-            message:
-                parsed.error.issues[0]?.message ??
-                "Invalid registration information.",
+            message: "Check the highlighted fields and try again.",
+            fieldErrors,
+            values,
         };
     }
 
@@ -59,7 +71,7 @@ export async function registerAction(
 
     // Return the error state if registration fails.
     if (!result.success || !result.data) {
-        return result;
+        return { ...result, values };
     }
 
     await deleteSession();

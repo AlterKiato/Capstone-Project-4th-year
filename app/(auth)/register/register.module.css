@@ -1,0 +1,7 @@
+.card:global(.auth-page) { max-width: 34rem; padding: clamp(1.25rem, 4vw, 1.75rem); margin-top: 1.5rem; }
+.progress { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--border-subtle); list-style: none; font-size: .8125rem; color: var(--muted); }
+.progress li { display: flex; align-items: center; gap: .4rem; }
+.progress [aria-current="step"] { color: var(--heading); font-weight: 700; }
+.progress span { font-variant-numeric: tabular-nums; }
+.googleNote { color: var(--muted); font-size: .8125rem; line-height: 1.5; }
+.card :global(.auth-switch) { margin-top: 1rem; padding-top: .75rem; font-size: .875rem; }

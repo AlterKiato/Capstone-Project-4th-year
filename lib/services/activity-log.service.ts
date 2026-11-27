@@ -1,9 +1,21 @@
 import {
-    createActivityLog, readAdminActivityHistory,
+    createActivityLog, readAdminActivityHistory, recordAdminActivityExport,
 } from "@/lib/repositories/activity-log.repository";
 import { getCurrentAccount } from "@/lib/auth/current-account";
 import { ROLE_IDS } from "@/lib/auth/roles";
-import { ACTIVITY_MAX_PAGE, ACTIVITY_PAGE_SIZE, activityCategory, adminActivityQuerySchema, safeActivityDescription, safeActivityLabel, type AdminActivityResult } from "@/lib/validations/admin-activity";
+import { ACTIVITY_MAX_PAGE, ACTIVITY_PAGE_SIZE, ACTIVITY_EXPORT_LIMITS, activityCategory, adminActivityQuerySchema, adminActivityExportSchema, safeActivityDescription, safeActivityLabel, type AdminActivityResult, type AdminActivityRecord } from "@/lib/validations/admin-activity";
+import { currentReportAdmin } from "./admin-report.service";
+import type { SuccessfulReport } from "@/lib/reporting/report-response";
+import type { ActivityLogExportReport } from "@/lib/reporting/activity-log-export";
+
+function safeRecords(records: Omit<AdminActivityRecord, "category">[]) {
+    return records.map(row => ({ id: row.id, actorId: row.actorId,
+        actorName: safeActivityLabel(row.actorName, 160),
+        action: safeActivityLabel(row.action, 100) ?? "Other recorded event",
+        category: activityCategory(row.action), description: safeActivityDescription(row.action, row.description),
+        recordedAt: row.recordedAt,
+    }));
+}
 
 /** Caller identity is never accepted in filter input; current authority is checked twice. */
 export async function getAdminActivityLogs(input: unknown): Promise<AdminActivityResult> {
@@ -19,14 +31,32 @@ export async function getAdminActivityLogs(input: unknown): Promise<AdminActivit
         return { success: true, query: parsed.data, total: history.total,
             hasPrevious: parsed.data.page > 1,
             hasNext: parsed.data.page < ACTIVITY_MAX_PAGE && parsed.data.page * ACTIVITY_PAGE_SIZE < history.total,
-            records: history.records.map(row => ({ id: row.id, actorId: row.actorId,
-                actorName: safeActivityLabel(row.actorName, 160),
-                action: safeActivityLabel(row.action, 100) ?? "Other recorded event",
-                category: activityCategory(row.action), description: safeActivityDescription(row.action, row.description),
-                recordedAt: row.recordedAt,
-            })),
+            records: safeRecords(history.records),
         };
     } catch { return { success: false, kind: "unavailable", message: "Activity history is unavailable. Refresh to try again." }; }
+}
+
+export async function getAdminActivityExport(input: unknown) {
+    try {
+        const actor = await currentReportAdmin();
+        if (!actor) return { ok: false, status: 403, message: "Activity log exports require an active Admin account." } as const;
+        const parsed = adminActivityExportSchema.safeParse(input);
+        if (!parsed.success) return { ok: false, status: 400, message: "Choose a valid export format, category and search." } as const;
+        const { format, q, category } = parsed.data;
+        const limit = ACTIVITY_EXPORT_LIMITS[format];
+        const history = await readAdminActivityHistory(actor, { q, category, page: 1 }, limit);
+        if (!history || await currentReportAdmin() !== actor) return { ok: false, status: 403, message: "Activity log exports require an active Admin account." } as const;
+        if (history.overLimit) return { ok: false, status: 422, message: `This export exceeds ${limit.toLocaleString("en-PH")} records. Narrow the search or category filters and try again.` } as const;
+        if (!history.total) return { ok: false, status: 422, message: "No activity records match the applied filters. Change the filters and try again." } as const;
+        const report: ActivityLogExportReport = { reportType: "activity-log", title: "ThesiSHS AI - Admin Activity Logs",
+            generatedAt: new Date().toISOString(), query: { q, category }, records: safeRecords(history.records) };
+        return { ok: true, actor, format, report } as const;
+    } catch { return { ok: false, status: 503, message: "Activity log export is unavailable. Try again." } as const; }
+}
+
+export async function recordActivityExportGeneration(result: SuccessfulReport) {
+    if (result.report.reportType !== "activity-log" || result.format === "preview" || await currentReportAdmin() !== result.actor) return false;
+    return recordAdminActivityExport(result.actor, result.format, result.report.records.length, result.report.query.category);
 }
 
 /**

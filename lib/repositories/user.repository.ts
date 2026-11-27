@@ -4,6 +4,7 @@ import { reconcileAccountMessageReaders } from "./group-message-read-state.repos
 import { db } from "@/lib/db";
 import { activityLogs, mainAdviserDesignation, users } from "@/db/schema";
 import { eq, desc, inArray, asc, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 // Explicit insert columns preserve managed-account defaults and legacy fields.
 const legacyUserColumns = {
@@ -13,20 +14,22 @@ const legacyUserColumns = {
     profileImage: users.profileImage, isActive: users.isActive, lastLogin: users.lastLogin,
     createdAt: users.createdAt, updatedAt: users.updatedAt,
 };
-type LegacyUserInsert = Omit<typeof users.$inferInsert, "emailVerifiedAt">;
+type LegacyUserInsert = Omit<typeof users.$inferInsert, "emailVerifiedAt" | "googleSubject" | "institutionConfirmedAt" | "institutionConfirmedBy">;
+
+// Keep existing authentication usable before the separately authorized Google migration.
+const existingUserColumns = { ...legacyUserColumns, emailVerifiedAt: users.emailVerifiedAt };
 
 export async function findUserByEmail(email: string) {
-    return db.query.users.findFirst({
-        where: eq(users.email, email),
-    });
+    const [user] = await db.select(existingUserColumns).from(users).where(eq(users.email, email)).limit(1);
+    return user;
 }
 
 type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type UserExecutor = typeof db | DbTransaction;
 
-export async function findUserById(id: number, executor: typeof db | DbTransaction = db) {
-    return executor.query.users.findFirst({
-        where: eq(users.id, id),
-    });
+export async function findUserById(id: number, executor: UserExecutor = db) {
+    const [user] = await executor.select(existingUserColumns).from(users).where(eq(users.id, id)).limit(1);
+    return user;
 }
 
 /** Match Admin mutation ordering: serialize current-account checks with revocation. */
@@ -38,6 +41,7 @@ export async function findUserByIdForUpdate(id: number, tx: DbTransaction) {
 }
 
 export async function findAllUsers() {
+    const confirmingAdmin = alias(users, "confirming_admin");
     return db
         .select({
             id: users.id,
@@ -45,6 +49,9 @@ export async function findAllUsers() {
             lastName: users.lastName,
             email: users.email,
             emailVerifiedAt: users.emailVerifiedAt,
+            institutionConfirmedAt: users.institutionConfirmedAt,
+            institutionConfirmedBy: users.institutionConfirmedBy,
+            institutionConfirmedByName: sql<string | null>`nullif(concat_ws(' ', ${confirmingAdmin.firstName}, ${confirmingAdmin.lastName}), '')`,
             roleId: users.roleId,
             profileImage: users.profileImage,
             isActive: users.isActive,
@@ -53,7 +60,30 @@ export async function findAllUsers() {
             updatedAt: users.updatedAt,
         })
         .from(users)
+        .leftJoin(confirmingAdmin, eq(users.institutionConfirmedBy, confirmingAdmin.id))
         .orderBy(desc(users.createdAt));
+}
+
+/** Informational Student metadata and its history always commit together. */
+export async function updateInstitutionForAdmin(actorId: number, userId: number, confirmed: boolean) {
+    return db.transaction(async tx => {
+        const accounts = await tx.select({ id: users.id, roleId: users.roleId, isActive: users.isActive,
+            institutionConfirmedAt: users.institutionConfirmedAt })
+            .from(users).where(inArray(users.id, [actorId, userId])).orderBy(asc(users.id)).for("update");
+        const actor = accounts.find(account => account.id === actorId);
+        if (!actor?.isActive || actor.roleId !== 1) return { kind: "denied" } as const;
+        const target = accounts.find(account => account.id === userId);
+        if (!target) return { kind: "missing" } as const;
+        if (target.roleId !== 3) return { kind: "not-student" } as const;
+        if ((target.institutionConfirmedAt !== null) === confirmed) return { kind: "unchanged" } as const;
+        // Leave authentication freshness and account eligibility untouched.
+        await tx.update(users).set({ institutionConfirmedAt: confirmed ? new Date() : null,
+            institutionConfirmedBy: confirmed ? actorId : null }).where(eq(users.id, userId));
+        await tx.insert(activityLogs).values({ userId: actorId,
+            action: confirmed ? "Institutional Affiliation Confirmed" : "Institutional Confirmation Revoked",
+            description: `Student ${userId}; institutional confirmation ${confirmed ? "confirmed" : "revoked"}.` });
+        return { kind: "updated" } as const;
+    });
 }
 
 export async function createUser(
@@ -119,6 +149,10 @@ export async function updateUserRole(
         .update(users)
         .set({
             roleId,
+            ...(roleId !== 3 ? {
+                institutionConfirmedAt: sql`case when ${users.roleId} = 3 then null else ${users.institutionConfirmedAt} end`,
+                institutionConfirmedBy: sql`case when ${users.roleId} = 3 then null else ${users.institutionConfirmedBy} end`,
+            } : {}),
             updatedAt: new Date(),
         })
         .where(eq(users.id, userId))
@@ -182,7 +216,10 @@ export async function updateManagedUserForAdmin(actorId: number, userId: number,
             return { kind: "main-adviser-protected" } as const;
         if (("roleId" in change && target.roleId === change.roleId) ||
             ("isActive" in change && target.isActive === change.isActive)) return { kind: "unchanged" } as const;
-        const [updated] = await tx.update(users).set({ ...change, updatedAt: new Date() }).where(eq(users.id, userId))
+        const [updated] = await tx.update(users).set({ ...change, updatedAt: new Date(),
+            ...("roleId" in change && target.roleId === 3 && change.roleId !== 3
+                ? { institutionConfirmedAt: null, institutionConfirmedBy: null } : {}),
+        }).where(eq(users.id, userId))
             .returning({ id: users.id, firstName: users.firstName, lastName: users.lastName });
         if (updated) await reconcileAccountMessageReaders(tx, userId);
         return updated ? { kind: "updated", user: updated } as const : { kind: "missing" } as const;

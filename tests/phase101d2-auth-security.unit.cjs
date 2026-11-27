@@ -69,11 +69,13 @@ async function active(roleId = 3) {
     cookie = await createToken({ userId: 21, roleId, email: account.email }); lookupFailure = false;
 }
 test('Authentication security and authorization (isolated boundaries)', async t => {
-    const { SignJWT } = await import('jose');
+    const { SignJWT, CompactSign } = await import('jose');
     const key = new TextEncoder().encode(process.env.JWT_SECRET);
     const now = Math.floor(Date.now() / 1000);
     const claims = { userId: 21, roleId: 3, email: 'student@example.invalid', iat: now, exp: now + 604800 };
-    const sign = payload => new SignJWT(payload).setProtectedHeader({ alg: 'HS256' }).sign(key);
+    // Sign malformed test payloads below the JWT builder's new claim validation.
+    // The application verifier must still reject a correctly signed invalid JWT.
+    const sign = payload => new CompactSign(new TextEncoder().encode(JSON.stringify(payload))).setProtectedHeader({ alg: 'HS256' }).sign(key);
     await t.test('normally issued existing-format tokens retain seven-day compatibility', async () => {
         const result = await verifyToken(await sign(claims)); assert.equal(result.exp - result.iat, 604800);
         assert.equal((await verifyToken(await createToken({ userId: 21, roleId: 3, email: claims.email }))).userId, 21);

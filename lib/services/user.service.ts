@@ -1,9 +1,9 @@
 import "server-only";
-import { managedAccountSchema, userRoleChangeSchema, userStatusChangeSchema } from "@/lib/validations/user";
+import { managedAccountSchema, userRoleChangeSchema, userStatusChangeSchema, userInstitutionChangeSchema } from "@/lib/validations/user";
 import { getSession } from "@/lib/auth/session";
 import { getActiveAIAccount } from "@/lib/auth/ai-authorization";
 import { hashPassword } from "@/lib/auth/hash";
-import { findUserById, findUserByEmail, createManagedUserForAdmin, findAllUsers, updateManagedUserForAdmin } from "@/lib/repositories/user.repository";
+import { findUserById, findUserByEmail, createManagedUserForAdmin, findAllUsers, updateManagedUserForAdmin, updateInstitutionForAdmin } from "@/lib/repositories/user.repository";
 import { logActivity } from "@/lib/services/activity-log.service";
 import type { ServiceResult } from "@/types/auth";
 
@@ -11,6 +11,7 @@ import type { ServiceResult } from "@/types/auth";
 export interface ManagedUser {
     id: number; firstName: string; lastName: string; email: string; roleId: number;
     emailVerifiedAt: Date | null;
+    institutionConfirmedAt: Date | null; institutionConfirmedBy: number | null; institutionConfirmedByName: string | null;
     profileImage: string | null; isActive: boolean; lastLogin: Date | null; createdAt: Date; updatedAt: Date;
 }
 type MutationResult = ServiceResult & { uncertain?: boolean };
@@ -58,6 +59,24 @@ export async function setUserStatus(userId: number, isActive: boolean): Promise<
 }
 export async function changeUserRole(userId: number, roleId: number): Promise<MutationResult> {
     return updateAccount(userId, { roleId });
+}
+
+export async function setUserInstitution(userId: number, confirmed: boolean): Promise<MutationResult> {
+    let attempted = false;
+    try {
+        const actorId = await getActiveAIAccount(1);
+        if (!actorId) return denied;
+        const parsed = userInstitutionChangeSchema.safeParse({ userId, confirmed });
+        if (!parsed.success) return { success: false, message: "Invalid institutional confirmation request." };
+        attempted = true;
+        const result = await updateInstitutionForAdmin(actorId, parsed.data.userId, parsed.data.confirmed);
+        if (result.kind === "denied") return denied;
+        if (result.kind === "missing") return { success: false, message: "User not found. Refresh the directory." };
+        if (result.kind === "not-student") return { success: false, message: "Institutional confirmation is available only for Student accounts." };
+        return { success: true, message: confirmed ? "Institutional affiliation confirmed." : "Institutional confirmation revoked." };
+    } catch {
+        return attempted ? { ...uncertain, message: "Institutional confirmation could not be confirmed. Refresh and verify the account before retrying." } : denied;
+    }
 }
 
 /** Account creation never requires eligibility or consent; no automatic certification. */

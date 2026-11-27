@@ -2,10 +2,12 @@ import "server-only";
 import { reportGenerationLabel, SNAPSHOT_LABEL } from "./admin-report";
 import { GROUP_REPORT_COLUMNS, groupReportValues, reportTypeLabel, type SnapshotReport } from "./snapshot-report";
 import { coverageLabel, type PeriodActivityReport } from "./period-activity";
+import { renderActivityLogPdf, renderActivityLogXlsx, type ActivityLogExportReport } from "./activity-log-export";
 type ExportReport = SnapshotReport | PeriodActivityReport;
 const basis = (report: ExportReport) => report.reportType === "period-activity" ? "Event activity within reporting window" : SNAPSHOT_LABEL;
 
-export function reportFileName(report: ExportReport, format: "xlsx" | "pdf") {
+export function reportFileName(report: ExportReport | ActivityLogExportReport, format: "xlsx" | "pdf") {
+    if (report.reportType === "activity-log") return `thesishs-activity-logs-${report.generatedAt.replace(/[-:.]/g, "")}.${format}`;
     const name = report.reportType === "period-activity" ? `period-activity-${report.period.value}` : report.reportType === "current-supervision-summary" ? "current-research-supervision-summary" : "current-research-summary";
     return `thesishs-${name}-${report.generatedAt.replace(/[-:.]/g, "")}.${format}`;
 }
@@ -29,7 +31,8 @@ function metadata(report: ExportReport) {
     ];
 }
 
-export async function renderReportXlsx(report: ExportReport): Promise<Uint8Array> {
+export async function renderReportXlsx(report: ExportReport | ActivityLogExportReport): Promise<Uint8Array> {
+    if (report.reportType === "activity-log") return renderActivityLogXlsx(report);
     const { default: ExcelJS } = await import("exceljs");
     const workbook = new ExcelJS.Workbook();
     workbook.creator = "ThesiSHS AI";
@@ -74,7 +77,8 @@ export async function renderReportXlsx(report: ExportReport): Promise<Uint8Array
     return new Uint8Array(await workbook.xlsx.writeBuffer());
 }
 
-export async function renderReportPdf(report: ExportReport): Promise<Uint8Array> {
+export async function renderReportPdf(report: ExportReport | ActivityLogExportReport): Promise<Uint8Array> {
+    if (report.reportType === "activity-log") return renderActivityLogPdf(report);
     const { default: PDFDocument } = await import("pdfkit");
     const doc = new PDFDocument({ size: "A4", margin: 48, bufferPages: true,
         info: { Title: report.title, Author: "ThesiSHS AI", CreationDate: new Date(report.generatedAt) } });

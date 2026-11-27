@@ -3,10 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // PDFKit/fontkit load Node resources relative to their installed package files.
   serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: {
+    "/api/admin/activity-logs/export": ["./node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf"],
+  },
   // Next.js can log Server Function arguments in development, including credentials.
   logging: {
     serverFunctions: false,
-    incomingRequests: { ignore: [/\/(?:dashboard\/student\/)?verify-email(?:[/?]|$)/] },
+    incomingRequests: { ignore: [/\/(?:dashboard\/student\/)?verify-email(?:[/?]|$)/, /\/api\/auth\/google\/callback(?:[/?]|$)/] },
   },
   // Keep the owned verification test server separate from the developer's running server.
   ...(process.env.THESISHS_VERIFICATION_ACCEPTANCE === "1" ? {

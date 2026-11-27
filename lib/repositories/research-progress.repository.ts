@@ -27,7 +27,8 @@ export function createResearchProgressRepository(database: Database) {
                 if (roleId === ROLE_IDS.ADVISER) {
                     if (!await lockCurrentMainAdviser(tx, actorId)) return null;
                 } else if (roleId === ROLE_IDS.STUDENT) {
-                    const [actor] = await tx.select().from(users).where(eq(users.id, actorId)).for("update");
+                    const [actor] = await tx.select({ id: users.id, roleId: users.roleId, isActive: users.isActive })
+                        .from(users).where(eq(users.id, actorId)).for("update");
                     if (!actor?.isActive || actor.roleId !== ROLE_IDS.STUDENT) return null;
                 } else return null;
                 const [hint] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, paperId));

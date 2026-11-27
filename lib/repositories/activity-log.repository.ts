@@ -6,7 +6,7 @@ import { ROLE_IDS } from "@/lib/auth/roles";
 import { ACTIVITY_ACTIONS, ACTIVITY_DESCRIPTION_RULES, ACTIVITY_PAGE_SIZE, KNOWN_ACTIVITY_ACTIONS, type AdminActivityQuery } from "@/lib/validations/admin-activity";
 
 /** Read-only history; preserve recorded naive timestamp text without guessing its timezone. */
-export async function readAdminActivityHistory(actorId: number, query: AdminActivityQuery) {
+export async function readAdminActivityHistory(actorId: number, query: AdminActivityQuery, exportLimit?: number) {
     return db.transaction(async tx => {
         const [admin] = await tx.select({ id: users.id }).from(users)
             .where(and(eq(users.id, actorId), eq(users.roleId, ROLE_IDS.ADMIN), eq(users.isActive, true)));
@@ -19,6 +19,9 @@ export async function readAdminActivityHistory(actorId: number, query: AdminActi
             ilike(sql<string>`concat_ws(' ', ${users.firstName}, ${users.lastName})`, pattern),
             ilike(sql<string>`${activityLogs.userId}::text`, pattern)) : undefined;
         const filter = and(category, search);
+        const [total] = await tx.select({ count: count() }).from(activityLogs)
+            .leftJoin(users, eq(users.id, activityLogs.userId)).where(filter);
+        if (exportLimit !== undefined && total.count > exportLimit) return { records: [], total: total.count, overLimit: true };
         const description = sql<string | null>`case ${sql.join(ACTIVITY_DESCRIPTION_RULES.map(rule =>
             sql`when ${inArray(activityLogs.action, rule.actions)} and ${activityLogs.description} ~ ${rule.pattern}
                 then left(${activityLogs.description}, 400)`), sql` `)} else null end`;
@@ -27,12 +30,22 @@ export async function readAdminActivityHistory(actorId: number, query: AdminActi
             action: activityLogs.action, description,
             recordedAt: sql<string>`to_char(${activityLogs.createdAt}, 'YYYY-MM-DD HH24:MI:SS.US')`,
         }).from(activityLogs).leftJoin(users, eq(users.id, activityLogs.userId)).where(filter)
-            .orderBy(desc(activityLogs.createdAt), desc(activityLogs.id)).limit(ACTIVITY_PAGE_SIZE)
-            .offset((query.page - 1) * ACTIVITY_PAGE_SIZE);
-        const [total] = await tx.select({ count: count() }).from(activityLogs)
-            .leftJoin(users, eq(users.id, activityLogs.userId)).where(filter);
-        return { records, total: total.count };
+            .orderBy(desc(activityLogs.createdAt), desc(activityLogs.id)).limit(exportLimit ?? ACTIVITY_PAGE_SIZE)
+            .offset(exportLimit === undefined ? (query.page - 1) * ACTIVITY_PAGE_SIZE : 0);
+        return { records, total: total.count, overLimit: false };
     }, { isolationLevel: "repeatable read", accessMode: "read only" });
+}
+
+/** Generation is recorded only after rendering, with current Admin authority locked. */
+export async function recordAdminActivityExport(actorId: number, format: "pdf" | "xlsx", records: number, category: AdminActivityQuery["category"]) {
+    return db.transaction(async tx => {
+        const [admin] = await tx.select({ id: users.id }).from(users)
+            .where(and(eq(users.id, actorId), eq(users.roleId, ROLE_IDS.ADMIN), eq(users.isActive, true))).for("update");
+        if (!admin) return false;
+        await tx.insert(activityLogs).values({ userId: actorId, action: "Activity Log Export Generated",
+            description: `Activity log export generated; format ${format}; records ${records}; category ${category}.` });
+        return true;
+    });
 }
 
 /**

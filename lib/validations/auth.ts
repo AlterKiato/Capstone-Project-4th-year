@@ -2,6 +2,11 @@
 
 import { z } from "zod";
 
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 100;
+export const PASSWORD_MAX_BYTES = 72;
+export const passwordByteLength = (value: string) => new TextEncoder().encode(value).length;
+
 /**
  * Validates login form data.
  *
@@ -48,10 +53,10 @@ export const registerSchema = z
 
         password: z
             .string()
-            .min(8, "Password must be at least 8 characters long")
-            .max(100, "Password must not exceed 100 characters")
-            .refine(password => new TextEncoder().encode(password).length <= 72,
-                "Password must not exceed 72 UTF-8 bytes"),
+            .min(PASSWORD_MIN_LENGTH, "Use at least 8 characters.")
+            .max(PASSWORD_MAX_LENGTH, "Password is too long. Use a shorter password.")
+            .refine(password => passwordByteLength(password) <= PASSWORD_MAX_BYTES,
+                "Password is too long. Use a shorter password."),
 
         confirmPassword: z
             .string(),

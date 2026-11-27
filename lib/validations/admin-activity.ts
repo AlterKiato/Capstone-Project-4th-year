@@ -16,7 +16,9 @@ export const ACTIVITY_CATEGORIES = [
     { value: "other", label: "Other" },
 ] as const;
 export const ACTIVITY_ACTIONS = {
-    users: ["User Activated", "User Deactivated", "User Role Changed", "Main Adviser Designated", "User Account Created"],
+    users: ["User Activated", "User Deactivated", "User Role Changed", "Main Adviser Designated", "User Account Created",
+        "Google Account Linked", "Google Account Unlinked", "Google Sign-In",
+        "Institutional Affiliation Confirmed", "Institutional Confirmation Revoked", "Activity Log Export Generated"],
     groups: ["Research Group Created", "Research Group Activated", "Research Group Archived", "Research Group Member Added", "Research Group Member Removed",
         "Research Group Leader Appointed", "Research Group Leader Replaced", "Research Group Leader Revoked",
         "Research Group Permission Granted", "Research Group Permission Revoked", "Research Group Permissions Managed"],
@@ -46,6 +48,8 @@ export const adminActivityQuerySchema = z.strictObject({
     category: z.enum(["all", "users", "groups", "submissions", "repository", "reviews", "progress", "evaluation", "other"]).default("all"),
 });
 export type AdminActivityQuery = z.infer<typeof adminActivityQuerySchema>;
+export const ACTIVITY_EXPORT_LIMITS = { pdf: 500, xlsx: 5000 } as const;
+export const adminActivityExportSchema = adminActivityQuerySchema.omit({ page: true }).extend({ format: z.enum(["pdf", "xlsx"]) });
 export const DEFAULT_ACTIVITY_QUERY: AdminActivityQuery = { page: 1, q: "", category: "all" };
 export function activityHistoryHref(query: AdminActivityQuery, page = 1) {
     const parameters = new URLSearchParams({ page: String(page) });
@@ -57,6 +61,11 @@ export function activityHistoryHref(query: AdminActivityQuery, page = 1) {
 // Only reviewed, anchored metadata formats may leave the database as descriptions.
 // Free-form historical names, comments and unknown event payloads are deliberately withheld.
 export const ACTIVITY_DESCRIPTION_RULES = [
+    { actions: ["Activity Log Export Generated"], pattern: "^Activity log export generated; format (pdf|xlsx); records [0-9]+; category (all|users|groups|submissions|repository|reviews|progress|evaluation|other)[.]$" },
+    { actions: ["Institutional Affiliation Confirmed", "Institutional Confirmation Revoked"], pattern: "^Student [0-9]+; institutional confirmation (confirmed|revoked)[.]$" },
+    { actions: ["Google Account Linked"], pattern: "^User [0-9]+; Google linked[.]$" },
+    { actions: ["Google Account Unlinked"], pattern: "^User [0-9]+; Google unlinked[.]$" },
+    { actions: ["Google Sign-In"], pattern: "^User [0-9]+; Google sign-in[.]$" },
     { actions: ["Research Group Leader Appointed", "Research Group Leader Revoked"], pattern: "^Group [0-9]+; leader member [0-9]+; user [0-9]+[.]$" },
     { actions: ["Research Group Leader Replaced"], pattern: "^Group [0-9]+; previous leader member [0-9]+; leader member [0-9]+; user [0-9]+[.]$" },
     { actions: ["Research Group Permission Granted", "Research Group Permission Revoked"], pattern: "^Group [0-9]+; member [0-9]+; user [0-9]+; permission can_(manage_tasks|submit_pdfs|send_messages)[.]$" },

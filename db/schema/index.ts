@@ -23,3 +23,4 @@ export * from "./evaluation-template";
 export * from "./submission-evaluation";
 export * from "./group-message";
 export * from "./group-message-read-state";
+export * from "./google-auth-attempt";

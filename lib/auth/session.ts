@@ -6,6 +6,7 @@ import { createToken, verifyToken } from "./jwt";
 
 import type { AuthTokenPayload } from "@/types/auth";
 import { resolveCurrentAccount } from "./account-principal";
+import type { UserExecutor } from "@/lib/repositories/user.repository";
 
 const COOKIE_NAME = "thesishs_session";
 
@@ -16,9 +17,10 @@ const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
  * the JWT inside a secure HTTP-only cookie.
  */
 export async function createSession(
-    payload: AuthTokenPayload
+    payload: AuthTokenPayload,
+    executor?: UserExecutor
 ): Promise<void> {
-    if ((await resolveCurrentAccount(payload)).status !== "active") throw new Error("Account access unavailable.");
+    if ((await resolveCurrentAccount(payload, executor)).status !== "active") throw new Error("Account access unavailable.");
     const token = await createToken(payload);
 
     const cookieStore = await cookies();

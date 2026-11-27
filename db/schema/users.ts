@@ -5,6 +5,7 @@ import{
     integer,
     timestamp,
     boolean,
+    type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 import { role } from "./role";
@@ -18,8 +19,15 @@ export const users = pgTable("users", {
 
     email: varchar("email", { length: 255 }).notNull().unique(),
 
+    // Google-only, case-sensitive subject. Never an email-based association.
+    googleSubject: varchar("google_subject", { length: 255 }).unique(),
+
     emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
     emailVerificationRequired: boolean("email_verification_required").default(false).notNull(),
+
+    institutionConfirmedAt: timestamp("institution_confirmed_at", { withTimezone: true }),
+    institutionConfirmedBy: integer("institution_confirmed_by")
+        .references((): AnyPgColumn => users.id, { onDelete: "restrict" }),
 
     password: varchar("password", { length: 255 }).notNull(),
 

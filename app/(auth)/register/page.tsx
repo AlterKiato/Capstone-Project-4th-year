@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import RegisterForm from "@/components/auth/register-form";
 import Link from "next/link";
+import styles from "./register.module.css";
 
 /**
  * Registration page.
@@ -19,11 +20,16 @@ export default async function RegisterPage() {
     }
 
     return (
-        <main className="auth-page">
-            <h1>Create a Student account</h1>
-            <p className="dashboard-welcome">Create your account, then verify your email before signing in to your research workspace.</p>
+        <main className={`auth-page ${styles.card}`}>
+            <h1>Create your account</h1>
+            <p className="dashboard-welcome">Register as a Student to join your research workspace.</p>
+            <ol className={styles.progress} aria-label="Registration progress">
+                <li aria-current="step"><span>1</span> Account details</li>
+                <li><span>2</span> Verify email</li>
+            </ol>
             <RegisterForm />
-            <p className="auth-switch">Already have an account? <Link href="/login">Login</Link></p>
+            <p className={styles.googleNote}>You can connect Google in Settings after registration and email verification.</p>
+            <p className="auth-switch">Already have an account? <Link href="/login">Sign in</Link></p>
         </main>
     );
 }

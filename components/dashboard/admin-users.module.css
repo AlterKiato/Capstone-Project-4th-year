@@ -3,7 +3,8 @@
 .toolbar p { margin: 0; }
 .toolbar button { flex-shrink: 0; }
 .directory { padding: 1.25rem; }
-.filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); align-items: end; gap: .75rem; margin: 1rem 0; }
+.filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); align-items: end; gap: .75rem; margin: 1rem 0; }
+.successNotice:global(.research-notice) { border-left-color: var(--feedback); background: var(--surface-secondary); color: var(--feedback); }
 .filters label { display: grid; gap: .35rem; min-width: 0; }
 .filters input, .filters select { width: 100%; min-width: 0; }
 .list { list-style: none; padding: 0; margin: 1rem 0 0; }
@@ -27,6 +28,9 @@
 .designationControls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 1rem 0; }
 .designationControls label { display: grid; gap: .35rem; min-width: 0; flex: 1 1 18rem; }
 .designationControls select { width: 100%; min-width: 0; }
+@media (min-width: 641px) and (max-width: 1000px) {
+    .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 640px) {
     .toolbar { align-items: start; flex-direction: column; }
     .toolbar button { width: 100%; }

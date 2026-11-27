@@ -1,6 +1,6 @@
 "use server";
 
-import { setUserStatus, changeUserRole, createManagedAccount } from "@/lib/services/user.service";
+import { setUserStatus, changeUserRole, createManagedAccount, setUserInstitution } from "@/lib/services/user.service";
 
 // Services derive the actor from the session and verify current database authority.
 export async function changeUserStatusAction(userId: number, isActive: boolean) {
@@ -11,4 +11,7 @@ export async function changeUserRoleAction(userId: number, roleId: number) {
 }
 export async function createManagedAccountAction(input: unknown) {
     return createManagedAccount(input);
+}
+export async function changeUserInstitutionAction(userId: number, confirmed: boolean) {
+    return setUserInstitution(userId, confirmed);
 }

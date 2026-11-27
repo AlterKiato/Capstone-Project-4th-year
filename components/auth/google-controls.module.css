@@ -1,0 +1,10 @@
+.login { margin-top: 1rem; }
+.google { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 10px 12px; border: 1px solid #747775; border-radius: 4px; background: #fff; color: #1f1f1f; font: 500 14px Arial, sans-serif; cursor: pointer; }
+.google svg { flex: none; }
+.google:hover { background: #f2f2f2; }
+.google:focus-visible { outline: 3px solid var(--focus-ring, #1a73e8); outline-offset: 3px; }
+.google:disabled { opacity: .65; cursor: wait; }
+.account { max-width: 32rem; margin-top: 1rem; }
+.account .passwordToggle { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); }
+.account .passwordToggle:hover { background: var(--surface-hover); }
+.successMessage:global(.form-message) { border-left-color: var(--feedback); background: var(--surface-secondary); color: var(--feedback); }

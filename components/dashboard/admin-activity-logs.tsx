@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Form from "next/form";
 import ActivityFilterSubmit from "./activity-filter-submit";
+import ActivityLogExport from "./activity-log-export";
 import { ACTIVITY_CATEGORIES, ACTIVITY_HISTORY_PATH, ACTIVITY_PAGE_SIZE, DEFAULT_ACTIVITY_QUERY, activityHistoryHref, formatActivityDescription, type AdminActivityResult } from "@/lib/validations/admin-activity";
 import styles from "./admin-activity-logs.module.css";
 
@@ -18,6 +19,7 @@ export default function AdminActivityLogs({ result }: { result: AdminActivityRes
             <ActivityFilterSubmit />
         </Form>
         {!result.success ? <p role="alert" className="form-message">{result.message}</p> : <>
+            <ActivityLogExport key={JSON.stringify([query.q, query.category])} query={{ q: query.q, category: query.category }} />
             <p className="form-help">{result.total.toLocaleString("en-PH")} matching records. Up to {ACTIVITY_PAGE_SIZE} per page.</p>
             {result.records.length === 0 ? <p className={styles.empty}>No activity records match this page. Try different filters or return to the first page.</p>
                 : <div className={styles.scroll} role="region" aria-label="Scrollable activity table" tabIndex={0}>
