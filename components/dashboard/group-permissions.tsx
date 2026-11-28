@@ -6,6 +6,7 @@ import type { GroupPermission } from "@/lib/validations/group-leadership";
 import { appointGroupLeaderAction, convertGroupPermissionsAction, delegateGroupPermissionAction, readGroupPermissionsAction, revokeGroupLeaderAction } from "@/lib/actions/group-leadership.action";
 import ResearchDialog from "./research-dialog";
 import ContextHelp from "./context-help";
+import NavigationIcon from "./navigation-icon";
 import styles from "./group-permissions.module.css";
 
 const permissions: [GroupPermission, string][] = [["can_manage_tasks", "Manage Tasks"], ["can_submit_pdfs", "Submit PDFs"], ["can_send_messages", "Send Messages"]];
@@ -81,7 +82,10 @@ export default function GroupPermissions({ groupId, mainAdviser, embedded = fals
             </div>}
         </section>
         {!data.isMain && <section className={styles.section} aria-label="My Permissions"><h3>My Permissions</h3>
-            <dl className={styles.ownPermissions}>{permissions.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{key === "can_send_messages" ? <>{data.own.canSendMessages ? "Can send" : "Read-only"} <ContextHelp label="About your messaging permission">Read your group conversation in Messages. Sending requires managed mode, an eligible Group Leader, and leader or delegated access.</ContextHelp></> : state(key)}</dd></div>)}</dl>
+            <dl className={styles.ownPermissions}>{permissions.map(([key, label]) => <div key={key}>
+                <dt><NavigationIcon name={key === "can_send_messages" ? "messages" : key === "can_submit_pdfs" ? "document" : "checklist"} size={16} />{label}</dt>
+                <dd>{key === "can_send_messages" ? <>{data.own.canSendMessages ? "Can send" : "Read-only"} <ContextHelp label="About your messaging permission">Read your group conversation in Messages. Sending requires managed mode, an eligible Group Leader, and leader or delegated access.</ContextHelp></> : state(key)}</dd>
+            </div>)}</dl>
         </section>}
         <section className={styles.section} aria-label={data.canManage ? "Member Permissions" : "Members"}>
             <div className={styles.sectionHeader}><h3>{data.canManage ? "Member Permissions" : "Members"}</h3>{data.isMain && onManageMembers && <button type="button" className={styles.secondary} disabled={pending} onClick={onManageMembers}>Add / Remove</button>}</div>

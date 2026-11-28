@@ -2,14 +2,16 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import styles from "./student-ui.module.css";
 
-export default function ResearchDialog({ title, children, submitLabel, action, onSuccess, onClose, showCancel = false, submitDisabled = false, busy = false, transferControls }: {
+export default function ResearchDialog({ title, children, submitLabel, action, onSuccess, onClose, showCancel = false, submitDisabled = false, busy = false, transferControls, initialFocus = "none" }: {
     title: string; children: ReactNode; submitLabel: string;
     action: (data: FormData) => Promise<{ success: boolean; message: string; projectId?: number; keepOpen?: boolean }>;
     onSuccess: (projectId?: number) => void; onClose: () => void;
     showCancel?: boolean; submitDisabled?: boolean; busy?: boolean;
     transferControls?: ReactNode;
+    initialFocus?: "first" | "cancel" | "none";
 }) {
     const ref = useRef<HTMLDialogElement>(null);
+    const openingFocus = useRef(initialFocus);
     const locked = useRef(false);
     const dirty = useRef(false);
     const [pending, setPending] = useState(false);
@@ -23,6 +25,20 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
         const overflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         return () => { dialog.close(); document.body.style.overflow = overflow; previous?.focus(); };
+    }, []);
+    useEffect(() => {
+        const dialog = ref.current!;
+        const focusedAtOpen = document.activeElement;
+        if (openingFocus.current !== "none" && matchMedia("(min-width: 768px) and (pointer: fine)").matches) {
+            const frame = requestAnimationFrame(() => {
+                if (!dialog.open || document.activeElement !== focusedAtOpen) return;
+                const target = openingFocus.current === "cancel"
+                    ? dialog.querySelector<HTMLButtonElement>("[data-safe-cancel]")
+                    : dialog.querySelector<HTMLElement>("input:not(:disabled):not([type='hidden']), textarea:not(:disabled), select:not(:disabled)");
+                target?.focus();
+            });
+            return () => cancelAnimationFrame(frame);
+        }
     }, []);
     useEffect(() => {
         const protect = (event: BeforeUnloadEvent) => { if (dirty.current || locked.current) event.preventDefault(); };
@@ -63,10 +79,10 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
         const bounds = ref.current.getBoundingClientRect();
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dismiss();
     }}>
-        <div className={styles.dialogHeader}><h2 id={id}>{title}</h2><button type="button" className={styles.toggle} onClick={dismiss} disabled={pending || busy} aria-label={`Close ${title}`}>Close</button></div>
+        <div className={styles.dialogHeader}><h2 id={id} tabIndex={-1}>{title}</h2><button type="button" className={styles.toggle} onClick={dismiss} disabled={pending || busy} aria-label={`Close ${title}`}>Close</button></div>
         <form onSubmit={submit} onChange={() => { dirty.current = true; }} aria-busy={pending || busy}>
             <fieldset disabled={pending || busy}>{children}<button type="submit" disabled={submitDisabled}>{pending ? "Saving…" : submitLabel}</button>
-                {showCancel && <button type="button" className={`${styles.toggle} ${styles.cancel}`} onClick={dismiss}>Cancel</button>}
+                {showCancel && <button type="button" data-safe-cancel className={`${styles.toggle} ${styles.cancel}`} onClick={dismiss}>Cancel</button>}
             </fieldset>
             {transferControls}
             <p role="status" className={message ? positive ? "form-help" : "form-message" : undefined}>{message}</p>

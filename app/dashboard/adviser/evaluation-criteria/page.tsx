@@ -10,16 +10,17 @@ export default async function EvaluationCriteriaPage() {
     const account = await requireRole([ROLE_IDS.ADVISER]);
     const main = await getCurrentMainAdviser(account.userId);
     if (!main) return <main className={`dashboard-page ${styles.page}`}>
-        <DashboardHeader title="Evaluation criteria" email={account.email} />
+        <DashboardHeader title="Evaluation criteria" email={account.email} portalLabel="Co-Adviser workspace" description="View the criteria assigned to your delegated submission reviews." />
         <section className="dashboard-panel">
-            <p>Assigned criteria will appear in delegated submission reviews when template assignment becomes available.</p>
-            <Link className="context-detail" href="/dashboard/adviser/submissions">Review delegated submissions</Link>
+            <p>Evaluation criteria assigned to you are available within your delegated research submission reviews.</p>
+            <p>Open an assigned submission to view and complete any available criteria.</p>
+            <Link className="context-detail" href="/dashboard/adviser/submissions">View assigned submissions</Link>
         </section>
     </main>;
     const { listEvaluationTemplates } = await import("@/lib/services/evaluation-template.service");
     const initial = await listEvaluationTemplates({ includeArchived: true });
     return <main className={`dashboard-page ${styles.page}`}>
-        <DashboardHeader title="Evaluation criteria" email={main.email} />
+        <DashboardHeader title="Evaluation criteria" email={main.email} portalLabel="Main Adviser workspace" description="Manage research evaluation criteria and templates." />
         <EvaluationTemplateManager initial={initial} />
     </main>;
 }

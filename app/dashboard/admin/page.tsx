@@ -19,8 +19,7 @@ async function AdminOverview({ email }: { email: string }) {
     ]);
     const statistics = statisticsResult.success ? statisticsResult.data : undefined;
     return <main className={`dashboard-page ${styles.overview}`}>
-        <DashboardHeader title="Admin Dashboard" email={email} />
-        <p className="dashboard-context">Oversee users, research groups, repository publication, and reports.</p>
+        <DashboardHeader title="Admin Dashboard" email={email} description="Oversee users, research groups, repository publication, and reports." />
         {statistics ? <>
             <AdminMetrics stats={statistics} />
             <dl className={styles.secondary} aria-label="Additional user statistics">

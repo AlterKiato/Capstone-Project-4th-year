@@ -62,9 +62,9 @@ export default function NotificationBell() {
             <div className={styles.heading}><h2 id={`${id}-heading`}>Notifications</h2>
                 {count !== undefined && <p>{count} unread</p>}
                 <button className={styles.markAll} type="button" disabled={loading || pending !== null || count === undefined || count === 0}
-                    onClick={() => void markRead("all")}>{pending === "all" ? "Marking all as read..." : "Mark all as read"}</button>
+                    onClick={() => void markRead("all")}>{pending === "all" ? "Marking all as read…" : "Mark all as read"}</button>
             </div>
-            {loading && <p className={styles.status} role="status">Loading notifications...</p>}
+            {loading && <p className={styles.status} role="status">Loading notifications…</p>}
             {error && <div className={styles.status}><p role="alert">{error}</p><button type="button" disabled={loading || pending !== null} onClick={() => void refresh()}>Retry</button></div>}
             {data && <>
                 {data.recent.length === 0 ? <p className={styles.status}>You&apos;re all caught up.</p> : <ul className={styles.list}>
@@ -75,7 +75,7 @@ export default function NotificationBell() {
                             const button = event.currentTarget;
                             await markRead(item.id);
                             if (!button.isConnected && container.current?.contains(document.activeElement) === false && document.activeElement === document.body) panel.current?.focus();
-                        }}>{pending === item.id ? "Marking as read..." : "Mark as Read"}</button>}
+                        }}>{pending === item.id ? "Marking as read…" : "Mark as Read"}</button>}
                     </li>)}
                 </ul>}
             </>}

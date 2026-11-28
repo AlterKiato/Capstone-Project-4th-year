@@ -44,7 +44,7 @@ function EligibilityForm({ userId, userName, onClose }: { userId: number; userNa
             }
         }} onSuccess={() => {}}>
         {userName && <p className={styles.account}><strong>{userName}</strong></p>}
-        <p className={styles.status} role="status">{!loaded ? "Loading eligibility..." : status?.available ? <>Current status: <strong>{status.decision}{status.revoked ? " (revoked)" : ""}</strong></> : "Eligibility is unavailable. Account access is unaffected."}</p>
+        <p className={styles.status} role="status">{!loaded ? "Loading eligibility…" : status?.available ? <>Current status: <strong>{status.decision}{status.revoked ? " (revoked)" : ""}</strong></> : "Eligibility is unavailable. Account access is unaffected."}</p>
         <p className="form-help">Normal account access is unaffected. Only an institutionally designated, independently verified Admin can certify another account. Self-approval is prohibited.</p>
         {loaded && !status?.canDecide && <p>Certification unavailable: designated verifier authority is required.</p>}
         <label>Eligibility decision<select aria-label="Eligibility decision" value={decision} disabled={!status?.canDecide || uncertain || revoking} onChange={event => { setDecision(event.target.value); setConfirmed(false); }}><option>Pending Verification</option><option>Eligible</option><option>Not Eligible</option></select></label>

@@ -1,4 +1,4 @@
-.page.page { display: grid; gap: 1rem; padding-block: 1.25rem; }
+.page.page { display: grid; gap: 1rem; }
 .page > header { margin-bottom: 0; }
 .page > p { margin: 0; }
 .page :global(.dashboard-panel) { margin-top: 0; }
@@ -96,8 +96,6 @@
     .remarks { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-    /* Widen only this detail route; the shell and other pages keep their P.1 limits. */
-    :global([data-display-mode="standalone"]) .page { max-width: 1720px; padding-inline: clamp(1rem, 2vw, 2rem); }
     .pdfActions button { min-height: 36px; }
 }
 @media (hover: hover) and (pointer: fine) {

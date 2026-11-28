@@ -29,7 +29,7 @@ export default function StartReviewButton({ submissionId }: { submissionId: numb
     return (
         <div aria-busy={isLoading}>
             <button type="button" onClick={handleStartReview} disabled={isLoading} aria-describedby="start-review-message">
-                {isLoading ? "Starting Review..." : "Start Review"}
+                {isLoading ? "Starting Review…" : "Start Review"}
             </button>
             <p id="start-review-message" className={message ? "form-message" : undefined} aria-live="polite" aria-atomic="true">{message}</p>
         </div>

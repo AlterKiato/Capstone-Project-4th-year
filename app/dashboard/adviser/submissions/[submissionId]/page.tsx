@@ -41,8 +41,8 @@ export default async function AdviserSubmissionDetailsPage({ params, searchParam
         [{ id: submission.id, version: submission.version, status: submission.status }, ...details.versions];
     return <ReviewDraftBoundary key={submission.id}><OfficialFeedbackDraft><RevisionDraftProvider><AdviserResearchAssistant submissionId={submission.id}><main className={`dashboard-page research-workspace ${styles.page} ${styles.detailPage} ${workspace.page}`}>
         <p><Link href="/dashboard/adviser/submissions" className="research-back context-back"><span aria-hidden="true">←</span>Back to Submissions</Link></p>
-        <DashboardHeader title={submission.researchTitle} email={details.email} />
-        <div className={workspace.summary}><p className="dashboard-context">{submission.groupName} · {submission.version}</p><SubmissionStatus status={submission.status} /></div>
+        <DashboardHeader title={submission.researchTitle} email={details.email} portalLabel="Main Adviser workspace" description={<>{submission.groupName} · {submission.version}</>} />
+        <div className={workspace.summary}><SubmissionStatus status={submission.status} /></div>
         <section className={`dashboard-panel ${workspace.information}`} aria-labelledby="submission-info-heading">
             <h2 id="submission-info-heading">Submission Information</h2>
             <dl className={workspace.metadata}>

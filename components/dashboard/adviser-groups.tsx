@@ -37,9 +37,9 @@ export default function AdviserGroups({ groups }: { groups: Group[] }) {
         ["Groups Without Members", groups.filter(group => !group.members.length).length],
     ];
     return <>
-        <div className={styles.toolbar}><p className="dashboard-context">Create and manage your research groups.</p><button onClick={() => setCreating(true)}>New Group</button></div>
+        <div className={styles.toolbar}><button onClick={() => setCreating(true)}>New Group</button></div>
         <dl className={`${styles.metrics} dashboard-metrics`} aria-label="Research group summary">{metrics.map(([label, count]) => <div className="dashboard-panel" key={label}><dt>{label}</dt><dd>{count}</dd></div>)}</dl>
-        <p role="status" className={notice || refreshing ? "research-notice" : undefined}>{refreshing ? "Updating research groups..." : notice}</p>
+        <p role="status" className={notice || refreshing ? "research-notice" : undefined}>{refreshing ? "Updating research groups…" : notice}</p>
         <section className={`dashboard-panel ${styles.directory}`} aria-labelledby="directory-heading">
             <h2 id="directory-heading">My Research Groups</h2>
             <label htmlFor="group-search">Search groups</label>
@@ -117,7 +117,7 @@ function ManageMembers({ group, onClose, refreshing, refresh }: { group: Group; 
         submitDisabled={!removing && (group.status !== "active" || !studentId || !students || !!loadError)} onClose={onClose}
         action={async () => removing ? removeGroupMemberAction(group.id, removing.userId) : addGroupMemberAction(group.id, Number(studentId))}
         onSuccess={() => { setNotice(removing ? `${name(removing)} removed from ${group.groupName}.` : `Student added to ${group.groupName}.`); setRemoving(null); setStudentId(""); setStudents(null); setLoadError(""); setRevision(current => current + 1); refresh(); }}>
-        <p role="status" className={notice || refreshing ? "research-notice" : undefined}>{refreshing ? "Updating members..." : notice}</p>
+        <p role="status" className={notice || refreshing ? "research-notice" : undefined}>{refreshing ? "Updating members…" : notice}</p>
         {removing ? <>
             <p ref={confirmation} tabIndex={-1}>Remove <strong>{name(removing)}</strong> from <strong>{group.groupName}</strong>?</p>
             <p>If this member is the Group Leader, leadership becomes vacant and effective delegated permissions are suspended. Other members&apos; stored grants are preserved.</p>
@@ -126,7 +126,7 @@ function ManageMembers({ group, onClose, refreshing, refresh }: { group: Group; 
             <h3>Current Members ({group.members.length})</h3>
             {!group.members.length ? <p>No students are currently assigned to this group.</p> : <ul className={styles.members}>{group.members.map(member => <li key={member.id}><div><strong>{name(member)}</strong><span className="form-help">{member.email}</span></div><button id={`remove-member-${member.userId}`} type="button" className={shared.toggle} aria-label={`Remove ${name(member)}`} onClick={() => setRemoving(member)}>Remove</button></li>)}</ul>}
             <div><label htmlFor="assign-student">Add Student</label>
-                {group.status !== "active" ? <p>Students can only be added to active research groups.</p> : loadError ? <p role="alert">{loadError}</p> : students === null ? <p role="status">Loading eligible students...</p> : !students.length ? <p>No eligible students are available to assign.</p> : <select id="assign-student" value={studentId} onChange={event => setStudentId(event.target.value)} required><option value="">Select a student</option>{students.map(student => <option key={student.id} value={student.id}>{name(student)} ({student.email})</option>)}</select>}
+                {group.status !== "active" ? <p>Students can only be added to active research groups.</p> : loadError ? <p role="alert">{loadError}</p> : students === null ? <p role="status">Loading eligible students…</p> : !students.length ? <p>No eligible students are available to assign.</p> : <select id="assign-student" value={studentId} onChange={event => setStudentId(event.target.value)} required><option value="">Select a student</option>{students.map(student => <option key={student.id} value={student.id}>{name(student)} ({student.email})</option>)}</select>}
             </div>
         </>}
     </ResearchDialog>;

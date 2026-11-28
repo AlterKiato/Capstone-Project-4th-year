@@ -61,7 +61,7 @@ export default function MainDelegationPanel({ submissionId }: { submissionId: nu
                 {row.state === "completed" && <><p className="form-help">Private recommendation</p><p className={styles.recommendation}>{row.recommendation}</p>
                     {row.assessment && <><CoAssessmentDetails value={row.assessment} /><p className="form-help">Use in Official Feedback imports narrative only. Your official criterion ratings remain separate.</p></>}
                     <button type="button" disabled={!draft.available || importing !== null || imported.includes(row.id)} onClick={()=>void importRecommendation(row.id)}>
-                        {importing === row.id ? "Loading recommendation..." : imported.includes(row.id) ? "Added to Official Feedback" : "Use in Official Feedback"}
+                        {importing === row.id ? "Loading recommendation…" : imported.includes(row.id) ? "Added to Official Feedback" : "Use in Official Feedback"}
                     </button>{!draft.available && <p className="form-help">Import is available while editing official feedback under review.</p>}
                 </>}
                 {row.state === "open" && <button type="button" onClick={() => { setRequiresReload(false); setDialog(row); }}>Cancel assignment for {row.name}</button>}

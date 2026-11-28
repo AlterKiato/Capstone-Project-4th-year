@@ -9,8 +9,7 @@ export default async function NotificationsPage() {
     const result = await getUserNotifications(session.userId);
     return (
         <main className="dashboard-page notification-page">
-            <DashboardHeader title="Admin Notifications" email={session.email} />
-            <p className="dashboard-context">View and manage notifications belonging to your account.</p>
+            <DashboardHeader title="Admin Notifications" description="View and manage notifications belonging to your account." />
             <section className="dashboard-panel">
                 {!result.success || !result.data ? <p role="alert" className="form-message">{result.message}</p> :
                     <NotificationList notifications={result.data} />}

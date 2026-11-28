@@ -29,7 +29,7 @@ export default function ResearchProgressWidget({ project }: { project?: { id: nu
             <ContextHelp label="About research progress">Completion requires Main Adviser verification. Submitting or linking a PDF alone does not complete a milestone. Deadlines use Manila dates.</ContextHelp>
         </div>
         {!project ? <p>No active research project.</p> : <div aria-busy={!state}>
-            {!state ? <p role="status">Loading research progress...</p> : state.error ? <>
+            {!state ? <p role="status">Loading research progress…</p> : state.error ? <>
                 <p role="alert">{state.error}</p>
                 <button type="button" onClick={() => { setState(null); setAttempt(value => value + 1); }}>Retry progress</button>
             </> : summary && (summary.total ? <>

@@ -47,7 +47,7 @@ export default function StudentResearchNotes({ project, invalidProject, result, 
         }));
     }
     return <>
-        {project && data && <div className={shared.toolbar}>
+        {project && data && <div className={`${shared.toolbar} ${styles.workspaceActions}`}>
             {!deletedOnly && <button type="button" disabled={blocked} onClick={() => open({ kind: "create" })}>New Note</button>}
             <button type="button" className={shared.toggle} disabled={blocked} onClick={() => startTransition(() => router.push(workspaceHref(project.id, "notes", !deletedOnly)))}>
                 {deletedOnly ? "Active Notes" : "Recently Deleted"}
@@ -57,10 +57,10 @@ export default function StudentResearchNotes({ project, invalidProject, result, 
         {unconfirmed && <div role="alert" className={styles.warning}><p>Further changes are paused. Reload and verify the latest notes before retrying.</p><button type="button" onClick={() => window.location.reload()}>Reload workspace</button></div>}
         {invalidProject ? <section className="dashboard-panel"><h2>Project unavailable</h2><p>Choose one of your group’s projects.</p><Link href={workspaceHref(null, "notes")}>Open your workspace</Link></section> :
             !project ? <section className="dashboard-panel"><h2>No research projects yet</h2><p>Your active group’s projects will appear here.</p><Link href="/dashboard/student/submissions">Open Research Submissions</Link></section> :
-                !data ? <section className="dashboard-panel"><h2>{project.title}</h2><p role="alert">Notes are unavailable or your access has changed. Reload to check your current workspace.</p><button type="button" onClick={() => window.location.reload()}>Reload workspace</button></section> :
+                !data ? <section className="dashboard-panel"><h2>Notes unavailable</h2><p role="alert">Notes are unavailable or your access has changed. Reload to check your current workspace.</p><button type="button" onClick={() => window.location.reload()}>Reload workspace</button></section> :
                     <section aria-busy={pending} className={styles.notes}>
                         <h2 ref={heading} tabIndex={-1}>{deletedOnly ? "Recently Deleted" : "Shared Research Notes"}</h2>
-                        <p className="form-help">{project.title}{deletedOnly ? " · Only your deleted notes are shown. Restoring returns them to the shared list." : " · Shared with your group. Only the creator can change a note."}</p>
+                        <p className="form-help">{deletedOnly ? "Only your deleted notes are shown. Restoring returns them to the shared list." : "Shared with your group. Only the creator can change a note."}</p>
                         {!data.notes.length ? <p className={styles.empty}>{deletedOnly ? "You have no deleted notes in this project." : "No notes yet. Add a shared research note for this project."}</p> :
                             <ul className={styles.list}>{data.notes.map(note => <li key={note.id}>
                                 <details><summary aria-label={`Read note: ${note.title}`}>
@@ -102,6 +102,7 @@ function NoteDialog({ modal, paperId, tasks, busy, unconfirmed, invoke, onClose,
     const [taskId, setTaskId] = useState(choice(source?.taskId));
     const [conflict, setConflict] = useState(false), [reloading, setReloading] = useState(false);
     const [reloadMessage, setReloadMessage] = useState("");
+    const [confirmReload, setConfirmReload] = useState(false);
     const [generation, setGeneration] = useState(0);
     const dirty = useRef(false), readLocked = useRef(false);
     const fields = modal.kind === "create" || modal.kind === "edit";
@@ -118,7 +119,6 @@ function NoteDialog({ modal, paperId, tasks, busy, unconfirmed, invoke, onClose,
     }, [busy]);
     async function reloadLatest() {
         if (!source || readLocked.current || busy || unconfirmed) return;
-        if (!window.confirm("Reload the latest server version? This replaces the current draft, including any unsaved text or task selection.")) return;
         readLocked.current = true; setReloading(true); setReloadMessage("");
         try {
             const response = await getWorkspaceNoteAction({ paperId, noteId: source.id });
@@ -131,13 +131,18 @@ function NoteDialog({ modal, paperId, tasks, busy, unconfirmed, invoke, onClose,
             setConflict(false); dirty.current = false; setGeneration(value => value + 1);
             setReloadMessage("Latest version loaded. Review it before submitting.");
         } catch { setReloadMessage("The latest version could not be loaded. Your draft is still here."); }
-        finally { readLocked.current = false; setReloading(false); }
+        finally { readLocked.current = false; setReloading(false); setConfirmReload(false); }
     }
     return <ResearchDialog key={generation} title={labels[modal.kind]} submitLabel={modal.kind === "create" ? "Create note" : modal.kind === "delete" ? "Move to Recently Deleted" : modal.kind === "restore" ? "Restore note" : "Save changes"}
+        initialFocus={modal.kind === "delete" || modal.kind === "restore" ? "cancel" : "first"}
         showCancel busy={busy || reloading} submitDisabled={conflict || unconfirmed} onClose={onClose} onSuccess={onSuccess}
         transferControls={<>
             {conflict && <div className={styles.warning}><p role="alert">This note changed while you were editing. Your draft is still here. Review the latest version before saving again.</p>
-                <p className="form-help">Reloading replaces your draft with the server version.</p><button type="button" disabled={busy || reloading || unconfirmed} onClick={reloadLatest}>Reload latest version</button></div>}
+                <p className="form-help">Reloading replaces your draft with the server version.</p>
+                {confirmReload ? <div aria-label="Confirm reload"><p>Reload the latest server version and replace this draft?</p>
+                    <button type="button" disabled={busy || reloading || unconfirmed} onClick={() => void reloadLatest()}>Reload latest version</button>
+                    <button type="button" className={styles.toggle} disabled={busy || reloading} onClick={() => setConfirmReload(false)}>Keep draft</button>
+                </div> : <button type="button" disabled={busy || reloading || unconfirmed} onClick={() => setConfirmReload(true)}>Reload latest version</button>}</div>}
             {reloadMessage && <p role="status">{reloadMessage}</p>}
         </>}
         action={async () => {

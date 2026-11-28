@@ -9,17 +9,10 @@ import {
     getPublishedResearchFilterOptions,
 } from "@/lib/services/repository.service";
 import { parseRepositorySearchParams } from "@/lib/validations/repository";
-import type { RepositorySearchCriteria } from "@/types/repository";
-
-function pageHref(criteria: RepositorySearchCriteria, page: number) {
-    const params = new URLSearchParams();
-    if (criteria.search) params.set("search", criteria.search);
-    if (criteria.category) params.set("category", criteria.category);
-    if (criteria.schoolYear) params.set("schoolYear", criteria.schoolYear);
-    if (criteria.strand) params.set("strand", criteria.strand);
-    params.set("page", String(page));
-    return `/dashboard/repository?${params.toString()}`;
-}
+import { repositoryHref } from "@/lib/repository-search";
+import NavigationIcon from "@/components/dashboard/navigation-icon";
+import RepositoryBrowser from "./RepositoryBrowser";
+import styles from "./repository.module.css";
 
 export default async function ResearchRepositoryPage({
     searchParams,
@@ -41,104 +34,57 @@ export default async function ResearchRepositoryPage({
         ? 0
         : (results.page - 1) * REPOSITORY_PAGE_SIZE + 1;
     const lastResult = Math.min(results.page * REPOSITORY_PAGE_SIZE, results.total);
+    const filtered = Boolean(criteria.search || criteria.category || criteria.schoolYear || criteria.strand);
+    const returnQuery = repositoryHref(criteria, results.page).split("?")[1];
 
     return (
         <main className="dashboard-page discovery-page">
-            <DashboardHeader title="Research Repository" email={session.email} />
+            <DashboardHeader title="Research Repository" email={session.email} description="Browse research approved by an Adviser and published by an Admin." />
             <p><Link className="context-back" href="/dashboard"><span aria-hidden="true">←</span>Back to Dashboard</Link></p>
-            <p className="dashboard-context">Browse research approved by an Adviser and published by an Admin.</p>
 
-            <section className="dashboard-panel" aria-labelledby="repository-filter-heading">
-            <form id="repository-search-form" method="get" action="/dashboard/repository" className="dashboard-form discovery-search-form" aria-describedby="filter-help">
-                <h2 id="repository-filter-heading">Search and Filter</h2>
-                <p id="filter-help" className="form-help">Search title, abstract or keywords. Combine filters to narrow the results; papers are shown newest first.</p>
-                <label>
-                    Search title, abstract, or keywords
-                    <input
-                        type="search"
-                        name="search"
-                        maxLength={200}
-                        defaultValue={criteria.search}
-                        className="discovery-control"
-                    />
-                </label>
-                <div className="discovery-filters">
-                    <div>
-                        <label htmlFor="repository-category">Category</label>
-                        <select id="repository-category" name="category" defaultValue={criteria.category} className="discovery-control">
-                            <option value="">All categories</option>
-                            {criteria.category && !filterOptions.categories.includes(criteria.category) && (
-                                <option value={criteria.category}>{criteria.category}</option>
-                            )}
-                            {filterOptions.categories.map((value) => <option key={value} value={value}>{value}</option>)}
-                        </select>
-                    </div>
-                    <div>
-                        <label htmlFor="repository-year">School year</label>
-                        <select id="repository-year" name="schoolYear" defaultValue={criteria.schoolYear} className="discovery-control">
-                            <option value="">All school years</option>
-                            {criteria.schoolYear && !filterOptions.schoolYears.includes(criteria.schoolYear) && (
-                                <option value={criteria.schoolYear}>{criteria.schoolYear}</option>
-                            )}
-                            {filterOptions.schoolYears.map((value) => <option key={value} value={value}>{value}</option>)}
-                        </select>
-                    </div>
-                    <div>
-                        <label htmlFor="repository-strand">Strand</label>
-                        <select id="repository-strand" name="strand" defaultValue={criteria.strand} className="discovery-control">
-                            <option value="">All strands</option>
-                            {criteria.strand && !filterOptions.strands.includes(criteria.strand) && (
-                                <option value={criteria.strand}>{criteria.strand}</option>
-                            )}
-                            {filterOptions.strands.map((value) => <option key={value} value={value}>{value}</option>)}
-                        </select>
-                    </div>
-                </div>
-            </form>
-            <div className="discovery-filter-actions">
-                <button type="submit" form="repository-search-form">Search and filter</button>
-                <form method="get" action="/dashboard/repository">
-                    <button type="submit">Clear filters</button>
-                </form>
-            </div>
-            </section>
+            <RepositoryBrowser criteria={criteria} options={filterOptions}>
 
-            <p aria-live="polite" className="result-context">Showing {firstResult}–{lastResult} of {results.total} research papers</p>
+            <p aria-live="polite" className={styles.count}>Showing {firstResult}–{lastResult} of {results.total} research papers · Newest first</p>
             {results.items.length === 0 ? (
-                <section aria-live="polite" className="dashboard-panel">
-                    <p>No results match your search and filters.</p>
-                    <form method="get" action="/dashboard/repository">
-                        <button type="submit">Clear filters</button>
-                    </form>
+                <section aria-live="polite" className={styles.empty}>
+                    <h2>{filtered ? "No matching research" : "No published research yet"}</h2>
+                    <p>{filtered ? "Try another search or remove a filter." : "Approved research will appear here after publication by an Admin."}</p>
+                    {filtered && <Link href="/dashboard/repository" replace scroll={false}>Reset filters</Link>}
                 </section>
             ) : (
-                <ul className="repository-results">
+                <ul className={styles.list}>
                     {results.items.map((entry) => (
-                        <li key={entry.paperId}>
+                        <li key={entry.paperId} className={styles.record}>
+                            <NavigationIcon name="document" size={26} />
+                            <div>
                             <h2>
-                                <Link className="context-title" href={`/dashboard/repository/${entry.paperId}`}>
+                                <Link className="context-title" prefetch={false} href={`/dashboard/repository/${entry.paperId}${returnQuery ? `?from=${encodeURIComponent(returnQuery)}` : ""}`}>
                                     {entry.title}
                                 </Link>
                             </h2>
-                            <p>{entry.groupName} · {entry.strand} · {entry.schoolYear}</p>
-                            {entry.category && <p>Category: {entry.category}</p>}
-                            <p className="record-text">{entry.abstract}</p>
+                            <div className={styles.metadata}><span>{entry.groupName}</span><span>{entry.strand} · {entry.section} · {entry.schoolYear}</span>{entry.category && <span>{entry.category}</span>}</div>
+                            <p className={styles.abstract}>{entry.abstract}</p>
+                            {entry.keywords && <p className={styles.keywords}>Keywords: {entry.keywords}</p>}
+                            {entry.publishedAt && <p className={styles.metadata}>Published {entry.publishedAt.toLocaleDateString("en-PH", { timeZone: "Asia/Manila" })}</p>}
+                            <Link className="context-detail" prefetch={false} href={`/dashboard/repository/${entry.paperId}${returnQuery ? `?from=${encodeURIComponent(returnQuery)}` : ""}`}>View Research</Link>
+                            </div>
                         </li>
                     ))}
                 </ul>
             )}
 
             {results.pageCount > 1 && (
-                <nav aria-label="Repository result pages" className="repository-pagination">
+                <nav aria-label="Repository result pages" className={styles.pagination}>
                     {results.page > 1 ? (
-                        <Link rel="prev" href={pageHref(criteria, results.page - 1)}>Previous</Link>
+                        <Link rel="prev" prefetch={false} href={repositoryHref(criteria, results.page - 1)}>Previous</Link>
                     ) : <span aria-disabled="true">Previous</span>}
                     <span>Page {results.page} of {results.pageCount}</span>
                     {results.page < results.pageCount ? (
-                        <Link rel="next" href={pageHref(criteria, results.page + 1)}>Next</Link>
+                        <Link rel="next" prefetch={false} href={repositoryHref(criteria, results.page + 1)}>Next</Link>
                     ) : <span aria-disabled="true">Next</span>}
                 </nav>
             )}
+            </RepositoryBrowser>
         </main>
     );
 }

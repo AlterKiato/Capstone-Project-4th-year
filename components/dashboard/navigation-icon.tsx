@@ -1,6 +1,6 @@
 import type { NavigationIcon } from "@/lib/constants/dashboard-navigation";
 
-type IconName = NavigationIcon | "feedback" | "checklist" | "workspace" | "history";
+type IconName = NavigationIcon | "feedback" | "checklist" | "workspace" | "history" | "mail";
 
 const paths: Record<IconName, string> = {
     messages: "M3 3h13v10H8l-5 4Z M16 7h5v14l-5-4h-5v-4",
@@ -21,6 +21,7 @@ const paths: Record<IconName, string> = {
     checklist: "m3 6 2 2 3-4 M11 6h10 m-18 7 2 2 3-4 M11 13h10 M4 20h3 M11 20h10",
     workspace: "M9 4H5v17h14V4h-4 M9 2h6v4H9Z M8 11h8 M8 15h8",
     history: "M5 12V3h9l5 5v3 M14 3v5h5 M21 17a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z M15 14v3l2 1",
+    mail: "M3 5h18v14H3Z M3 7l9 7 9-7",
 };
 
 export default function NavigationIcon({ name, size = 22 }: { name: IconName; size?: number }) {

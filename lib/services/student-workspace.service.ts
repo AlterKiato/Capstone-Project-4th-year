@@ -22,11 +22,13 @@ export async function getStudentWorkspace() {
             return { projects, history, feedback };
         })(),
     ]);
-    const membersByGroup = new Map<number, { id: number; name: string }[]>();
+    const membersByGroup = new Map<number, { id: number; name: string; isLeader: boolean; isSelf: boolean }[]>();
     for (const member of members) {
         const list = membersByGroup.get(member.groupId) ?? [];
         list.push({ id: member.id, name: member.firstName !== null && member.lastName !== null
-            ? `${member.firstName} ${member.lastName}` : "Member name unavailable" });
+            ? `${member.firstName} ${member.lastName}` : "Member name unavailable",
+            isLeader: ownedGroups.find(group => group.id === member.groupId)?.leaderMemberId === member.id,
+            isSelf: member.userId === session.userId });
         membersByGroup.set(member.groupId, list);
     }
     const groups = ownedGroups.map(group => ({ ...group, members: membersByGroup.get(group.id) ?? [] }));

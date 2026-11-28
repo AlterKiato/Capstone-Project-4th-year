@@ -4,6 +4,13 @@ export type NavigationIcon = "home" | "document" | "group" | "book" | "bell" | "
 export type DashboardLink = { href: string; label: string; icon: NavigationIcon; exact?: boolean; bottomLabel?: string; bottomOrder?: number };
 export const EVALUATION_CRITERIA_HREF = "/dashboard/adviser/evaluation-criteria";
 
+// Presentation only; Reports independently verifies current designation server-side.
+export function withAdviserReports(links: DashboardLink[], roleId: number, canViewAdviserReports = false): DashboardLink[] {
+    const href = "/dashboard/adviser/reports";
+    if (roleId !== ROLE_IDS.ADVISER || canViewAdviserReports !== true || links.some(link => link.href === href)) return links;
+    return [...links, { href, label: "Reports", icon: "report" }];
+}
+
 // Presentation metadata only. The server still supplies the authorized role's links.
 export function mobileNavigation(links: DashboardLink[]) {
     const primary = links.filter(link => link.bottomLabel !== undefined).sort((a, b) => (a.bottomOrder ?? 0) - (b.bottomOrder ?? 0));

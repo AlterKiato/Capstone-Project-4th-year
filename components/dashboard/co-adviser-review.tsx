@@ -48,13 +48,12 @@ function CoReviewContent({ initial, email }: { initial: CoAssignment; email: str
     }
     return <AdviserResearchAssistant submissionId={initial.submissionId} assignmentId={initial.id} enabled={available && !uncertain}><main className={`dashboard-page research-workspace ${styles.page}`}>
         <p><Link href="/dashboard/adviser/submissions" className="research-back context-back">← Back to Assignments</Link></p>
-        <DashboardHeader title={initial.title} email={email} />
-        <p className="dashboard-context">Group {initial.groupId} · {initial.version} · Private Co-Adviser review</p>
+        <DashboardHeader title={initial.title} email={email} portalLabel="Co-Adviser workspace" description={<>Group {initial.groupId} · {initial.version} · Private Co-Adviser review</>} />
         <p className="form-help">Assigned <time dateTime={initial.createdAt}>{new Date(initial.createdAt).toLocaleDateString("en-PH",{timeZone:"Asia/Manila"})}</time></p>
         <ReviewWorkspace version={initial.version} reviewTitle="Private recommendation" document={available ? <AuthorizedPdfPreview key={assignment.id} submissionId={assignment.submissionId} version={assignment.version} assignmentId={assignment.id} /> : <p className="form-help">New PDF access is closed or unavailable for this assignment.</p>}>
             <div className={styles.reviewStatus}><p className="form-help">Assignment status</p><span>{assignment?.state ?? "Unavailable"}</span></div>
             <div className={styles.reviewBody}>
-                <p role="status">{loading ? "Loading assignment..." : message}</p>
+                <p role="status">{loading ? "Loading assignment…" : message}</p>
                 {!assignment ? <p role="alert">Current assignment authority could not be verified.</p> : available ? <form className={`dashboard-form ${styles.reviewForm}`} onSubmit={event => {
                     event.preventDefault();if (pending.current || uncertain) return;
                     const parsed = recommendationSchema.safeParse({assignmentId:assignment.id,submissionId:assignment.submissionId,recommendation:text,evaluation:includeRatings ? evaluation.draft : null});

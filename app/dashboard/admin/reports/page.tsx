@@ -19,8 +19,7 @@ export default async function AdminReportsPage() {
     ]);
     const stats = statsResult.success ? statsResult.data : undefined;
     return <main className={`dashboard-page ${styles.overview}`}>
-        <DashboardHeader title="Admin Reports" email={session.email} />
-        <p className="dashboard-context">System-wide research and user statistics.</p>
+        <DashboardHeader title="Admin Reports" email={session.email} description="System-wide research and user statistics." />
         {stats ? <>
             <section aria-labelledby="system-overview-heading">
                 <h2 id="system-overview-heading">System Overview</h2>

@@ -13,11 +13,12 @@ export function createStudentWorkspaceRepository(database: Pick<typeof db, "sele
         groups(studentId: number) {
             return database.select({ id: researchGroups.id, groupName: researchGroups.groupName,
                 strand: researchGroups.strand, section: researchGroups.section, schoolYear: researchGroups.schoolYear,
+                leaderMemberId: researchGroups.leaderMemberId,
             }).from(researchGroups).where(inArray(researchGroups.id, activeGroups(studentId)));
         },
         async members(studentId: number, groupIds: number[]) {
             if (!groupIds.length) return [];
-            return database.select({ id: groupMembers.id, groupId: groupMembers.groupId,
+            return database.select({ id: groupMembers.id, groupId: groupMembers.groupId, userId: groupMembers.userId,
                 firstName: users.firstName, lastName: users.lastName,
             }).from(groupMembers).leftJoin(users, eq(groupMembers.userId, users.id))
                 .where(and(inArray(groupMembers.groupId, groupIds), inArray(groupMembers.groupId, activeGroups(studentId))));

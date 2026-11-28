@@ -24,14 +24,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     const googleResult = (await searchParams).google;
     const feedback = googleFeedback(googleResult, "settings");
     return <main className="dashboard-page">
-        <DashboardHeader title="Settings" email={account.email} />
-        <p className="dashboard-context">View your account details and manage your application preferences.</p>
+        <DashboardHeader title="Settings" description="View your account details and manage your application preferences." />
         {feedback && <p className={`form-message${googleResult === "linked" ? ` ${googleStyles.successMessage}` : ""}`} role="status">{feedback.includes("\n") ? <><strong>{feedback.split("\n")[0]}</strong><br />{feedback.split("\n")[1]}</> : feedback}</p>}
         <div className={styles.sections}>
             <section className="dashboard-panel" aria-labelledby="account-heading">
                 <h2 id="account-heading">Account Information</h2>
                 <dl className={styles.account}>
-                    <div><dt>Name</dt><dd>Not provided</dd></div>
+                    <div><dt>Name</dt><dd>{account.displayName || "Not provided"}</dd></div>
                     <div><dt>Email</dt><dd>{account.email}</dd></div>
                     <div><dt>Role</dt><dd>{getRoleName(account.roleId)}</dd></div>
                 </dl>

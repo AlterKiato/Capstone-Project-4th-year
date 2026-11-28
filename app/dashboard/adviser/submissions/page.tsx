@@ -14,8 +14,9 @@ export default async function AdviserSubmissionsPage({ searchParams }: { searchP
     const directory = await getAdviserSubmissionsDirectory();
     const delegated = directory ? null : await getCoAdviserWorkspace();
     return <main className={`dashboard-page research-workspace ${styles.page}`}>
-        <DashboardHeader title="Research Submissions" email={directory?.email ?? delegated?.data?.email ?? ""} />
-        {directory ? <><p className="dashboard-context">The current Main Research Adviser reviews institutional research submissions.</p><AdviserSubmissions submissions={directory.submissions} /></> :
+        <DashboardHeader title="Research Submissions" portalLabel={directory ? "Main Adviser workspace" : "Co-Adviser workspace"}
+            description={directory ? "The current Main Research Adviser reviews institutional research submissions." : "Review delegated submission versions and provide private recommendations."} />
+        {directory ? <AdviserSubmissions submissions={directory.submissions} /> :
             <CoAdviserWorkspace initial={delegated?.data ?? null} error={delegated?.success ? "" : delegated?.message} />}
         {directory && <LocalAIAssistance feature="adviser" />}
     </main>;

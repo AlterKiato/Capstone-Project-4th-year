@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { mobileNavigation, type DashboardLink } from "@/lib/constants/dashboard-navigation";
+import { mobileNavigation, withAdviserReports, type DashboardLink } from "@/lib/constants/dashboard-navigation";
 import DashboardNavigation from "./dashboard-navigation";
 import DashboardBottomNavigation from "./dashboard-bottom-navigation";
 import NavigationIcon from "./navigation-icon";
@@ -12,8 +12,26 @@ import Sheet from "@/components/ui/sheet";
 import { useDisplayMode, usePwaPlatform } from "@/lib/pwa/use-display-mode";
 import { navigationProfile, selectSidebarMode, useSidebarPreference } from "@/lib/pwa/navigation-preferences";
 import styles from "./dashboard-shell.module.css";
+import { useDashboardIdentity } from "./dashboard-header";
+import { getRoleName } from "@/lib/auth/roles";
 
-export default function DashboardShell({ links, children }: { links: DashboardLink[]; children: React.ReactNode }) {
+function AccountFooter() {
+    const { displayName, roleId } = useDashboardIdentity();
+    const name = displayName || "Account", role = getRoleName(roleId) ?? "Account";
+    const words = displayName.trim().split(/\s+/).filter(Boolean);
+    const initials = words.length ? [words[0], ...(words.length > 1 ? [words[words.length - 1]] : [])].map(word => Array.from(word)[0]).join("").toLocaleUpperCase() : "?";
+    return <div className={styles.footer}>
+        <div className={styles.account} role="group" aria-label={`${name}, ${role}`} title={`${name} · ${role}`}>
+            <span className={styles.avatar} aria-hidden="true">{initials}</span>
+            <div className={styles.accountDetails}><strong>{name}</strong><span>{role}</span></div>
+        </div>
+        <LogoutButton className={styles.logout} icon={<NavigationIcon name="logout" />} labelClassName={styles.label} />
+    </div>;
+}
+
+export default function DashboardShell({ links: initialLinks, canViewAdviserReports = false, children }: { links: DashboardLink[]; canViewAdviserReports?: boolean; children: React.ReactNode }) {
+    const { roleId } = useDashboardIdentity();
+    const links = withAdviserReports(initialLinks, roleId, canViewAdviserReports);
     const displayMode = useDisplayMode();
     const platform = usePwaPlatform();
     const { primary, secondary } = mobileNavigation(links);
@@ -21,6 +39,7 @@ export default function DashboardShell({ links, children }: { links: DashboardLi
     const preferenceProfile = profile === "desktop" ? "desktop" : "browser";
     const savedMode = useSidebarPreference(preferenceProfile);
     const pathname = usePathname(), messagesRoute = /^\/dashboard\/(student|adviser)\/messages$/.test(pathname);
+    const portalLabel = `${getRoleName(roleId) ?? "Research"} portal`;
     const [temporary, setTemporary] = useState({ path: pathname, expanded: false });
     // Reset the route-only override on navigation, including browser Back/Forward.
     if (temporary.path !== pathname) setTemporary({ path: pathname, expanded: false });
@@ -58,7 +77,7 @@ export default function DashboardShell({ links, children }: { links: DashboardLi
     return <div className={styles.shell} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode} data-messaging-route={messagesRoute}>
         <aside className={styles.sidebar} aria-label="Workspace sidebar">
             <div className={styles.sidebarHeader}>
-                <span className={styles.brand} aria-label="ThesiSHS AI"><Image className={styles.brandSymbol} src="/branding/thesishs-mark.svg" width={22} height={22} alt="" /><span className={styles.label}>ThesiSHS AI</span></span>
+                <span className={styles.brand} aria-label={`ThesiSHS AI, ${portalLabel}`}><Image className={styles.brandSymbol} src="/branding/thesishs-mark.svg" width={22} height={22} alt="" /><span className={styles.label}>ThesiSHS AI<small className={styles.portalLabel}>{portalLabel}</small></span></span>
                 <button className={styles.desktopToggle} type="button" aria-label={mode === "compact" ? "Expand sidebar" : "Collapse sidebar"} title={mode === "compact" ? "Expand sidebar" : "Collapse sidebar"}
                     aria-expanded={mode !== "compact"} aria-controls="desktop-navigation" onClick={() => messagesRoute
                         ? setTemporary({ path: pathname, expanded: mode === "compact" })
@@ -67,9 +86,7 @@ export default function DashboardShell({ links, children }: { links: DashboardLi
                 </button>
             </div>
             <div id="desktop-navigation" className={styles.navigation}><DashboardNavigation links={links} /></div>
-            <div className={styles.footer}>
-                <LogoutButton className={styles.logout} icon={<NavigationIcon name="logout" />} labelClassName={styles.label} />
-            </div>
+            <AccountFooter />
         </aside>
         <div ref={content} tabIndex={-1} className={styles.content} id="workspace-content">
             <div className={styles.menuRow}>
@@ -88,10 +105,9 @@ export default function DashboardShell({ links, children }: { links: DashboardLi
             target?.focus({ preventScroll: true });
             navigating.current = false;
         }}>
+            <p className={styles.drawerPortal}>{portalLabel}</p>
             <div className={styles.navigation}><DashboardNavigation links={profile === "mobile" ? secondary : links} onNavigate={closeAfterNavigation} /></div>
-            <div className={styles.footer}>
-                <LogoutButton className={styles.logout} icon={<NavigationIcon name="logout" />} labelClassName={styles.label} />
-            </div>
+            <AccountFooter />
         </Sheet>
     </div>;
 }

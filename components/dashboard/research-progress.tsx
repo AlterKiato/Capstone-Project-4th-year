@@ -32,7 +32,7 @@ function ProgressPanel({ paperId }: { paperId: number }) {
     function refresh() { setLoading(true); setProgress(null); setModal(null); setReload(value => value + 1); }
     return <section className={`dashboard-panel ${styles.section} ${local.panel}`} aria-labelledby={heading} aria-busy={loading}>
         <div className={styles.toolbar}><h2 id={heading}>Research Progress</h2><ReloadControl label="Reload progress" loading={loading} onClick={refresh} /></div>
-        <p role="status" aria-live="polite">{loading ? "Loading research progress..." : message}</p>
+        <p role="status" aria-live="polite">{loading ? "Loading research progress…" : message}</p>
         {progress && <>
             <p>{progress.milestones.length ? `${completedMilestones(progress.milestones)} of ${progress.milestones.length} milestones completed` : "Milestones not configured."}</p>
             <p className="form-help">Completion requires Main Adviser verification of an Approved version. Deadlines use Asia/Manila dates.</p>

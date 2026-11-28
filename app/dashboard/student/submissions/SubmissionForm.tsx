@@ -32,7 +32,7 @@ export default function SubmissionForm({ projects }: { projects: Array<{ id: num
             </div>
             <p id="submission-message" aria-live="polite" aria-atomic="true"
                 className={state.message ? (state.success ? "research-notice" : "form-message") : undefined}>{state.message}</p>
-            <button type="submit" disabled={pending}>{pending ? "Submitting PDF..." : "Submit Research PDF"}</button>
+            <button type="submit" disabled={pending}>{pending ? "Submitting PDF…" : "Submit Research PDF"}</button>
             <p className="form-help">A successful submission appears in Submission History below. Earlier versions and their feedback are retained.</p>
         </form>
     );

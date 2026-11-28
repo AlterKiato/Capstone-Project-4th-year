@@ -24,18 +24,18 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
         return { id: project.id, title: project.title, status: project.status, submissionCount: history.length, latestVersion: history[0]?.version ?? null };
     });
     return <main className="dashboard-page student-overview">
-        <DashboardHeader title="Student Dashboard" email={workspace.email} />
-        {verification && !verification.verified && <aside className={`research-notice ${styles.verificationNotice}`} aria-label="Optional email verification">
-            <p>Email verification is optional. Your research workspace remains available.</p>
-            <p><Link href="/dashboard/student/verify-email">Check email verification</Link> to request a six-digit code when delivery is available.</p>
+        <DashboardHeader title="Student Dashboard" description="Follow your group’s research, upcoming work and Adviser feedback." />
+        {verification && !verification.verified && <aside className={`research-notice ${styles.verificationNotice}`} aria-label="Email verification">
+            <NavigationIcon name="mail" size={20} />
+            <div><h2>Email verification</h2><p>Complete verification for your account when needed. Your research workspace remains available.</p>
+            <Link href="/dashboard/student/verify-email">Check email verification</Link></div>
         </aside>}
         {!verification && <p className={`research-notice ${styles.verificationNotice}`} role="status">Email verification status is temporarily unavailable. Your research workspace remains available. <Link href="/dashboard/student/verify-email">Check verification status</Link>.</p>}
-        {!groups.length ? <section className="dashboard-panel"><h2>No Research Group Assigned</h2><p>Research group details and adviser feedback will appear after your Adviser assigns you to a group.</p></section> :
+        <StudentProgressWidgets projects={projectSummaries} initialProjectId={selectedProject?.id} groupOverview={!groups.length ? <section className="dashboard-panel"><h2>No Research Group Assigned</h2><p>Research group details and adviser feedback will appear after your Adviser assigns you to a group.</p></section> :
             <section className={styles.dashboardGroup} aria-label="Research group">{groups.map(group => <div className={styles.dashboardGroupRow} key={group.id}>
-                <div><h2 className="dashboard-label"><NavigationIcon name="group" size={18} />{group.groupName}</h2><p className="form-help">{[group.strand, group.section, group.schoolYear].filter(Boolean).join(" \u00b7 ")}</p></div>
+                <div><h2 className="dashboard-label"><NavigationIcon name="group" size={18} />{group.groupName}</h2><p className="form-help">{[group.strand, group.section, group.schoolYear].filter(Boolean).join(" \u00b7 ")}</p><p className={styles.memberCount}>{group.members.length} {group.members.length === 1 ? "member" : "members"}</p></div>
                 <GroupMembers members={group.members} />
-            </div>)}</section>}
-        <StudentProgressWidgets projects={projectSummaries} initialProjectId={selectedProject?.id}>
+            </div>)}</section>}>
             <section className={`dashboard-panel ${styles.dashboardFeedback}`} aria-labelledby="dashboard-feedback-heading">
                 <h2 id="dashboard-feedback-heading" className="dashboard-label"><NavigationIcon name="feedback" size={18} />Latest Feedback</h2>
                 <p className="form-help">Across your submissions</p>

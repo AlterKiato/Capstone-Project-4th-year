@@ -51,7 +51,7 @@ export default function CoAdviserWorkspace({ initial, error = "" }: { initial: C
                 <p className="form-help">Assigned <time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleDateString("en-PH", { timeZone: "Asia/Manila" })}</time></p><Link href={coReviewHref(row)} className="context-row">View assignment for {row.version}</Link>
             </li>)}</ul> : <p>No completed or closed assignments.</p>}
         </>}
-        {selected && <ResearchDialog title="Submit private recommendation" submitLabel="Submit recommendation" showCancel submitDisabled={requiresReload}
+        {selected && <ResearchDialog title="Submit private recommendation" submitLabel="Submit recommendation" initialFocus="first" showCancel submitDisabled={requiresReload}
             onClose={() => setSelected(null)} onSuccess={() => void reload("Private recommendation submitted. This assignment is complete.")}
             action={async data => {
                 try {

@@ -69,7 +69,7 @@ export default function LocalAIAssistance({ feature }: { feature: "admin" | "adv
                 <p id="admin-static-description">Reviewed explanations. No AI provider is used.</p>
             </div>
             <div className={styles.result} role="status" aria-live="polite" aria-busy={pending}>
-                {pending ? <p>{loadingLive ? "Interpreting count bands..." : "Loading static guidance..."}</p> : result && <>
+                {pending ? <p>{loadingLive ? "Interpreting count bands…" : "Loading static guidance…"}</p> : result && <>
                     <h3>{result.mode === "generated" ? "AI-generated interpretation" : result.mode === "static" ? "Report metric explanations" : "Assistance unavailable"}</h3>
                     <p>{result.message}</p>
                     {result.mode === "generated" ? <>
@@ -116,7 +116,7 @@ export default function LocalAIAssistance({ feature }: { feature: "admin" | "adv
             </div>
             {feature === "admin" && <p>Live interpretations use coarse counts only, may be inaccurate and require human review. They do not make administrative or academic decisions.</p>}
             <div role="status" aria-live="polite" aria-busy={pending}>
-                {pending ? <p>{loadingLive ? "Interpreting count bands..." : "Loading static guidance..."}</p> : result && <>
+                {pending ? <p>{loadingLive ? "Interpreting count bands…" : "Loading static guidance…"}</p> : result && <>
                     <p>{result.message}</p>
                     {result.mode === "generated" ? <>
                         <p>{result.output.overview}</p>

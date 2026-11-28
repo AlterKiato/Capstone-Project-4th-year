@@ -20,6 +20,7 @@ export default function SubmissionUploadDialog({ project, onSuccess, onClose }: 
     const [message, setMessage] = useState(intentId ? "An unfinished upload is available. Check its status before continuing." : "");
     const [fileLabel, setFileLabel] = useState("");
     const [hasFile, setHasFile] = useState(false), [canStop, setCanStop] = useState(false), [cancelPending, setCancelPending] = useState(false);
+    const [confirmNew, setConfirmNew] = useState(false);
     const file = useRef<File | null>(null), requestKey = useRef<string | null>(null);
     const currentId = useRef<string | undefined>(intentId), transfer = useRef<AbortController | null>(null), cancelling = useRef(false);
     const expected = useRef<{ size?: number; fileName?: string }>({});
@@ -90,14 +91,14 @@ export default function SubmissionUploadDialog({ project, onSuccess, onClose }: 
         } finally { setCancelPending(false); }
     }
     const label = phase === "ready" ? "Submit research" : phase === "unknown" ? "Check upload status" : phase === "retry" ? "Retry PDF upload" : "Upload PDF";
-    return <ResearchDialog title="Submit Research PDF" submitLabel={label} action={submit} onSuccess={onSuccess} onClose={onClose}
+    return <ResearchDialog title="Submit Research PDF" submitLabel={label} action={submit} onSuccess={onSuccess} onClose={onClose} initialFocus="first"
         busy={busy} transferControls={intentId && phase !== "finalizing" ? <>
             <button type="button" onClick={cancel} disabled={cancelPending || phase === "uploading" && !canStop}>Cancel upload</button>
-            {phase === "unknown" && <button type="button" disabled={busy} onClick={() => {
-                if (window.confirm("Check Submission History first if the previous result was uncertain. Start a new upload?")) {
-                    forget(); setPhase("choose"); setMessage("Choose a PDF for the new upload. An unfinished upload will expire separately.");
-                }
-            }}>Start new upload</button>}
+            {phase === "unknown" && (confirmNew ? <div aria-label="Confirm new upload"><p role="alert">Check Submission History first if the previous result was uncertain.</p>
+                <p>Starting a new upload discards access to the unfinished upload. The unfinished upload will expire separately.</p>
+                <button type="button" disabled={busy} onClick={() => { forget(); setConfirmNew(false); setPhase("choose"); setMessage("Choose a PDF for the new upload."); }}>Start new upload</button>
+                <button type="button" disabled={busy} onClick={() => setConfirmNew(false)}>Keep unfinished upload</button>
+            </div> : <button type="button" disabled={busy} onClick={() => setConfirmNew(true)}>Start new upload</button>)}
         </> : undefined}>
         <p><strong>Research project:</strong> {project.title}</p>
         <p className="form-help">Submit a revised version only after the latest version is marked Revision Required.</p>

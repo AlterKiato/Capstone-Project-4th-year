@@ -28,7 +28,7 @@ function PdfFrame({ url, title }: { url: string; title: string }) {
             onLoad={() => setEvent("loaded")} onError={() => setEvent("error")} />
         <p className="form-help" role="status">{event === "error" ? "The preview could not load. Open the PDF separately." :
             event === "slow" ? "The viewer is taking longer to load. Open the PDF separately if needed." :
-                event === "loaded" ? "If the PDF is not visible above, open it separately." : "Loading the PDF viewer..."}</p>
+                event === "loaded" ? "If the PDF is not visible above, open it separately." : "Loading the PDF viewer…"}</p>
     </>;
 }
 

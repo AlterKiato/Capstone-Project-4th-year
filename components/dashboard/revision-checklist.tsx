@@ -27,7 +27,7 @@ function ResponseEditor({ item, paperId, editable, onSaved }: { item: RevisionIt
     }}>
         <label htmlFor={`action-taken-${item.id}`}>Action Taken</label>
         {editable && !saved?.frozenBySubmissionId ? <><textarea id={`action-taken-${item.id}`} value={value} maxLength={2000} rows={3} disabled={pending || uncertain} onChange={event => setValue(event.target.value)} />
-            <button disabled={pending || uncertain || value === (saved?.actionTaken ?? "")} type="submit">{pending ? "Saving..." : "Save response"}</button></> : <p className={styles.text}>{saved?.actionTaken || "No action recorded."}</p>}
+            <button disabled={pending || uncertain || value === (saved?.actionTaken ?? "")} type="submit">{pending ? "Saving…" : "Save response"}</button></> : <p className={styles.text}>{saved?.actionTaken || "No action recorded."}</p>}
         <p role="status">{message}</p>
     </form>;
 }
@@ -51,7 +51,7 @@ export default function RevisionChecklist({ paperId, submissionId }: { paperId: 
         <div className={styles.heading}><h3 id="revision-checklist-heading">Revision Checklist</h3>
             <ContextHelp label="About Action Taken">Each group member records their own response. Addressed means a response was saved; it does not mean Approved. Responses become read-only when the next manuscript version is submitted.</ContextHelp>
             <ReloadControl label="Reload revisions" loading={loading} onClick={reload} /></div>
-        {loading ? <p role="status">Loading revisions...</p> : message ? <p role="alert">{message}</p> : !data?.cycles.length ? <p>No finalized revision items for this {submissionId ? "version" : "project"}.</p> : data.cycles.map(cycle => {
+        {loading ? <p role="status">Loading revisions…</p> : message ? <p role="alert">{message}</p> : !data?.cycles.length ? <p>No finalized revision items for this {submissionId ? "version" : "project"}.</p> : data.cycles.map(cycle => {
             const counts = revisionCounts(cycle);
             return <details key={cycle.feedbackId} open={data.cycles[0] === cycle} className={styles.cycle}>
                 <summary>{cycle.version} · {cycle.items.length} corrections{!data.canManage && ` · ${counts.addressed} Addressed`}</summary>

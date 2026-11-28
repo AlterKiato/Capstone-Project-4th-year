@@ -52,7 +52,9 @@ export async function getSession(): Promise<AuthTokenPayload | null> {
     const claims = await verifyToken(token);
     if (!claims) return null;
     const account = await resolveCurrentAccount(claims);
-    return account.status === "active" ? { ...claims, email: account.user.email } : null;
+    // Presentation metadata from the existing account lookup; never written into the JWT.
+    return account.status === "active" ? { ...claims, email: account.user.email,
+        firstName: account.user.firstName, lastName: account.user.lastName } : null;
 }
 
 /**

@@ -73,7 +73,7 @@ export default function AdminReportControls({ initialReport, initialError, kind 
                         onChange={event => { changed(); setSections(current => event.target.checked ? [...current, section.id] : current.filter(id => id !== section.id)); }} />{section.label}</label>)}
                 </fieldset> : null}
                 <div className={styles.actions}>
-                    <button type="button" className={styles.secondary} onClick={event => { if (event.currentTarget.form?.reportValidity()) void generate("preview"); }}>{busy === "preview" ? "Updating tables..." : "Update tables"}</button>
+                    <button type="button" className={styles.secondary} onClick={event => { if (event.currentTarget.form?.reportValidity()) void generate("preview"); }}>{busy === "preview" ? "Updating tables…" : "Update tables"}</button>
                     <button type="submit">{busy === "download" ? "Generating report..." : "Generate and Download"}</button>
                 </div>
             </fieldset>

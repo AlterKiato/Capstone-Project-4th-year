@@ -35,7 +35,7 @@ export default function AdminMainAdviser({ configuration }: { configuration: Mai
             }}>Review designation</button>
         </div>
         {!configuration.eligibleAdvisers.length && <p className="form-help">No active Adviser accounts are available. Create or activate an Adviser account first.</p>}
-        <p role="status" className={notice || refreshing ? "research-notice" : undefined}>{refreshing ? "Updating Main Research Adviser..." : notice}</p>
+        <p role="status" className={notice || refreshing ? "research-notice" : undefined}>{refreshing ? "Updating Main Research Adviser…" : notice}</p>
         {requiresRefresh && !confirmation && <button type="button" onClick={refresh}>Refresh designation</button>}
         {confirmation && <ResearchDialog title={confirmation.current ? "Replace Main Research Adviser" : "Designate Main Research Adviser"}
             submitLabel="Confirm designation" showCancel submitDisabled={requiresRefresh} onClose={close}

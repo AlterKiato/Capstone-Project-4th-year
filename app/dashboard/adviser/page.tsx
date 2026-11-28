@@ -40,9 +40,7 @@ async function AdviserOverview() {
 
     return (
         <main className={`dashboard-page ${styles.overview}`}>
-            <DashboardHeader title="Adviser Dashboard" email={overview.email} />
-
-            <p className="dashboard-context">Overview of your research groups and submissions.</p>
+            <DashboardHeader title="Adviser Dashboard" portalLabel="Main Adviser portal" description="Overview of your research groups and submissions." />
 
             <dl className={`${styles.metrics} dashboard-metrics`} aria-label="Adviser workload">
                 {metrics.map(metric => <div key={metric.label} className="dashboard-panel" data-priority={metric.label === "Pending Reviews" && metric.value > 0 ? "pending" : undefined}>

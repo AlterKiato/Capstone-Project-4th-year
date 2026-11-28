@@ -11,7 +11,7 @@ export default async function AdminUsersPage() {
     const session = await requireRole([ROLE_IDS.ADMIN]);
     const [result, designation] = await Promise.all([getUsers(), getMainAdviserConfiguration()]);
     return <main className={`dashboard-page admin-surface ${styles.page}`}>
-        <DashboardHeader title="User Management" email={session.email} />
+        <DashboardHeader title="User Management" email={session.email} description="Manage registered users and account access." />
         {designation.success && designation.data
             ? <AdminMainAdviser key={designation.data.revision} configuration={designation.data} />
             : <section className={`dashboard-panel ${styles.directory} ${styles.designation}`} aria-labelledby="main-adviser-heading"><h2 id="main-adviser-heading">Main Research Adviser</h2><p role="alert" className="form-message">{designation.message}</p></section>}
@@ -20,6 +20,6 @@ export default async function AdminUsersPage() {
                 institutionConfirmedAt: user.roleId === ROLE_IDS.STUDENT ? user.institutionConfirmedAt?.toISOString() ?? null : null,
                 institutionConfirmedBy: user.roleId === ROLE_IDS.STUDENT ? user.institutionConfirmedBy : null,
                 institutionConfirmedByName: user.roleId === ROLE_IDS.STUDENT ? user.institutionConfirmedByName : null }))} actorId={session.userId} />
-            : <><p className="dashboard-context">Manage registered users and account access.</p><p className="form-message" role="alert">{result.message}</p></>}
+            : <p className="form-message" role="alert">{result.message}</p>}
     </main>;
 }

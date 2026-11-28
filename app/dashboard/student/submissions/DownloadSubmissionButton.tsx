@@ -26,7 +26,7 @@ export default function DownloadSubmissionButton({ submissionId }: { submissionI
     return (
         <div aria-busy={isLoading}>
             <button type="button" onClick={handleDownload} disabled={isLoading} aria-describedby={messageId}>
-                {isLoading ? "Opening PDF..." : "View / Download PDF"}
+                {isLoading ? "Opening PDF…" : "View / Download PDF"}
             </button>
             <p id={messageId} className={message ? "form-message" : undefined} aria-live="polite" aria-atomic="true">{message}</p>
         </div>

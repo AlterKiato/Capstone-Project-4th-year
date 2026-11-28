@@ -10,23 +10,33 @@ import styles from "./student-progress-widgets.module.css";
 
 type DashboardProject = { id: number; title: string; status: string; submissionCount: number; latestVersion: string | null };
 
-export default function StudentProgressWidgets({ projects, initialProjectId, children }: { projects: DashboardProject[]; initialProjectId?: number; children: ReactNode }) {
+export default function StudentProgressWidgets({ projects, initialProjectId, groupOverview, children }: { projects: DashboardProject[]; initialProjectId?: number; groupOverview: ReactNode; children: ReactNode }) {
     const [selected, setSelected] = useState(initialProjectId ?? projects[0]?.id);
     const project = projects.find(row => row.id === selected) ?? projects[0];
     return <div className={styles.widgets}>
-        <div className={styles.projectContext}>
-            <div className={styles.selector}>
-                {projects.length > 1 ? <><label htmlFor="dashboard-progress-project">Research project</label>
-                    <select id="dashboard-progress-project" value={project?.id} onChange={event => setSelected(Number(event.target.value))}>
-                        {projects.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}
-                    </select></> : <><p className="form-help">Research project</p><h2>{project?.title ?? "No active research project"}</h2></>}
+        <div className={styles.top}>
+        {groupOverview}
+        {project ? <section className={styles.projectCard} aria-label="Current project summary">
+            <div className={styles.projectHeading}>
+                <div>
+                    <p className="form-help">Current Research Project</p>
+                    <h2>{project.title}</h2>
+                </div>
+                <span className="academic-status" data-status={project.status}>{project.status}</span>
             </div>
-            {project && <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}`}>View submissions</Link>}
+            {projects.length > 1 && <div className={styles.selector}>
+                <label htmlFor="dashboard-progress-project">Switch project</label>
+                <select id="dashboard-progress-project" value={project.id} onChange={event => setSelected(Number(event.target.value))}>
+                    {projects.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}
+                </select>
+            </div>}
+            <dl className={styles.compactSummary} aria-label="Selected project summary">
+                <div><dt><NavigationIcon name="history" size={16} />Submissions</dt><dd>{project.submissionCount}</dd></div>
+                {project.latestVersion && <div><dt>Latest</dt><dd>{project.latestVersion}</dd></div>}
+            </dl>
+            <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}`}>View submissions</Link>
+        </section> : <section className={styles.projectCard}><h2>No research projects yet</h2><p>Your research project summary will appear here once a project is available.</p><Link className="context-detail" href="/dashboard/student/submissions">View submissions</Link></section>}
         </div>
-        {project && <dl className={styles.summary} aria-label="Selected project summary">
-            <div><dt className="dashboard-label"><NavigationIcon name="document" size={18} />Research status</dt><dd><span className="academic-status" data-status={project.status}>{project.status}</span></dd></div>
-            <div><dt className="dashboard-label"><NavigationIcon name="history" size={18} />Submissions</dt><dd className={styles.summaryValue}>{project.submissionCount}</dd><dd className="form-help">{project.latestVersion ? `Latest ${project.latestVersion}` : "Not yet submitted"}</dd></div>
-        </dl>}
         <div className={styles.primary}>
             <ResearchProgressWidget key={`progress:${project?.id ?? "none"}`} project={project} />
             {children}

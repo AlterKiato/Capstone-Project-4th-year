@@ -10,12 +10,9 @@ export default async function GuidePage() {
     const result = await getGuideQuestions();
     return (
         <main className="dashboard-page guide-page">
-            <DashboardHeader title="ThesiSHS AI System Guide" email={session.email} />
-            <p>Reviewed static guidance for your role. AI explanations are disabled pending provider approval.</p>
-            <p>This supplementary guide cannot evaluate research, make decisions or generate official Adviser feedback.
-                Consult your Adviser for academic questions and your Admin for account or access help.</p>
-            <p><Link className="context-back" href="/dashboard"><span aria-hidden="true">←</span>Back to Dashboard</Link></p>
+            <DashboardHeader title="System Guide" email={session.email} description="Find answers and learn how to use your research workspace." />
             {result.success ? <ChatbotGuide questions={result.questions} /> : <p role="status">{result.message}</p>}
+            <p><Link className="context-back" href="/dashboard"><span aria-hidden="true">←</span>Back to Dashboard</Link></p>
         </main>
     );
 }

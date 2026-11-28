@@ -19,19 +19,26 @@ export default function StudentTaskBoard({ projects, project, invalidProject, bo
     const opener = useRef<HTMLElement | null>(null);
     const heading = useRef<HTMLHeadingElement>(null);
     const [modal, setModal] = useState<Modal | null>(null);
+    const [detail, setDetail] = useState<TaskBoardTask | null>(null);
     const [notice, setNotice] = useState("");
     const [unconfirmed, setUnconfirmed] = useState(false);
     const data = board?.success ? board.data : null;
     const blocked = pending || unconfirmed || navigationBusy;
-    useEffect(() => { onBusyChange?.(modal !== null || pending || unconfirmed); }, [modal, pending, unconfirmed, onBusyChange]);
+    useEffect(() => { onBusyChange?.(modal !== null || detail !== null || pending || unconfirmed); }, [modal, detail, pending, unconfirmed, onBusyChange]);
     useEffect(() => {
-        if (!modal && !pending && opener.current) {
+        if (!modal && !detail && !pending && opener.current) {
             (opener.current.isConnected ? opener.current : heading.current)?.focus();
         }
-    }, [modal, pending]);
+    }, [modal, detail, pending]);
     function openModal(next: Modal) {
         opener.current = document.activeElement as HTMLElement | null;
         setModal(next);
+    }
+    function changeFromDetails(kind: "edit" | "assign" | "status" | "delete") {
+        if (!detail) return;
+        // Replace the read-only dialog; retain its card button as the final focus target.
+        setDetail(null);
+        setModal({ kind, task: detail });
     }
 
     async function invoke<T>(operation: () => Promise<WorkspaceResult<T>>): Promise<WorkspaceResult<T>> {
@@ -55,7 +62,8 @@ export default function StudentTaskBoard({ projects, project, invalidProject, bo
     const activeTask = modal && modal.kind !== "create" ? modal.task : null;
     const labels = { create: "New Task", edit: "Edit Task", assign: activeTask?.permissions.recovery ? "Recover Assignment" : "Assign Task", status: "Change Task Status", delete: "Delete Task" };
     return <>
-        <div className={shared.toolbar}>
+        <div className={`${shared.toolbar} ${styles.toolbar}`}>
+            <h2 ref={heading} tabIndex={-1}>Tasks</h2>
             {!hideProjectSelector && projects.length > 0 && <div className={shared.selector}><label htmlFor="workspace-project">Research project</label>
                 <select id="workspace-project" value={project?.id ?? ""} disabled={modal !== null || blocked} onChange={event => {
                     const id = Number(event.target.value);
@@ -71,37 +79,46 @@ export default function StudentTaskBoard({ projects, project, invalidProject, bo
         {unconfirmed && <div role="alert" className={styles.warning}><p>Further changes are paused. Reload and verify the latest tasks before retrying.</p><button type="button" onClick={() => window.location.reload()}>Reload workspace</button></div>}
         {invalidProject ? <section className="dashboard-panel"><h2>Project unavailable</h2><p>Choose one of your group’s projects or return to the default selection.</p><Link href="/dashboard/student/workspace">Open your workspace</Link></section> :
             !project ? <section className="dashboard-panel"><h2>No research projects yet</h2><p>Your active group’s projects will appear here. Create a project in Research Submissions, or ask your Adviser to check your group membership.</p><Link href="/dashboard/student/submissions">Open Research Submissions</Link></section> :
-                !data ? <section className="dashboard-panel"><h2>{project.title}</h2><p role="alert">Tasks are unavailable or your access has changed. Reload to check your current workspace.</p><button type="button" onClick={() => window.location.reload()}>Reload workspace</button></section> :
+                !data ? <section className="dashboard-panel"><h2>Tasks unavailable</h2><p role="alert">Tasks are unavailable or your access has changed. Reload to check your current workspace.</p><button type="button" onClick={() => window.location.reload()}>Reload workspace</button></section> :
                     <div className={styles.board} aria-busy={pending}>
-                        <h2 ref={heading} tabIndex={-1} className={styles.projectTitle}>{project.title}</h2>
                         {TASK_STATUSES.map(status => {
                             const tasks = data.tasks.filter(task => task.status === status);
-                            return <section key={status} className={styles.category} aria-label={status}>
+                            return <section key={status} className={styles.category} aria-label={status} data-status={status}>
                                 <h3>{status} <span aria-label={`${tasks.length} tasks`}>{tasks.length}</span></h3>
                                 {!tasks.length ? <p className={styles.empty}>No tasks {status === "To Do" ? "to do" : status === "In Progress" ? "in progress" : "completed"} yet.</p> :
-                                    <ul className={styles.tasks}>{tasks.map(task => <li key={task.id}>
-                                        <details><summary aria-label={`Details: ${task.title}`}>
-                                            <span className={styles.taskTitle}>{task.title}</span>
-                                            {task.description && <span className={styles.preview}>{task.description}</span>}
-                                            <span className={styles.meta}>{task.assignee?.name ?? "Unassigned"}{task.assignee && !task.assignee.eligible && " · Needs reassignment"} · {taskDueDate(task.dueDate)}</span>
-                                            <span className={shared.badge}>{task.status}</span><span className={styles.expand}>Expand details</span>
-                                        </summary>
-                                            <div className={styles.details}>
-                                                <p className={styles.description}>{task.description || "No description provided."}</p>
-                                                <dl><div><dt>Created by</dt><dd>{task.creator.name}{!task.creator.eligible && " (no longer eligible)"}</dd></div><div><dt>Status</dt><dd>{task.status}</dd></div><div><dt>Due date</dt><dd>{taskDueDate(task.dueDate)}</dd></div></dl>
-                                                <div className={styles.controls}>
-                                                    {task.permissions.edit && <button type="button" disabled={blocked} onClick={() => openModal({ kind: "edit", task })}>Edit</button>}
-                                                    {task.permissions.assign && <button type="button" disabled={blocked} onClick={() => openModal({ kind: "assign", task })}>{task.permissions.recovery ? "Recover assignment" : "Assign"}</button>}
-                                                    {task.permissions.status && <button type="button" disabled={blocked} onClick={() => openModal({ kind: "status", task })}>Change status</button>}
-                                                    {task.permissions.delete && <button type="button" disabled={blocked} onClick={() => openModal({ kind: "delete", task })}>Delete</button>}
-                                                    {!Object.values(task.permissions).some(Boolean) && <p className="form-help">You have view-only access to this task.</p>}
-                                                </div>
-                                            </div>
-                                        </details>
+                                    <ul className={styles.tasks}>{tasks.map(task => <li key={task.id} data-status={task.status}>
+                                        <div className={styles.card}>
+                                            <h4 className={styles.taskTitle}>{task.title}</h4>
+                                            {task.description && <p className={styles.preview}>{task.description}</p>}
+                                            <p className={styles.meta}>{task.assignee?.name ?? "Unassigned"}{task.assignee && !task.assignee.eligible && " · Needs reassignment"} · {taskDueDate(task.dueDate)}</p>
+                                            <button type="button" className={styles.viewDetails} disabled={blocked} aria-label={`View details: ${task.title}`} onClick={() => {
+                                                opener.current = document.activeElement as HTMLElement | null;
+                                                setDetail(task);
+                                            }}>View Details</button>
+                                        </div>
                                     </li>)}</ul>}
                             </section>;
                         })}
                     </div>}
+        {detail && !modal && <ResearchDialog title={detail.title} submitLabel="Close details"
+            action={async () => ({ success: true, message: "" })} onSuccess={() => setDetail(null)} onClose={() => setDetail(null)}>
+            <div className={styles.details}>
+                <p className={styles.description}>{detail.description || "No description provided."}</p>
+                <dl>
+                    <div><dt>Status</dt><dd>{detail.status}</dd></div>
+                    <div><dt>Assignee</dt><dd>{detail.assignee?.name ?? "Unassigned"}{detail.assignee && !detail.assignee.eligible && " · Needs reassignment"}</dd></div>
+                    <div><dt>Created by</dt><dd>{detail.creator.name}{!detail.creator.eligible && " (no longer eligible)"}</dd></div>
+                    <div><dt>Due date</dt><dd>{taskDueDate(detail.dueDate)}</dd></div>
+                </dl>
+                <div className={styles.controls}>
+                    {detail.permissions.edit && <button type="button" disabled={blocked} onClick={() => changeFromDetails("edit")}>Edit</button>}
+                    {detail.permissions.assign && <button type="button" disabled={blocked} onClick={() => changeFromDetails("assign")}>{detail.permissions.recovery ? "Recover assignment" : "Assign"}</button>}
+                    {detail.permissions.status && <button type="button" disabled={blocked} onClick={() => changeFromDetails("status")}>Change status</button>}
+                    {detail.permissions.delete && <button type="button" disabled={blocked} onClick={() => changeFromDetails("delete")}>Delete</button>}
+                    {!Object.values(detail.permissions).some(Boolean) && <p className="form-help">You have view-only access to this task.</p>}
+                </div>
+            </div>
+        </ResearchDialog>}
         {modal && project && data && <TaskDialog key={`${project.id}:${modal.kind}:${activeTask?.id ?? "new"}`} modal={modal} title={labels[modal.kind]}
             paperId={project.id} members={data.members} busy={pending} unconfirmed={unconfirmed} invoke={invoke} onSuccess={completed} onClose={() => setModal(null)} />}
     </>;
@@ -117,6 +134,7 @@ function TaskDialog({ modal, title, paperId, members, busy, unconfirmed, invoke,
     const assignment = modal.kind === "create" || modal.kind === "assign";
     const needsChoice = modal.kind === "assign" || modal.kind === "status";
     return <ResearchDialog title={title} submitLabel={modal.kind === "delete" ? "Permanently delete task" : modal.kind === "create" ? "Create task" : "Save changes"}
+        initialFocus={modal.kind === "delete" ? "cancel" : "first"}
         showCancel busy={busy} submitDisabled={unconfirmed || needsChoice && !changed} onClose={onClose} onSuccess={onSuccess}
         action={async form => {
             const text = (name: string) => String(form.get(name) ?? "");

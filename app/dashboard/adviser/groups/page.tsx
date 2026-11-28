@@ -19,7 +19,7 @@ async function GroupsDirectory() {
             <main className="dashboard-page"><DashboardHeader title="Research Groups" email="" /><p role="alert" className="form-message">{delegated.message}</p></main>;
     }
     return <main className={`dashboard-page ${styles.page}`}>
-        <DashboardHeader title="Research Groups" email={data.email} />
+        <DashboardHeader title="Research Groups" email={data.email} portalLabel="Main Adviser workspace" description="Create and manage your research groups." />
         <AdviserGroups groups={data.groups} />
     </main>;
 }

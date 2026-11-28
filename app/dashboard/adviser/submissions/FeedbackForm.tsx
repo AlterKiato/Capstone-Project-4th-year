@@ -204,7 +204,7 @@ function VersionFeedbackForm({ submissionId }: { submissionId: number }) {
             </section>}
             {isSubmitting && <p ref={sendingStatus} tabIndex={-1} role="status">Submitting feedback. The request has been sent and can no longer be canceled.</p>}
             <p id="feedback-message" aria-live="polite" aria-atomic="true" className={message ? (failed ? "form-message" : "research-notice") : undefined}>{message}</p>
-            {phase !== "confirming" && <button ref={submitButton} type="submit" disabled={phase !== "editing" || evaluation.busy || !!evaluation.error}>{isSubmitting ? "Submitting Feedback..." : phase === "submitted" ? "Feedback submitted" : phase === "unknown" ? "Review outcome unknown" : "Review & Confirm Decision"}</button>}
+            {phase !== "confirming" && <button ref={submitButton} type="submit" disabled={phase !== "editing" || evaluation.busy || !!evaluation.error}>{isSubmitting ? "Submitting Feedback…" : phase === "submitted" ? "Feedback submitted" : phase === "unknown" ? "Review outcome unknown" : "Review & Confirm Decision"}</button>}
         </form>
     );
 }

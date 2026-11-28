@@ -17,8 +17,7 @@ export default async function StudentSubmissionsPage({ searchParams }: { searchP
         } : null];
     })));
     return <main className="dashboard-page research-workspace">
-        <DashboardHeader title="Research Submissions" email={workspace.email} />
-        <p className="dashboard-context">Manage your group’s research projects and follow each version’s review.</p>
+        <DashboardHeader title="Research Submissions" description="Manage your group’s research projects and follow each version’s review." />
         <StudentResearch workspace={workspace} capabilities={capabilities} target={{ project: query.project, submission: query.submission, feedback: query.feedback }} />
     </main>;
 }

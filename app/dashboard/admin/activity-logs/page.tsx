@@ -11,8 +11,7 @@ export default async function ActivityLogsPage({ searchParams }: {
     const session = await requireRole([ROLE_IDS.ADMIN]);
     const result = await getAdminActivityLogs(await searchParams);
     return <main className={`dashboard-page admin-surface ${styles.page}`}>
-        <DashboardHeader title="Activity Logs" email={session.email} />
-        <p className="dashboard-context">Browse recorded system activity. This history does not cover every system operation.</p>
+        <DashboardHeader title="Activity Logs" email={session.email} description="Browse recorded system activity. This history does not cover every system operation." />
         <AdminActivityLogs result={result} />
     </main>;
 }

@@ -1,7 +1,7 @@
 .control { position: relative; flex: 0 0 44px; width: 44px; height: 44px; }
 .trigger { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 10px; border: 1px solid var(--border-strong); border-radius: 0.5rem; background: var(--surface); color: var(--brand); }
 .trigger:hover:not(:disabled), .trigger[aria-expanded="true"] { background: var(--surface-hover); color: var(--heading); }
-.badge { position: absolute; top: -5px; right: -5px; min-width: 20px; padding: 1px 4px; border-radius: 0.25rem; background: var(--action); color: var(--on-action); font-size: 0.75rem; line-height: 18px; }
+.badge { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid rgba(255,255,255,.7); border-radius: 999px; background: var(--action); color: var(--on-action); font-size: 0.6875rem; line-height: 16px; text-align: center; }
 .panel { position: absolute; z-index: 30; top: calc(100% + 0.5rem); right: -52px; width: min(340px, calc(100vw - 96px)); max-height: min(640px, 75dvh); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--input-border); border-radius: 0.5rem; background: var(--surface); color: var(--foreground); overflow-wrap: anywhere; }
 .heading { padding: 0.875rem 1rem; border-bottom: 1px solid var(--border); }
 .panel { scrollbar-width: none; -ms-overflow-style: none; }

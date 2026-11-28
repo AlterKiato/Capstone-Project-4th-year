@@ -42,7 +42,7 @@ export default function StudentGroupWorkspace({ projects, project, invalidProjec
                 disabled={blocked} onClick={() => {
                     if (choice !== tab) { focusTab.current = index; startTransition(() => router.push(workspaceHref(project?.id ?? null, choice))); }
                 }} onKeyDown={event => {
-                    const next = event.key === "ArrowRight" ? (index + 1) % 2 : event.key === "ArrowLeft" ? (index + 1) % 2 : event.key === "Home" ? 0 : event.key === "End" ? 1 : null;
+                    const next = event.key === "ArrowRight" ? (index + 1) % choices.length : event.key === "ArrowLeft" ? (index + choices.length - 1) % choices.length : event.key === "Home" ? 0 : event.key === "End" ? choices.length - 1 : null;
                     if (next !== null) { event.preventDefault(); tabs.current[next]?.focus(); }
                 }}>{choice === "tasks" ? "Tasks" : "Notes"}</button>)}
         </div>

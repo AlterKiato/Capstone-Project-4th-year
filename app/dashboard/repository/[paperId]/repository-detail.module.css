@@ -1,3 +1,5 @@
+.page :global(.record-text) { max-width: 75ch; line-height: 1.75; }
+.page > section { margin-top: 1rem; }
 @media (max-width: 640px) {
     .page > header { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
     .page > header h1 { grid-column: 1; grid-row: 2; }

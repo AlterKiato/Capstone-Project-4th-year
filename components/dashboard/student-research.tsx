@@ -79,7 +79,7 @@ function StudentResearchContent({ workspace, target, notice, setNotice, capabili
         </div>
         <p role="status" className={styles.notice}>{notice}</p>
         <section className={`dashboard-panel ${styles.compactProject}`} aria-labelledby="project-heading">
-            {project ? <><div className={styles.projectSummary}><div><h2 id="project-heading">{project.title}</h2>{project.category && <p className="form-help">{project.category}</p>}</div><span className={`${styles.badge} academic-status`} data-status={project.status}>{project.status}</span>
+            {project ? <><div className={styles.projectSummary}><div><h2 id="project-heading">Project control</h2>{project.category && <p className="form-help">{project.category}</p>}{project.title && <p className={styles.controlTitle}>{project.title}</p>}</div><span className={`${styles.badge} academic-status`} data-status={project.status}>{project.status}</span>
                 <button type="button" className={styles.toggle} aria-expanded={details} aria-controls="project-description" onClick={() => setDetails(!details)}>{details ? "Hide Details" : "View Details"}</button>
                 </div>
                 <div id="project-description" className={styles.details} hidden={!details}><h4>Abstract</h4><p>{project.abstract}</p><h4>Keywords</h4><p>{project.keywords || "Not specified"}</p></div>
@@ -122,7 +122,7 @@ function StudentResearchContent({ workspace, target, notice, setNotice, capabili
         {viewedSubmission && viewedFeedback && <StudentFeedbackDialog version={viewedSubmission.version} decision={viewedFeedback.decision} reviewedAt={viewedFeedback.createdAt} comments={viewedFeedback.comments} onClose={() => {
             setFeedback(null); requestAnimationFrame(() => document.getElementById(`feedback-${viewedFeedback.id}`)?.focus());
         }} />}
-        {modal === "create" && <ResearchDialog title="Create Research Project" submitLabel="Create Research Project" action={createStudentResearchAction} onSuccess={success} onClose={() => setModal(null)}>
+        {modal === "create" && <ResearchDialog title="Create Research Project" submitLabel="Create Research Project" initialFocus="first" action={createStudentResearchAction} onSuccess={success} onClose={() => setModal(null)}>
             <p className="form-help">Create a project after your title proposal has been accepted. Group, title and abstract are required.</p>
             <div><label htmlFor="groupId">Research Group</label><select id="groupId" name="groupId" required defaultValue={workspace.groups[0]?.id}>{workspace.groups.map(group => <option key={group.id} value={group.id}>{group.groupName}</option>)}</select></div>
             <div><label htmlFor="title">Research Title</label><input id="title" name="title" required maxLength={200} /></div>

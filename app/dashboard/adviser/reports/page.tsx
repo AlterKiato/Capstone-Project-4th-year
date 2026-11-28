@@ -16,8 +16,7 @@ export default async function MainAdviserReportsPage() {
     const result = await getMainAdviserReport({ reportType: "current-supervision-summary", selection: "all", sections: [], format: "preview" });
     if ((!result.ok && result.status === 403) || !await getCurrentMainAdviser(session.userId)) redirect("/dashboard/adviser");
     return <main className="dashboard-page">
-        <DashboardHeader title="Research Supervision Reports" email={session.email} />
-        <p className="dashboard-context">Institutional research supervision, including archived groups.</p>
+        <DashboardHeader title="Research Supervision Reports" description="Institutional research supervision, including archived groups." />
         <p><Link href="/dashboard/adviser" className="context-row">Back to Adviser Dashboard</Link></p>
         <AdminReportControls kind="main" initialReport={result.ok ? result.report : null} initialError={result.ok ? undefined : result.message} />
         <PeriodActivityControls kind="main" availability={currentActivityAvailability()} defaults={defaultActivityPeriods()} />

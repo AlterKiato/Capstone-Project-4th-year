@@ -25,8 +25,7 @@ export default async function StudentWorkspacePage({ searchParams }: { searchPar
     const board = selection.project && view.tab === "tasks" ? await collaborativeWorkspace.taskBoard({ paperId: selection.project.id }) : null;
     const notes = selection.project && view.tab === "notes" ? await collaborativeWorkspace.notesBoard({ paperId: selection.project.id, deletedOnly: view.deletedOnly }) : null;
     return <main className="dashboard-page research-workspace">
-        <DashboardHeader title="Group Workspace" email={account.email} />
-        <p className="dashboard-context">Plan your group’s work for each research project. Tasks do not change submission or review status.</p>
+        <DashboardHeader title="Group Workspace" description="Plan your group’s work for each research project. Tasks do not change submission or review status." />
         <StudentGroupWorkspace key={selection.project?.id ?? "unselected"} projects={projects} project={selection.project} invalidProject={selection.invalid} board={board} notes={notes} {...view} />
     </main>;
 }

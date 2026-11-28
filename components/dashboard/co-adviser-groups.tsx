@@ -7,8 +7,7 @@ import styles from "./adviser-groups.module.css";
 export default function CoAdviserGroups({ workspace, error }: { workspace: CoWorkspace | null; error?: string }) {
     const groups = delegatedGroups(workspace?.assignments ?? []);
     return <main className={`dashboard-page ${styles.page}`}>
-        <DashboardHeader title="Delegated Research Groups" email={workspace?.email ?? ""} />
-        <p className="dashboard-context">Read-only groups represented by your delegated versions. Group management and Student directories are unavailable.</p>
+        <DashboardHeader title="Delegated Research Groups" portalLabel="Co-Adviser workspace" description="Read-only groups represented by your delegated versions. Group management and Student directories are unavailable." />
         {!workspace ? <p role="alert" className="form-message">{error || "Assignments could not be loaded. Reload to try again."}</p> : <section className={`dashboard-panel ${styles.directory}`} aria-label="Delegated groups">
             {groups.length ? <ul className={styles.groups}>{groups.map(group => <li key={group.id} className={styles.details}>
                 <h2>Group {group.id}</h2><ul className={styles.projects}>{group.assignments.map(row => <li key={row.id}>

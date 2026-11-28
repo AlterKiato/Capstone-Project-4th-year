@@ -10,8 +10,7 @@ export default function CoAdviserOverview({ workspace, error }: { workspace: CoW
     const summary = coAssignmentSummary(workspace?.assignments ?? []);
     const recent = [...workspace?.assignments ?? []].sort((a,b) => b.createdAt.localeCompare(a.createdAt) || b.id-a.id).slice(0,5);
     return <main className={`dashboard-page ${styles.overview}`}>
-        <DashboardHeader title="Co-Adviser Dashboard" email={workspace?.email ?? ""} />
-        <p className="dashboard-context">Your delegated submission versions and private recommendations.</p>
+        <DashboardHeader title="Co-Adviser Dashboard" portalLabel="Co-Adviser portal" description="Your delegated submission versions and private recommendations." />
         {!workspace ? <p role="alert" className="form-message">{error || "Assignments could not be loaded. Reload to try again."}</p> : <>
             <dl className={`${styles.metrics} dashboard-metrics`} aria-label="Co-Adviser assignments">
                 {[{label:"Total Assigned",value:summary.total},{label:"Open / Pending Review",value:summary.open},{label:"Completed Recommendations",value:summary.completed}].map(metric =>

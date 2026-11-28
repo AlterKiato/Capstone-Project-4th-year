@@ -1,5 +1,16 @@
 .widgets { min-width: 0; }
-.projectContext { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+.top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin-bottom: 1rem; }
+.top > section { min-width: 0; margin: 0; }
+.projectCard { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
+.projectHeading { min-width: 0; grid-column: 1; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.projectHeading h2 { margin: .15rem 0 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+.projectHeading > :global(.academic-status) { max-width: 100%; }
+.projectCard .selector { grid-column: 1 / -1; grid-row: 2; max-width: 28rem; }
+.compactSummary { grid-column: 1; grid-row: 3; display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 0; }
+.compactSummary > div { display: flex; align-items: baseline; gap: .35rem; }
+.compactSummary dt { display: inline-flex; align-items: center; gap: .25rem; color: var(--muted); font-size: .875rem; }
+.compactSummary dd { margin: 0; color: var(--heading); font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.projectCard > :global(.context-detail) { align-self: start; }
 .selector { min-width: 0; flex: 1; max-width: 42rem; }
 .selector label { display: block; font-weight: 700; }
 .selector select { display: block; width: 100%; margin-top: .35rem; }
@@ -13,7 +24,7 @@
 .summary dd.summaryValue { font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .summary :global(:where(.academic-status)) { display: inline-block; max-width: 100%; padding: .25rem .5rem; border: 1px solid var(--border-strong); border-radius: .3rem; font-size: 1.125rem; }
 /* Research Progress gets the larger column; feedback retains its cross-submission source. */
-.primary { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem; align-items: stretch; }
+.primary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
 .secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; align-items: stretch; }
 .primary > section:global(.dashboard-panel), .secondary > section:global(.dashboard-panel) { min-width: 0; margin: 0; padding: 1.25rem; border-color: var(--border); background: var(--surface) linear-gradient(var(--brand), var(--brand)) 1.25rem 0 / 2rem 2px no-repeat; }
 .primary h2, .secondary h2 { font-size: 1.1rem; font-weight: 700; }
@@ -30,9 +41,11 @@
 .deadlineTitle { display: block; color: var(--muted); font-weight: 400; font-size: .875rem; margin-top: .25rem; }
 .progressLink { display: inline-flex; align-items: center; min-height: 44px; margin-top: .5rem; }
 .progressTarget { scroll-margin-top: 1.5rem; }
-@media (max-width: 900px) { .primary { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .top, .primary { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
-    .projectContext { flex-direction: column; align-items: stretch; }
+    .projectCard { grid-template-columns: minmax(0, 1fr); }
+    .projectHeading, .projectCard .selector, .compactSummary, .projectCard > :global(.context-detail) { grid-column: 1; grid-row: auto; }
+    .projectCard > :global(.context-detail) { justify-self: start; }
     .selector { max-width: none; }
     .projectContext > a { align-self: flex-start; }
     .summary, .secondary { grid-template-columns: 1fr; gap: .75rem; }

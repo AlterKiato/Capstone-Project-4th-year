@@ -9,8 +9,8 @@ export default async function AdminGroupsPage() {
     const session = await requireRole([ROLE_IDS.ADMIN]);
     const result = await getResearchGroups();
     return <main className={`dashboard-page admin-surface ${styles.page}`}>
-        <DashboardHeader title="Research Groups" email={session.email} />
+        <DashboardHeader title="Research Groups" email={session.email} description="Monitor and manage registered research groups." />
         {result.success && result.data ? <AdminGroups groups={result.data.map(({ id, groupName, strand, section, schoolYear, adviserId, status }) => ({ id, groupName, strand, section, schoolYear, adviserId, status }))} />
-            : <><p className="dashboard-context">Monitor and manage registered research groups.</p><p role="alert" className="form-message">{result.message}</p></>}
+            : <p role="alert" className="form-message">{result.message}</p>}
     </main>;
 }

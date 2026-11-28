@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { useMessaging } from "./messaging-context";
 import { UnreadBadge, unreadLabel } from "./unread-indicators";
 import styles from "./messaging.module.css";
+import DashboardHeader from "../dashboard-header";
 
 const subscribe = (notify: () => void) => { const media = matchMedia("(max-width: 767px)"); media.addEventListener("change", notify); return () => media.removeEventListener("change", notify); };
 const useMessagingMobile = () => useSyncExternalStore(subscribe, () => matchMedia("(max-width: 767px)").matches, () => false);
@@ -20,10 +21,11 @@ export default function MessagingWorkspace() {
     useEffect(() => { setPageConversationVisible(roleId === 3 || !mobile || group !== null); }, [setPageConversationVisible, roleId, mobile, group]);
     const showChat = roleId === 3 || group !== null;
     return <main className={styles.page} aria-label="Messages workspace">
+        <DashboardHeader title="Messages" description="Coordinate research work with your group." />
         <div className={styles.workspace} data-adviser={roleId === 2} data-chat={showChat}>
-            {roleId === 2 && <aside className={styles.conversations} aria-label="Research group conversations"><h1>Messages</h1><ConversationList /></aside>}
+            {roleId === 2 && <aside className={styles.conversations} aria-label="Research group conversations"><h2>Conversations</h2><ConversationList /></aside>}
             <section className={styles.active} aria-label="Active conversation">
-                {roleId === 3 && <div className={styles.studentHeading}><h1>Messages</h1><GroupSelector navigate /></div>}
+                {roleId === 3 && <div className={styles.studentHeading}><h2>Research group</h2><GroupSelector navigate /></div>}
                 {roleId === 2 && <Link className={styles.back} href={base} prefetch={false} scroll={false}>← All conversations</Link>}
                 <Conversation key={view.selected ?? "empty"} />
             </section>
