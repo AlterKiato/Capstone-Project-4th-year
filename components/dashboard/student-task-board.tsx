@@ -75,7 +75,7 @@ export default function StudentTaskBoard({ projects, project, invalidProject, bo
             {project && data?.canCreate && <button type="button" disabled={blocked} onClick={() => { setNotice(""); openModal({ kind: "create" }); }}>New Task</button>}
         </div>
         <p role="status" className={styles.notice}>{pending ? "Updating workspace…" : notice}</p>
-        {data && !data.canCreate && <p className="form-help">Task management requires current Group Leader authority or Manage Tasks permission. Assigned-task status updates remain available. <Link href="/dashboard/student/group">View My Group</Link></p>}
+        {data && !data.canCreate && <p className="form-help">Task management requires current Group Leader authority or Manage Tasks permission. Assigned-task status updates remain available. <Link href="/dashboard/student/group">View My Group <span aria-hidden="true">→</span></Link></p>}
         {unconfirmed && <div role="alert" className={styles.warning}><p>Further changes are paused. Reload and verify the latest tasks before retrying.</p><button type="button" onClick={() => window.location.reload()}>Reload workspace</button></div>}
         {invalidProject ? <section className="dashboard-panel"><h2>Project unavailable</h2><p>Choose one of your group’s projects or return to the default selection.</p><Link href="/dashboard/student/workspace">Open your workspace</Link></section> :
             !project ? <section className="dashboard-panel"><h2>No research projects yet</h2><p>Your active group’s projects will appear here. Create a project in Research Submissions, or ask your Adviser to check your group membership.</p><Link href="/dashboard/student/submissions">Open Research Submissions</Link></section> :

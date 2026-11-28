@@ -64,7 +64,40 @@ async function main() {
         await page.goto(`${origin}/dashboard/settings`);
         await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
         await expect(page.getByRole('definition').filter({ hasText: user.email })).toHaveCount(1);
-        assert.equal(await page.locator('main input:not([type=radio]), main textarea, main select').count(), 0);
+        const settingsGrid = page.locator('main [class*="sections"]');
+        await expect(settingsGrid).toBeVisible();
+        const sidebarMode = page.locator('#sidebar-mode-preference');
+        if (await sidebarMode.count()) {
+            const originalMode = await sidebarMode.inputValue();
+            const alternateMode = originalMode === 'expanded' ? 'compact' : 'expanded';
+            await sidebarMode.selectOption(alternateMode);
+            await expect(sidebarMode).toHaveValue(alternateMode);
+            await sidebarMode.selectOption(originalMode);
+        }
+        if (user.role_id === 3) {
+            const schoolYear = page.locator('#academic-school-year');
+            if (await schoolYear.count()) {
+                await schoolYear.selectOption({ index: 1 });
+                const strand = page.locator('#academic-strand');
+                await expect(strand).toBeEnabled();
+                await strand.selectOption({ index: 1 });
+                await expect(page.locator('#academic-section')).toBeEnabled();
+            }
+        }
+        const passwordField = page.getByLabel('Current password');
+        if (await passwordField.count()) {
+            await passwordField.fill('synthetic-password-not-submitted');
+            await page.getByRole('button', { name: 'Show password', exact: true }).click();
+            await expect(passwordField).toHaveAttribute('type', 'text');
+            await page.getByRole('button', { name: 'Hide password', exact: true }).click();
+            await expect(passwordField).toHaveAttribute('type', 'password');
+        }
+        const instructions = page.getByText('Installation instructions', { exact: true });
+        if (await instructions.count()) {
+            await instructions.click();
+            await expect(page.getByText('Menu names and installation support vary by browser. If no install option appears, continue using your browser.')).toBeVisible();
+            await instructions.click();
+        }
         await expect(page.getByRole('radio', { name: 'System', exact: true })).toBeChecked();
         const rail = page.getByRole('complementary', { name: 'Workspace sidebar' });
         const settings = rail.getByRole('link', { name: 'Settings', exact: true });
@@ -75,6 +108,8 @@ async function main() {
         await rail.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
         for (const width of [1280, 360]) {
             await page.setViewportSize({ width, height: 900 });
+            const columns = await settingsGrid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length);
+            assert.equal(columns, width > 640 ? 2 : 1, `Settings columns at ${width}px`);
             for (const theme of ['Light', 'Dark']) {
                 await page.getByRole('radio', { name: theme, exact: true }).check();
                 await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
@@ -127,7 +162,7 @@ async function main() {
         await context.close();
     }
     assert.deepEqual(errors, []);
-    console.log('PASS Settings four roles, anonymous denial, validated email, theme synchronization/persistence/system/keyboard, navigation, single secure logout, contrast and 360/1280 light/dark screenshots');
+    console.log('PASS Settings four roles, anonymous denial, role-appropriate controls, dependent academic selects, password visibility, installation instructions, sidebar preference, responsive columns, theme synchronization/persistence/system/keyboard, navigation, single secure logout, contrast and 360/1280 light/dark screenshots');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
     await browser?.close(); server?.kill();

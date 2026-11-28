@@ -24,7 +24,7 @@ function ProjectWidget({ project }: { project: { id: number; title: string } }) 
             <progress className={styles.progress} max={counts.total} value={counts.addressed} aria-label="Revision items addressed" />
             <p className="form-help">{cycle?.version} correction cycle{counts.pending === 0 ? " · All responses recorded" : ""}</p>
         </> : <p>No revision items yet.</p>}
-        <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}#revision-checklist`}>View revisions</Link>
+        <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}#revision-checklist`}>View revisions <span aria-hidden="true">→</span></Link>
     </div>;
 }
 export default function RevisionWidget({ project }: { project?: { id: number; title: string } }) {

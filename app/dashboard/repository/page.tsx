@@ -66,7 +66,7 @@ export default async function ResearchRepositoryPage({
                             <p className={styles.abstract}>{entry.abstract}</p>
                             {entry.keywords && <p className={styles.keywords}>Keywords: {entry.keywords}</p>}
                             {entry.publishedAt && <p className={styles.metadata}>Published {entry.publishedAt.toLocaleDateString("en-PH", { timeZone: "Asia/Manila" })}</p>}
-                            <Link className="context-detail" prefetch={false} href={`/dashboard/repository/${entry.paperId}${returnQuery ? `?from=${encodeURIComponent(returnQuery)}` : ""}`}>View Research</Link>
+                            <Link className="context-detail" prefetch={false} href={`/dashboard/repository/${entry.paperId}${returnQuery ? `?from=${encodeURIComponent(returnQuery)}` : ""}`} title={`View research ${entry.title}`}>View Research <span aria-hidden="true">→</span></Link>
                             </div>
                         </li>
                     ))}

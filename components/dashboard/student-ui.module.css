@@ -82,6 +82,8 @@
 .historyHeading { font-size: 1rem; }
 .feedbackPreview { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; }
 .feedbackEntry { align-items: flex-start; gap: .5rem; }
+.feedbackActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.feedbackActions .toggle { display: inline-flex; align-items: center; gap: .4rem; }
 .feedbackDialog { margin: auto; width: min(44rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; border: 1px solid var(--border-strong); border-radius: .75rem; color: var(--foreground); background: var(--surface); }
 .feedbackDialog[open] { display: flex; flex-direction: column; }
 .feedbackDialog::backdrop { background: #0008; }

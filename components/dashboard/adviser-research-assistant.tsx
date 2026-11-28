@@ -321,9 +321,9 @@ function ResearchChat({ submissionId, assignmentId, enabled = true, children }: 
                             setLiveExchanges([]); setMode(event.target.value === "live" ? "live" : "demo");
                         }}><option value="demo">Demo</option><option value="live" disabled={!liveAvailable}>Live AI</option></select></label>
                             <span role="status">{!liveAvailable ? "Live AI unavailable" : "Fictional-text pilot"}</span>
-                            <button ref={guideButton} type="button" className={styles.guideButton} aria-expanded={guideOpen} aria-controls={`${id}-guide`}
+                            <button ref={guideButton} type="button" className={`${styles.guideButton} action-with-icon`} aria-expanded={guideOpen} aria-controls={`${id}-guide`}
                                 onPointerEnter={event => { if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) setGuideOpen(true); }}
-                                onClick={() => { if (guidePinned.current) closeGuide(); else { guidePinned.current = true; setGuideOpen(true); } }}>Demo guide</button>
+                                onClick={() => { if (guidePinned.current) closeGuide(); else { guidePinned.current = true; setGuideOpen(true); } }}><NavigationIcon name="guide" size={16} />Demo guide</button>
                         </div>
                         <section id={`${id}-guide`} className={styles.guideContent} hidden={!guideOpen} aria-labelledby={`${id}-guide-title`} onPointerDown={() => { guidePinned.current = true; }}>
                             <div className={styles.guideHeading}><h3 id={`${id}-guide-title`}>Demo guide</h3><button type="button" className={styles.iconButton} aria-label="Close Demo guide" onClick={() => closeGuide(true)}><NavigationIcon name="close" size={18} /></button></div>
@@ -390,7 +390,7 @@ function ResearchChat({ submissionId, assignmentId, enabled = true, children }: 
                             : <select id={`${id}-question`} value={question} disabled={disabled || liveExchanges.length >= 4} onChange={event => setQuestion(event.target.value)}>
                                 <option value="">Choose a reviewed question</option>{[RESEARCH_DEMO_QUESTIONS[liveTask], ...RESEARCH_DEMO_FOLLOWUPS].map(value => <option key={value}>{value}</option>)}
                             </select>}
-                            <button type="submit" disabled={disabled || !question.trim()}>Send</button></div>
+                            <button type="submit" disabled={disabled || !question.trim()} aria-label="Send message" title="Send"><NavigationIcon name="send" size={18} /></button></div>
                     </form>
                     {!mobile && !floatingPanels && <button type="button" className={styles.resizeHandle} aria-label="Resize AI chat window" title="Drag or use arrow keys to resize" data-resizing={resizing}
                         onPointerDown={onResizeStart} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}

@@ -1,0 +1,94 @@
+.affiliation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+
+.affiliation div {
+  min-width: 0;
+}
+
+.affiliation dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.affiliation dd {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.inactiveNotice:global(.research-notice) {
+  border-left-color: var(--revision);
+}
+
+.unassignedState {
+  margin: 0;
+  padding: 0.75rem;
+  border-left: 3px solid var(--border-strong);
+  background: var(--surface-secondary);
+  color: var(--heading);
+  font-weight: 650;
+}
+
+.unassignedHelp {
+  margin: 0.75rem 0 0;
+}
+
+.form {
+  margin-top: 1rem;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 1rem;
+}
+
+.fields label {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.formFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.formFooter > p {
+  min-width: 0;
+  margin: 0;
+}
+
+.formAction {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
+
+.formAction button {
+  max-width: 100%;
+}
+
+.successMessage:global(.research-notice) {
+  border-left-color: var(--feedback);
+  background: var(--surface-secondary);
+  color: var(--feedback);
+}
+
+@media (max-width: 640px) {
+  .formFooter {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .formAction button {
+    width: 100%;
+  }
+}

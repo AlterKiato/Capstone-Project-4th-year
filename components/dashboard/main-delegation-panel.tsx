@@ -8,6 +8,7 @@ import ResearchDialog from "./research-dialog";
 import styles from "./co-adviser.module.css";
 import ContextHelp from "./context-help";
 import { CoAssessmentDetails } from "./co-adviser-evaluation";
+import NavigationIcon from "./navigation-icon";
 
 export default function MainDelegationPanel({ submissionId }: { submissionId: number }) {
     const [panel, setPanel] = useState<Panel | null>(null);
@@ -50,11 +51,11 @@ export default function MainDelegationPanel({ submissionId }: { submissionId: nu
     }
     const choices = panel?.advisers.filter(adviser => !panel.assignments.some(row => row.coAdviserId === adviser.id && row.state === "open")) ?? [];
     return <section className={`dashboard-panel ${styles.section}`} aria-labelledby={heading} aria-busy={loading}>
-        <div className={styles.heading}><h2 id={heading}>Co-Adviser recommendations</h2><button type="button" onClick={() => void reload()} disabled={loading}>Reload assignments</button></div>
+        <div className={styles.heading}><h2 id={heading}>Co-Adviser recommendations</h2><button type="button" onClick={() => void reload()} disabled={loading} aria-label="Reload assignments" title="Reload assignments"><NavigationIcon name="refresh" size={18} /></button></div>
         <ContextHelp label="About Co-Adviser recommendations">Private recommendations support your review. You can issue an official decision without waiting for them.</ContextHelp>
         <p role="status" aria-live="polite">{loading ? "Loading assignments…" : message}</p>
         {panel && !loading && <>
-            {panel.eligible ? <><button type="button" className={styles.primary} disabled={!choices.length} onClick={() => { setRequiresReload(false); setDialog("delegate"); }}>Delegate this version</button>
+            {panel.eligible ? <><button type="button" className={`${styles.primary} action-with-icon`} disabled={!choices.length} onClick={() => { setRequiresReload(false); setDialog("delegate"); }}><NavigationIcon name="users" size={18} />Delegate This Version</button>
                 {!choices.length && <p className="form-help">No additional active Advisers are available for this version.</p>}</> : <p className="form-help">This version is finalized. New delegation is unavailable.</p>}
             {panel.assignments.length ? <ul className={styles.list}>{panel.assignments.map(row => <li key={row.id}>
                 <div className={styles.heading}><h3>{row.name}</h3><span>{row.state === "closed" && row.closureReason === "main-cancelled" ? "Cancelled" : row.state === "closed" ? "Closed" : row.state === "completed" ? "Completed" : "Open"}</span></div>

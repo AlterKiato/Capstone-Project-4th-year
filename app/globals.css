@@ -108,6 +108,16 @@ body {
   }
   button:hover:not(:disabled) { background: var(--action-hover); }
   button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .action-with-icon {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4375rem;
+  }
+  .action-with-icon > svg {
+    flex: 0 0 auto;
+  }
   input:not([type="checkbox"]):not([type="radio"]), select, textarea {
     max-width: 100%; min-height: 44px; padding: 0.55rem 0.75rem;
     border: 1px solid var(--input-border); border-radius: 0.5rem; background: var(--surface); color: var(--foreground);

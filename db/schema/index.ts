@@ -1,5 +1,6 @@
 export * from "./role";
 export * from "./users";
+export * from "./academic-section";
 export * from "./research-group";
 export * from "./group-member";
 export * from "./research-paper";

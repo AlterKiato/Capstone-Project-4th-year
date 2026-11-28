@@ -1,5 +1,5 @@
 .widgets { min-width: 0; }
-.top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin-bottom: 1rem; }
+.top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; margin-bottom: 1rem; }
 .top > section { min-width: 0; margin: 0; }
 .projectCard { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
 .projectHeading { min-width: 0; grid-column: 1; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }

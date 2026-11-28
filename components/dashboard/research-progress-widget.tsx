@@ -43,7 +43,7 @@ export default function ResearchProgressWidget({ project }: { project?: { id: nu
                     <div><dt>Overdue</dt><dd>{summary.overdue}</dd></div>
                 </dl>
             </> : <p>Milestones not configured.</p>)}
-            <Link className={`context-detail ${styles.progressLink}`} href={`/dashboard/student/submissions?project=${project.id}#research-progress`}>View progress</Link>
+            <Link className={`context-detail ${styles.progressLink}`} href={`/dashboard/student/submissions?project=${project.id}#research-progress`}>View progress <span aria-hidden="true">→</span></Link>
         </div>}
     </section>;
 }

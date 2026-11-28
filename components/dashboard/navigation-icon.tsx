@@ -22,6 +22,21 @@ const paths: Record<IconName, string> = {
     workspace: "M9 4H5v17h14V4h-4 M9 2h6v4H9Z M8 11h8 M8 15h8",
     history: "M5 12V3h9l5 5v3 M14 3v5h5 M21 17a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z M15 14v3l2 1",
     mail: "M3 5h18v14H3Z M3 7l9 7 9-7",
+    eye: "M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+    pencil: "M4 20h4l11-11-4-4L4 16Z M13 7l4 4",
+    copy: "M8 8h11v11H8Z M5 16H4V3h11v1",
+    archive: "M3 4h18v5H3Z M5 9v11h14V9 M9 13h6",
+    restore: "M4 4v6h6 M5.5 15a7 7 0 1 0 2-8L4 10",
+    refresh: "M20 6v5h-5 M4 18v-5h5 M18.5 9A7 7 0 0 0 6 6l-2 2 M5.5 15A7 7 0 0 0 18 18l2-2",
+    "chevron-down": "m6 9 6 6 6-6",
+    "chevron-up": "m6 15 6-6 6 6",
+    minus: "M5 12h14",
+    send: "M3 21 21 3 M8 16l13-13 M3 21l5-13 13-5",
+    maximize: "M8 3H3v5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5",
+    download: "M12 3v12 m-5-5 5 5 5-5 M4 21h16",
+    "arrow-left": "M19 12H5 m6-6-6 6 6 6",
+    "arrow-right": "M5 12h14 m-6-6 6 6-6 6",
+    filter: "M3 5h18l-7 8v6l-4 2v-8Z",
 };
 
 export default function NavigationIcon({ name, size = 22 }: { name: IconName; size?: number }) {

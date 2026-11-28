@@ -6,6 +6,7 @@ import { useMessaging } from "./messaging-context";
 import { UnreadBadge, unreadLabel } from "./unread-indicators";
 import styles from "./messaging.module.css";
 import DashboardHeader from "../dashboard-header";
+import NavigationIcon from "../navigation-icon";
 
 const subscribe = (notify: () => void) => { const media = matchMedia("(max-width: 767px)"); media.addEventListener("change", notify); return () => media.removeEventListener("change", notify); };
 const useMessagingMobile = () => useSyncExternalStore(subscribe, () => matchMedia("(max-width: 767px)").matches, () => false);
@@ -154,7 +155,7 @@ export function Conversation() {
                     onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229 && matchMedia("(min-width: 768px) and (pointer: fine)").matches) {
                         event.preventDefault(); void client.send();
                     } }} /></label>
-                <button type="submit" disabled={!ready || !conversation?.canSend || view.sending || view.uncertain}>{view.sending ? "Sending…" : "Send"}</button>
+                <button type="submit" disabled={!ready || !conversation?.canSend || view.sending || view.uncertain} aria-label="Send message" title="Send"><NavigationIcon name="send" size={18} /></button>
             </form>}
     </div>;
 }

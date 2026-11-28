@@ -33,7 +33,7 @@ async function AdminOverview({ email }: { email: string }) {
                 <h2 id="admin-assistance-entry">Admin Report Assistance</h2>
                 <p>Reviewed guidance to help you understand report metrics.</p>
             </div>
-            <Link className="context-detail" href="/dashboard/admin/reports#admin-report-assistance" prefetch={false}>Open report assistance</Link>
+            <Link className="context-detail" href="/dashboard/admin/reports#admin-report-assistance" prefetch={false}>Open report assistance <span aria-hidden="true">→</span></Link>
         </section>
         <AdminActivity title="Recent Activity" result={activitiesResult} />
     </main>;

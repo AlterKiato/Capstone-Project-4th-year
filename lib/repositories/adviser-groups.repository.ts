@@ -2,7 +2,7 @@ import { currentMainAdviserPredicate } from "./research-supervision.repository";
 import "server-only";
 import { and, asc, desc, eq, notExists, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { groupMembers, researchGroups, researchPapers, users } from "@/db/schema";
+import { academicSections, groupMembers, researchGroups, researchPapers, users } from "@/db/schema";
 import { ROLE_IDS } from "@/lib/auth/roles";
 
 export async function readAdviserGroups(adviserId: number) {
@@ -36,8 +36,11 @@ export async function readAdviserGroups(adviserId: number) {
 }
 
 export async function readEligibleGroupStudents(groupId: number, adviserId: number) {
-    return db.select({ id: users.id, firstName: users.firstName, lastName: users.lastName, email: users.email })
-        .from(users).where(and(currentMainAdviserPredicate(adviserId), eq(users.roleId, ROLE_IDS.STUDENT),
+    return db.select({ id: users.id, firstName: users.firstName, lastName: users.lastName, email: users.email,
+        academicAffiliation: { id: academicSections.id, strand: academicSections.strand,
+            section: academicSections.section, schoolYear: academicSections.schoolYear, isActive: academicSections.isActive } })
+        .from(users).leftJoin(academicSections, eq(users.academicSectionId, academicSections.id))
+        .where(and(currentMainAdviserPredicate(adviserId), eq(users.roleId, ROLE_IDS.STUDENT),
             notExists(db.select({ id: groupMembers.id }).from(groupMembers)
                 .innerJoin(researchGroups, eq(groupMembers.groupId, researchGroups.id))
                 .where(and(eq(groupMembers.userId, users.id), eq(researchGroups.status, "active")))),

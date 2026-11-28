@@ -14,7 +14,13 @@ Owner direction updated on 2026-10-11. The committed Phase 9.1 implementation (`
 - Implementation preference: Existing Tailwind CSS 4 and React components; no new UI component library.
 - Priorities: Clear information hierarchy, readable statuses, accessible forms and research workflows over decorative presentation.
 - Typography: Manrope is the principal application font, owner-approved in Phase 10.P2C.3 (2026-10-31). Use the shared Next.js variable font and inherited control typography, with Arial/Helvetica/sans-serif fallbacks. Native PDF content and browser viewer fonts remain outside this scope.
-- Palette, logo and icon set: Not finalized. Preserve the Phase 9.1 baseline pending approved design decisions.
+- Palette: Palette C is implemented and owner accepted for the Light theme. Preserve the existing Dark theme and Light/Dark/System behavior. Temporary text branding remains; a final institutional logo or separate branded icon set is not established.
+
+### Accepted palette and action hierarchy (WP4-G reconciliation, 2026-11-29)
+
+`app/globals.css` is the token source. Light uses background `#e7edf2`, foreground/heading `#203747`, white surfaces, secondary surface `#dfe8ef`, muted text `#526676`, action `#216e83`, action-hover `#17657d`, and white action text. Existing Dark values remain background `#0b1117`, foreground/heading `#e8eff3`, surface `#111a22`, secondary surface `#16212b`, action `#7fafbd`, action-hover `#a2cad5`, and action text `#0b1117`. Use the existing semantic border, focus, success, revision and error tokens; this reconciliation changes no CSS.
+
+The accepted action hierarchy keeps primary workflow and consequential actions descriptive, lightweight navigation as text links, and repeated compact row/utility actions as named icons where implemented. Reuse `NavigationIcon`, existing local button/link styles and the opt-in `.action-with-icon` alignment utility. Icons do not replace contextual confirmations or server authorization. See [the shared implementation guidelines](docs/UI_UX_IMPLEMENTATION_GUIDELINES.md) for concrete paths and CSS conventions.
 
 ## Provisional Anti-Slop dials
 

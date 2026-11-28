@@ -44,6 +44,6 @@ export function AdminActivity({ title, result }: { title: string; result: Servic
                         day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila",
                     })}</time>
                 </li>)}</ul>}
-        <Link className="context-detail" href="/dashboard/admin/activity-logs" prefetch={false}>View All Activity</Link>
+        <Link className="context-detail" href="/dashboard/admin/activity-logs" prefetch={false}>View All Activity <span aria-hidden="true">→</span></Link>
     </section>;
 }

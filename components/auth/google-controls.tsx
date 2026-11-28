@@ -25,9 +25,13 @@ export function GoogleConnectedAccount({ linked, available }: { linked: boolean 
     const [showPassword, setShowPassword] = useState(false);
     const id = useId(), field = useRef<HTMLInputElement>(null);
     useEffect(() => { if (state.success && field.current) field.current.value = ""; }, [state]);
+    const connectionState = linked === null ? "unavailable" : linked ? "connected" : "disconnected";
     return <section className="dashboard-panel" aria-labelledby={`${id}-heading`}>
         <h2 id={`${id}-heading`}>Connected Accounts</h2>
-        <p>Google is {linked === null ? "temporarily unavailable" : linked ? "connected" : "not connected"}.</p>
+        <p className={styles.connectionStatus} data-state={connectionState}>
+            <span aria-hidden="true" />
+            {linked === null ? "Google connection status unavailable" : linked ? "Google connected" : "Google not connected"}
+        </p>
         <p className="form-help">Google is optional. Your existing password remains available for signing in.</p>
         {linked === null ? <p role="status">Connection status could not be checked. Refresh Settings to try again.</p> : linked || available ?
             <form action={action} className={`dashboard-form ${styles.account}`} aria-busy={pending} aria-describedby={`${id}-message`}>
@@ -50,7 +54,9 @@ export function GoogleConnectedAccount({ linked, available }: { linked: boolean 
                     </button>
                 </div>
                 <p className="form-help">{linked ? "Disconnect Google from this account. Existing signed-in sessions remain active." : "Confirm your password, then select the Google account with the same email as this application account."}</p>
-                <button type="submit" disabled={pending}>{pending ? "Processing..." : linked ? "Disconnect Google" : "Connect Google"}</button>
+                <div className={styles.actionRow}>
+                    <button type="submit" disabled={pending}>{pending ? "Processing…" : linked ? "Disconnect Google" : "Connect Google"}</button>
+                </div>
                 <p id={`${id}-message`} role="status" aria-live="polite" aria-atomic="true" className={state.message ? `form-message${state.success ? ` ${styles.successMessage}` : ""}` : undefined}>{state.message}</p>
             </form> : <p className="form-help">Connecting Google is currently unavailable.</p>}
     </section>;

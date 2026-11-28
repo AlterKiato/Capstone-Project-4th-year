@@ -34,8 +34,8 @@ export default function StudentProgressWidgets({ projects, initialProjectId, gro
                 <div><dt><NavigationIcon name="history" size={16} />Submissions</dt><dd>{project.submissionCount}</dd></div>
                 {project.latestVersion && <div><dt>Latest</dt><dd>{project.latestVersion}</dd></div>}
             </dl>
-            <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}`}>View submissions</Link>
-        </section> : <section className={styles.projectCard}><h2>No research projects yet</h2><p>Your research project summary will appear here once a project is available.</p><Link className="context-detail" href="/dashboard/student/submissions">View submissions</Link></section>}
+            <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}`}>View submissions <span aria-hidden="true">→</span></Link>
+        </section> : <section className={styles.projectCard}><h2>No research projects yet</h2><p>Your research project summary will appear here once a project is available.</p><Link className="context-detail" href="/dashboard/student/submissions">View submissions <span aria-hidden="true">→</span></Link></section>}
         </div>
         <div className={styles.primary}>
             <ResearchProgressWidget key={`progress:${project?.id ?? "none"}`} project={project} />

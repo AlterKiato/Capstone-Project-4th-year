@@ -30,7 +30,7 @@ export default function GroupWorkspaceWidget({ project }: { project?: { id: numb
                 <dl className={styles.taskCounts}>{TASK_STATUSES.map(status => <div key={status}><dt>{status}</dt><dd>{state.counts?.[status]}</dd></div>)}</dl>
                 {state.counts && Object.values(state.counts).every(count => count === 0) && <p className="form-help">No tasks yet.</p>}
             </>}
-            <Link className={`context-detail ${styles.progressLink}`} href={workspaceHref(project.id, "tasks")}>Open workspace</Link>
+            <Link className={`context-detail ${styles.progressLink}`} href={workspaceHref(project.id, "tasks")}>Open workspace <span aria-hidden="true">→</span></Link>
         </div>}
     </section>;
 }

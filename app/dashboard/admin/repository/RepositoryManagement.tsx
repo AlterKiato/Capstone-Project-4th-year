@@ -6,6 +6,7 @@ import type { getRepositoryManagementData } from "@/lib/services/repository.serv
 import AdminMutationDialog from "@/components/dashboard/admin-mutation-dialog";
 import styles from "@/components/dashboard/admin-management.module.css";
 import workspace from "./publication-workspace.module.css";
+import NavigationIcon from "@/components/dashboard/navigation-icon";
 
 type Data = NonNullable<Awaited<ReturnType<typeof getRepositoryManagementData>>>;
 type Selection = { kind: "publish" | "unpublish" | "republish"; id: number; title: string };
@@ -68,7 +69,7 @@ export default function RepositoryManagement({ eligiblePapers, repositoryEntries
                     : !readyPapers.length ? <p className={styles.empty}>No ready-to-publish research matches “{readySearch.trim()}”.</p>
                     : <ul className={styles.list}>{readyPapers.map(paper => <li key={paper.paperId} className={`${styles.row} ${readyPaper?.paperId === paper.paperId ? workspace.selected : ""}`}>
                 <div className={styles.identity}><h3>{paper.title}</h3><p className={styles.metadata}>{paper.groupName}</p>{paper.createdAt && <p className={styles.metadata}>Created: <time dateTime={new Date(paper.createdAt).toISOString()}>{date(paper.createdAt)}</time></p>}</div>
-                <button className={workspace.inspect} aria-label={`Inspect ${paper.title}`} aria-pressed={readyPaper?.paperId === paper.paperId} aria-controls="publication-details" onClick={() => setInspected({ view: "ready", id: paper.paperId })}>Inspect</button>
+                <button className={workspace.inspect} aria-label={`Inspect ${paper.title}`} title={`Inspect ${paper.title}`} aria-pressed={readyPaper?.paperId === paper.paperId} aria-controls="publication-details" onClick={() => setInspected({ view: "ready", id: paper.paperId })}><NavigationIcon name="eye" size={18} /></button>
                 <button className={workspace.publish} disabled={refreshing || verify} aria-label={`Publish ${paper.title}`} onClick={() => setSelected({ kind: "publish", id: paper.paperId, title: paper.title })}>Publish</button>
             </li>)}</ul>}
             </> : <>
@@ -76,7 +77,7 @@ export default function RepositoryManagement({ eligiblePapers, repositoryEntries
                 {!repositoryEntries.length ? <p className={styles.empty}>No repository entries have been created.</p> : !entries.length ? <p className={styles.empty}>No {visibility === "published" ? "Published" : "Hidden"} entries.</p> : <ul className={styles.list}>{entries.map(entry => <li key={entry.id} className={`${styles.row} ${inspected?.view === "entries" && inspected.id === entry.id ? workspace.selected : ""}`}>
                     <div className={styles.identity}><h3>{entry.title}</h3><p className={styles.metadata}>{entry.groupName}</p>{entry.publishedAt && <p className={styles.metadata}>Published: <time dateTime={new Date(entry.publishedAt).toISOString()}>{date(entry.publishedAt)}</time></p>}</div>
                     <div className={styles.actions}><span className={styles.status}>{entry.isPublished ? "Published" : "Hidden"}</span>
-                        <button className={workspace.inspect} aria-label={`Inspect ${entry.title}`} aria-pressed={inspected?.view === "entries" && inspected.id === entry.id} aria-controls="publication-details" onClick={() => setInspected({ view: "entries", id: entry.id })}>Inspect</button>
+                        <button className={workspace.inspect} aria-label={`Inspect ${entry.title}`} title={`Inspect ${entry.title}`} aria-pressed={inspected?.view === "entries" && inspected.id === entry.id} aria-controls="publication-details" onClick={() => setInspected({ view: "entries", id: entry.id })}><NavigationIcon name="eye" size={18} /></button>
                         <button className={workspace.publish} disabled={refreshing || verify} aria-label={`${entry.isPublished ? "Unpublish" : "Republish"} ${entry.title}`} onClick={() => setSelected({ kind: entry.isPublished ? "unpublish" : "republish", id: entry.id, title: entry.title })}>{entry.isPublished ? "Unpublish" : "Republish"}</button></div>
                 </li>)}</ul>}
             </>}

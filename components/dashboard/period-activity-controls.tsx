@@ -5,6 +5,7 @@ import { resolveReportPeriod, type ReportPeriod } from "@/lib/reporting/admin-re
 import { ACTIVITY_UNAVAILABLE, ACTIVITY_COVERAGE_LIMITATION, activityPeriodSchema, coverageLabel, type ActivityAvailability, type PeriodActivityReport, type defaultActivityPeriods } from "@/lib/reporting/period-activity";
 import styles from "./admin-report.module.css";
 import CompactBarChart from "./compact-bar-chart";
+import NavigationIcon from "./navigation-icon";
 
 export default function PeriodActivityControls({ kind, availability, defaults }: {
     kind: "admin" | "main"; availability: ActivityAvailability; defaults: ReturnType<typeof defaultActivityPeriods>;
@@ -87,8 +88,8 @@ export default function PeriodActivityControls({ kind, availability, defaults }:
                     <option value="xlsx">Excel (.xlsx)</option><option value="pdf">PDF (.pdf)</option>
                 </select></label>
                 <div className={styles.actions}>
-                    <button type="submit" disabled={!configured}>{busy ? "Updating..." : "Update activity tables"}</button>
-                    <button type="button" className={styles.secondary} disabled={!configured || !report} onClick={() => void generate("download")}>Download activity report</button>
+                    <button type="submit" className="action-with-icon" disabled={!configured}><NavigationIcon name="refresh" size={18} />{busy ? "Updating..." : "Update activity tables"}</button>
+                    <button type="button" className={`${styles.secondary} action-with-icon`} disabled={!configured || !report} onClick={() => void generate("download")}><NavigationIcon name="download" size={18} />Download activity report</button>
                 </div>
             </fieldset>
         </form>

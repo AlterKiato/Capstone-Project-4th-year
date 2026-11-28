@@ -57,7 +57,7 @@ async function AdviserOverview() {
                             <span className="form-help">Submitted <time dateTime={item.submittedAt.toISOString()}>{item.submittedAt.toLocaleDateString("en-PH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Manila" })}</time></span>
                         </div>
                     </div>
-                    <Link className={`${styles.action} context-row`} href={`/dashboard/adviser/submissions/${item.id}`} aria-label={`View Details: ${item.researchTitle}, ${item.version}`}>View Details</Link>
+                    <Link className={`${styles.action} context-row`} href={`/dashboard/adviser/submissions/${item.id}`} aria-label={`View Details: ${item.researchTitle}, ${item.version}`} title={`View details for ${item.researchTitle}, ${item.version}`}><NavigationIcon name="eye" size={18} /></Link>
                 </li>)}</ul> : <p className={styles.empty}>You&apos;re all caught up. No submissions currently need your review.</p>}
             </section>
             <section className={`dashboard-panel ${styles.section}`} aria-labelledby="groups-heading">
@@ -65,7 +65,7 @@ async function AdviserOverview() {
                 {overview.groups.length ? <ul className={styles.list}>{overview.groups.map(group => <li key={group.id} className={styles.row}>
                     <div className={styles.details}><h3>{group.groupName}</h3><p className="form-help">{[group.strand, group.section].filter(Boolean).join(" · ")}</p>
                         <p className="form-help">{group.memberCount} {group.memberCount === 1 ? "member" : "members"} · {group.projectCount} {group.projectCount === 1 ? "research project" : "research projects"}</p>
-                    </div><Link className={`${styles.action} context-row`} href="/dashboard/adviser/groups" aria-label={`View Groups: ${group.groupName}`}>View Groups</Link>
+                    </div><Link className={`${styles.action} context-row`} href="/dashboard/adviser/groups" aria-label={`View Groups: ${group.groupName}`} title={`View group ${group.groupName}`}><NavigationIcon name="group" size={18} /></Link>
                 </li>)}</ul> : <p className={styles.empty}>You have no research groups yet. Your groups will appear here once created.</p>}
             </section>
 

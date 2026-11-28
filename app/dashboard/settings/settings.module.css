@@ -1,7 +1,33 @@
-.sections { max-width: 760px; }
+.sections { display: grid; align-items: start; gap: 1rem; }
+.primary, .secondary { display: grid; align-content: start; gap: 1rem; min-width: 0; }
+.primary > :global(.dashboard-panel), .secondary > :global(.dashboard-panel) { margin: 0; }
 .sections h2 { margin-bottom: 0.75rem; }
-.sections p { margin-bottom: 1rem; }
-.account { display: grid; gap: 1rem; margin: 0; }
-.account div { min-width: 0; }
-.account dt { color: var(--muted); font-size: 0.875rem; }
-.account dd { margin: 0.25rem 0 0; overflow-wrap: anywhere; }
+.profile { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: start; gap: 0.875rem; }
+.avatar { display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surface-secondary); color: var(--heading); font-size: 0.8125rem; font-weight: 700; }
+.account { display: grid; gap: 0.75rem; min-width: 0; margin: 0; }
+.account > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: baseline; gap: 0.5rem; min-width: 0; }
+.account dt { color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
+.account dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.verificationAction { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
+.verificationAction h3 { margin: 0; font-size: 0.9375rem; font-weight: 650; }
+.verificationAction p { margin: 0.15rem 0 0; }
+.verificationLink { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-height: 44px; padding: 0.45rem 0.75rem; border: 1px solid var(--border-strong); border-radius: 0.5rem; background: var(--surface-secondary); color: var(--heading); font-size: 0.875rem; font-weight: 600; text-align: center; text-decoration: none; }
+.verificationLink:hover { background: var(--surface-hover); color: var(--heading); }
+.appearanceHelp { margin: 0 0 0.75rem; }
+.about p { max-width: 65ch; margin: 0; }
+.signOut p { margin: 0 0 0.75rem; }
+
+@media (min-width: 1200px) {
+    .sections { grid-template-columns: minmax(0, 1.08fr) minmax(17rem, 0.92fr); gap: 1.25rem; }
+}
+
+@media (min-width: 1600px) {
+    .sections:not([data-role="3"]) .secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+    .profile { grid-template-columns: 2.75rem minmax(0, 1fr); gap: 0.75rem; }
+    .avatar { width: 2.75rem; height: 2.75rem; }
+    .account > div { grid-template-columns: 4.25rem minmax(0, 1fr); gap: 0.375rem; }
+    .verificationAction { align-items: flex-start; flex-direction: column; gap: 0.75rem; }
+}

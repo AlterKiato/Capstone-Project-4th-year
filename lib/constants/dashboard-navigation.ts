@@ -1,6 +1,6 @@
 import { ROLE_IDS } from "@/lib/auth/roles";
 
-export type NavigationIcon = "home" | "document" | "group" | "book" | "bell" | "users" | "report" | "guide" | "menu" | "close" | "collapse" | "logout" | "settings" | "checklist" | "history" | "messages";
+export type NavigationIcon = "home" | "document" | "group" | "book" | "bell" | "users" | "report" | "guide" | "menu" | "close" | "collapse" | "logout" | "settings" | "checklist" | "history" | "messages" | "eye" | "pencil" | "copy" | "archive" | "restore" | "refresh" | "chevron-down" | "chevron-up" | "minus" | "send" | "maximize" | "download" | "arrow-left" | "arrow-right" | "filter";
 export type DashboardLink = { href: string; label: string; icon: NavigationIcon; exact?: boolean; bottomLabel?: string; bottomOrder?: number };
 export const EVALUATION_CRITERIA_HREF = "/dashboard/adviser/evaluation-criteria";
 

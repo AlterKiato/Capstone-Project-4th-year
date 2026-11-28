@@ -43,7 +43,7 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
                     <div className={styles.excerpt}><FeedbackContent value={latestFeedback.feedback.comments} /></div>
                     <p className={styles.dashboardFeedbackSource}>{projects.find(project => project.id === latestFeedback.submission.paperId)?.title}{" \u00b7 "}{latestFeedback.submission.version}</p>
                     <p className="form-help">Reviewed <time dateTime={latestFeedback.feedback.createdAt}>{new Date(latestFeedback.feedback.createdAt).toLocaleDateString("en-PH", { timeZone: "Asia/Manila" })}</time></p>
-                    <Link className="context-detail" href={`/dashboard/student/submissions?project=${latestFeedback.submission.paperId}&submission=${latestFeedback.submission.id}&feedback=${latestFeedback.feedback.id}#feedback-${latestFeedback.feedback.id}`}>View Full Feedback</Link>
+                    <Link className="context-detail action-with-icon" href={`/dashboard/student/submissions?project=${latestFeedback.submission.paperId}&submission=${latestFeedback.submission.id}&feedback=${latestFeedback.feedback.id}#feedback-${latestFeedback.feedback.id}`}><NavigationIcon name="feedback" size={18} />Feedback</Link>
                 </> : <p>{submissions.some(item => item.feedbackUnavailable) ? "Feedback could not be retrieved. Reload to try again." : "No adviser feedback yet."}</p>}
             </section>
         </StudentProgressWidgets>

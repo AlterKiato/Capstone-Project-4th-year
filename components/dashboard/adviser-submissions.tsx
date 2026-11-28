@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { filterAdviserProjects, groupAdviserSubmissions, matchesSubmissionFilter, submissionDetailsHref, type SubmissionDirectoryItem, type SubmissionFilter } from "@/lib/utils/adviser-submissions";
 import SubmissionStatus from "./submission-status";
 import styles from "./adviser-submissions.module.css";
+import NavigationIcon from "./navigation-icon";
 
 export function SubmissionDate({ value }: { value: string }) {
     return <time dateTime={value}>{new Date(value).toLocaleString("en-PH", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" })}</time>;
@@ -12,7 +13,7 @@ export function SubmissionDate({ value }: { value: string }) {
 
 function VersionRow({ item }: { item: SubmissionDirectoryItem }) {
     return <div className={styles.versionRow}><div className={styles.versionMeta}><strong>{item.version}</strong><SubmissionStatus status={item.status} /><span className="form-help"><SubmissionDate value={item.submittedAt} /></span></div>
-        <Link className={`${styles.link} context-row`} href={submissionDetailsHref(item.id)} aria-label={`View Details: ${item.researchTitle}, ${item.version}`}>View Details</Link></div>;
+        <Link className={`${styles.link} context-row`} href={submissionDetailsHref(item.id)} aria-label={`View Details: ${item.researchTitle}, ${item.version}`} title={`View details for ${item.researchTitle}, ${item.version}`}><NavigationIcon name="eye" size={18} /></Link></div>;
 }
 
 export default function AdviserSubmissions({ submissions }: { submissions: SubmissionDirectoryItem[] }) {
@@ -45,7 +46,7 @@ export default function AdviserSubmissions({ submissions }: { submissions: Submi
                         <VersionRow item={project.latest} />
                         {matchingHistory.length > 0 && !open && <div className={styles.matching}><h4>{filter === "pending" ? "Earlier versions needing review" : "Earlier reviewed versions"}</h4>{matchingHistory.map(item => <VersionRow key={item.id} item={item} />)}</div>}
                         {project.history.length > 0 ? <>
-                            <button id={`history-toggle-${project.paperId}`} className={styles.toggle} aria-expanded={open} aria-controls={`submission-history-${project.paperId}`} onClick={() => setExpanded(open ? null : project.paperId)}>{open ? "Hide" : "Show"} version history ({project.history.length})<span className="sr-only"> for {project.latest.researchTitle}</span></button>
+                            <button id={`history-toggle-${project.paperId}`} className={styles.toggle} aria-expanded={open} aria-controls={`submission-history-${project.paperId}`} title={`${open ? "Hide" : "Show"} version history for ${project.latest.researchTitle}`} onClick={() => setExpanded(open ? null : project.paperId)}><NavigationIcon name={open ? "chevron-up" : "chevron-down"} size={18} /><span>Version history ({project.history.length})</span><span className="sr-only"> for {project.latest.researchTitle}</span></button>
                             <div id={`submission-history-${project.paperId}`} role="region" aria-labelledby={`history-toggle-${project.paperId}`} hidden={!open}>
                                 <h4 className={styles.historyHeading}>Earlier submissions</h4>
                                 {project.history.map(item => <div key={item.id}>{filter !== "all" && matchesSubmissionFilter(item.status, filter) && <p className={styles.matchLabel}>Matches {filter === "pending" ? "Needs Review" : "Reviewed"}</p>}<VersionRow item={item} /></div>)}

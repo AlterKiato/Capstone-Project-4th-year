@@ -49,8 +49,8 @@ export default function CoAdviserEvaluation({ state, include, onInclude, disable
                 }} />
             </div>
             <footer className={css.footer}><span aria-live="polite">{summary}</span><div className={css.actions}>
-                <button type="button" disabled={blocked || !state.assessments.length} onClick={() => { if (window.confirm("Discard the criterion ratings in this page? Your narrative will be kept.")) { state.setAssessments([]); onInclude(false); } }}>Clear Ratings</button>
-                <button type="button" onClick={() => { setOpen(false); entry.current?.focus(); }}>Done / Return to Recommendation</button>
+                <button type="button" disabled={blocked || !state.assessments.length} onClick={() => { if (window.confirm("Discard the criterion ratings in this page? Your narrative will be kept.")) { state.setAssessments([]); onInclude(false); } }}>Clear</button>
+                <button type="button" onClick={() => { setOpen(false); entry.current?.focus(); }}>Done</button>
             </div></footer>
         </EvaluationWindow>}
     </>;

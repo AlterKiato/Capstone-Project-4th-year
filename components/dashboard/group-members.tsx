@@ -17,6 +17,6 @@ export default function GroupMembers({ members }: { members: { id: number; name:
             </li>)}
         </ul>
         {members.length > preview.length && <p className="form-help">{members.length - preview.length} more members</p>}
-        <Link className="context-detail" href="/dashboard/student/group">View My Group</Link>
+        <Link className="context-detail" href="/dashboard/student/group">View My Group <span aria-hidden="true">→</span></Link>
     </div>;
 }

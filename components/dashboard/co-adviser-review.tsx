@@ -16,6 +16,7 @@ import CoAdviserEvaluation, { CoAssessmentDetails, useCoEvaluation } from "./co-
 import { EvaluationConfirmation } from "./evaluation-workspace";
 import { assessEvaluation } from "@/lib/submission-evaluation";
 import type { z } from "zod";
+import NavigationIcon from "./navigation-icon";
 
 export default function CoAdviserReview({ initial, email }: { initial: CoAssignment; email: string }) {
     return <ReviewDraftBoundary key={initial.id} draftLabel="recommendation"><CoReviewContent initial={initial} email={email} /></ReviewDraftBoundary>;
@@ -80,7 +81,7 @@ function CoReviewContent({ initial, email }: { initial: CoAssignment; email: str
                     {assignment.recommendation && <section aria-label="Your recorded recommendation"><h3>Your recorded recommendation</h3><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{assignment.recommendation}</p></section>}
                     {assignment.assessment && <CoAssessmentDetails value={assignment.assessment} />}
                 </>}
-                <button type="button" className={styles.reloadAssignment} disabled={loading || confirming} onClick={()=>void reload()}>Reload assignment</button>
+                <button type="button" className={styles.reloadAssignment} disabled={loading || confirming} onClick={()=>void reload()} aria-label="Reload assignment" title="Reload assignment"><NavigationIcon name="refresh" size={18} /></button>
             </div>
         </ReviewWorkspace>
         {confirming && assignment && <ResearchDialog title="Submit private recommendation" submitLabel="Submit recommendation" showCancel onClose={()=>setConfirming(false)}

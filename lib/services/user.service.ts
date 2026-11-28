@@ -12,6 +12,8 @@ export interface ManagedUser {
     id: number; firstName: string; lastName: string; email: string; roleId: number;
     emailVerifiedAt: Date | null;
     institutionConfirmedAt: Date | null; institutionConfirmedBy: number | null; institutionConfirmedByName: string | null;
+    academicSectionId: number | null;
+    academicAffiliation: { id: number; strand: string; section: string; schoolYear: string; isActive: boolean } | null;
     profileImage: string | null; isActive: boolean; lastLogin: Date | null; createdAt: Date; updatedAt: Date;
 }
 type MutationResult = ServiceResult & { uncertain?: boolean };

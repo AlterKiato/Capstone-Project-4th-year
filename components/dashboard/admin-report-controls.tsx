@@ -6,6 +6,7 @@ import { MAIN_REPORT_SECTIONS } from "@/lib/reporting/main-adviser-report";
 import { reportTypeLabel, type SnapshotReport } from "@/lib/reporting/snapshot-report";
 import AdminReportTables from "./admin-report-tables";
 import styles from "./admin-report.module.css";
+import NavigationIcon from "./navigation-icon";
 
 export default function AdminReportControls({ initialReport, initialError, kind = "admin" }: {
     initialReport: SnapshotReport | null; initialError?: string; kind?: "admin" | "main";
@@ -73,8 +74,8 @@ export default function AdminReportControls({ initialReport, initialError, kind 
                         onChange={event => { changed(); setSections(current => event.target.checked ? [...current, section.id] : current.filter(id => id !== section.id)); }} />{section.label}</label>)}
                 </fieldset> : null}
                 <div className={styles.actions}>
-                    <button type="button" className={styles.secondary} onClick={event => { if (event.currentTarget.form?.reportValidity()) void generate("preview"); }}>{busy === "preview" ? "Updating tables…" : "Update tables"}</button>
-                    <button type="submit">{busy === "download" ? "Generating report..." : "Generate and Download"}</button>
+                    <button type="button" className={`${styles.secondary} action-with-icon`} onClick={event => { if (event.currentTarget.form?.reportValidity()) void generate("preview"); }}><NavigationIcon name="refresh" size={18} />{busy === "preview" ? "Updating tables…" : "Update tables"}</button>
+                    <button type="submit" className="action-with-icon"><NavigationIcon name="download" size={18} />{busy === "download" ? "Generating report..." : "Download Report"}</button>
                 </div>
             </fieldset>
         </form>

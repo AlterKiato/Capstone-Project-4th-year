@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { createPortal } from "react-dom";
 import { assessEvaluation, type CriterionAssessment, type EvaluationAssignment, type EvaluationDraft, type EvaluationSnapshot } from "@/lib/submission-evaluation";
 import css from "./submission-evaluation.module.css";
+import NavigationIcon from "./navigation-icon";
 const mobileQuery = "(max-width: 767px)";
 const subscribe = (notify: () => void) => { const query = matchMedia(mobileQuery); query.addEventListener("change", notify); return () => query.removeEventListener("change", notify); };
 const mobileSnapshot = () => matchMedia(mobileQuery).matches;
@@ -64,7 +65,7 @@ export function EvaluationWindow({ title, summary, onClose, restoreFocus, childr
                 event.preventDefault(); const rect = panel.current!.getBoundingClientRect(); move(rect.left + (event.key === "ArrowLeft" ? -24 : event.key === "ArrowRight" ? 24 : 0), rect.top + (event.key === "ArrowUp" ? -24 : event.key === "ArrowDown" ? 24 : 0));
             } }}>{mobile ? <Dialog.Title asChild><h2 title={title}>{title}</h2></Dialog.Title> : <h2 id={titleId} title={title}>{title}</h2>}
             {mobile ? <Dialog.Description asChild><p>Working evaluation · {summary}</p></Dialog.Description> : <p id={descriptionId}>Working evaluation · {summary}</p>}</div>
-            <button type="button" onClick={onClose}>Minimize</button><button type="button" onClick={onClose} aria-label="Close evaluation window">Close</button>
+            <button type="button" onClick={onClose} aria-label="Minimize evaluation window" title="Minimize"><NavigationIcon name="minus" size={18} /></button><button type="button" onClick={onClose} aria-label="Close evaluation window" title="Close"><NavigationIcon name="close" size={18} /></button>
         </header>{children}
     </>;
     if (mobile) return <Dialog.Root open onOpenChange={value => { if (!value) onClose(); }}><Dialog.Portal><Dialog.Overlay className={css.overlay} />

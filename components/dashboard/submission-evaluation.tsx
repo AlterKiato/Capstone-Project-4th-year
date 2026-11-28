@@ -101,7 +101,7 @@ export default function SubmissionEvaluation({ evaluation: state, disabled, hidd
             <footer className={css.footer}><span aria-live="polite">{summary}</span><div className={css.actions}>
                 <button type="button" disabled={blocked} onClick={() => { setOpen(false); void choose(); }}>Change Template</button>
                 <button type="button" disabled={blocked} onClick={() => { setOpen(false); setClear(true); }}>Clear</button>
-                <button type="button" onClick={() => { setOpen(false); entry.current?.focus(); }}>Done / Return to Review</button>
+                <button type="button" onClick={() => { setOpen(false); entry.current?.focus(); }}>Done</button>
             </div></footer>
         </EvaluationWindow>}
     </>;

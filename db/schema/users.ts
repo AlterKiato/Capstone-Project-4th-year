@@ -5,10 +5,15 @@ import{
     integer,
     timestamp,
     boolean,
+    check,
+    index,
     type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 import { role } from "./role";
+import { sql } from "drizzle-orm";
+import { academicSections } from "./academic-section";
+import { ROLE_IDS } from "@/lib/auth/roles";
 
 export const users = pgTable("users", {
     id: serial("id").primaryKey(),
@@ -28,6 +33,8 @@ export const users = pgTable("users", {
     institutionConfirmedAt: timestamp("institution_confirmed_at", { withTimezone: true }),
     institutionConfirmedBy: integer("institution_confirmed_by")
         .references((): AnyPgColumn => users.id, { onDelete: "restrict" }),
+    academicSectionId: integer("academic_section_id")
+        .references(() => academicSections.id, { onDelete: "restrict" }),
 
     password: varchar("password", { length: 255 }).notNull(),
 
@@ -46,4 +53,7 @@ export const users = pgTable("users", {
     createdAt: timestamp("created_at").defaultNow().notNull(),
 
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, t => [
+    index("users_academic_section_idx").on(t.academicSectionId),
+    check("users_academic_section_student_check", sql`${t.academicSectionId} is null or ${t.roleId} = ${sql.raw(String(ROLE_IDS.STUDENT))}`),
+]);

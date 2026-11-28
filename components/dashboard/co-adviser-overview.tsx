@@ -21,7 +21,7 @@ export default function CoAdviserOverview({ workspace, error }: { workspace: CoW
                 {recent.length ? <ul className={styles.list}>{recent.map(row => <li key={row.id} className={styles.row}>
                     <div className={styles.details}><h3>{row.title}</h3><p className="form-help">Group {row.groupId} · {row.version} · {row.state}</p>
                         <p className="form-help">Assigned <time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleDateString("en-PH",{timeZone:"Asia/Manila"})}</time></p></div>
-                    <Link href={coReviewHref(row)} className={styles.action} aria-label={`View assignment: ${row.title}, ${row.version}`}>View assignment</Link>
+                    <Link href={coReviewHref(row)} className={styles.action} aria-label={`View assignment: ${row.title}, ${row.version}`} title={`View assignment ${row.title}, ${row.version}`}><NavigationIcon name="eye" size={18} /></Link>
                 </li>)}</ul> : <p className={styles.empty}>You have no delegated assignments.</p>}
             </section>
             <section className={`dashboard-panel ${assistantStyles.entry}`} aria-labelledby="adviser-ai-entry-title">

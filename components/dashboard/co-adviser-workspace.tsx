@@ -7,6 +7,7 @@ import { getCoAdviserWorkspaceAction, getDelegatedDocumentUrlAction, submitCoAdv
 import type { CoAssignment, CoWorkspace } from "@/types/co-adviser";
 import ResearchDialog from "./research-dialog";
 import styles from "./co-adviser.module.css";
+import NavigationIcon from "./navigation-icon";
 
 function CoPdfButton({ assignment }: { assignment: CoAssignment }) {
     const [pending, setPending] = useState(false), [message, setMessage] = useState("");
@@ -37,18 +38,18 @@ export default function CoAdviserWorkspace({ initial, error = "" }: { initial: C
     }
     const active = workspace?.assignments.filter(row => row.reviewAvailable) ?? [], history = workspace?.assignments.filter(row => !row.reviewAvailable) ?? [];
     return <section className={`dashboard-panel ${styles.section}`} aria-labelledby={heading} aria-busy={loading}>
-        <div className={styles.heading}><h2 id={heading}>Your Co-Adviser assignments</h2><button type="button" onClick={() => void reload()} disabled={loading}>Reload assignments</button></div>
+        <div className={styles.heading}><h2 id={heading}>Your Co-Adviser assignments</h2><button type="button" onClick={() => void reload()} disabled={loading} aria-label="Reload assignments" title="Reload assignments"><NavigationIcon name="refresh" size={18} /></button></div>
         <p className="form-help">Review only the delegated version. Recommendations are private to the Main Adviser and do not issue an academic decision.</p>
         <p role="status" aria-live="polite">{loading ? "Loading assignments…" : message}</p>
         {workspace && !loading && <>
             <h3>Active assignments</h3>
             {active.length ? <ul className={styles.list}>{active.map(row => <li key={row.id}>
                 <div className={styles.heading}><h4>{row.title}</h4><span>{row.version} · Open</span></div>
-                <div className={styles.actions}><Link href={coReviewHref(row)} className="context-row">Review workspace for {row.version}</Link><CoPdfButton assignment={row} /><button type="button" className={styles.primary} onClick={() => { setRequiresReload(false); setSelected(row); }}>Write recommendation for {row.version}</button></div>
+                <div className={styles.actions}><Link href={coReviewHref(row)} className="context-row" aria-label={`View assignment for ${row.title}, ${row.version}`} title={`View assignment ${row.version}`}><NavigationIcon name="eye" size={18} /></Link><CoPdfButton assignment={row} /><button type="button" className={styles.primary} onClick={() => { setRequiresReload(false); setSelected(row); }}>Write recommendation for {row.version}</button></div>
             </li>)}</ul> : <p>You have no open assignments available for review.</p>}
             <h3>Assignment history</h3>
             {history.length ? <ul className={styles.list}>{history.map(row => <li key={row.id}><h4>{row.title}</h4><p>{row.version} · {row.state === "completed" ? "Completed" : row.state === "closed" ? "Closed" : "Review unavailable"}</p>
-                <p className="form-help">Assigned <time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleDateString("en-PH", { timeZone: "Asia/Manila" })}</time></p><Link href={coReviewHref(row)} className="context-row">View assignment for {row.version}</Link>
+                <p className="form-help">Assigned <time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleDateString("en-PH", { timeZone: "Asia/Manila" })}</time></p><Link href={coReviewHref(row)} className="context-row" aria-label={`View assignment for ${row.title}, ${row.version}`} title={`View assignment ${row.version}`}><NavigationIcon name="eye" size={18} /></Link>
             </li>)}</ul> : <p>No completed or closed assignments.</p>}
         </>}
         {selected && <ResearchDialog title="Submit private recommendation" submitLabel="Submit recommendation" initialFocus="first" showCancel submitDisabled={requiresReload}

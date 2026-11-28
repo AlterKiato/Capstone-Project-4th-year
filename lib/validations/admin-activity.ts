@@ -18,7 +18,9 @@ export const ACTIVITY_CATEGORIES = [
 export const ACTIVITY_ACTIONS = {
     users: ["User Activated", "User Deactivated", "User Role Changed", "Main Adviser Designated", "User Account Created",
         "Google Account Linked", "Google Account Unlinked", "Google Sign-In",
-        "Institutional Affiliation Confirmed", "Institutional Confirmation Revoked", "Activity Log Export Generated"],
+        "Institutional Affiliation Confirmed", "Institutional Confirmation Revoked", "Activity Log Export Generated",
+        "Academic Section Created", "Academic Section Labels Corrected", "Academic Section Correction Evidence",
+        "Academic Section Deactivated", "Academic Section Reactivated", "Student Academic Affiliation Changed"],
     groups: ["Research Group Created", "Research Group Activated", "Research Group Archived", "Research Group Member Added", "Research Group Member Removed",
         "Research Group Leader Appointed", "Research Group Leader Replaced", "Research Group Leader Revoked",
         "Research Group Permission Granted", "Research Group Permission Revoked", "Research Group Permissions Managed"],
@@ -61,6 +63,10 @@ export function activityHistoryHref(query: AdminActivityQuery, page = 1) {
 // Only reviewed, anchored metadata formats may leave the database as descriptions.
 // Free-form historical names, comments and unknown event payloads are deliberately withheld.
 export const ACTIVITY_DESCRIPTION_RULES = [
+    { actions: ["Academic Section Created"], pattern: "^Academic section [0-9]+; created[.]$" },
+    { actions: ["Academic Section Labels Corrected"], pattern: "^Academic section [0-9]+; labels corrected[.]$" },
+    { actions: ["Academic Section Deactivated", "Academic Section Reactivated"], pattern: "^Academic section [0-9]+; active (true|false) -> (true|false)[.]$" },
+    { actions: ["Student Academic Affiliation Changed"], pattern: "^Student [0-9]+; academic section (none|[0-9]+) -> (none|[0-9]+); source (self|admin|role-change)[.]$" },
     { actions: ["Activity Log Export Generated"], pattern: "^Activity log export generated; format (pdf|xlsx); records [0-9]+; category (all|users|groups|submissions|repository|reviews|progress|evaluation|other)[.]$" },
     { actions: ["Institutional Affiliation Confirmed", "Institutional Confirmation Revoked"], pattern: "^Student [0-9]+; institutional confirmation (confirmed|revoked)[.]$" },
     { actions: ["Google Account Linked"], pattern: "^User [0-9]+; Google linked[.]$" },

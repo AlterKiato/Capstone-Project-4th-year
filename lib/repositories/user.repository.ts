@@ -2,7 +2,7 @@ import { reconcileAccountMessageReaders } from "./group-message-read-state.repos
 // Database layer, can do CRUD only
 
 import { db } from "@/lib/db";
-import { activityLogs, mainAdviserDesignation, users } from "@/db/schema";
+import { academicSections, activityLogs, mainAdviserDesignation, users } from "@/db/schema";
 import { eq, desc, inArray, asc, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
@@ -52,6 +52,9 @@ export async function findAllUsers() {
             institutionConfirmedAt: users.institutionConfirmedAt,
             institutionConfirmedBy: users.institutionConfirmedBy,
             institutionConfirmedByName: sql<string | null>`nullif(concat_ws(' ', ${confirmingAdmin.firstName}, ${confirmingAdmin.lastName}), '')`,
+            academicSectionId: users.academicSectionId,
+            academicAffiliation: { id: academicSections.id, strand: academicSections.strand,
+                section: academicSections.section, schoolYear: academicSections.schoolYear, isActive: academicSections.isActive },
             roleId: users.roleId,
             profileImage: users.profileImage,
             isActive: users.isActive,
@@ -61,6 +64,7 @@ export async function findAllUsers() {
         })
         .from(users)
         .leftJoin(confirmingAdmin, eq(users.institutionConfirmedBy, confirmingAdmin.id))
+        .leftJoin(academicSections, eq(users.academicSectionId, academicSections.id))
         .orderBy(desc(users.createdAt));
 }
 
@@ -200,7 +204,8 @@ export async function createManagedUserForAdmin(data: LegacyUserInsert, actorId:
 // pass authorization and then race a privileged write.
 export async function updateManagedUserForAdmin(actorId: number, userId: number, change: { roleId: number } | { isActive: boolean }) {
     return db.transaction(async tx => {
-        const accounts = await tx.select({ id: users.id, roleId: users.roleId, isActive: users.isActive })
+        const accounts = await tx.select({ id: users.id, roleId: users.roleId, isActive: users.isActive,
+            academicSectionId: users.academicSectionId })
             .from(users).where(inArray(users.id, [actorId, userId])).orderBy(asc(users.id)).for("update");
         const actor = accounts.find(account => account.id === actorId);
         if (!actor?.isActive || actor.roleId !== 1 || actorId === userId) return { kind: "denied" } as const;
@@ -217,10 +222,14 @@ export async function updateManagedUserForAdmin(actorId: number, userId: number,
         if (("roleId" in change && target.roleId === change.roleId) ||
             ("isActive" in change && target.isActive === change.isActive)) return { kind: "unchanged" } as const;
         const [updated] = await tx.update(users).set({ ...change, updatedAt: new Date(),
+            ...("roleId" in change ? { academicSectionId: null } : {}),
             ...("roleId" in change && target.roleId === 3 && change.roleId !== 3
                 ? { institutionConfirmedAt: null, institutionConfirmedBy: null } : {}),
         }).where(eq(users.id, userId))
             .returning({ id: users.id, firstName: users.firstName, lastName: users.lastName });
+        if (updated && "roleId" in change && target.academicSectionId !== null)
+            await tx.insert(activityLogs).values({ userId: actorId, action: "Student Academic Affiliation Changed",
+                description: `Student ${userId}; academic section ${target.academicSectionId} -> none; source role-change.` });
         if (updated) await reconcileAccountMessageReaders(tx, userId);
         return updated ? { kind: "updated", user: updated } as const : { kind: "missing" } as const;
     });
