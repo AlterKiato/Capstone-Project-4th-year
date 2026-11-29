@@ -5,6 +5,7 @@ const { test } = require('node:test');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
+const { ResponseBodyError } = require('openid-client');
 function load(relative, dependencies, logger) {
     const compiledModule = { exports: {} };
     const source = ts.transpileModule(fs.readFileSync(require.resolve(relative), 'utf8'), {
@@ -32,8 +33,32 @@ test('only allowlisted scalars survive exception and metadata sanitization', () 
         httpStatus: sentinel, endpoint: sentinel });
     assert.deepEqual(JSON.parse(lines[1]), { event: 'google_auth_failure', stage: 'callback', outcome: 'exception', error_classification: 'unclassified' });
     logGoogleFailure('token_exchange', 'exception', { error: { code: 'OAUTH_RESPONSE_BODY_ERROR', error: sentinel } });
-    assert.equal(JSON.parse(lines[2]).provider_error, undefined);
+    assert.equal(JSON.parse(lines[2]).provider_error, 'unrecognized');
     assert.ok(lines.every(line => !line.includes(sentinel)));
+});
+test('installed ResponseBodyError contract preserves known identifiers and masks unknown or missing values', () => {
+    const lines = [];
+    const { logGoogleFailure } = diagnostics(line => lines.push(JSON.parse(line)));
+    const supported = ['invalid_client', 'invalid_grant', 'invalid_request', 'unauthorized_client', 'unsupported_grant_type', 'invalid_scope'];
+    for (const identifier of [...supported, sentinel]) {
+        const cause = { error: identifier, error_description: sentinel, access_token: sentinel };
+        const error = new ResponseBodyError(sentinel, {
+            cause, response: new Response(JSON.stringify(cause), { status: 400 }),
+        });
+        assert.equal(error.code, 'OAUTH_RESPONSE_BODY_ERROR');
+        assert.equal(error.error, identifier);
+        assert.equal(error.cause, cause);
+        // Exercise both the direct installed contract and the existing bounded wrapper traversal.
+        logGoogleFailure('token_exchange', 'exception', { error: { cause: error }, endpoint: 'token' });
+        const output = lines.at(-1);
+        assert.equal(output.error_code, 'OAUTH_RESPONSE_BODY_ERROR');
+        assert.equal(output.provider_error, supported.includes(identifier) ? identifier : 'unrecognized');
+        assert.equal(output.provider_http_status, 400);
+    }
+    logGoogleFailure('token_exchange', 'exception', { error: { code: 'OAUTH_RESPONSE_BODY_ERROR', cause: { error: sentinel } } });
+    assert.equal(lines.at(-1).provider_error, 'unavailable');
+    assert.equal(lines.at(-1).provider_http_status, undefined);
+    assert.ok(!JSON.stringify(lines).includes(sentinel));
 });
 test('wrapped SQLSTATE is allowlisted; cyclic causes are bounded; logger failures do not escape', () => {
     const lines = [];

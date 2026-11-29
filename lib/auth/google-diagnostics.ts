@@ -43,7 +43,7 @@ export function logGoogleFailure(stage: GoogleDiagnosticStage, outcome: Outcome,
         let current = details.error;
         // Drizzle can wrap the driver's SQLSTATE in cause. Never copy any other cause fields.
         for (let depth = 0; depth < 4 && current && typeof current === "object"; depth++) {
-            const error = current as { code?: unknown; name?: unknown; error?: unknown; cause?: unknown };
+            const error = current as { code?: unknown; name?: unknown; error?: unknown; status?: unknown; cause?: unknown };
             const code = error.code;
             if (typeof code === "string" && Object.hasOwn(errorClasses, code)) {
                 record.error_classification = errorClasses[code];
@@ -54,8 +54,17 @@ export function logGoogleFailure(stage: GoogleDiagnosticStage, outcome: Outcome,
             } else if (!record.error_classification && (error.name === "TimeoutError" || error.name === "AbortError")) {
                 record.error_classification = error.name === "TimeoutError" ? "timeout" : "aborted";
             }
-            if (code === "OAUTH_RESPONSE_BODY_ERROR" && typeof error.error === "string" && providerErrors.has(error.error))
-                record.provider_error = error.error;
+            if (code === "OAUTH_RESPONSE_BODY_ERROR") {
+                // Installed oauth4webapi ResponseBodyError (re-exported by openid-client):
+                // .error is the OAuth identifier; .code is the generic library code.
+                // .cause contains the parsed response: never serialize it or its descriptions.
+                const identifier = error.error;
+                record.provider_error = typeof identifier !== "string" ? "unavailable" :
+                    providerErrors.has(identifier) ? identifier : "unrecognized";
+                const status = error.status;
+                if (!record.provider_http_status && typeof status === "number" && Number.isInteger(status) && status >= 100 && status <= 599)
+                    record.provider_http_status = status;
+            }
             current = error.cause;
         }
         if (record.outcome === "exception" && !record.error_classification) record.error_classification = "unclassified";
