@@ -5,6 +5,7 @@ import { comparePassword } from "@/lib/auth/hash";
 import { findUserById } from "@/lib/repositories/user.repository";
 import { allowAuthAttempt } from "./auth-rate-limit.service";
 import { googleAuthConfiguration } from "@/lib/auth/google-config";
+import { logGoogleFailure, type GoogleDiagnosticStage } from "@/lib/auth/google-diagnostics";
 import { googleAuthorizationUrl, exchangeGoogleIdentity } from "@/lib/auth/google-provider";
 import { googleDigest, googleRandom, googlePasswordSchema, googleBrowserBinding, googleSessionBinding,
     setGoogleBrowser, clearGoogleBrowser, sameOriginGoogleAction, protectGoogleContext, openGoogleContext, googleCallbackParameters } from "@/lib/auth/google-flow";
@@ -71,6 +72,7 @@ export async function disconnectGoogle(password: unknown): Promise<GoogleActionR
 export async function completeGoogleAuthentication(requestUrl: string): Promise<string> {
     let attempt: GoogleAttempt | null = null;
     let sessionTouched = false;
+    let stage: GoogleDiagnosticStage = "callback";
     try {
         const settings = googleAuthConfiguration();
         if (!settings || !await allowAuthAttempt("googleCallback")) return "/login?google=failed";
@@ -78,18 +80,31 @@ export async function completeGoogleAuthentication(requestUrl: string): Promise<
         if (received.origin !== trusted.origin || received.pathname !== trusted.pathname || received.hash || received.search.length > 8192) return "/login?google=failed";
         const parameters = googleCallbackParameters(received.searchParams), binding = await googleBrowserBinding();
         if (!parameters || !binding) return "/login?google=failed";
+        stage = "attempt_consumption";
         attempt = await consumeGoogleAttempt(googleDigest(parameters.state), binding);
         if (!attempt) return "/login?google=failed";
         const target = attempt.purpose === "link" ? "/dashboard/settings" : "/login";
+        stage = "session_revalidation";
         const current = await getSession(), sessionDigest = await googleSessionBinding();
         if (attempt.purpose === "login" ? current !== null : !current || current.userId !== attempt.userId ||
-            current.roleId !== attempt.roleId || sessionDigest !== attempt.sessionDigest) return `${target}?google=failed`;
+            current.roleId !== attempt.roleId || sessionDigest !== attempt.sessionDigest) {
+            logGoogleFailure(stage, "rejected");
+            return `${target}?google=failed`;
+        }
         if (parameters.failed) return `${target}?google=${parameters.cancelled ? "cancelled" : "failed"}`;
+        stage = "context_decryption";
         const context = await openGoogleContext(attempt.protectedContext);
         trusted.search = received.search;
+        stage = "token_exchange";
         const identity = await exchangeGoogleIdentity(settings, trusted, { ...context, state: parameters.state });
-        if (!await allowAuthAttempt("googleAccount", googleDigest(identity.subject))) return `${target}?google=failed`;
+        stage = "post_exchange_rate_limit";
+        if (!await allowAuthAttempt("googleAccount", googleDigest(identity.subject))) {
+            logGoogleFailure(stage, "limited_or_unavailable");
+            return `${target}?google=failed`;
+        }
+        stage = "session_revalidation";
         const latest = await getSession();
+        stage = "persistence";
         const completed = await finishGoogleAttempt({ attempt, ...identity, current: latest, sessionDigest: await googleSessionBinding() }, async (payload, tx) => {
             sessionTouched = true;
             await createSession(payload, tx);
@@ -98,7 +113,9 @@ export async function completeGoogleAuthentication(requestUrl: string): Promise<
         if (completed === "email_mismatch") return "/dashboard/settings?google=email_mismatch";
         if (!completed) return `${target}?google=failed`;
         return attempt.purpose === "link" ? "/dashboard/settings?google=linked" : "/dashboard";
-    } catch {
+    } catch (error) {
+        // Provider failures already include their precise stage and observed HTTP status.
+        if (stage !== "token_exchange") logGoogleFailure(stage, "exception", { error });
         // Do not deliver a cookie when session issuance or transaction acknowledgement failed.
         if (sessionTouched) { try { await deleteSession(); } catch { /* response remains a failure */ } }
         return attempt?.purpose === "link" ? "/dashboard/settings?google=failed" : "/login?google=failed";

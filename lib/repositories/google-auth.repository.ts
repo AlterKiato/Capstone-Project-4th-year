@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { users, googleAuthAttempts as attempts, activityLogs } from "@/db/schema";
 import { isStudentVerificationPending } from "@/lib/auth/student-verification";
 import { GOOGLE_ATTEMPT_SECONDS } from "@/lib/auth/google-config";
+import { logGoogleFailure } from "@/lib/auth/google-diagnostics";
 import type { AuthTokenPayload } from "@/types/auth";
 
 type Account = typeof users.$inferSelect;
@@ -80,23 +81,38 @@ export async function finishGoogleAttempt(input: { attempt: GoogleAttempt; subje
         const link = input.attempt.purpose === "link";
         const [account] = await tx.select(accountColumns).from(users)
             .where(link ? eq(users.id, input.attempt.userId!) : eq(users.googleSubject, input.subject)).for("update");
-        if (!eligible(account)) return false;
+        if (!eligible(account)) {
+            logGoogleFailure("account_revalidation", "account_ineligible");
+            return false;
+        }
         const [attempt] = await tx.select().from(attempts).where(eq(attempts.stateDigest, input.attempt.stateDigest)).for("update");
         const now = await clock(tx);
         if (!attempt || attempt.browserDigest !== input.attempt.browserDigest || !attempt.consumedAt ||
-            attempt.expiresAt <= now || attempt.createdAt > now || attempt.purpose !== input.attempt.purpose) return false;
+            attempt.expiresAt <= now || attempt.createdAt > now || attempt.purpose !== input.attempt.purpose) {
+            logGoogleFailure("account_revalidation", "attempt_invalid");
+            return false;
+        }
         if (link) {
             if (!input.current || input.current.userId !== account.id || input.current.roleId !== account.roleId ||
                 attempt.userId !== account.id || attempt.roleId !== account.roleId || !input.sessionDigest ||
                 attempt.accountUpdatedAt?.getTime() !== account.updatedAt.getTime() ||
                 input.sessionDigest !== attempt.sessionDigest || !attempt.passwordConfirmedAt ||
                 attempt.passwordConfirmedAt > now || now.getTime() - attempt.passwordConfirmedAt.getTime() >= 300000 ||
-                account.googleSubject !== null || !input.email) return false;
-            if (input.email.trim().toLowerCase() !== account.email.trim().toLowerCase()) return "email_mismatch" as const;
+                account.googleSubject !== null || !input.email) {
+                logGoogleFailure("account_revalidation", "link_binding_invalid");
+                return false;
+            }
+            if (input.email.trim().toLowerCase() !== account.email.trim().toLowerCase()) {
+                logGoogleFailure("account_revalidation", "email_mismatch");
+                return "email_mismatch" as const;
+            }
             // Unique subject constraint arbitrates different-account concurrent linking.
             await tx.update(users).set({ googleSubject: input.subject }).where(eq(users.id, account.id));
         } else {
-            if (input.current || account.googleSubject !== input.subject) return false;
+            if (input.current || account.googleSubject !== input.subject) {
+                logGoogleFailure("account_revalidation", "login_binding_invalid");
+                return false;
+            }
         }
         await tx.delete(attempts).where(eq(attempts.stateDigest, attempt.stateDigest));
         await tx.insert(activityLogs).values({ userId: account.id, action: link ? "Google Account Linked" : "Google Sign-In",
