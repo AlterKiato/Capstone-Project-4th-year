@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { countUsers, countResearchGroups, countResearchPapers, groupUsersByRole, groupPapersByStatus } from "./dashboard.repository";
+import { countUsers, countResearchGroups, countResearchPapers, groupUsersByRole, groupPapersByStatus, aggregateStudentAffiliation } from "./dashboard.repository";
 import { countPublishedResearch } from "./repository.repository";
 import type { AdminReportSnapshot, ReportSectionId } from "@/lib/reporting/admin-report";
 
@@ -10,6 +10,7 @@ export async function readAdminReportSnapshot(sections: ReportSectionId[]): Prom
         if (sections.includes("users")) {
             snapshot.users = await countUsers(tx);
             snapshot.roles = await groupUsersByRole(tx);
+            snapshot.studentAffiliation = await aggregateStudentAffiliation(tx);
         }
         if (sections.includes("groups")) snapshot.groups = await countResearchGroups(tx);
         if (sections.includes("papers")) {

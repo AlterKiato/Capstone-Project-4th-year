@@ -3,6 +3,12 @@
 **Purpose:** Technical reference for the current application's
 architecture, module boundaries, data flow, and security model.
 
+## Current WP4 architecture delta (2026-11-29)
+
+The layered custom-authentication/Drizzle/private-Storage architecture remains intact. Academic catalog and nullable Student affiliation (0029) are independent of research-group authority and soft institutional confirmation (0028). Admin Excel import reuses ExcelJS and existing validation, binds confirmation to exact bytes/current actor, and commits section/audit rows atomically; no upload persistence or new import migration. Native CSS/SVG reporting charts reuse authorized aggregates; Admin affiliation and designated-Main active-group milestone reads extend existing repositories, while initial current-month activity is loaded through existing services. No new chart library, caching layer or CI/CD infrastructure.
+
+Google linking/sign-in (0027) retains custom sessions and existing-account-only authority; current Google and Gmail OTP activation are Preview-only. Production support needs separately scoped resolution before release. [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md) owns consolidated evidence and hosted prerequisites; older operational/version statements below are historical. Accepted Node 24/default Vercel configuration is reused; current package uses Next 16.4.6, not the historical 16.4.3 below. No fresh build/runtime or hosted configuration verification is claimed.
+
 ## Preview Web Push operational closure (P.3F.3, recorded 2026-11-05)
 
 **CLOSED / PASS for the agreed synthetic Preview scope.** The configured Ready Preview deployment on `feature/development` is `f82a08105158713ffad5161c0235fac1d23327fd`, served at `https://thesishs-ai-git-feature-development-thesi-shs-ai.vercel.app`. Migration `0015_push_subscriptions.sql` is applied on Supabase Preview `cbkplqkkjuoglpimwmib` (16 ledger entries through 0015; generated ID 17 reflects a rollback gap). Dedicated runtime `thesishs_preview_runtime` has `SELECT`, `INSERT`, `UPDATE` on `public.push_subscriptions`, no `DELETE`/`TRUNCATE` or schema `CREATE`; its existing user permissions are retained. UUID push IDs require no sequence grant. Existing accounts, relationships and sequences were preserved.

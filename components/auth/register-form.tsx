@@ -91,7 +91,7 @@ export default function RegisterForm() {
                 {fieldError("lastName")}
             </div>
         </div>
-        <div>
+        <div className={styles.fullWidth}>
             <label htmlFor="email">Email</label>
             <input id="email" name="email" type="email" autoComplete="email" spellCheck={false} autoCapitalize="none" required
                 value={values.email} readOnly={pending} {...inputProps("email")} />

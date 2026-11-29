@@ -2,9 +2,9 @@
 
 **Prepared:** November 22, 2026
 
-**Planning status:** Reconciled through WP3 local closure on November 27, 2026; future packages still require scoped authorization
+**Planning status:** Reconciled through WP4 owner-accepted local closure on November 29, 2026; future execution still requires scoped authorization
 
-**Current baseline:** WP1, WP2-A, WP2-B, M01 and WP3 CLOSED for agreed local scope; `feature/development`, application checkpoint `71c299112a76a1641cc65c983c293d08d287d664`
+**Current baseline:** WP1–WP3/M01 and accepted WP4 scope CLOSED locally; `feature/development`, HEAD `846da195c627ed02873e73ea27a8fe20ae806393`, H work still unstaged. [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md) owns evidence and Preview prerequisites.
 
 ## Purpose
 
@@ -24,13 +24,27 @@ Organize the agreed planning backlog into manageable work packages for CASAP and
 | WP3-A4 | CLOSED: soft institutional confirmation and role-reassignment integrity |
 | WP3-B | CLOSED: bounded Admin Activity Log PDF/XLSX exports |
 | Consolidated WP3 local commit | COMPLETED: `71c299112a76a1641cc65c983c293d08d287d664`; [closure and evidence limits](WP3_CONSOLIDATED_CLOSURE.md) |
-| WP4 | NEXT: targeted UI/UX refinements; implementation NOT AUTHORIZED |
+| WP4 | CLOSED for owner-accepted A–E/G/H scope; H.4.2B.1 and broader modernization deferred; H.5 outstanding checks transferred to manual Preview acceptance |
 | WP5 | FUTURE: reliability and synthetic demo preparation |
 | WP6 | FUTURE: hosted demo deployment and acceptance |
 
 The original requirements below remain planning history for completed packages 1-3, not instructions to repeat them. Accepted WP2 messaging includes floating panels and unread state, superseding the original non-floating proposal. WP3 includes accepted registration and soft institutional verification work in addition to the initial Google/export proposal. Hosted Google OAuth, real email delivery, PDF/XLSX packaging/downloads and optional export explanatory UI note remain deferred. Local acceptance is not hosted verification; authentication/transport/device limitations remain in the linked closures.
 
 Use the approved capstone-centered two-agent workflow: Agent 1 (Codex) implements and performs essential focused checks; Agent 2 (GitHub Copilot) independently reviews and, within authorized scope, reproduces relevant repository behavior; Codex corrects confirmed defects; Copilot reviews corrections; the owner accepts visible workflows. Keep each evidence class separate. Prefer simple, secure, maintainable changes and reuse accepted evidence. This is not standing operational authority or a requirement to assign Copilot for housekeeping.
+
+## Approved permanent workflow and release order (2026-11-29)
+
+**Local development → feature/development → protected Vercel Preview → manual acceptance → approved merge into main → stable Production.** Continue subsequent development independently through Local/Preview. Retain Planning → Implementation → Preview deployment → Manual testing → Feedback → Targeted correction. Use the existing [two-prompt playbook](THESISHS_PREVIEW_DEPLOYMENT_PLAYBOOK.md); no new CI/CD infrastructure.
+
+1. Consolidate WP4 closure and review the exact pending local commit scope.
+2. Prepare only missing Preview dependencies: guarded schema/grant support and confirmed target/ledger; affected Google/OTP settings and export packaging readiness. Separately authorize actual migrations/configuration and publication.
+3. Perform owner-led manual protected Preview acceptance, including H.5 outstanding checks, then targeted correction of observed failures.
+4. Prepare early Production readiness for release-critical gaps: isolated database/private Storage, controlled demonstration data, operational access/security and retained hosted authorization/expiry gates. Resolve current Preview-only Google/Gmail OTP restrictions for the intended Production workflows; do not copy Preview credentials as a substitute.
+5. Separately approve the main merge and first stable Production release with focused hosted acceptance. This is a controlled production-hosted demonstration, not institution-ready certification.
+6. Continue remaining WP5 reliability and demonstration improvements, reusing G's accepted concurrency evidence and prioritizing actual unresolved risks. Preserve RELIABILITY-01, DEMO-01 and DEMO-02; advance only what the first release needs, not the entire backlog.
+7. Complete remaining WP6 hosted acceptance, final demonstration walkthroughs and defense release freeze. Subsequent changes continue through Local/Preview before another approved Production release.
+
+This advances release-critical WP5/WP6 work without deleting their objectives or authorizing provisioning/tests/releases. Existing demo-setup tooling remains non-production-only unless separately reviewed for an isolated Production demonstration target. No automatic reset/seeding of existing data.
 
 ## Original package outline (completed rows 1-3 are historical)
 
@@ -88,4 +102,4 @@ Use the approved capstone-centered two-agent workflow: Agent 1 (Codex) implement
 
 ## Next planning action
 
-Review and authorize a bounded WP4 UI/UX scope using documented usability issues and existing design rules. Do not restart WP1-WP3 or M01. WP5 and WP6 remain future scoped work; no implementation, database/configuration/provider operation, push or deployment is authorized by this sequence. The separately authorized pre-WP4 housekeeping stops after its local commits; it does not authorize WP4.
+Review [the WP4 closure/readiness](WP4_CONSOLIDATED_CLOSURE.md), then separately authorize the exact local checkpoint and bounded Preview preparation. Do not reopen accepted WP1–WP4/M01 features or restart cancelled H.5 local suites. This sequence authorizes no implementation, database/configuration/provider operation, staging/commit, push, merge or deployment.

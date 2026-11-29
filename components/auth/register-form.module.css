@@ -1,4 +1,6 @@
-.form { gap: .9rem; }
+.form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.form > p, .form > button, .names, .fullWidth { grid-column: 1 / -1; }
+.form > div { min-width: 0; }
 .names { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .85rem; }
 .form input[aria-invalid="true"] { border-color: var(--error-border); }
 .form :global(.form-help), .error { margin-top: .35rem; font-size: .8125rem; line-height: 1.5; }
@@ -9,6 +11,7 @@
 .requirements span { display: inline-block; width: 1rem; }
 .message { padding: .75rem; border: 1px solid var(--error-border); border-radius: .375rem; color: var(--error-text); background: var(--error-surface); }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
+    .form { grid-template-columns: minmax(0, 1fr); }
     .names { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
 }

@@ -1,4 +1,5 @@
 .login { margin-top: 1rem; }
+.login .google { width: 100%; }
 .google { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 10px 12px; border: 1px solid #747775; border-radius: 4px; background: #fff; color: #1f1f1f; font: 500 14px Arial, sans-serif; cursor: pointer; }
 .google svg { flex: none; }
 .google:hover { background: #f2f2f2; }

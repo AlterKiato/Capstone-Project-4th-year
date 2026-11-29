@@ -31,7 +31,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             {googleAuthConfiguration() && <GoogleLogin />}
             {feedback && <p className="form-message" role="status">{feedback}</p>}
             <p className="auth-switch">Need a Student account? <Link href="/register">Create an account</Link></p>
-            <Link href="/" className="auth-home">Back to home</Link>
         </main>
     );
 }

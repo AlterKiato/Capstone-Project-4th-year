@@ -1,5 +1,11 @@
 # ThesiSHS AI — Vercel Preview Configuration Baseline
 
+## Current progress overlay (2026-11-29)
+
+The settings/fixtures below remain dated evidence, reusable where unchanged. Latest recorded accepted hosted SHA is E4.1 `1b882ce47249a8526313b25bb4a4f6862511d342` (November 22): owner-reported 4/4 PASS, Ready/Preview/expected SHA/protection; November 29 read-only GitHub lookup again reports Vercel success. This does not independently refresh Dashboard settings or runtime acceptance. It supersedes November 10 publication below as the latest known hosted baseline.
+
+[WP4 readiness](WP4_CONSOLIDATED_CLOSURE.md) owns the accumulated 11-commit plus pending-H delta and exact unknowns. The 16-variable inventory is historical, not a current completeness assertion: verify affected Google/OTP names/scopes privately without exporting values. Current source and E4.1 package both use Next 16.4.6; the 16.4.3 row below is historical. Current Preview 0024–0029 ledger/grants are unconfirmed; local 30-entry evidence is not hosted proof. No new live Vercel/database inspection, configuration change or deployment was performed; reuse unchanged Node 24/branch mapping/protection evidence. Production resources remain separately required and unverified.
+
 **Updated:** 2026-11-10 (Asia/Manila). Canonical environment-specific facts and reusable fixture inventory. The [playbook](THESISHS_PREVIEW_DEPLOYMENT_PLAYBOOK.md) owns the procedure; [Master Context](MASTER_CONTEXT_UPDATED.md#current-handoff-2026-11-10) owns current progress; the [prevention register](PHASE10_S34B1_PREVIEW_OPERATOR.md#preview-prevention-register) owns incidents. This baseline authorizes no execution.
 
 ## Evidence and reuse boundary

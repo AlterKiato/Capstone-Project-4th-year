@@ -7,7 +7,10 @@ import {
     researchGroups,
     researchPapers,
     activityLogs,
+    academicSections,
 } from "@/db/schema";
+import { ROLE_IDS } from "@/lib/auth/roles";
+import { projectStudentAffiliation } from "@/lib/reporting/analytics";
 
 // import { ROLE_IDS } from "@/lib/auth/roles";
 
@@ -88,4 +91,13 @@ export async function groupUsersByRole(executor: Pick<typeof db, "select"> = db)
 export async function groupPapersByStatus(executor: Pick<typeof db, "select"> = db) {
     return executor.select({ status: researchPapers.status, count: count() })
         .from(researchPapers).groupBy(researchPapers.status);
+}
+
+export async function aggregateStudentAffiliation(executor: Pick<typeof db, "select"> = db) {
+    const rows = await executor.select({ sectionId: academicSections.id, schoolYear: academicSections.schoolYear,
+        strand: academicSections.strand, section: academicSections.section, count: count() })
+        .from(users).leftJoin(academicSections, eq(users.academicSectionId, academicSections.id))
+        .where(eq(users.roleId, ROLE_IDS.STUDENT))
+        .groupBy(academicSections.id, academicSections.schoolYear, academicSections.strand, academicSections.section);
+    return projectStudentAffiliation(rows);
 }

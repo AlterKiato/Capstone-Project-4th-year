@@ -7,6 +7,13 @@
 .bar { display: block; height: 100%; background: var(--brand); border-radius: inherit; }
 .value { min-width: 3ch; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
 .chart > p { margin-top: .75rem; }
+.scroll { max-height: 26rem; overflow: auto; padding: .25rem; }
+.vertical { display: flex; align-items: start; justify-content: space-evenly; gap: 1rem; min-width: 100%; width: max-content; }
+.vertical .row { display: flex; flex-direction: column-reverse; gap: .5rem; width: 7rem; flex: 0 0 7rem; text-align: center; }
+.vertical .row dd { display: flex; flex-direction: column-reverse; gap: .25rem; width: 100%; }
+.vertical .track { display: flex; align-items: end; width: 3rem; max-width: 100%; height: 180px; margin-inline: auto; border-radius: 0; background: transparent; border-bottom: 1px solid var(--border-strong); }
+.vertical .bar { width: 100%; border-radius: 0; }
+.vertical .value { text-align: center; }
 @media (max-width: 480px) {
     .row { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
 }

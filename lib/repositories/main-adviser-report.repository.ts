@@ -1,7 +1,8 @@
 import "server-only";
-import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { and, asc, count, countDistinct, eq, inArray, isNotNull } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { mainAdviserDesignation, researchGroups, researchPapers, submissions } from "@/db/schema";
+import { mainAdviserDesignation, researchGroups, researchPapers, submissions, researchMilestones } from "@/db/schema";
+import { summarizeMilestoneBuckets } from "@/lib/reporting/analytics";
 import { currentMainAdviserPredicate } from "./research-supervision.repository";
 import { SUBMISSION_STATUS } from "@/lib/constants/submission-status";
 import type { MainReportSectionId, MainReportSnapshot } from "@/lib/reporting/main-adviser-report";
@@ -18,6 +19,20 @@ export async function readMainAdviserReportSnapshot(actorId: number, sections: M
         if (sections.includes("papers")) snapshot.papers = await tx.select({ status: researchPapers.status, count: count() })
             .from(researchPapers).innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
             .where(scope).groupBy(researchPapers.status);
+        if (sections.includes("papers")) {
+            const activeScope = and(scope, eq(researchGroups.status, "active"));
+            const [papers] = await tx.select({ total: countDistinct(researchPapers.id), configured: countDistinct(researchMilestones.paperId) })
+                .from(researchPapers).innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
+                .leftJoin(researchMilestones, eq(researchMilestones.paperId, researchPapers.id)).where(activeScope);
+            const hasVerifier = isNotNull(researchMilestones.verifiedBy).mapWith(Boolean);
+            const hasVerification = isNotNull(researchMilestones.verifiedAt).mapWith(Boolean);
+            const hasSubmission = isNotNull(researchMilestones.submissionId).mapWith(Boolean);
+            const buckets = await tx.select({ hasVerifier, hasVerification, hasSubmission, count: count() })
+                .from(researchMilestones).innerJoin(researchPapers, eq(researchMilestones.paperId, researchPapers.id))
+                .innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id)).where(activeScope)
+                .groupBy(hasVerifier, hasVerification, hasSubmission);
+            snapshot.milestoneProgress = summarizeMilestoneBuckets(buckets, Number(papers?.total ?? 0), Number(papers?.configured ?? 0));
+        }
         if (sections.includes("submissions") || sections.includes("revisions")) snapshot.submissions = await tx.select({ status: submissions.status, count: count() })
             .from(submissions).innerJoin(researchPapers, eq(submissions.paperId, researchPapers.id))
             .innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id)).where(scope).groupBy(submissions.status);

@@ -22,6 +22,8 @@ const proxy = drizzle(async (sql, parameters) => {
         return { rows: allowed && state.session?.userId === state.main ? [[1]] : [] };
     }
     if (state.empty) return { rows: [] };
+    if (/count\(distinct/.test(sql)) return { rows: [[3, 2]] };
+    if (/from "research_milestones"/.test(sql)) return { rows: [[true, true, true, 2], [false, false, false, 1]] };
     if (/group by "research_groups"/.test(sql)) return { rows: [['active', 4], ['archived', 1]] };
     if (/group by "research_papers"/.test(sql)) return { rows: [['Draft', 1], ['Approved', 1], ['Revision Required', 1]] };
     if (/group by "submissions"/.test(sql)) return { rows: [['Submitted', 1], ['Under Review', 2], ['Revision Required', 2], ['Approved', 1], ['Unexpected', 1]] };

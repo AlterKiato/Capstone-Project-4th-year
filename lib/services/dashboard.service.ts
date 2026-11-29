@@ -5,12 +5,13 @@ import { RESEARCH_STATUS } from "@/lib/constants/research-status";
 import { findUserById } from "@/lib/repositories/user.repository";
 import {
     countUsers, countResearchGroups, countResearchPapers,
-    groupUsersByRole, groupPapersByStatus, getRecentActivities,
+    groupUsersByRole, groupPapersByStatus, getRecentActivities, aggregateStudentAffiliation,
 } from "@/lib/repositories/dashboard.repository";
 import { countPublishedResearch } from "@/lib/repositories/repository.repository";
 import type { ServiceResult } from "@/types/auth";
 
 export interface AdminDashboardStats {
+    studentAffiliation: import("@/lib/reporting/analytics").StudentAffiliation;
     totalUsers: number;
     totalStudents: number;
     totalAdvisers: number;
@@ -35,17 +36,17 @@ const unavailable = { success: false, message: "Admin reporting is unavailable."
 export async function getAdminDashboardStats(): Promise<ServiceResult<AdminDashboardStats>> {
     try {
         if (!await isReportingAdmin()) return unavailable;
-        const [totalUsers, totalGroups, totalResearchPapers, totalPublishedPapers, roles, statuses] = await Promise.all([
+        const [totalUsers, totalGroups, totalResearchPapers, totalPublishedPapers, roles, statuses, studentAffiliation] = await Promise.all([
             countUsers(), countResearchGroups(), countResearchPapers(), countPublishedResearch(),
-            groupUsersByRole(), groupPapersByStatus(),
+            groupUsersByRole(), groupPapersByStatus(), aggregateStudentAffiliation(),
         ]);
         const roleCount = (id: number) => roles.find(row => row.roleId === id)?.count ?? 0;
         const knownStatuses: string[] = Object.values(RESEARCH_STATUS);
         return {
             success: true, message: "Admin reporting retrieved successfully.",
             data: {
-                totalUsers, totalGroups, totalResearchPapers, totalPublishedPapers,
-                totalStudents: roleCount(ROLE_IDS.STUDENT),
+                totalUsers, totalGroups, totalResearchPapers, totalPublishedPapers, studentAffiliation,
+                totalStudents: studentAffiliation.total,
                 totalAdvisers: roleCount(ROLE_IDS.ADVISER),
                 usersByRole: [
                     ...Object.entries(ROLE_NAMES).map(([id, role]) => ({ role, count: roleCount(Number(id)) })),

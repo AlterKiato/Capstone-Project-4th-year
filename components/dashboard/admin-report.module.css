@@ -1,5 +1,11 @@
 .panel { margin-top: 0; }
 .panel > h2 { margin-bottom: .5rem; }
+.notes { margin-top: 1rem; color: var(--foreground); }
+.notes summary { cursor: pointer; padding: .5rem 0; min-height: 44px; font-weight: 600; }
+.notes summary:hover { color: var(--action); }
+.notes p, .notes dl > div { margin-top: .65rem; }
+.notes dt { font-weight: 600; }
+.notes dd { margin-top: .25rem; color: var(--muted); }
 .notice { margin: 1rem 0; padding: .75rem 1rem; border-left: 3px solid var(--brand); background: var(--surface-secondary); font-size: .875rem; }
 .notice h3 { font-weight: 650; margin-bottom: .35rem; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; min-width: 0; border: 0; padding: 0; margin: 1rem 0; }

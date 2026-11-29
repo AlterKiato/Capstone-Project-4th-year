@@ -26,6 +26,7 @@ const knownSubmissionStatuses: readonly string[] = Object.values(SUBMISSION_STAT
 export type MainAdviserReport = SnapshotReport<"current-supervision-summary", MainReportSectionId>;
 type StatusCount = { status: string; count: number };
 export type MainReportSnapshot = {
+    milestoneProgress?: import("./analytics").MilestoneProgress;
     groups?: StatusCount[]; papers?: StatusCount[]; submissions?: StatusCount[];
     groupRows?: { id: number; status: string; projects: number; pending: number; revisionRequired: number }[];
 };
@@ -92,5 +93,6 @@ export function buildMainAdviserReport(request: MainReportRequest, snapshot: Mai
     return { title: "ThesiSHS AI Current Research Supervision Summary", reportType: "current-supervision-summary",
         generatedAt: generatedAt.toISOString(), timezone: REPORT_TIMEZONE,
         scope: "Current Main Research Adviser: institutional supervision of all research groups, including archived groups",
-        notes: [ACTIVITY_LIMITATION, "No personal review attribution, grades, academic performance or review-duration statistics are inferred."], sections };
+        notes: [ACTIVITY_LIMITATION, "No personal review attribution, grades, academic performance or review-duration statistics are inferred."], sections,
+        ...(request.format === "preview" && snapshot.milestoneProgress ? { analytics: { milestoneProgress: snapshot.milestoneProgress } } : {}) };
 }

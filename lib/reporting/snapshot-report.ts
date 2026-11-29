@@ -12,6 +12,10 @@ export type SnapshotSection<Id extends string = string> = {
 export type SnapshotReport<Type extends string = "current-summary" | "current-supervision-summary", Id extends string = string> = {
     title: string; reportType: Type; generatedAt: string; scope: string; timezone: string;
     notes: string[]; sections: SnapshotSection<Id>[];
+    analytics?: {
+        studentAffiliation?: import("./analytics").StudentAffiliation;
+        milestoneProgress?: import("./analytics").MilestoneProgress;
+    };
 };
 export function reportTypeLabel(report: Pick<SnapshotReport, "reportType">) {
     return report.reportType === "current-supervision-summary" ? "Current Research Supervision Summary" : "Current Research Summary";

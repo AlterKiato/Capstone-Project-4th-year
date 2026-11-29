@@ -4,6 +4,8 @@
 
 ## 1. Default: two prompts per feature batch
 
+**Permanent release direction (owner decision, 2026-11-29):** Local → feature/development → protected Preview → manual acceptance → separately approved merge into main → stable Production. Continue later development through Local/Preview independently. [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md) owns the current delta/readiness and [the roadmap](THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md) owns release ordering. This extends the release destination without changing the operating steps/authorization gates below or adding CI/CD infrastructure. Production needs isolated database/private Storage and its own security/readiness approval.
+
 **Prompt 1 implements the approved feature and, only if explicitly authorized, creates one reviewed local commit. Prompt 2 publishes that pinned commit to protected Preview after explicit push/deployment authorization.** Owner-led acceptance follows publication, one action at a time. Simple batches may use one prompt containing both explicitly authorized checkpoints, conditional on every applicable gate passing. Two prompts are a default, not permission to cross a security boundary.
 
 Read this playbook **first before every Preview push**, then the baseline, current `AGENTS.md`, Master Context, Source of Truth and affected feature handoff. Inspect actual Git state and affected source. Treat dated handoffs as historical evidence, never reusable authorization. Preserve unrelated work. Prefer the smallest check that detects a concrete changed risk; reuse accepted evidence when its dependencies are unchanged. Do not turn routine UI work into a complete infrastructure or recovery audit.

@@ -1,5 +1,7 @@
 # WP4-G consolidated local closure and checkpoint preparation
 
+**Current-status overlay — 2026-11-29:** G was committed in `846da195c627ed02873e73ea27a8fe20ae806393`. The [WP4-F consolidated closure](WP4_CONSOLIDATED_CLOSURE.md) now owns broader reconciliation, accepted H status and Preview readiness. The not-started/deferred-reconciliation/proposed-commit statements below describe this document's earlier G checkpoint, not present status. Detailed G contracts/evidence remain unchanged; no prior acceptance is reopened.
+
 Date: 2026-11-29. **WP4-G.1–G.8.1 CLOSED / PASS for the owner-accepted local scope.** This document reconciles accepted work and proposes a Git inventory; it does not create a commit or establish hosted/Production acceptance. **WP4-H has not started.** Broader README, architecture, Master Context, Source of Truth and development-sequence reconciliation remains deferred to WP4-F.
 
 ## Checkpoint and evidence classes

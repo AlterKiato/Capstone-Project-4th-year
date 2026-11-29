@@ -1,5 +1,5 @@
 .overview :global(.dashboard-welcome) { display: none; }
-.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
 .metrics > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; margin-top: 0; padding: 1rem; box-shadow: var(--overview-card-shadow); }
 /* Gold identifies account scope; the common blue accent groups research metrics. */
 .metrics > div:global(.dashboard-panel) { border-color: var(--border); border-top-color: var(--brand); background: var(--surface); }
@@ -9,13 +9,19 @@
 .reportMetrics dt { font-size: 1.125rem; line-height: 1.4; }
 .reportMetrics dd:first-of-type { font-size: 52px; line-height: 1.1; }
 .reportMetrics dd:last-of-type { font-size: 1rem; line-height: 1.5; }
-.secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
 .secondary > div { display: flex; align-items: center; justify-content: space-between; gap: .5rem; height: 56px; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); box-shadow: var(--overview-card-shadow); }
 .secondary dt { color: var(--muted); font-weight: 700; }
 .secondary dd { font-weight: 650; }
 .section { padding: 1.25rem; }
+.roleCounts { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1rem; font-size: .875rem; }
+.roleCounts > div { display: flex; gap: .4rem; }
+.roleCounts dd { font-weight: 650; }
 .section:global(.dashboard-panel) { border-color: var(--border); background: var(--surface) linear-gradient(var(--brand), var(--brand)) 1.25rem 0 / 2rem 2px no-repeat; box-shadow: var(--overview-card-shadow); }
 .activities { list-style: none; margin-top: .75rem; padding: 0; }
+.activityHeader, .activityShortcut { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.activityLink { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding-block: .5rem; color: var(--action); font-weight: 600; }
+.activityLink:hover { color: var(--action-hover); text-decoration: underline; }
 .activities li { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem 1.5rem; padding: .75rem 0; }
 .activities li + li { border-top: 1px solid var(--border-subtle); }
 .activities li:last-child { padding-bottom: 0; }

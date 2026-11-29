@@ -7,6 +7,10 @@ import { reportTypeLabel, type SnapshotReport } from "@/lib/reporting/snapshot-r
 import AdminReportTables from "./admin-report-tables";
 import styles from "./admin-report.module.css";
 import NavigationIcon from "./navigation-icon";
+import CompactBarChart from "./compact-bar-chart";
+import RadialProgressChart from "./radial-progress-chart";
+import ContextHelp from "./context-help";
+import chartStyles from "./native-charts.module.css";
 
 export default function AdminReportControls({ initialReport, initialError, kind = "admin" }: {
     initialReport: SnapshotReport | null; initialError?: string; kind?: "admin" | "main";
@@ -57,7 +61,28 @@ export default function AdminReportControls({ initialReport, initialError, kind 
             if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : "Report generation failed. Please try again.");
         } finally { if (!abort.signal.aborted) setBusy(null); }
     }
-    return <section aria-labelledby="report-export-heading" className={`dashboard-panel ${styles.panel}`}>
+    return <>
+        <section className={`dashboard-panel ${chartStyles.snapshotChart}`} aria-label={kind === "admin" ? "Registered Students by Academic Section" : "Research Milestone Progress"} aria-busy={busy === "preview"}>
+            <div className={chartStyles.heading}>
+                <h2>{kind === "admin" ? "Registered Students by Academic Section" : "Research Milestone Progress"}</h2>
+                <ContextHelp label={kind === "admin" ? "About academic cohort counts" : "About milestone progress"}>
+                    {kind === "admin" ? "Current registered Student affiliations include inactive accounts, inactive sections and Unassigned Students. Cohorts use school year, strand and section. Affiliation is not verified institutional enrollment or historical affiliation and is independent of research groups. Select User Statistics and update tables to refresh this chart."
+                        : "Current snapshot of papers in active groups, independent of the activity reporting period. Progress is verified configured milestones divided by all configured milestones. Papers without configured milestones do not contribute an artificial progress value. Select Supervised Papers and update tables to refresh this chart."}
+                </ContextHelp>
+            </div>
+            <p className="form-help">{kind === "admin" ? "Student affiliations by academic cohort." : "Verified milestones in active groups."}</p>
+            {kind === "admin" && report?.analytics?.studentAffiliation ?
+                <CompactBarChart label="Registered Students by Academic Section" rows={report.analytics.studentAffiliation.sections} scrollable emptyMessage="No registered Students." />
+                : kind === "main" && report?.analytics?.milestoneProgress ? <RadialProgressChart progress={report.analytics.milestoneProgress} />
+                    : <p className={chartStyles.placeholder}>{report ? `Include ${kind === "admin" ? "User Statistics" : "Supervised Papers"} and use Update tables below to show this chart.` : "Chart data is unavailable. Use Update tables below to try again."}</p>}
+            <div className={chartStyles.chartMetadata}>
+            {report ? <p className="form-help">Snapshot generated <time dateTime={report.generatedAt}>{new Date(report.generatedAt).toLocaleString("en-PH", { timeZone: "Asia/Manila" })}</time> (Asia/Manila).</p> : null}
+            {busy === "preview" ? <p className="form-help">Updating snapshot; the last successful response remains visible.</p>
+                : dirty ? <p className="form-help">Selections changed. This chart shows the last successful snapshot until you update tables.</p>
+                    : error && report ? <p className="form-help">Report request failed. This chart still shows the last successful snapshot.</p> : null}
+            </div>
+        </section>
+        <section aria-labelledby="report-export-heading" className={`dashboard-panel ${styles.panel} ${chartStyles.snapshotWorkflow}`}>
         <h2 id="report-export-heading">{title}</h2>
         <p className="form-help">{kind === "main" ? "Export supervised groups, current paper statuses and submission-version workload." : "Export current user, group, research status and repository statistics."} Each update or download reads a fresh current snapshot.</p>
         <form onSubmit={event => { event.preventDefault(); void generate("download"); }}>
@@ -84,6 +109,9 @@ export default function AdminReportControls({ initialReport, initialError, kind 
         </div>
         {error ? <p role="alert" className="form-message">{error}</p> : null}
         {dirty ? <p className="form-help">Selections changed. Update tables to show this selection; downloads use the current controls.</p> : null}
-        <div aria-busy={busy === "preview"}>{report ? <AdminReportTables report={report} /> : <p className="form-help">Reporting tables are unavailable. Use Update tables to try again.</p>}</div>
-    </section>;
+        <div aria-busy={busy === "preview"}>
+            {report ? <AdminReportTables report={report} /> : <p className="form-help">Reporting tables are unavailable. Use Update tables to try again.</p>}
+        </div>
+        </section>
+    </>;
 }

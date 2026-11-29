@@ -2,7 +2,9 @@
 
 ThesiSHS AI is a Senior High School research management and repository system. It organizes groups and papers, preserves submission/revision history, supports Adviser review and feedback, and provides authenticated access to approved research. Admin tools support account, group, publication and reporting workflows.
 
-**Current Preview checkpoint (2026-11-05): P.3F.3 Web Push CLOSED / PASS.** Migration 0015/runtime grants and Preview VAPID are complete; `feature/development` deployment `f82a08105158713ffad5161c0235fac1d23327fd` is Ready. Android Adviser enrollment is verified; receipt after a synthetic Student submission and tap to Adviser notifications are owner-confirmed PASS. This supersedes older pending P.3 labels; broader devices/reliability and Production readiness remain separate. See the [closure/next-phase handoff](docs/MASTER_CONTEXT_UPDATED.md#p3f4-web-push-closure-and-development-handoff-2026-11-05). Next recommended development: separately scope P.4 Admin Desktop Publication Oversight. Routine releases use [focused Preview testing and proportionate migration/recovery precautions](docs/SOURCE_OF_TRUTH_UPDATED.md#future-release-policy-owner-decision-2026-11-05), without repeating synthetic-account backup setup.
+**Current local checkpoint (2026-11-29): WP4 closed for owner-accepted scope**, including role UI refinements, academic sections/Excel import, Admin/Main Adviser analytics, automatic initial activity reports and functional responsive authentication. H.5 intensive local checks were cancelled and transferred to manual Preview acceptance; broader visual modernization is deferred. See [WP4 closure and readiness](docs/WP4_CONSOLIDATED_CLOSURE.md) for evidence limits and required Preview preparation. Latest recorded accepted hosted commit is E4.1 `1b882ce47249a8526313b25bb4a4f6862511d342`; local HEAD and pending H are not established as deployed.
+
+The permanent workflow is Local → `feature/development` → protected Preview → manual acceptance → approved merge into `main` → stable Production. Production requires isolated database/private Storage, controlled demo data and separate release authorization. Follow the [existing deployment playbook](docs/THESISHS_PREVIEW_DEPLOYMENT_PLAYBOOK.md) and [updated roadmap](docs/THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md). Later dated closure records supersede historical progress summaries below.
 
 ## Platform and architecture
 
@@ -24,7 +26,7 @@ Panel exists as a role and may access eligible published repository documents; P
 
 ## AI status
 
-The official project name remains **ThesiSHS AI**. Groq is hard-disabled; no operational generative provider integration is deployed. Student guidance stays static. Adult eligibility, consent and privacy safeguards remain required for any separately approved provider activation. Generative guidance and research summarization are retired from active scope; AI does not make academic decisions.
+The official project name remains **ThesiSHS AI**. Institutional Live AI and real manuscript processing remain disabled; a separate restricted synthetic-only Preview evaluation has owner-reported acceptance in the [Master Context](docs/MASTER_CONTEXT_UPDATED.md). Student guidance stays static. Adult eligibility, consent and privacy safeguards remain required for any separately approved institutional provider activation. Generative guidance and research summarization remain outside active institutional scope. AI does not make academic decisions.
 
 ## Development progress
 

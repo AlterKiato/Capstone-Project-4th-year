@@ -1,5 +1,13 @@
 # ThesiSHS AI — Master Context
 
+## Current handoff: WP4 consolidated local closure (2026-11-29)
+
+**WP4-A–E and G CLOSED; H.1–H.4.2A accepted; H.4.2B functional authentication layout accepted**, per owner decision. H.4.2B.1 and broader visual modernization are deferred. H.5 intensive local verification is cancelled; remaining checks move to manual Preview acceptance. [Consolidated WP4 closure](WP4_CONSOLIDATED_CLOSURE.md) owns implementation/evidence limits, current inventory and delta-based readiness; [G closure](WP4_G_CONSOLIDATED_CLOSURE.md) retains detailed academic/import and disposable PostgreSQL evidence. Older WP4-pending statements below are historical.
+
+Verified `feature/development`, HEAD `846da195c627ed02873e73ea27a8fe20ae806393`, empty index; 34 incoming unstaged H source/test paths preserved. Latest recorded accepted hosted baseline is E4.1 `1b882ce47249a8526313b25bb4a4f6862511d342`, owner-reported 4/4 PASS. Current GitHub Vercel status is success, not independent Ready/runtime confirmation. Eleven committed changes plus pending H remain to publish. Required 0024–0029 Preview ledger/grants and guarded operator support are unconfirmed; no migration replay or deployment is authorized.
+
+Permanent Local → feature/development → protected Preview → manual acceptance → approved main merge → stable Production is owner-approved. [Updated roadmap](THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md) advances release-critical readiness after WP4 while preserving WP5/WP6 objectives. Production needs isolated database/private Storage and a separately scoped decision on current Preview-only Google/Gmail OTP gates. This checkpoint updates documentation only, reuses accepted evidence and runs no application tests/builds or hosted operations. Stop for owner review and separate commit/execution authorization. Supabase Data API remains disabled; institutional Live AI and real manuscript processing remain unauthorized.
+
 ## Current handoff through WP3 local closure (2026-11-27)
 
 **WP1, WP2-A, WP2-B, M01 and WP3 CLOSED / PASS for their agreed local scope.** Branch: `feature/development`. Completed WP3 application checkpoint: `71c299112a76a1641cc65c983c293d08d287d664` (`feat: complete WP3 authentication and admin audit enhancements`). The pre-WP4 cleanup reconciles shared guidance, reusable regressions and these documents; it does not begin a new application phase. This section supersedes historical current/next-action wording only where the accepted work below overlaps it. Existing E4.1 additions and earlier acceptance limitations remain intact.

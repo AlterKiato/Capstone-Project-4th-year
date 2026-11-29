@@ -1,6 +1,14 @@
 # ThesiSHS AI --- Source of Truth
 
-## Current authoritative rules through WP3 (2026-11-27)
+## Current authoritative rules through WP4 (2026-11-29)
+
+WP4-A–E and G are closed; H.1–H.4.2A and the current H.4.2B functional authentication layout are owner-accepted. H.4.2B.1 and broader modernization are deferred; H.5 intensive local verification is cancelled and outstanding checks transfer to manual Preview acceptance. [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md) owns the consolidated evidence and deployment delta; [G closure](WP4_G_CONSOLIDATED_CLOSURE.md) owns detailed academic/import contracts. Historical WP4-not-started statements below no longer describe current progress.
+
+Academic affiliation is informational and independent of research groups/institutional confirmation; active Admin management, initial-only Student selection, role-transition clearing and audit/transaction integrity remain mandatory. Excel confirmation binds exact bytes and current Admin authority. Analytics retain current service authorization, distinct snapshot/activity semantics, visible unavailable/zero states and historical coverage limitations; Main milestone charts are not academic evaluation. Automatic initial monthly activity reads do not grant new permissions.
+
+Permanent release workflow: Local → feature/development → protected Preview → manual acceptance → separately approved main merge → stable Production; continue later Local/Preview development independently. First stable Production requires isolated database/Storage, controlled demo data and retained security gates, including a decision on Preview-only Google and OTP delivery restrictions. No new CI/CD infrastructure. Follow the [existing playbook](THESISHS_PREVIEW_DEPLOYMENT_PLAYBOOK.md); documentation closure grants no staging/commit/push, migration/configuration or deployment authority. Data API remains disabled.
+
+## Retained authoritative WP3 rules (2026-11-27)
 
 **WP1, WP2-A, WP2-B, M01 and WP3 are closed for their agreed local scope.** WP3 application checkpoint: `71c299112a76a1641cc65c983c293d08d287d664`. The [current Master Context](MASTER_CONTEXT_UPDATED.md#current-handoff-through-wp3-local-closure-2026-11-27) and [consolidated WP3 closure](WP3_CONSOLIDATED_CLOSURE.md) reconcile current implementation; overlapping pending statements below are historical. Preserve E4.1 hosted acceptance and its timestamp/coverage limitations.
 

@@ -5,7 +5,7 @@ import type { SnapshotReport, SnapshotRow } from "./snapshot-report";
 
 export const REPORT_TIMEZONE = "Asia/Manila";
 export const SNAPSHOT_LABEL = "Current snapshot at generation time";
-export const ACTIVITY_LIMITATION = "Weekly, monthly and yearly activity reporting is unavailable while historical reporting dates are being verified.";
+export const ACTIVITY_LIMITATION = "Period activity is available separately where reporting coverage is configured. Current snapshots do not establish historical completeness.";
 export const ADMIN_REPORT_SECTIONS = [
     { id: "users", label: "User Statistics" },
     { id: "groups", label: "Research Groups" },
@@ -85,6 +85,7 @@ export function selectedReportSections(request: AdminReportRequest): ReportSecti
 type ReportRow = SnapshotRow;
 export type AdminReport = SnapshotReport<"current-summary", ReportSectionId>;
 export type AdminReportSnapshot = {
+    studentAffiliation?: import("./analytics").StudentAffiliation;
     users?: number; roles?: { roleId: number; count: number }[];
     groups?: number; papers?: number; statuses?: { status: string; count: number }[]; published?: number;
 };
@@ -126,7 +127,8 @@ export function buildAdminReport(request: AdminReportRequest, snapshot: AdminRep
     });
     return { title: "ThesiSHS AI Current Research Summary", reportType: "current-summary", generatedAt: generatedAt.toISOString(),
         scope: "Admin: institution-wide aggregate statistics", timezone: REPORT_TIMEZONE,
-        notes: [ACTIVITY_LIMITATION], sections };
+        notes: [ACTIVITY_LIMITATION], sections,
+        ...(request.format === "preview" && snapshot.studentAffiliation ? { analytics: { studentAffiliation: snapshot.studentAffiliation } } : {}) };
 }
 
 export function reportGenerationLabel(iso: string) {

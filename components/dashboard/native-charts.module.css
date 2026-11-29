@@ -1,0 +1,41 @@
+.distribution { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.5rem; margin: .75rem 0; min-width: 0; }
+.ring { position: relative; width: 200px; max-width: 100%; aspect-ratio: 1; flex: 0 1 200px; margin-inline: auto; }
+.ring svg { display: block; width: 100%; height: 100%; }
+.track { fill: none; stroke: var(--border-strong); stroke-width: 14; }
+.center { position: absolute; inset: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.center strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; max-width: 100%; }
+.center span { font-size: .875rem; color: var(--muted); }
+.legend { display: grid; flex: 1 1 220px; gap: .6rem; min-width: 0; }
+.legend > div { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; }
+.legend dt { overflow-wrap: anywhere; }
+.legend dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+.swatch { display: inline-block; width: .65rem; height: .65rem; margin-right: .5rem; }
+.distribution > details { flex-basis: 100%; min-width: 0; }
+.distribution > details summary { cursor: pointer; min-height: 44px; padding: .5rem 0; font-weight: 600; }
+.distribution > details summary:hover { color: var(--action); }
+.distribution > details .legend { margin-top: .65rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.5rem; margin-top: 1.5rem; }
+.pair > * { min-width: 0; margin-top: 0; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.heading h2 { min-width: 0; }
+.heading > span { flex-shrink: 0; }
+.reportLayout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.5rem; margin-top: 1.5rem; }
+.reportLayout > * { min-width: 0; margin-top: 0; }
+.snapshotChart { grid-column: 1; grid-row: 1; }
+.activityChart { grid-column: 2; grid-row: 1; }
+.snapshotChart, .activityChart { align-self: stretch; display: flex; flex-direction: column; }
+.snapshotChart > .heading, .activityChart > .heading { min-height: 44px; }
+.snapshotWorkflow { grid-column: 1 / -1; grid-row: 2; }
+.activityWorkflow { grid-column: 1 / -1; grid-row: 3; }
+.placeholder { margin-top: .75rem; }
+.chartMeta { margin-top: .75rem; }
+.chartMetadata { display: grid; gap: .35rem; margin-top: auto; padding-top: .75rem; }
+.periodLink { justify-self: start; padding-block: .5rem; }
+.periodTarget { scroll-margin-top: 6rem; }
+@media (max-width: 1100px) {
+    .pair, .reportLayout { grid-template-columns: minmax(0, 1fr); }
+    .snapshotChart, .activityChart { align-self: start; }
+    .activityChart { grid-column: 1; grid-row: 2; }
+    .snapshotWorkflow { grid-row: 3; }
+    .activityWorkflow { grid-row: 4; }
+}

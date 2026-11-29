@@ -289,7 +289,7 @@ test('real XLSX/PDF contain activity metadata and exactly the displayed totals f
 test('unconfigured UI has no fabricated totals; snapshot controls remain usable; zero and failure are distinct', async () => {
     const html = renderToStaticMarkup(React.createElement(React.Fragment, null,
         React.createElement(Snapshots, { initialReport: null }), React.createElement(Controls, { kind: 'admin', availability: 'unconfigured', defaults: data.defaultActivityPeriods(new Date('2027-01-01T00:00:00Z')) })));
-    assert.match(html, /Generate and Download/); assert.match(html, /owner-approved reporting start/); assert.match(html, /UNAVAILABLE/);
+    assert.match(html, /Download Report/); assert.match(html, /owner-approved reporting start/); assert.match(html, /UNAVAILABLE/);
     assert.match(html, /Limited Preview coverage/); assert.doesNotMatch(html, /Weekly|ISO week|FULL COVERAGE/);
     assert.equal((html.match(/disabled=""/g) || []).length, 2); assert.doesNotMatch(html, /<td/);
     state.empty = true;

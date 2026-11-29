@@ -13,6 +13,7 @@ let state;
 const proxy = drizzle(async sql => {
     state.queries.push(sql);
     if (state.failure) throw Error('PRIVATE_DATABASE_INFORMATION');
+    if (sql.includes('left join "academic_sections"')) return { rows: state.empty ? [] : [[1, '2026-2027', 'STEM', 'A', 4], [null, null, null, null, 1]] };
     if (/group by.*role_id/.test(sql)) return { rows: state.empty ? [] : [[1, 1], [2, 1], [3, 5]] };
     if (/group by.*status/.test(sql)) return { rows: state.empty ? [] : [['Draft', 1], ['Approved', 2]] };
     return { rows: [[state.empty ? 0 : sql.includes('from "repositories"') ? 1 : sql.includes('from "users"') ? 7 : sql.includes('from "research_groups"') ? 2 : 3]] };
@@ -42,7 +43,7 @@ const request = (overrides = {}) => ({ reportType: 'current-summary', selection:
 const http = body => new Request('https://report.example.invalid/api/admin/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 beforeEach(() => { state = { session: { userId: 1, roleId: 1 }, account: { id: 1, roleId: 1, isActive: true }, queries: [], transactions: [], accountReads: 0 }; });
 
-test('dashboard role chart reuses existing authorized metrics, with zero and unavailable states kept distinct', async () => {
+test('dashboard affiliation and status charts reuse authorized metrics and retain compact role counts', async () => {
     for (const roleId of [2, 3, 4]) {
         state.session = { userId: 2, roleId };
         assert.equal((await dashboard.getAdminDashboardStats()).success, false);
@@ -54,15 +55,15 @@ test('dashboard role chart reuses existing authorized metrics, with zero and una
     const stats = await dashboard.getAdminDashboardStats(); assert.ok(stats.success);
     const queryCount = state.queries.length;
     const html = renderToStaticMarkup(React.createElement(AdminUserDistribution, { stats: stats.data }));
-    const values = [...html.matchAll(/<dt[^>]*>([^<]+)<\/dt><dd[^>]*>.*?<span[^>]*>([\d,]+)<\/span><\/dd>/g)]
+    const values = [...html.matchAll(/<dt[^>]*>(Admin|Adviser|Student|Panel|Other)<\/dt><dd[^>]*>([\d,]+)<\/dd>/g)]
         .map(([, role, count]) => [role, Number(count.replaceAll(',', ''))]);
-    assert.deepEqual(values, [['Admin', 1], ['Adviser', 1], ['Student', 5], ['Panel', 0]]);
+    assert.deepEqual(values, [['Admin', 1], ['Adviser', 1], ['Student', 5], ['Panel', 0], ['Other', 0]]);
     assert.equal(values.reduce((sum, [, count]) => sum + count, 0), stats.data.totalUsers);
     assert.equal(state.queries.length, queryCount, 'Rendering adds no database query');
     state.empty = true;
     const empty = await dashboard.getAdminDashboardStats(); assert.ok(empty.success);
     const zero = renderToStaticMarkup(React.createElement(AdminUserDistribution, { stats: empty.data }));
-    assert.match(zero, /No accounts in these roles/); assert.equal((zero.match(/width:0%/g) || []).length, 4);
+    assert.match(zero, /No registered Students/); assert.match(zero, /No research papers/); assert.match(zero, /height:0%/);
     state.failure = true; assert.equal((await dashboard.getAdminDashboardStats()).success, false);
 });
 
@@ -108,7 +109,7 @@ test('Export All expands server catalog, counts come from eligible queries in on
     assert.deepEqual(state.transactions, [{ isolationLevel: 'repeatable read', accessMode: 'read only' }]);
     assert.ok(state.queries.some(sql => /is_published/.test(sql) && /exists/.test(sql)));
     assert.ok(state.queries.every(sql => !/password|email|file_url|abstract|comments|recommendation|ip_address/.test(sql)));
-    assert.match(result.report.notes[0], /activity reporting is unavailable/);
+    assert.match(result.report.notes[0], /Period activity is available separately/);
     assert.equal(result.report.reportType, 'current-summary');
     assert.equal(Object.hasOwn(result.report, 'period'), false);
     assert.ok(result.report.sections.every(section => section.semantics === 'snapshot'));
