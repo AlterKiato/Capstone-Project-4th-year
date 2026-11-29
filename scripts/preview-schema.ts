@@ -3,6 +3,7 @@ import type postgres from "postgres";
 import { previewMigrationSource, workspaceMigrationSource, supervisionMigrationSource, progressMigrationSource, revisionMigrationSource, emailOtpMigrationSource, evaluationTemplateMigrationSource, submissionEvaluationMigrationSource, coEvaluationMigrationSource } from "./preview-migration-source";
 import { catalogCheck, catalogDefault, catalogIndex, catalogIdentifier } from "./preview-catalog-contract";
 import { verifyEvaluationRoutines } from "./preview-evaluations";
+import { wp4MigrationSource } from "./preview-migration-source";
 const pgName = (name: string) => name.slice(0, 63);
 
 export class PreviewSchemaAssertion extends Error {
@@ -23,7 +24,7 @@ export function verifyPreviewColumnNames(table: string, actual: string[], expect
 }
 
 // Legacy/local verifier: PostgreSQL canonicalizes trusted SQL in temporary tables.
-export type PreviewSchemaMode = "initialize" | "upgrade-0015" | "workspace-baseline" | "upgrade-0016" | "supervision-baseline" | "upgrade-0017" | "supervision-installed" | "progress-installed" | "upgrade-0018" | "revision-installed" | "upgrade-0019" | "otp-installed" | "templates-installed" | "evaluation-installed" | "co-evaluation-installed";
+export type PreviewSchemaMode = "initialize" | "upgrade-0015" | "workspace-baseline" | "upgrade-0016" | "supervision-baseline" | "upgrade-0017" | "supervision-installed" | "progress-installed" | "upgrade-0018" | "revision-installed" | "upgrade-0019" | "otp-installed" | "templates-installed" | "evaluation-installed" | "co-evaluation-installed" | "wp4-installed";
 export async function verifyPreviewSchema(client: postgres.Sql, mode: PreviewSchemaMode = "initialize") {
     if (!["initialize", "upgrade-0015", "workspace-baseline", "upgrade-0016", "supervision-baseline", "upgrade-0017"].includes(mode)) throw new Error("Preview schema mode refused.");
     return verifySchema(client, mode);
@@ -32,7 +33,7 @@ export async function verifyPreviewSchema(client: postgres.Sql, mode: PreviewSch
 // Hosted 0017 path. The caller verifies authenticated target/ledger/privileges first and supplies
 // a bounded READ ONLY transaction for inspection. All SQL emitted here is SELECT, including on failure.
 export async function verifyPreviewCatalog(client: postgres.Sql, mode: Exclude<PreviewSchemaMode, "initialize" | "upgrade-0015" | "workspace-baseline" | "upgrade-0016">) {
-    if (!["supervision-baseline", "supervision-installed", "upgrade-0017", "progress-installed", "upgrade-0018", "revision-installed", "upgrade-0019", "otp-installed", "templates-installed", "evaluation-installed", "co-evaluation-installed"].includes(mode)) throw new Error("Preview catalog mode refused.");
+    if (!["supervision-baseline", "supervision-installed", "upgrade-0017", "progress-installed", "upgrade-0018", "revision-installed", "upgrade-0019", "otp-installed", "templates-installed", "evaluation-installed", "co-evaluation-installed", "wp4-installed"].includes(mode)) throw new Error("Preview catalog mode refused.");
     await verifyLedgerCatalog(client);
     return verifySchema(client, mode, undefined, true);
 }
@@ -83,8 +84,8 @@ export async function verifyLocalWorkspaceSchema(client: postgres.Sql, entries: 
 async function verifySchema(client: postgres.Sql, mode: PreviewSchemaMode, localEntries?: 15 | 16 | 17, catalogOnly = false) {
     let schemaObject = "public", schemaAssertion = "table-set";
     try {
-        const immutable = mode === "evaluation-installed" || mode === "co-evaluation-installed";
-        const snapshot = mode === "co-evaluation-installed" ? coEvaluationMigrationSource().snapshot : mode === "evaluation-installed" ? submissionEvaluationMigrationSource().snapshot : mode === "templates-installed" ? evaluationTemplateMigrationSource().snapshot : mode === "otp-installed" ? emailOtpMigrationSource().snapshot : mode === "upgrade-0019" || mode === "revision-installed" ? revisionMigrationSource().snapshot : mode === "upgrade-0018" || mode === "progress-installed" ? progressMigrationSource().snapshot : mode === "upgrade-0017" || mode === "supervision-installed" ? supervisionMigrationSource().snapshot :
+        const immutable = mode === "evaluation-installed" || mode === "co-evaluation-installed" || mode === "wp4-installed";
+        const snapshot = mode === "wp4-installed" ? wp4MigrationSource().snapshot : mode === "co-evaluation-installed" ? coEvaluationMigrationSource().snapshot : mode === "evaluation-installed" ? submissionEvaluationMigrationSource().snapshot : mode === "templates-installed" ? evaluationTemplateMigrationSource().snapshot : mode === "otp-installed" ? emailOtpMigrationSource().snapshot : mode === "upgrade-0019" || mode === "revision-installed" ? revisionMigrationSource().snapshot : mode === "upgrade-0018" || mode === "progress-installed" ? progressMigrationSource().snapshot : mode === "upgrade-0017" || mode === "supervision-installed" ? supervisionMigrationSource().snapshot :
             mode === "upgrade-0016" || mode === "supervision-baseline" ? workspaceMigrationSource().snapshot : previewMigrationSource().snapshot;
         // 0015 only added push_subscriptions: derive the preceding catalog from pinned source.
         if (localEntries === 15) delete snapshot.tables["public.push_subscriptions"];

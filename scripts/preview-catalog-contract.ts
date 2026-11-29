@@ -3,6 +3,17 @@
 import assert from "node:assert/strict";
 
 const checks: Record<string, string> = {
+    // WP4 forms from retained local PostgreSQL catalog receipt (wp4g3b-local/migration-result).
+    academic_sections_section_check: "CHECK (((length((section)::text) > 0) AND ((section)::text = btrim(regexp_replace((section)::text, '[\t-\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+'::text, ' '::text, 'g'::text)))))",
+    academic_sections_strand_check: "CHECK (((length((strand)::text) > 0) AND ((strand)::text = btrim(regexp_replace((strand)::text, '[\t-\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+'::text, ' '::text, 'g'::text)))))",
+    academic_sections_year_check: "CHECK (\nCASE\n    WHEN ((school_year)::text ~ '^[1-9][0-9]{3}-[1-9][0-9]{3}$'::text) THEN ((\"right\"((school_year)::text, 4))::integer = ((\"left\"((school_year)::text, 4))::integer + 1))\n    ELSE false\nEND)",
+    google_auth_attempt_digest_check: "CHECK ((((state_digest)::text ~ '^[a-f0-9]{64}$'::text) AND ((browser_digest)::text ~ '^[a-f0-9]{64}$'::text)))",
+    google_auth_attempt_scope_check: "CHECK ((((((purpose)::text = 'login'::text) AND (user_id IS NULL) AND (role_id IS NULL) AND (account_updated_at IS NULL) AND (session_digest IS NULL) AND (password_confirmed_at IS NULL)) OR (((purpose)::text = 'link'::text) AND (user_id IS NOT NULL) AND (role_id = ANY (ARRAY[1, 2, 3])) AND (account_updated_at IS NOT NULL) AND ((session_digest)::text ~ '^[a-f0-9]{64}$'::text) AND (password_confirmed_at IS NOT NULL))) IS TRUE))",
+    google_auth_attempt_time_check: "CHECK (((expires_at = (created_at + '00:05:00'::interval)) AND ((password_confirmed_at IS NULL) OR ((password_confirmed_at <= created_at) AND (password_confirmed_at > (created_at - '00:05:00'::interval)))) AND ((consumed_at IS NULL) OR ((consumed_at >= created_at) AND (consumed_at < expires_at)))))",
+    group_message_read_states_position_check: "CHECK (((last_read_message_id IS NULL) OR (last_read_message_id > 0)))",
+    group_messages_content_check: "CHECK ((((char_length(content) >= 1) AND (char_length(content) <= 2000)) AND (content ~ '[^[:space:]]'::text)))",
+    research_groups_permission_mode_check: "CHECK (((permission_mode)::text = ANY ((ARRAY['legacy'::character varying, 'leader_managed'::character varying])::text[])))",
+    users_academic_section_student_check: "CHECK (((academic_section_id IS NULL) OR (role_id = 3)))",
     co_recommendation_evaluation_check: "CHECK ((((evaluation_assignment_id IS NULL) AND (evaluation IS NULL)) OR ((evaluation_assignment_id IS NOT NULL) AND (evaluation IS NOT NULL) AND ((state)::text = ANY ((ARRAY['completed'::character varying, 'closed'::character varying])::text[])) AND COALESCE(((jsonb_typeof(evaluation) = 'object'::text) AND ((evaluation -> 'version'::text) = '1'::jsonb) AND (jsonb_typeof((evaluation -> 'items'::text)) = 'array'::text) AND ((jsonb_array_length((evaluation -> 'items'::text)) >= 1) AND (jsonb_array_length((evaluation -> 'items'::text)) <= 30)) AND ((((evaluation ->> 'earned'::text))::integer >= 1) AND (((evaluation ->> 'earned'::text))::integer <= 150)) AND ((((evaluation ->> 'possible'::text))::integer >= ((evaluation ->> 'earned'::text))::integer) AND (((evaluation ->> 'possible'::text))::integer <= 150)) AND (octet_length((evaluation)::text) <= 1048576)), false))))",
     evaluation_template_criteria_description_check: "CHECK ((char_length(description) <= 2000))",
     evaluation_template_criteria_name_check: "CHECK ((((char_length((name)::text) >= 1) AND (char_length((name)::text) <= 200)) AND ((name)::text ~ '[^[:space:]]'::text)))",
@@ -75,6 +86,7 @@ export function catalogDefault(column: { type: string; default?: unknown }) {
     if (!("default" in column)) return null;
     const value = column.default;
     if (value === "now()") return "now()";
+    if (value === "clock_timestamp()" && column.type === "timestamp with time zone") return "clock_timestamp()";
     if (column.type === "text" && value === "''") return "''::text";
     if (column.type === "boolean" && typeof value === "boolean" || column.type === "integer" && Number.isSafeInteger(value)) return String(value);
     if (/^varchar\(\d+\)$/.test(column.type) && typeof value === "string" && /^'(?:[^']|'')*'$/.test(value)) return `${value}::character varying`;
@@ -87,7 +99,13 @@ export function catalogIndex(table: string, item: Index) {
     assert.equal(Object.keys(item.with ?? {}).length, 0);
     const keys = item.columns.map(c => {
         assert.equal(c.asc, true); assert.equal(c.nulls, "last");
-        if (c.isExpression) { assert.equal(table, "ai_pilot_attempts"); assert.equal(c.expression, "(1)"); return "(1)"; }
+        if (c.isExpression) {
+            if (table === "academic_sections" && item.name === "academic_sections_cohort_unique") {
+                assert.ok(['lower("strand")', 'lower("section")'].includes(c.expression));
+                return `lower((${c.expression.includes('strand') ? 'strand' : 'section'})::text)`;
+            }
+            assert.equal(table, "ai_pilot_attempts"); assert.equal(c.expression, "(1)"); return "(1)";
+        }
         return catalogIdentifier(c.expression);
     });
     let predicate = "";

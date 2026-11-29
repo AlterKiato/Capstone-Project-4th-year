@@ -1,5 +1,144 @@
 # E1P-P4A: Guarded Preview evaluation operator preparation
 
+## Current WP4 execution preparation (2026-11-29)
+
+**READY FOR OWNER REVIEW — bounded executor implemented and verified offline; actual hosted upgrade NOT AUTHORIZED / NOT TESTED.** This section supersedes the initial inspection-only limitation and pending executor preparation below. It reuses the successful live 0023 inspection; no hosted connection, backup, migration, grant or provider/configuration operation was performed in this execution-preparation checkpoint. HEAD remains `f522365c28ad3fdee346f9b0a069d9ea9caf8689`; index empty. Incoming five operator paths were retained and extended, not reset or staged.
+
+### Cumulative exact files and readiness
+
+Modified tracked files: `scripts/preview-migration-source.ts`, `scripts/initialize-preview-database.ts`, `scripts/preview-schema.ts`, `scripts/preview-catalog-contract.ts`, and this handoff. New files: `scripts/preview-wp4.ts`, `scripts/migrate-preview-wp4.ts`, `scripts/preview-wp4-execution.ts`, `tests/preview-wp4.unit.cjs`, `tests/preview-wp4-execution.unit.cjs`. **Ten cumulative pending paths**, five carried from initial preparation. No application, existing migration/journal/snapshot, environment, dependency or unrelated documentation changes.
+
+The existing Drizzle/savepoint adapter now has one explicit WP4 mode: exact source-matching **24-entry predecessor → 30-entry installation**, submitting only migrations 0024–0029. Unknown, partial, duplicate, reordered or divergent histories are refused. Execution from 30 refuses replay; read-only inspection recognizes either complete state. All legacy digests/ranges and execution procedures retain their original bounds.
+
+Installed-catalog checking reuses the existing SELECT-only exact snapshot verifier, adding the source-defined 0029 tables/columns/constraints/indexes/defaults while retaining ownership, RLS, expression-binding, index-health, routine/trigger and role boundaries. Ten new CHECK representations come from the retained local `test-results/wp4g3b-local/migration-result.json` catalog receipt; no runtime dependency on ignored evidence exists. They are **local PostgreSQL deparser evidence, not hosted PostgreSQL 17 acceptance**. A different representation fails closed inside the transaction; do not normalize or bypass it during execution.
+
+The CLI requires interactive execution, exact target/source/archive confirmations, the private backup receipt, `--confirm-data-api-disabled yes` and `--confirm-quiet-window yes`. It revalidates the existing private profile, session route, CA/hostname TLS, native cluster, operator/runtime separation and current catalog. Before DDL it takes the established advisory lock `(1296388937,15)`, ledger SHARE ROW EXCLUSIVE lock and sorted SHARE locks on all 29 predecessor tables, then rechecks current state and the fresh backup. There is one write attempt and an independently opened READ ONLY durable inspection; failure/uncertain acknowledgement never retries, restores or repairs history automatically.
+
+### Exact migration, grants and preservation
+
+Apply `0024_group_leadership` → `0025_group_messages` → `0026_group_message_read_states` → `0027_google_auth` → `0028_student_institution_confirmation` → `0029_academic_sections`, without changing their bytes or digests. Source remains `40507033e232ffc0bc76ffa657ba97aac5d382a57fa0a13466cb2d4abc677ac9`.
+
+Only five reviewed grant statements are issued: SELECT/INSERT on group_messages; SELECT/INSERT/UPDATE/DELETE on group_message_read_states and google_auth_attempts; SELECT/INSERT/UPDATE on academic_sections; USAGE on group_messages_id_seq and academic_sections_id_seq; UPDATE(can_manage_tasks,can_submit_pdfs,can_send_messages) on group_members. Exact table/sequence/column names are checked against pinned source. Effective readback rejects missing/excess rights, grant options, PUBLIC/anon/authenticated exposure, table-wide membership UPDATE and unexpected column rights. Existing table permissions and row-lock grants are retained.
+
+Preservation compares all predecessor rows, old relation ACLs/owners, original column ACLs, old sequences and the exact ledger prefix including IDs. Only source-derived new columns/constraints/indexes/new objects are excluded. Separate transition checks require every pre-existing group to remain Legacy with no leader; new delegation flags false; new Google/institutional/academic fields null; messages/Google attempts/sections empty; new sequences unused. The reader-state backfill is compared in both directions against the exact pinned 0026 SELECT, with null watermarks because 0025 starts empty. Existing evaluation routines/triggers and history remain verified. After commit, durable catalog/data/ACL/ledger verification must match the in-transaction result.
+
+### Private backup requirements and proposed commands — NOT EXECUTED
+
+Retain section 6's private custom-format procedure and recovery safeguards. The WP4 scope is `preview-wp4-0024-0029-backup`, with exact predecessor target/ledger/catalog/data/source and `oldColumnAcl` binding. Receipt fields are version/scope/projectRef/database/databaseOid/cluster/source/target/catalog/preservedData/oldColumnAcl/archivePath/archiveSha256/tables/verifiedAt, plus true inventoryVerified/fullArchiveDecoded/privateStorageVerified/ledgerIncluded/sequencesIncluded/privilegesRecorded/ownershipVerified attestations. Attest only after the actual checks pass. The loader independently checks private paths, 64-KiB receipt limit, 64-MiB archive limit, PGDMP header/nontrivial size, SHA-256, exact table inventory, target/state/source binding, and at-most-15-minute freshness before connection and under lock. Never renew timestamps without actual revalidation.
+
+Prerequisites for a future approved backup: verify compatible/pinned pg_dump and pg_restore clients; create a new private directory outside Git with owner/SYSTEM/Administrators-only access; derive a private libpq service `thesishs_preview_wp4` and temporary password file from the already guarded Preview operator profile. The service must use the same verified session endpoint/role/database, `sslmode=verify-full`, approved public CA and read-only sessions. Keep credentials out of arguments/output. Set `PGSERVICEFILE`/`PGPASSFILE` only in that authorized private terminal/child environment; remove temporary password material reliably. These profile/client/path preparations have not been performed here.
+
+After owner approval and quiet-window confirmation, obtain the current receipt bindings (private output path placeholder):
+
+```powershell
+node --import tsx scripts/migrate-preview-wp4.ts --inspect --profile "C:\ThesiSHS-Private\Connections\preview-operator.env" > '<private-backup-directory>\preflight-before.json'
+```
+
+Build the exact allowlist from the pinned 0023 source, including all serial sequences and the Drizzle ledger/sequence. Run the dump using the separately validated client/private-service setup; replace only the private directory/client placeholders:
+
+```powershell
+$wp4PgBin = '<verified-compatible-pg-bin>'
+$wp4Archive = '<private-backup-directory>\preview-wp4.custom'
+$wp4Selection = @(
+@'
+const {coEvaluationMigrationSource}=require('./scripts/preview-migration-source.ts');
+for(const t of Object.values(coEvaluationMigrationSource().snapshot.tables)) {
+  console.log('--table=public.'+t.name);
+  for(const c of Object.values(t.columns)) if(c.type==='serial') console.log('--table=public.'+t.name+'_'+c.name+'_seq');
+}
+console.log('--table=drizzle.__drizzle_migrations');
+console.log('--table=drizzle.__drizzle_migrations_id_seq');
+'@ | node --import tsx
+)
+if ($LASTEXITCODE -ne 0) { throw 'Pinned backup allowlist refused' }
+& "$wp4PgBin\pg_dump.exe" --dbname=service=thesishs_preview_wp4 --format=custom --quote-all-identifiers --strict-names --lock-wait-timeout=3s --file=$wp4Archive @wp4Selection
+if ($LASTEXITCODE -ne 0) { throw 'Backup failed' }
+& "$wp4PgBin\pg_restore.exe" --list $wp4Archive > '<private-backup-directory>\inventory.txt'
+if ($LASTEXITCODE -ne 0) { throw 'Archive inventory failed' }
+& "$wp4PgBin\pg_restore.exe" --file=NUL $wp4Archive
+if ($LASTEXITCODE -ne 0) { throw 'Full archive decode failed' }
+& "$wp4PgBin\pg_restore.exe" --schema-only --file='<private-backup-directory>\schema-recovery.sql' $wp4Archive
+if ($LASTEXITCODE -ne 0) { throw 'Recovery schema decode failed' }
+Get-FileHash -LiteralPath $wp4Archive -Algorithm SHA256
+```
+
+The decode commands have no `--dbname` and do not restore to a database. Verify the exact inventory: 29 public tables plus ledger; 21 public sequences plus ledger sequence; every table's data, sequence values, constraints/indexes and ACLs; no unapproved provider schemas/objects. Independently verify private ACLs and record role/schema/extension and immutable-function restoration prerequisites: a table allowlist is not a complete provider/global-role/Storage backup. `verifyWp4BackupOwnership(schemaText)` now validates exactly 30 table and 22 sequence owner bindings with supported quoted/unquoted semantics, denying missing/duplicate/extra/wrong-case/wrong-owner or appended statements. Use it on the decoded private recovery schema before setting ownershipVerified. Record its result and hashes privately. Offline decode is **not a restore test**.
+
+Run the same guarded inspection after the dump and require unchanged target/catalog/preservedData/oldColumnAcl and predecessor ledger before writing the WP4 receipt. The archive uses one consistent pg_dump snapshot; the quiet window and matching before/after/locked state bind it to the reviewed predecessor. The receipt must be current at invocation and under lock. A changed state/failed validation requires a bounded stop, not an attestation or automatic repair.
+
+### Proposed hosted sequence and execution command — separate approval required
+
+1. Owner confirms Vercel project/Preview targeting, protection and disabled Supabase Data API. Reuse the accepted project/resource mapping; this task performs no new Dashboard audit.
+2. Begin the quiet write window before backup and hold it through migration and the new application deployment Ready. Old code ignores leader-managed authority while 0024 changes defaults for subsequently created groups; 0026 also snapshots reader eligibility under locks. Stop relevant test-user workflow writes, without automatically terminating sessions or changing protection.
+3. Create/verify the private backup above, capture recovery prerequisites, obtain fresh unchanged read-only preflight and complete the correctly bound receipt.
+4. After exact hosted execution authorization, run once from a private interactive terminal, substituting only current inspection/archive confirmations:
+
+```powershell
+node --import tsx scripts/migrate-preview-wp4.ts --execute --profile "C:\ThesiSHS-Private\Connections\preview-operator.env" --confirm-target <fresh-target-fingerprint> --confirm-source 40507033e232ffc0bc76ffa657ba97aac5d382a57fa0a13466cb2d4abc677ac9 --confirm-data-api-disabled yes --confirm-quiet-window yes --backup-evidence "<absolute-private-wp4-receipt.json>" --confirm-backup <verified-archive-sha256>
+```
+
+5. Require the command's independent durable 30-entry/catalog/grant/preservation verification. If an acknowledgement is uncertain or any guard fails, stop and inspect durable state; never retry the write blindly. Installed `--inspect` verifies the complete catalog/grants but does not require the initial new tables to remain empty after later approved workflows.
+6. Separately approve the operator checkpoint/local commit if desired, then pin the reviewed application/publication SHA and authorize one normal fast-forward push to feature/development. Schema/grants must pass first. Follow the existing playbook; no extra CLI deployment or main/Production change.
+7. Observe automatic protected Vercel Preview Ready/SHA/environment/protection, end the quiet window when the compatible application is available, then owner-led manual acceptance one action at a time.
+
+### Essential evidence and limitations
+
+**PASS — offline only:** 28/28 combined WP4/legacy operator tests; after adding strict backup-ownership validation, final execution-only 11/11 PASS. Coverage includes exact suffix/savepoint submission, source/history/target denials, installed CHECK/default/index contracts, backup age/binding/inventory, minimum-grant/exposure refusals, defaults/backfill/sequence checks, old data/ACL/ledger preservation, sorted locks, locked-baseline drift, cleanup, rollback refusal and uncertain/durable failure handling without replay. Targeted ESLint PASS (two unused-declaration warnings corrected), TypeScript PASS (seven operator roots, zero diagnostics), tracked/new-file whitespace PASS. No application suites, browser, production builds or disposable PostgreSQL infrastructure.
+
+**NOT TESTED:** actual hosted backup/receipt creation, hosted 24→30 execution, hosted installed CHECK representations, real transaction rollback/durable write, actual runtime login/new workflows, fresh recovery restore and current Dashboard/Data API state. Previous successful live 24-entry inspection remains dated evidence, not a repeated audit. Exact catalog guards will refuse any PostgreSQL representation/privilege/state discrepancy before commit. **Execution blockers:** separate owner authorization, confirmed quiet window/target/protection/Data API state and fresh validated backup/receipt. No observed application defect. Recommended future local commit: `feat: prepare guarded WP4 Preview migration executor`. Stop before actual backup, hosted mutation or Git publication.
+
+## Current WP4 inspection handoff (2026-11-29)
+
+**PASS — operator compatibility and guarded live read-only Preview inspection. No hosted mutation or Git publication.** Entry/final HEAD is `f522365c28ad3fdee346f9b0a069d9ea9caf8689` on `feature/development`; entry tree/index clean. The dated evaluation execution/publication wording below is historical. Latest accepted application baseline remains E4.1 `1b882ce47249a8526313b25bb4a4f6862511d342`; this inspection does not publish WP4 or recheck Vercel settings.
+
+### Exact local scope and safeguards
+
+- Changed `scripts/preview-migration-source.ts`: pins all 30 migrations, current journal/final snapshot and each 0024–0029 SQL/intermediate snapshot, with snapshot-parent and journal-order checks. All nine legacy source digests remain unchanged. Historical 0023 journal bytes are reconstructed in memory; `coEvaluationMigrationSource().migrations` now explicitly stops at 24, so legacy evaluation execution still submits only 0021–0023. No migration/journal/snapshot bytes changed.
+- Created `scripts/preview-wp4.ts` and `scripts/migrate-preview-wp4.ts`: inspection-only entry following existing operator conventions. Reuses private-file, database configuration, exact Preview target/native-cluster/role/TLS guards and `inspectPreviewState(..., "evaluation")` for the complete reviewed 0023 catalog, runtime contracts, sequence checks and preservation fingerprints. Uses the approved session route, one bounded connection and explicit repeatable-read READ ONLY transaction, asserts `transaction_read_only=on`, and closes the connection on success/failure. Privilege observation uses SELECT only; the sole session-local setup is the existing search path.
+- Created `tests/preview-wp4.unit.cjs`: offline source/history/target/CLI/read-only/cleanup/column-grant tests. No credentials or database are used by these tests.
+- Updated only this operational handoff. No application/schema migration/configuration/dependency edits. Index remains empty; no staging/commit/push/deployment.
+
+The initial WP4 inspector accepts **only the exact 24-entry 0023 predecessor**. Source pins through 0029 do not authorize partial histories, an installed 30-entry catalog or execution. Those states fail closed. No `--execute`, grant function or WP4 mutation adapter exists. Existing backup, locking, rollback/preservation and durable-readback safeguards are unchanged in legacy executors; they have not been bypassed or generalized.
+
+Full WP4 source digest: `40507033e232ffc0bc76ffa657ba97aac5d382a57fa0a13466cb2d4abc677ac9`.
+
+### Verification and actual live result
+
+Focused offline run: **17/17 PASS** (six initial WP4 groups plus all eleven existing evaluation-operator groups). After adding the observed column-grant delta projection, **7/7 WP4 groups PASS**, including the new case. Legacy tests retain pinned three-migration submission, exact history denials, backup freshness/binding, locks, effective privilege/exposure checks, immutable routines/triggers, uncertain-result handling and durable preservation tests; these are offline doubles, not new hosted execution. Targeted ESLint, TypeScript for the three operator roots (zero diagnostics) and tracked/new-file whitespace checks **PASS**. No application regression, browser, production build or disposable database testing.
+
+Executed once through the approved private profile:
+
+```powershell
+node --import tsx scripts/migrate-preview-wp4.ts --inspect --profile "C:\ThesiSHS-Private\Connections\preview-operator.env"
+```
+
+**Live PASS:** exact Preview project `cbkplqkkjuoglpimwmib`, database `postgres`, OID `5`, native cluster `7678069749886157684`, operator `thesishs_preview_operator`, runtime `thesishs_preview_runtime`; session route and verified CA/hostname TLS. Role separation/no elevated membership and exact predecessor catalog/security checks passed. Ledger has **24 source-matching entries through 0023**; generated ledger IDs include the accepted gap (last ID 25). Catalog has **29 public application tables** and **21 public serial sequences**; existing evaluation routine/triggers and runtime contracts passed. Target fingerprint: `cc928dc83012e434a0c6a463fae13708984256aee0375b287d73bf80dac7205f`. Inspection catalog digest: `9cd9b84bd7a4021113f30acbc3316963f2ff543cc39d20f0d1bcc88362158f80`; preservation digest: `116a17ca735eb222a41d3d69d9cb5f9dd1c4fa6d95d9a108e60e7b0b959fc8cd`. These are time-specific observations, not backup receipts or execution approvals.
+
+**Actual missing suffix:** `0024_group_leadership` → `0025_group_messages` → `0026_group_message_read_states` → `0027_google_auth` → `0028_student_institution_confirmation` → `0029_academic_sections`. None is already applied; the four new tables/two sequences are absent under the verified exact predecessor catalog.
+
+| Required future runtime grant | Actual current finding |
+| --- | --- |
+| `group_messages`: SELECT, INSERT | Table absent; add only after approved migration |
+| `group_message_read_states`: SELECT, INSERT, UPDATE, DELETE | Table absent; DELETE is required for disposable reader-state reconciliation, not message history |
+| `google_auth_attempts`: SELECT, INSERT, UPDATE, DELETE | Table absent; attempt creation/consumption/cleanup require these rights |
+| `academic_sections`: SELECT, INSERT, UPDATE | Table absent; no DELETE needed |
+| `group_messages_id_seq`, `academic_sections_id_seq`: USAGE only | Sequences absent |
+| `group_members`: UPDATE on `can_manage_tasks`, `can_submit_pdfs`, `can_send_messages` only | Current UPDATE is column-scoped to `id`, supporting row locks but not new delegation writes. Do not widen to table-wide UPDATE |
+
+Existing table-level SELECT/INSERT on users/groups/members covers added readable/insertable columns; users and research_groups already have table-level UPDATE, so their added columns need no extra UPDATE grant. Existing activity_logs SELECT/INSERT and sequence USAGE are present; activity history UPDATE/DELETE/TRUNCATE remain denied. All seven relevant existing tables passed SELECT plus effective UPDATE row-lock prerequisites. Existing public sequences have USAGE only where expected; `role_id_seq` has none. No observed table grant option among the eight inspected tables. These findings do not authorize broad grants or prove actual runtime login/new workflow behavior.
+
+### Remaining execution preparation and owner gates
+
+**BLOCKED for WP4 migration/publication until separately prepared and authorized:**
+
+1. Extend this same operator architecture for exactly the observed 24 → 30 transition, with pinned installed-0029 catalog/deparser contracts, exact table/column/sequence/exposure/ownership checks and minimum grants above. Preserve ledger IDs/hash/timestamps, old record/ACL/sequence fingerprints, existing evaluation routine/triggers and transaction/history integrity. Validate intended new values/backfill narrowly instead of omitting entire changed tables from preservation. Do not reuse the legacy evaluation executor to apply the WP4 suffix.
+2. Bind a WP4-specific backup receipt to the actual 0023 baseline, current source/target/catalog/data and exact inventory. Reuse the existing private custom-format, verify-full, compatible-client, SHA/header/full-decode/private-ACL/recovery rules and 15-minute freshness checks under lock. The present baseline contains 29 public tables plus the ledger and 21 public sequences plus the ledger sequence; validate exact names/owners, not counts alone. The old 0021–0023 backup scope/receipt is not a WP4 receipt. No backup was created or revalidated here.
+3. Coordinate a quiet write window through migration and protected deployment Ready. 0024 preserves existing groups as Legacy, then changes new-group defaults to leader_managed; old deployed code ignores that authority mode. 0026 takes SHARE ROW EXCLUSIVE locks and initializes reader cursors from a fixed authorization/message snapshot. Keep old clients from creating groups or mutating relevant workflows during this interval; do not terminate sessions automatically.
+4. Before approved execution, revalidate identity, exact current predecessor/source/catalog/grants, ownership/REFERENCES/operator privileges, disabled Data API evidence, fresh backup binding and preservation under the established advisory/ledger/sorted-table locks and timeouts. Apply the six pinned migrations and only missing grants in one guarded transaction, then independently read back the exact 30-entry installation/grants/preservation. An uncertain result triggers inspection and a stop, never replay/restore.
+5. Separately authorize any necessary configuration changes and the reviewed local checkpoint, then a pinned fast-forward push/automatic protected Preview publication only after schema/grant prerequisites pass. Confirm deployed SHA/environment/protection/status before owner-led acceptance. No application push before prerequisites; no Production operations.
+
+**NOT TESTED / unavailable here:** installed-0029 catalog acceptance, WP4 execution/rollback/durable-write behavior, fresh backup/recovery, operator rights needed specifically for the six new DDL changes, actual runtime login, hosted feature acceptance, current Vercel settings and independent Data API saved-state verification. **FAIL:** none established by this checkpoint. Stop before any hosted mutation or Git publication.
+
 2026-11-19, Asia/Manila. **Current: E1P-P4B COMPLETE — guarded Preview migrations PASS; application push/deployment and E1E PENDING.** The original P4A preparation record below remains historical; its pending-execution language is superseded only by the completion handoff here.
 
 ## Current handoff - E1P-P4B complete (2026-11-19)

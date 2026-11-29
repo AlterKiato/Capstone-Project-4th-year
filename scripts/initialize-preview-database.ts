@@ -17,6 +17,8 @@ import { verifyEmailOtpRuntime, isOtpAddedColumn, isOtpAddedConstraint } from ".
 import { coEvaluationMigrationSource, emailOtpMigrationSource as evaluationBaselineSource, verifyEvaluationLedger, recognizeEvaluationLedger } from "./preview-migration-source";
 import { EVALUATION_TABLES, EVALUATION_SEQUENCES, verifyEvaluationRuntime, isEvaluationAddedColumn, isEvaluationAddedConstraint } from "./preview-evaluations";
 
+import { wp4MigrationSource, wp4CatalogDelta, verifyWp4Ledger } from "./preview-migration-source";
+
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const refused = () => new Error("Preview initialization prerequisites not satisfied.");
 
@@ -39,18 +41,20 @@ export function verifyEvaluationTarget(config: DatabaseConfiguration) {
         !("rejectUnauthorized" in tls) || tls.rejectUnauthorized !== true || !("ca" in tls) || !tls.ca) throw refused();
 }
 
-export async function applyPreviewMigrations(tx: postgres.TransactionSql, options: postgres.Sql["options"], workspace: boolean | "0017" | "0018" | "0019" | "0020" | "evaluation" = false) {
-    if (![false, true, "0017", "0018", "0019", "0020", "evaluation"].includes(workspace)) throw refused();
+export async function applyPreviewMigrations(tx: postgres.TransactionSql, options: postgres.Sql["options"], workspace: boolean | "0017" | "0018" | "0019" | "0020" | "evaluation" | "wp4" = false) {
+    if (![false, true, "0017", "0018", "0019", "0020", "evaluation", "wp4"].includes(workspace)) throw refused();
     const evaluation = workspace === "evaluation";
+    const wp4 = workspace === "wp4";
     const supervision = workspace === "0017";
     const progress = workspace === "0018";
     const revision = workspace === "0019";
     const otp = workspace === "0020";
-    const source = evaluation ? coEvaluationMigrationSource() : otp ? emailOtpMigrationSource() : revision ? revisionMigrationSource() : progress ? progressMigrationSource() : supervision ? supervisionMigrationSource() : workspace ? workspaceMigrationSource() : previewMigrationSource();
+    const source = wp4 ? wp4MigrationSource() : evaluation ? coEvaluationMigrationSource() : otp ? emailOtpMigrationSource() : revision ? revisionMigrationSource() : progress ? progressMigrationSource() : supervision ? supervisionMigrationSource() : workspace ? workspaceMigrationSource() : previewMigrationSource();
     if (workspace) {
         const ledger = await tx`select id,hash,created_at::text as created_at from drizzle.__drizzle_migrations order by created_at,id`;
         const rows = ledger.map(r => ({ id: r.id, hash: r.hash, created_at: r.created_at }));
-        if (evaluation) verifyEvaluationLedger(rows, 21);
+        if (wp4) verifyWp4Ledger(rows, 24);
+        else if (evaluation) verifyEvaluationLedger(rows, 21);
         else if (otp) verifyEmailOtpLedger(rows, 20);
         else if (revision) verifyRevisionLedger(rows, 19);
         else if (progress) verifyProgressLedger(rows, 18);
@@ -70,7 +74,7 @@ export async function applyPreviewMigrations(tx: postgres.TransactionSql, option
     // Installed dialect declarations use a schema-less session default. Preserve the
     // same actual postgres-js session; only adapt that generic type at this boundary.
     const session = database._.session as unknown as Parameters<PgDialect["migrate"]>[1];
-    await new PgDialect().migrate(evaluation ? source.migrations.slice(21) : otp ? source.migrations.slice(20) : revision ? source.migrations.slice(19) : progress ? source.migrations.slice(18) : supervision ? source.migrations.slice(17) : workspace ? source.migrations.slice(16) : source.migrations, session, { migrationsFolder: "db/migrations" });
+    await new PgDialect().migrate(wp4 ? source.migrations.slice(24, 30) : evaluation ? source.migrations.slice(21) : otp ? source.migrations.slice(20) : revision ? source.migrations.slice(19) : progress ? source.migrations.slice(18) : supervision ? source.migrations.slice(17) : workspace ? source.migrations.slice(16) : source.migrations, session, { migrationsFolder: "db/migrations" });
 }
 
 const workspaceTables = new Set(["group_tasks", "task_notes"]);
@@ -135,26 +139,28 @@ export async function grantWorkspaceRuntime(tx: postgres.TransactionSql) {
     await verifyWorkspaceRuntime(tx as unknown as postgres.Sql, true);
 }
 
-export async function inspectPreviewState(sql: postgres.Sql, config: DatabaseConfiguration, upgrade: boolean | "0016" | "0017" | "0018" | "0019" | "0020" | "evaluation" = false): Promise<PreviewState> {
+export async function inspectPreviewState(sql: postgres.Sql, config: DatabaseConfiguration, upgrade: boolean | "0016" | "0017" | "0018" | "0019" | "0020" | "evaluation" | "wp4" = false): Promise<PreviewState> {
     const evaluation = upgrade === "evaluation";
+    const wp4 = upgrade === "wp4";
+    const delta = wp4 ? wp4CatalogDelta() : undefined;
     const workspace = upgrade === "0016";
     const supervision = upgrade === "0017";
     const progress = upgrade === "0018";
     const revision = upgrade === "0019";
     const otp = upgrade === "0020";
-    const bounded = workspace || supervision || progress || revision || otp || evaluation;
-    const newTables = evaluation ? new Set(EVALUATION_TABLES) : otp ? new Set<string>() : revision ? new Set(REVISION_TABLES) : progress ? new Set(["research_milestones"]) : supervision ? SUPERVISION_TABLES : workspaceTables;
-    const newSequences = evaluation ? new Set(EVALUATION_SEQUENCES) : otp ? new Set<string>() : revision ? new Set(REVISION_TABLES.map(name => `${name}_id_seq`)) : progress ? new Set(["research_milestones_id_seq"]) : supervision ? new Set([SUPERVISION_SEQUENCE]) : workspaceSequences;
-    if (evaluation) verifyEvaluationTarget(config);
+    const bounded = wp4 || workspace || supervision || progress || revision || otp || evaluation;
+    const newTables = wp4 ? new Set(delta!.tables) : evaluation ? new Set(EVALUATION_TABLES) : otp ? new Set<string>() : revision ? new Set(REVISION_TABLES) : progress ? new Set(["research_milestones"]) : supervision ? SUPERVISION_TABLES : workspaceTables;
+    const newSequences = wp4 ? new Set(delta!.sequences) : evaluation ? new Set(EVALUATION_SEQUENCES) : otp ? new Set<string>() : revision ? new Set(REVISION_TABLES.map(name => `${name}_id_seq`)) : progress ? new Set(["research_milestones_id_seq"]) : supervision ? new Set([SUPERVISION_SEQUENCE]) : workspaceSequences;
+    if (evaluation || wp4) verifyEvaluationTarget(config);
     else if (upgrade) verifyPreviewUpgradeTarget(config);
     const identity = await verifyDatabaseIdentity(sql as unknown as IdentitySql, config);
-    if (evaluation && (identity.verification !== "cluster" || identity.cluster !== "7678069749886157684")) throw refused();
+    if ((evaluation || wp4) && (identity.verification !== "cluster" || identity.cluster !== "7678069749886157684")) throw refused();
     const target = digest({ environment: config.environment, approved: config.identity, identity });
     const [permissions] = await sql`select has_schema_privilege(current_user,'public','CREATE') as create_public,
         has_database_privilege(current_user,current_database(),'TEMP') as temporary,
         (has_database_privilege(current_user,current_database(),'CREATE') or
             case when to_regnamespace('drizzle') is null then false else has_schema_privilege(current_user,'drizzle','CREATE') end) as create_ledger`;
-    if (!permissions.create_public || !permissions.create_ledger || !supervision && !progress && !revision && !otp && !evaluation && !permissions.temporary) throw refused();
+    if (!permissions.create_public || !permissions.create_ledger || !supervision && !progress && !revision && !otp && !evaluation && !wp4 && !permissions.temporary) throw refused();
     const relations = await sql`select c.relname,c.relkind,c.relowner::text,c.relacl::text from pg_class c join pg_namespace n on n.oid=c.relnamespace
         where n.nspname='public' and not exists(select 1 from pg_depend d where d.classid='pg_class'::regclass and d.objid=c.oid and d.deptype='e') order by c.relname`;
     const routines = await sql`select p.oid::regprocedure::text as name from pg_proc p join pg_namespace n on n.oid=p.pronamespace
@@ -165,18 +171,20 @@ export async function inspectPreviewState(sql: postgres.Sql, config: DatabaseCon
     const ledger = existing.ledger ? await sql`select id,hash,created_at::text as created_at from drizzle.__drizzle_migrations order by created_at,id` : [];
     if (bounded) {
         const rows = ledger.map(r => ({ id: r.id, hash: r.hash, created_at: r.created_at }));
-        const { entries } = evaluation ? recognizeEvaluationLedger(rows) : otp ? recognizeEmailOtpLedger(rows) : revision ? recognizeRevisionLedger(rows) : progress ? recognizeProgressLedger(rows) : supervision ? recognizeSupervisionLedger(rows) : recognizeWorkspaceLedger(rows);
-        const snapshot = entries === 24 ? coEvaluationMigrationSource().snapshot : entries === 21 ? emailOtpMigrationSource().snapshot : entries === 20 ? revisionMigrationSource().snapshot : entries === 19 ? progressMigrationSource().snapshot : entries === 18 ? supervisionMigrationSource().snapshot : entries === 17 ? workspaceMigrationSource().snapshot : previewMigrationSource().snapshot;
+        const wp4Entries = ledger.length === 24 ? 24 : 30;
+        if (wp4) verifyWp4Ledger(rows, wp4Entries);
+        const { entries } = wp4 ? { entries: wp4Entries } : evaluation ? recognizeEvaluationLedger(rows) : otp ? recognizeEmailOtpLedger(rows) : revision ? recognizeRevisionLedger(rows) : progress ? recognizeProgressLedger(rows) : supervision ? recognizeSupervisionLedger(rows) : recognizeWorkspaceLedger(rows);
+        const snapshot = entries === 30 ? wp4MigrationSource().snapshot : entries === 24 ? coEvaluationMigrationSource().snapshot : entries === 21 ? emailOtpMigrationSource().snapshot : entries === 20 ? revisionMigrationSource().snapshot : entries === 19 ? progressMigrationSource().snapshot : entries === 18 ? supervisionMigrationSource().snapshot : entries === 17 ? workspaceMigrationSource().snapshot : previewMigrationSource().snapshot;
         const expected = snapshotRelations(snapshot);
         if (JSON.stringify(relations.map(r => `${r.relname}:${r.relkind}`).sort()) !== JSON.stringify(expected)) throw refused();
         await verifyWorkspaceRuntime(sql, entries >= 17);
-        if (supervision || progress || revision || otp || evaluation) await verifySupervisionRuntime(sql, entries >= 18);
-        if (progress || revision || otp || evaluation) await verifyProgressRuntime(sql, entries >= 19);
-        if (evaluation) {
+        if (supervision || progress || revision || otp || evaluation || wp4) await verifySupervisionRuntime(sql, entries >= 18);
+        if (progress || revision || otp || evaluation || wp4) await verifyProgressRuntime(sql, entries >= 19);
+        if (evaluation || wp4) {
             await verifyRevisionRuntime(sql, true);
             await verifyEmailOtpRuntime(sql, true);
-            await verifyEvaluationRuntime(sql, entries === 24);
-            await verifyPreviewCatalog(sql, entries === 24 ? "co-evaluation-installed" : "otp-installed");
+            await verifyEvaluationRuntime(sql, entries >= 24);
+            await verifyPreviewCatalog(sql, entries === 30 ? "wp4-installed" : entries === 24 ? "co-evaluation-installed" : "otp-installed");
         }
         if (otp) {
             await verifyRevisionRuntime(sql, true);
@@ -217,7 +225,7 @@ export async function inspectPreviewState(sql: postgres.Sql, config: DatabaseCon
         if (upgrade && (bounded ? !newTables.has(table.relname) : table.relname !== "push_subscriptions")) {
             // Database-side row fingerprints include password hashes/status and all existing relationships.
             // Only the final digest remains in memory; no private row contents are returned or logged.
-            const omitted = evaluation && table.relname === "co_adviser_review_assignments" ? ["evaluation_assignment_id", "evaluation"] : otp && table.relname === "users" ? ["email_verification_required"] : otp && table.relname === "email_verification_requests" ? ["failed_attempts"] : [];
+            const omitted = wp4 ? delta!.columns[table.relname] ?? [] : evaluation && table.relname === "co_adviser_review_assignments" ? ["evaluation_assignment_id", "evaluation"] : otp && table.relname === "users" ? ["email_verification_required"] : otp && table.relname === "email_verification_requests" ? ["failed_attempts"] : [];
             const [fingerprint] = await sql`select encode(sha256(convert_to(coalesce(string_agg(h,'' order by h),''),'UTF8')),'hex') as hash
                 from (select encode(sha256(convert_to((to_jsonb(t) - ${omitted}::text[])::text,'UTF8')),'hex') as h from ${sql(`public.${table.relname}`)} as t) as fingerprints`;
             fingerprints[table.relname] = fingerprint.hash;
@@ -225,18 +233,18 @@ export async function inspectPreviewState(sql: postgres.Sql, config: DatabaseCon
     }
     // Include all old records (including Web Push), old definitions/ACLs and old sequence values.
     // New sequences are separately validated by verifyPreviewSchema; do not compare them to a nonexistent baseline.
-    const baselineRelations = bounded ? new Set(snapshotRelations(evaluation ? evaluationBaselineSource().snapshot : otp ? revisionMigrationSource().snapshot : revision ? progressMigrationSource().snapshot : progress ? supervisionMigrationSource().snapshot : supervision ? workspaceMigrationSource().snapshot : previewMigrationSource().snapshot)) : undefined;
+    const baselineRelations = bounded ? new Set(snapshotRelations(wp4 ? coEvaluationMigrationSource().snapshot : evaluation ? evaluationBaselineSource().snapshot : otp ? revisionMigrationSource().snapshot : revision ? progressMigrationSource().snapshot : progress ? supervisionMigrationSource().snapshot : supervision ? workspaceMigrationSource().snapshot : previewMigrationSource().snapshot)) : undefined;
     const oldRelations = bounded ? relations.filter(r => baselineRelations!.has(`${r.relname}:${r.relkind}`)) : [];
     const oldRows = (rows: Record<string, unknown>[], key: string) => rows.filter(r => !newTables.has(String(r[key])));
     // 0018's sole old-table addition is this composite UNIQUE and its backing index.
     // Canonical schema verification checks both; exclude only these planned additions
     // from the preservation fingerprint, retaining every old column/constraint/ACL.
-    const preservedData = bounded ? digest({ fingerprints, ledgerPrefix: evaluation ? ledger.slice(0, 21) : undefined, sequences: Object.fromEntries(Object.entries(sequences).filter(([n]) => !newSequences.has(n))),
+    const preservedData = bounded ? digest({ fingerprints, ledgerPrefix: wp4 ? ledger.slice(0, 24) : evaluation ? ledger.slice(0, 21) : undefined, sequences: Object.fromEntries(Object.entries(sequences).filter(([n]) => !newSequences.has(n))),
         relations: oldRelations, routines: evaluation ? routines.filter(r => r.name !== "prevent_submission_evaluation_mutation()") : routines, types,
-        columns: oldRows(columns, "table_name").filter(r => (!otp || !isOtpAddedColumn(String(r.table_name), String(r.column_name))) && (!evaluation || !isEvaluationAddedColumn(String(r.table_name), String(r.column_name)))),
-        constraints: oldRows(constraints, "relname").filter(r => (!progress || r.conname !== "submissions_id_paper_unique") && (!otp || !isOtpAddedConstraint(String(r.relname), String(r.conname))) && (!evaluation || !isEvaluationAddedConstraint(String(r.relname), String(r.conname)))), indexes: oldRows(indexes, "tablename").filter(r => !progress || r.indexname !== "submissions_id_paper_unique") }) :
+        columns: oldRows(columns, "table_name").filter(r => (!wp4 || !(delta!.columns[String(r.table_name)] ?? []).includes(String(r.column_name))) && (!otp || !isOtpAddedColumn(String(r.table_name), String(r.column_name))) && (!evaluation || !isEvaluationAddedColumn(String(r.table_name), String(r.column_name)))),
+        constraints: oldRows(constraints, "relname").filter(r => (!wp4 || !delta!.constraints.includes(String(r.conname))) && (!progress || r.conname !== "submissions_id_paper_unique") && (!otp || !isOtpAddedConstraint(String(r.relname), String(r.conname))) && (!evaluation || !isEvaluationAddedConstraint(String(r.relname), String(r.conname)))), indexes: oldRows(indexes, "tablename").filter(r => (!wp4 || !delta!.indexes.includes(String(r.indexname))) && (!progress || r.indexname !== "submissions_id_paper_unique")) }) :
         upgrade ? digest({ fingerprints, sequences }) : undefined;
-    return { target, ledger: ledger.map(r => ({ hash: r.hash, created_at: r.created_at })),
+    return { target, ledger: ledger.map(r => ({ ...(wp4 ? { id: r.id } : {}), hash: r.hash, created_at: r.created_at })),
         empty: !existing.ledger && !relations.length && !routines.length && !types.length,
         preservedData, catalog: digest({ relations, routines, types, columns, constraints, indexes, sequences, ledger, counts, preservedData }) };
 }
