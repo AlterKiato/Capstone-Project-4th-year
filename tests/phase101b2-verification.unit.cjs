@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const Module = require('node:module');
-const names = ['NODE_ENV','VERCEL','VERCEL_ENV','THESISHS_EMAIL_OTP_ENABLED','THESISHS_GMAIL_USER','THESISHS_GMAIL_APP_PASSWORD','THESISHS_LOCAL_MAILPIT','THESISHS_VERIFICATION_ORIGIN'];
+const names = ['NODE_ENV','VERCEL','VERCEL_ENV','THESISHS_EMAIL_OTP_ENABLED','THESISHS_GMAIL_USER','THESISHS_GMAIL_APP_PASSWORD','THESISHS_LOCAL_MAILPIT','THESISHS_VERIFICATION_ORIGIN','THESISHS_EMAIL_OTP_SECRET','JWT_SECRET','THESISHS_AUTH_LIMIT_SECRET'];
 const before = Object.fromEntries(names.map(name => [name, process.env[name]]));
 let issued, confirmed, smtpOptions, sent, fail, closed;
 const original = Module._load;
@@ -25,6 +25,7 @@ Module._load = function(id, ...args) {
 const actions = require('../lib/actions/email-verification.action.ts');
 const { createGmailVerificationDelivery } = require('../lib/email/gmail-delivery.ts');
 const { createMailpitVerificationDelivery } = require('../lib/email/mailpit-delivery.ts');
+const { emailOtpKey } = require('../lib/auth/email-otp-config.ts');
 function reset() {
     for (const name of names) delete process.env[name];
     Object.assign(process.env, { NODE_ENV: 'production', VERCEL: '1', VERCEL_ENV: 'preview',
@@ -33,7 +34,7 @@ function reset() {
     issued = closed = 0; confirmed = []; sent = []; fail = false; smtpOptions = null;
 }
 test('OTP action and email transport boundaries (offline)', async t => {
-    await t.test('Gmail is Preview-only, opt-in, fixed TLS SMTP with no logs or retries', async () => {
+    await t.test('Gmail is opt-in on Vercel Preview/Production, fixed TLS SMTP with no logs or retries', async () => {
         reset(); const adapter = createGmailVerificationDelivery();
         await adapter.sendVerificationCode('student@example.invalid', '000007');
         assert.equal(sent.length, 1); assert.match(sent[0].text, /000007.*five minutes/);
@@ -42,12 +43,24 @@ test('OTP action and email transport boundaries (offline)', async t => {
         assert.equal(smtpOptions.disableFileAccess, true); assert.equal(smtpOptions.disableUrlAccess, true);
         assert.equal(smtpOptions.connectionTimeout, 5000); assert.equal(smtpOptions.greetingTimeout, 5000); assert.equal(smtpOptions.socketTimeout, 10000);
         assert.equal(closed, 1);
-        for (const patch of [{ VERCEL_ENV: 'production' }, { VERCEL_ENV: 'development' }, { VERCEL: '' },
-            { THESISHS_EMAIL_OTP_ENABLED: '' }, { NODE_ENV: 'development' }, { THESISHS_GMAIL_APP_PASSWORD: 'bad' }]) {
-            reset(); Object.assign(process.env, patch);
-            assert.throws(() => adapter.assertAvailable());
-            await assert.rejects(adapter.sendVerificationCode('student@example.invalid','000007'));
-            assert.equal(sent.length, 0);
+        reset(); process.env.VERCEL_ENV = 'production';
+        await adapter.sendVerificationCode('student@example.invalid', '000007');
+        assert.equal(sent.length, 1); assert.equal(closed, 1);
+        assert.equal(sent[0].from, 'ThesiSHS AI <sender@example.invalid>');
+        for (const stage of ['preview', 'production']) {
+            for (const patch of [{ VERCEL_ENV: '' }, { VERCEL_ENV: 'development' }, { VERCEL_ENV: 'invalid' }, { VERCEL: '' }, { VERCEL: '0' },
+                { THESISHS_EMAIL_OTP_ENABLED: '' }, { THESISHS_EMAIL_OTP_ENABLED: 'disabled' }, { THESISHS_EMAIL_OTP_ENABLED: 'true' },
+                { NODE_ENV: 'development' }, { NODE_ENV: 'test' }, { THESISHS_GMAIL_USER: '' }, { THESISHS_GMAIL_USER: 'invalid' },
+                { THESISHS_GMAIL_APP_PASSWORD: '' }, { THESISHS_GMAIL_APP_PASSWORD: 'bad' }]) {
+                reset(); process.env.VERCEL_ENV = stage; Object.assign(process.env, patch);
+                assert.throws(() => adapter.assertAvailable());
+                await assert.rejects(adapter.sendVerificationCode('student@example.invalid','000007'));
+                assert.equal(sent.length, 0);
+            }
+            for (const name of ['VERCEL_ENV','VERCEL','NODE_ENV','THESISHS_EMAIL_OTP_ENABLED','THESISHS_GMAIL_USER','THESISHS_GMAIL_APP_PASSWORD']) {
+                reset(); process.env.VERCEL_ENV = stage; delete process.env[name];
+                assert.throws(() => adapter.assertAvailable()); assert.equal(sent.length, 0);
+            }
         }
     });
     await t.test('failed delivery is sanitized, awaited once and closed without automatic retry', async () => {
@@ -55,6 +68,17 @@ test('OTP action and email transport boundaries (offline)', async t => {
         await assert.rejects(createGmailVerificationDelivery().sendVerificationCode('student@example.invalid','000007'),
             error => !/PRIVATE|000007|abcdefghijklmnop/.test(error.message));
         assert.equal(sent.length, 1); assert.equal(closed, 1);
+    });
+    await t.test('Production retains OTP key length, whitespace and independence requirements', () => {
+        reset(); process.env.VERCEL_ENV = 'production';
+        process.env.JWT_SECRET = 'synthetic-jwt-secret-'.repeat(3);
+        process.env.THESISHS_AUTH_LIMIT_SECRET = 'synthetic-limiter-secret-'.repeat(3);
+        process.env.THESISHS_EMAIL_OTP_SECRET = 'synthetic-independent-otp-secret-'.repeat(2);
+        assert.equal(emailOtpKey('code').length, 32);
+        for (const value of [undefined, '', 'short', ' ' + 'x'.repeat(32), process.env.JWT_SECRET, process.env.THESISHS_AUTH_LIMIT_SECRET]) {
+            if (value === undefined) delete process.env.THESISHS_EMAIL_OTP_SECRET; else process.env.THESISHS_EMAIL_OTP_SECRET = value;
+            assert.throws(() => emailOtpKey('code'));
+        }
     });
     await t.test('Mailpit remains loopback-only, synthetic-only and refuses hosted execution', async () => {
         reset(); delete process.env.VERCEL; process.env.NODE_ENV='development'; process.env.THESISHS_LOCAL_MAILPIT='enabled';
@@ -71,7 +95,9 @@ test('OTP action and email transport boundaries (offline)', async t => {
         assert.equal((await actions.requestVerificationAction({},form)).success,true); assert.equal(issued,1);
         await actions.confirmVerificationAction({},form); assert.deepEqual(confirmed,['000007']);
         process.env.VERCEL_ENV='production';
-        assert.equal((await actions.requestVerificationAction({},form)).success,false); assert.equal(issued,1);
+        assert.equal((await actions.requestVerificationAction({},form)).success,true); assert.equal(issued,2);
+        delete process.env.THESISHS_EMAIL_OTP_ENABLED;
+        assert.equal((await actions.requestVerificationAction({},form)).success,false); assert.equal(issued,2);
     });
 }).finally(() => {
     Module._load=original;

@@ -51,7 +51,30 @@ test('configuration defaults off and invalid values fail closed without throwing
         process.env.THESISHS_GOOGLE_REDIRECT_URI = uri; assert.equal(config.googleAuthConfiguration(), null);
     }
     process.env.THESISHS_GOOGLE_REDIRECT_URI = settings.redirectUri;
-    process.env.VERCEL_ENV = 'production'; assert.equal(config.googleAuthConfiguration(), null); delete process.env.VERCEL_ENV;
+    process.env.VERCEL_ENV = 'production'; assert.equal(config.googleAuthConfiguration(), null);
+    Object.assign(process.env, { NODE_ENV: 'production', VERCEL: '1' });
+    assert.deepEqual(config.googleAuthConfiguration(), settings);
+    for (const [name, values] of Object.entries({
+        THESISHS_GOOGLE_AUTH_ENABLED: [undefined, '', 'disabled', 'true'],
+        THESISHS_GOOGLE_CLIENT_ID: [undefined, 'invalid'],
+        THESISHS_GOOGLE_CLIENT_SECRET: [undefined, 'short'],
+        THESISHS_GOOGLE_REDIRECT_URI: [undefined, 'http://app.example.invalid/api/auth/google/callback', `${settings.redirectUri}?tracking=1`],
+        JWT_SECRET: [undefined, 'short', ` ${'x'.repeat(32)}`],
+        VERCEL: [undefined, '', '0'], NODE_ENV: [undefined, 'development', 'test'],
+    })) {
+        const previous = process.env[name];
+        for (const value of values) {
+            if (value === undefined) delete process.env[name]; else process.env[name] = value;
+            assert.equal(config.googleAuthConfiguration(), null, `Production rejects invalid ${name}`);
+        }
+        if (previous === undefined) delete process.env[name]; else process.env[name] = previous;
+    }
+    process.env.VERCEL_ENV = 'preview'; assert.deepEqual(config.googleAuthConfiguration(), settings);
+    delete process.env.VERCEL; delete process.env.VERCEL_ENV; process.env.NODE_ENV = 'development';
+    process.env.THESISHS_GOOGLE_REDIRECT_URI = 'http://127.0.0.1:3000/api/auth/google/callback';
+    assert.equal(config.googleAuthConfiguration().redirectUri, process.env.THESISHS_GOOGLE_REDIRECT_URI);
+    process.env.VERCEL = '1'; assert.equal(config.googleAuthConfiguration(), null);
+    delete process.env.VERCEL; process.env.NODE_ENV = 'test'; process.env.THESISHS_GOOGLE_REDIRECT_URI = settings.redirectUri;
 });
 test('authorization uses independent nonce/state and S256 PKCE, exact scopes and fixed endpoints', async () => {
     const url = new URL(await provider.googleAuthorizationUrl(settings, context));

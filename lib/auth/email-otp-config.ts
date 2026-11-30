@@ -13,11 +13,12 @@ export function emailOtpKey(purpose: "code" | "pending-cookie") {
     return createHmac("sha256", secret).update(`thesishs-email-otp-v1:${purpose}`).digest();
 }
 
-/** Gmail activation is Preview-only. Development uses synthetic Mailpit capture. */
+/** Explicit Gmail opt-in on Vercel Preview/Production. Development uses local Mailpit capture. */
 export function emailOtpDeliveryMode(): "gmail" | "mailpit" | null {
     if (process.env.NODE_ENV === "development" && !process.env.VERCEL && process.env.THESISHS_LOCAL_MAILPIT === "enabled")
         return "mailpit";
-    if (process.env.NODE_ENV === "production" && process.env.VERCEL === "1" && process.env.VERCEL_ENV === "preview" &&
+    if (process.env.NODE_ENV === "production" && process.env.VERCEL === "1" &&
+        ["preview", "production"].includes(process.env.VERCEL_ENV ?? "") &&
         process.env.THESISHS_EMAIL_OTP_ENABLED === "enabled") return "gmail";
     return null;
 }

@@ -19,8 +19,9 @@ export function googleAuthConfiguration() {
     const uri = new URL(parsed.data.redirectUri);
     if (uri.username || uri.password || uri.search || uri.hash || uri.pathname !== GOOGLE_CALLBACK_PATH ||
         (uri.protocol !== "https:" && !(uri.protocol === "http:" && localHost(uri.hostname) && process.env.NODE_ENV === "development" && !process.env.VERCEL))) return null;
-    // This checkpoint never opts in a Production deployment.
-    if (process.env.VERCEL_ENV === "production") return null;
+    // Production also requires Vercel's production runtime; the explicit opt-in above still applies.
+    if (process.env.VERCEL_ENV === "production" &&
+        (process.env.VERCEL !== "1" || process.env.NODE_ENV !== "production")) return null;
     const key = process.env.JWT_SECRET;
     if (!key || Buffer.byteLength(key) < 32 || key.trim() !== key) return null;
     return parsed.data;
