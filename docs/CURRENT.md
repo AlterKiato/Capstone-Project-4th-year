@@ -29,10 +29,12 @@ Dated handoffs and archived instructions preserve evidence, not current executio
 
 ## Active checkpoint
 
-UI-02/UI-03 documentation consolidation only: reconcile the [design foundation](../DESIGN.md) and preserve the approved [Research Tracker development specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md).
-Codebase/agent-context optimization is complete. UI-02 visual direction and UI-03 requirements/UI-03D architecture are documented for owner review; only RT-01's documentation portion is satisfied, not implementation-stage technical validation.
-No application, dependency, migration, test-structure, UI implementation or Production preparation change is authorized.
-No application tests/builds, database/hosted operation, commit, push, merge or deployment is authorized.
+UI-04C shared-component visual implementation is complete in the working tree for owner review (2026-11-30); [implementation report](UI_04C_SHARED_COMPONENT_REPORT.md) owns the exact changed paths, exported-reference provenance and focused source checks.
+The applicable owner assignment authorized frontend presentation only, superseding the earlier UI-02/UI-03 documentation-only scope for this checkpoint.
+Entry verified: `feature/development`, HEAD `7d1e5618cb61cd377e5702e34a61f1da9b5af1c2`, clean index/tree, 1 ahead / 0 behind upstream. UI-04B theme foundations are committed locally.
+UI-04C changes CSS only; no component behavior, dependencies, database, hosted operation, Figma call, commit or push. Source checks do not establish browser acceptance.
+Integrated browser and owner acceptance remain NOT TESTED and deferred to separately scoped UI-04D. No automatic next phase or UI-05 brand/landing implementation.
+UI-03 requirements/UI-03D architecture remain documented; only RT-01's documentation portion is satisfied, not implementation-stage technical validation.
 
 ## Revised owner direction
 
@@ -45,8 +47,8 @@ The demonstration environment remains a separate decision; no new CI/CD or hosti
 - WP5-B implementation and Production R1 preparation are temporarily deferred.
 - [WP5-B.0](archive/design/WP5_B0_PRESERVED_SUMMARY.md) is a reviewed historical design summary derived from the owner's supplied conversation record, not the verbatim original report.
 - Its migration/schema/grant/provider/recovery assumptions require reassessment against the future release baseline.
-- Approved Modern Academic design foundations are documented, not implemented or accessibility-validated; final landing-page exploration selection remains pending.
-- System-wide UI/UX implementation is the next development initiative, requiring separately approved scope. Research Tracker functional overhaul stays deferred until scheduled; do not start RT-02 or later.
+- Modern Academic theme foundations and UI-04C shared presentation are implemented in source; integrated accessibility/visual acceptance remains pending. Academic Mark and landing-page integration remain deferred to UI-05.
+- Further system-wide UI/UX work requires separately approved scope. Research Tracker functional overhaul stays deferred until scheduled; do not start RT-02 or later.
 - Anti-Slop is inactive historical guidance. Do not automatically load/apply it, including for UI work, unless explicitly requested by the owner.
 - Accessibility, responsiveness, usability, functional correctness, security and maintainability remain requirements.
 - WP4 H.5 stays cancelled; no automated PASS is inferred. Optional old proposals are not automatically implementation scope.
@@ -61,5 +63,6 @@ Source/offline, isolated-runtime, owner-reported, hosted and physical-device evi
 
 ## Exact next action
 
-Owner reviews the UI-02 [design reconciliation](../DESIGN.md) and UI-03 [tracker specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md), then separately scopes system-wide UI/UX implementation.
-The [earlier cleanup handoff](archive/handoffs/FOUNDATION_CLEANUP_2026-11-30.md) remains historical preservation evidence. No staging/commit/push, UI implementation, RT-02 work or Production preparation is authorized by this checkpoint.
+Owner reviews the UI-04C [implementation report](UI_04C_SHARED_COMPONENT_REPORT.md) and unstaged diff, then separately scopes UI-04D integrated acceptance.
+No staging/commit/push, UI-05 implementation, RT-02 work or Production preparation is authorized by this checkpoint.
+The earlier UI-02/UI-03 documentation entry baseline above is historical; the verified UI-04C entry is recorded under Active checkpoint.

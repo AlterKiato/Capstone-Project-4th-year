@@ -1,4 +1,4 @@
-/* Scope summary in gold, feedback in blue; opaque bodies keep academic badges independent. */
+/* Opaque, labeled badges keep academic states readable in either theme. */
 /* Dashboard-only context; other Student screens retain their existing panel styles. */
 .dashboardGroup { margin-bottom: 1.25rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
 .dashboardGroupRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
@@ -27,7 +27,7 @@
 .dashboardFeedbackSource { font-size: .875rem; font-weight: 600; overflow-wrap: anywhere; }
 .dashboardFeedback > a { margin-top: .5rem; }
 .verificationNotice { margin-bottom: 1.25rem; }
-.badge { display: inline-block; padding: .2rem .5rem; border: 1px solid var(--border-strong); border-radius: .3rem; background: var(--surface-secondary); font-size: .875rem; font-weight: 600; }
+.badge { display: inline-block; max-width: 100%; padding: .2rem .5rem; border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface-secondary); color: var(--foreground); font-size: .8125rem; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
 .excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: pre-wrap; margin: .75rem 0; }
 .toolbar { display: flex; gap: 1rem; align-items: end; justify-content: space-between; flex-wrap: wrap; }
 .selector { flex: 1; min-width: min(100%, 16rem); }
@@ -60,10 +60,10 @@
 .body > h4:not(:first-child) { margin-top: .5rem; }
 .feedbackEntry { display: flex; flex-direction: column; gap: .75rem; }
 .feedbackEntry > p { margin: 0; }
-.dialog { margin: auto; width: min(38rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; border: 1px solid var(--border-strong); border-radius: .75rem; color: var(--foreground); background: var(--surface); }
-.dialog::backdrop { background: #0008; }
-.dialogHeader { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-.dialogHeader h2 { font-size: 1.25rem; font-weight: 650; }
+.dialog { margin: auto; width: min(38rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; border: 1px solid var(--border-strong); border-radius: var(--radius-dialog); color: var(--foreground); background: var(--surface); }
+.dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.dialogHeader { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.dialogHeader h2 { margin: 0; color: var(--heading); font-size: 1.25rem; font-weight: 650; line-height: 1.4; }
 .dialogHeader button { flex-shrink: 0; white-space: nowrap; }
 .dialog form label { display: block; margin-bottom: .35rem; }
 .dialog form input, .dialog form textarea, .dialog form select { width: 100%; }
@@ -74,9 +74,13 @@
 .submissionsPanel { margin-top: 1rem; padding: 1rem; }
 .primary { background: var(--action); color: var(--on-action); border-color: var(--action); }
 .primary:hover:not(:disabled) { background: var(--action-hover); color: var(--on-action); }
-.researchTabs { display: flex; gap: .25rem; flex-wrap: wrap; }
-.researchTabs button { min-height: 44px; background: transparent; color: var(--foreground); border: 0; border-bottom: 2px solid transparent; border-radius: .3rem .3rem 0 0; padding: .5rem .7rem; }
-.researchTabs button[aria-selected="true"] { border-bottom-color: var(--action); background: var(--surface-secondary); font-weight: 650; }
+.researchTabs { display: flex; gap: .25rem; flex-wrap: wrap; padding-bottom: .25rem; border-bottom: 1px solid var(--border); }
+.researchTabs button { min-height: 44px; background: transparent; color: var(--foreground); border: 0; border-bottom: 2px solid transparent; border-radius: var(--radius-control) var(--radius-control) 0 0; padding: .5rem .7rem; }
+.researchTabs button:hover:not(:disabled) { background: var(--surface-hover); }
+.researchTabs button[aria-selected="true"] { border-bottom-color: var(--action); background: var(--notice); color: var(--action); font-weight: 700; }
+.researchTabs button:focus-visible { outline-offset: -3px; }
+.dialog form[aria-busy="true"] button:disabled { cursor: progress; }
+.dialog [role="status"]:global(.form-help):not(:empty) { margin-top: 1rem; padding: .75rem; border-left: 3px solid var(--success); border-radius: var(--radius-control); background: var(--notice); color: var(--success); }
 .tabPanel { margin-top: .85rem; scroll-margin-top: 1.5rem; }
 .tabPanel > section { margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
 .historyHeading { font-size: 1rem; }
@@ -84,9 +88,9 @@
 .feedbackEntry { align-items: flex-start; gap: .5rem; }
 .feedbackActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .feedbackActions .toggle { display: inline-flex; align-items: center; gap: .4rem; }
-.feedbackDialog { margin: auto; width: min(44rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; border: 1px solid var(--border-strong); border-radius: .75rem; color: var(--foreground); background: var(--surface); }
+.feedbackDialog { margin: auto; width: min(44rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; border: 1px solid var(--border-strong); border-radius: var(--radius-dialog); color: var(--foreground); background: var(--surface); }
 .feedbackDialog[open] { display: flex; flex-direction: column; }
-.feedbackDialog::backdrop { background: #0008; }
+.feedbackDialog::backdrop { background: rgb(0 0 0 / 55%); }
 .feedbackMeta { margin-bottom: 1rem; }
 .feedbackScroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 @media (max-width: 640px) {

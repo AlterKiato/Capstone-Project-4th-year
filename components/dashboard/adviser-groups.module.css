@@ -18,13 +18,13 @@
 .activeFilterSummary { margin: .75rem 0 0; color: var(--muted); font-size: .875rem; }
 .empty { margin-top: 1rem; }
 .groupTable { width: 100%; border-collapse: collapse; margin-top: 1rem; table-layout: fixed; }
-.groupTable th { padding: .65rem .75rem; border-bottom: 1px solid var(--border-strong); color: var(--muted); font-size: .75rem; text-align: left; text-transform: uppercase; letter-spacing: .04em; }
+.groupTable th { background: var(--surface-secondary); padding: .65rem .75rem; border-bottom: 1px solid var(--border-strong); color: var(--muted); font-size: .75rem; text-align: left; text-transform: uppercase; letter-spacing: .04em; }
 .groupTable th:nth-child(1) { width: 22%; }
 .groupTable th:nth-child(2) { width: 23%; }
 .groupTable th:nth-child(3) { width: 13%; }
 .groupTable th:nth-child(4) { width: 20%; }
 .groupTable th:nth-child(5) { width: 22%; text-align: right; }
-.groupTable td { padding: .8rem .75rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; overflow-wrap: anywhere; }
+.groupTable td { font-variant-numeric: tabular-nums; padding: .8rem .75rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; overflow-wrap: anywhere; }
 .groupTable tbody tr:last-child td { border-bottom: 0; }
 .groupTable td:last-child { text-align: right; }
 .groupIdentity, .academicSummary, .countSummary, .leadershipSummary { display: grid; gap: .35rem; min-width: 0; }
@@ -40,7 +40,7 @@
 .tableActions button { min-height: 44px; white-space: nowrap; }
 .iconAction { display: inline-grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; color: var(--action); border: 1px solid var(--border-strong); border-radius: .5rem; background: transparent; }
 .iconAction:hover:not(:disabled) { background: var(--surface-hover); }
-.removeIconAction { display: inline-grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; color: var(--danger, #a63a3a); border: 1px solid var(--danger, #a63a3a); border-radius: .5rem; background: transparent; }
+.removeIconAction { display: inline-grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; color: var(--danger); border: 1px solid var(--danger); border-radius: .5rem; background: transparent; }
 .removeIconAction:hover:not(:disabled) { background: var(--surface-hover); }
 .groupDetailsRow td { text-align: left !important; padding: .75rem; background: var(--surface-secondary); }
 .groupDetailsRow h3 { margin: 0 0 .5rem; font-size: 1rem; }
@@ -68,7 +68,7 @@
 .operationPanel label { display: grid; gap: .35rem; }
 .operationPanel select { width: 100%; min-width: 0; }
 .confirmationLabel { margin: 0; font-weight: 700; }
-.destructive { color: var(--danger, #a63a3a) !important; border-color: var(--danger, #a63a3a) !important; background: transparent; }
+.destructive { color: var(--danger) !important; border-color: var(--danger) !important; background: transparent; }
 .destructive:hover:not(:disabled) { background: var(--surface-hover); }
 .membersDirectory { list-style: none; padding: 0; margin: .5rem 0; }
 .membersDirectory li { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem; min-height: 44px; padding: .6rem 0; border-top: 1px solid var(--border-subtle); }

@@ -1,5 +1,5 @@
 .preferences { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0; }
-.preferences label { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--input-border); border-radius: 8px; background: var(--surface); color: var(--foreground); cursor: pointer; }
-.preferences label:has(:checked) { border: 2px solid var(--action); padding: calc(0.5rem - 1px) calc(0.75rem - 1px); background: var(--notice); color: var(--heading); font-weight: 650; }
+.preferences label { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--input-border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); cursor: pointer; }
+.preferences label:has(:checked) { border: 2px solid var(--action); padding: calc(0.5rem - 1px) calc(0.75rem - 1px); background: var(--notice); color: var(--action); font-weight: 650; }
 .preferences label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .preferences input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--brand); }
