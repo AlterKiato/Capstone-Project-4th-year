@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   applicationName: "ThesiSHS AI",
   appleWebApp: { capable: true, title: "ThesiSHS AI", statusBarStyle: "default" },
   icons: {
-    apple: { url: "/icons/thesishs-apple-180.png", sizes: "180x180", type: "image/png" },
+    apple: { url: "/icons/thesishs-apple-180.png?v=3", sizes: "180x180", type: "image/png" },
   },
 };
 

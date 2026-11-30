@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import Image from "next/image";
+import BrandIdentity from "@/components/brand-identity";
 import { usePathname } from "next/navigation";
 import { mobileNavigation, withAdviserReports, type DashboardLink } from "@/lib/constants/dashboard-navigation";
 import DashboardNavigation from "./dashboard-navigation";
@@ -77,7 +77,7 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
     return <div className={styles.shell} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode} data-messaging-route={messagesRoute}>
         <aside className={styles.sidebar} aria-label="Workspace sidebar">
             <div className={styles.sidebarHeader}>
-                <span className={styles.brand} aria-label={`ThesiSHS AI, ${portalLabel}`}><Image className={styles.brandSymbol} src="/branding/thesishs-mark.svg" width={22} height={22} alt="" /><span className={styles.label}>ThesiSHS AI<small className={styles.portalLabel}>{portalLabel}</small></span></span>
+                <span className={styles.brand} aria-label={`ThesiSHS AI, ${portalLabel}`}><BrandIdentity subtitle={portalLabel} /></span>
                 <button className={styles.desktopToggle} type="button" aria-label={mode === "compact" ? "Expand sidebar" : "Collapse sidebar"} title={mode === "compact" ? "Expand sidebar" : "Collapse sidebar"}
                     aria-expanded={mode !== "compact"} aria-controls="desktop-navigation" onClick={() => messagesRoute
                         ? setTemporary({ path: pathname, expanded: mode === "compact" })

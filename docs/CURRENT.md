@@ -29,11 +29,11 @@ Dated handoffs and archived instructions preserve evidence, not current executio
 
 ## Active checkpoint
 
-UI-04C shared-component visual implementation is complete in the working tree for owner review (2026-11-30); [implementation report](UI_04C_SHARED_COMPONENT_REPORT.md) owns the exact changed paths, exported-reference provenance and focused source checks.
-The applicable owner assignment authorized frontend presentation only, superseding the earlier UI-02/UI-03 documentation-only scope for this checkpoint.
-Entry verified: `feature/development`, HEAD `7d1e5618cb61cd377e5702e34a61f1da9b5af1c2`, clean index/tree, 1 ahead / 0 behind upstream. UI-04B theme foundations are committed locally.
-UI-04C changes CSS only; no component behavior, dependencies, database, hosted operation, Figma call, commit or push. Source checks do not establish browser acceptance.
-Integrated browser and owner acceptance remain NOT TESTED and deferred to separately scoped UI-04D. No automatic next phase or UI-05 brand/landing implementation.
+UI-05A/B Academic Mark and B — Academic Overhaul landing implementation, UI-05B.1 proportions and subsequent borderless theme-trigger/dropdown-shadow/link refinements are complete and visually accepted (OWNER-REPORTED, 2026-11-30). The owner explicitly authorized local commit finalization. The [implementation/finalization report](UI_05AB_ACADEMIC_MARK_LANDING_REPORT.md) owns the accepted paths, provenance, retained evidence and limits; the [proportional delta report](UI_05B1_LANDING_PROPORTION_REPORT.md) owns original dimensional changes.
+The current owner assignment authorized this frontend/brand implementation and local finalization of the twelve previously reviewed UI-04C paths. UI-04C was committed as `c12e23495a87508f6935ef74b5d29e9620773919` (`feat(ui): align shared components with academic design system`); its [report](UI_04C_SHARED_COMPONENT_REPORT.md) retains original execution evidence.
+Verified local-finalization parent: `feature/development`, HEAD `c12e23495a87508f6935ef74b5d29e9620773919`, empty index, exactly 24 authorized paths, 2 ahead / 0 behind the recorded upstream. This checkpoint is included in the authorized local commit `feat(ui): integrate academic branding and overhaul landing page`; resulting SHA and clean-tree state are verified after commit in the owner handoff. No push or fetch.
+Prior focused lint, one TypeScript check, CSS compilation, asset/geometry checks and selected semantic contrast arithmetic passed. The earlier single automated browser attempt stopped when the theme selector remained disabled, with no page screenshot; that blocker was not diagnosed or retested. Owner visual acceptance does not establish comprehensive responsive/zoom, keyboard, rendered contrast, persistence, favicon/device or hosted acceptance. Finalization reuses prior checks and performs lightweight scope/focus review plus whitespace validation only; no repeated tests/builds.
+No dependencies, authentication behavior, database/migration, hosted operation, additional Figma call or push changed. UI-04D integrated acceptance remains separately scoped; auth layout redesign is deferred to UI-05C. No automatic next phase.
 UI-03 requirements/UI-03D architecture remain documented; only RT-01's documentation portion is satisfied, not implementation-stage technical validation.
 
 ## Revised owner direction
@@ -47,7 +47,7 @@ The demonstration environment remains a separate decision; no new CI/CD or hosti
 - WP5-B implementation and Production R1 preparation are temporarily deferred.
 - [WP5-B.0](archive/design/WP5_B0_PRESERVED_SUMMARY.md) is a reviewed historical design summary derived from the owner's supplied conversation record, not the verbatim original report.
 - Its migration/schema/grant/provider/recovery assumptions require reassessment against the future release baseline.
-- Modern Academic theme foundations and UI-04C shared presentation are implemented in source; integrated accessibility/visual acceptance remains pending. Academic Mark and landing-page integration remain deferred to UI-05.
+- Modern Academic theme foundations, UI-04C shared presentation and UI-05A/B Academic Mark/landing composition are implemented; UI-05A/B and owner-directed refinements have OWNER-REPORTED visual acceptance and authorized local finalization. Broader integrated accessibility/functional/device acceptance remains separately scoped.
 - Further system-wide UI/UX work requires separately approved scope. Research Tracker functional overhaul stays deferred until scheduled; do not start RT-02 or later.
 - Anti-Slop is inactive historical guidance. Do not automatically load/apply it, including for UI work, unless explicitly requested by the owner.
 - Accessibility, responsiveness, usability, functional correctness, security and maintainability remain requirements.
@@ -63,6 +63,6 @@ Source/offline, isolated-runtime, owner-reported, hosted and physical-device evi
 
 ## Exact next action
 
-Owner reviews the UI-04C [implementation report](UI_04C_SHARED_COMPONENT_REPORT.md) and unstaged diff, then separately scopes UI-04D integrated acceptance.
-No staging/commit/push, UI-05 implementation, RT-02 work or Production preparation is authorized by this checkpoint.
+Stop after the authorized UI-05A/B local commit and clean-tree/recorded-divergence report. Owner chooses the next separately scoped task. The prior automated browser blocker and untested limits remain recorded despite owner visual acceptance.
+No push, deployment, UI-05C implementation, automatic UI-04D acceptance, RT-02 work or Production preparation is authorized by this checkpoint.
 The earlier UI-02/UI-03 documentation entry baseline above is historical; the verified UI-04C entry is recorded under Active checkpoint.

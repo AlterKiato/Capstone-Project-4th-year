@@ -27,8 +27,8 @@ The [archive index](docs/archive/README.md) retains provenance, licensing and or
 | Overall aesthetic | Contemporary academic, professional, approachable and restrained |
 
 The [Figma design explorations](https://www.figma.com/design/gndjW5f7Rn6PdJXBmPl7uv/) are external design references, not implemented application screens.
-This checkpoint records the supplied reference without Figma inspection or mutation. Final landing-page exploration selection remains pending.
-Screen-level layouts, component composition and detailed interaction design still need scoped decisions; approved identity does not imply every screen is finalized.
+UI-02 recorded the supplied reference without Figma inspection or mutation. On 2026-11-30 the owner selected **B — Academic Overhaul** for UI-05A/B; the local exported Light/Dark landing PNGs and Academic Mark identity assets are the implementation references. The [UI-05A/B report](docs/UI_05AB_ACADEMIC_MARK_LANDING_REPORT.md) owns integration details, provenance and validation limits. No additional Figma calls were made.
+Other screen-level layouts, component composition and detailed interaction design still need scoped decisions; approved identity does not imply every screen is finalized.
 
 ### Light theme — Paper Scholar
 

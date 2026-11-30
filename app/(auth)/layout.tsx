@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 
+import BrandIdentity from "@/components/brand-identity";
 import ThemeSelector from "@/components/theme-selector";
 import styles from "./auth-layout.module.css";
 
@@ -16,11 +16,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                     </nav>
                     <div className={styles.identity}>
                         <Link href="/" className={styles.brand} aria-label="ThesiSHS AI home">
-                            <Image src="/branding/thesishs-mark.svg" width={52} height={52} alt="" />
-                            <span>
-                                <span className={styles.wordmark}>ThesiSHS <span>AI</span></span>
-                                <span className={styles.description}>Research Management System</span>
-                            </span>
+                            <BrandIdentity />
                         </Link>
                         <div className={styles.introduction}>
                             <h2>Your research workspace</h2>

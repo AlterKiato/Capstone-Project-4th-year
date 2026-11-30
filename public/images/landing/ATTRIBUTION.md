@@ -15,7 +15,7 @@ The reviewed license permits free commercial/noncommercial use, downloading, cop
 - Download: https://images.unsplash.com/photo-1769794371055-54436b54577e?auto=format&fit=max&w=1400&q=82&fm=jpg
 - HTTP 200; `image/jpeg`; **1400 x 2488**; **562,565 bytes**.
 - SHA-256: `2fa24dae841abdad27efe78fe0feb34e1835c216a2824b66ef4cb579894c7da6`.
-- Use: workflow image with a single frosted text panel. CSS cover/position intentionally selects the research materials; the locally stored file retains its downloaded proportions and colors. No AI generation or local image editing was used.
+- Current use (UI-05B, 2026-11-30): editorial split-hero photograph, matching the selected Academic Overhaul reference. CSS cover/position selects the research materials without stretching; the downloaded file and its colors remain unchanged. No screenshot crop, AI generation or local image editing was used.
 
 ## Empty library study area
 
@@ -28,6 +28,6 @@ The reviewed license permits free commercial/noncommercial use, downloading, cop
 - Download: https://images.unsplash.com/photo-1639548538099-6f7f9aec3b92?auto=format&fit=max&w=1200&q=82&fm=jpg
 - HTTP 200; `image/jpeg`; **1200 x 1797**; **275,744 bytes**.
 - SHA-256: `3ffab95c0964f9423e7dd2ec03c80c3c4399ba95237fe7fc854b69151ee5f9e0`.
-- Use: study environment alongside role descriptions, explicitly captioned as illustrative and not a CASAP facility. A CSS 16:9 cover frame crops without stretching; the original local image is unchanged.
+- Current use (UI-05B, 2026-11-30): study environment alongside role descriptions, explicitly captioned as illustrative and not a CASAP facility. A CSS 1.7:1 cover frame follows the Academic Overhaul composition without stretching; the original local image is unchanged.
 
 Images are local application assets; browser rendering does not depend on external image hotlinks or a remote-loader allowlist. Downloaded individual-page HTML is retained only in ignored `test-results/visual-v14br/` provenance evidence.
