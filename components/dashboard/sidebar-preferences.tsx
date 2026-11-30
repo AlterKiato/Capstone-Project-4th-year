@@ -2,13 +2,16 @@
 
 import { useDisplayMode, usePwaPlatform } from "@/lib/pwa/use-display-mode";
 import { selectSidebarMode, useSidebarPreference, type SidebarMode } from "@/lib/pwa/navigation-preferences";
+import { useDashboardIdentity } from "./dashboard-header";
+import { ROLE_IDS } from "@/lib/auth/roles";
 import styles from "./sidebar-preferences.module.css";
 
 export default function SidebarPreferences() {
     const displayMode = useDisplayMode();
     const platform = usePwaPlatform();
     const profile = displayMode === "standalone" && platform === "desktop" ? "desktop" : "browser";
-    const mode = useSidebarPreference(profile);
+    const { roleId } = useDashboardIdentity();
+    const mode = useSidebarPreference(profile, roleId === ROLE_IDS.STUDENT ? "compact" : "expanded");
     // Unknown SSR/installed hints wait for detection. Mobile apps have no desktop preference UI.
     if (displayMode === "unknown" || displayMode === "standalone" && platform !== "desktop") return null;
 

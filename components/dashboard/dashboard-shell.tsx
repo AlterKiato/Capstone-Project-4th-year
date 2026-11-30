@@ -13,7 +13,7 @@ import { useDisplayMode, usePwaPlatform } from "@/lib/pwa/use-display-mode";
 import { navigationProfile, selectSidebarMode, useSidebarPreference } from "@/lib/pwa/navigation-preferences";
 import styles from "./dashboard-shell.module.css";
 import { useDashboardIdentity } from "./dashboard-header";
-import { getRoleName } from "@/lib/auth/roles";
+import { ROLE_IDS, getRoleName } from "@/lib/auth/roles";
 
 function AccountFooter() {
     const { displayName, roleId } = useDashboardIdentity();
@@ -31,13 +31,14 @@ function AccountFooter() {
 
 export default function DashboardShell({ links: initialLinks, canViewAdviserReports = false, children }: { links: DashboardLink[]; canViewAdviserReports?: boolean; children: React.ReactNode }) {
     const { roleId } = useDashboardIdentity();
+    const student = roleId === ROLE_IDS.STUDENT;
     const links = withAdviserReports(initialLinks, roleId, canViewAdviserReports);
     const displayMode = useDisplayMode();
     const platform = usePwaPlatform();
     const { primary, secondary } = mobileNavigation(links);
     const profile = navigationProfile(displayMode, platform, primary.length > 0);
     const preferenceProfile = profile === "desktop" ? "desktop" : "browser";
-    const savedMode = useSidebarPreference(preferenceProfile);
+    const savedMode = useSidebarPreference(preferenceProfile, student ? "compact" : "expanded");
     const pathname = usePathname(), messagesRoute = /^\/dashboard\/(student|adviser)\/messages$/.test(pathname);
     const portalLabel = `${getRoleName(roleId) ?? "Research"} portal`;
     const [temporary, setTemporary] = useState({ path: pathname, expanded: false });
@@ -49,6 +50,54 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
     const content = useRef<HTMLDivElement>(null);
     const lastTrigger = useRef<HTMLButtonElement>(null);
     const navigating = useRef(false);
+    const sidebar = useRef<HTMLElement>(null);
+    const railLabel = useRef<HTMLSpanElement>(null);
+
+    // Reuse the native top-layer popover mechanism used by ContextHelp. A visual
+    // duplicate supplements existing accessible names without changing link semantics.
+    function showRailLabel(target: EventTarget | null) {
+        const note = railLabel.current;
+        if (!note || !student || mode !== "compact" || !(target instanceof Element)) return;
+        const control = target.closest<HTMLElement>("a, button");
+        if (!control || !sidebar.current?.contains(control) || !sidebar.current.getClientRects().length) return;
+        const label = control.getAttribute("aria-label") || control.title;
+        if (!label || typeof note.showPopover !== "function") return;
+        const rect = control.getBoundingClientRect();
+        note.textContent = label;
+        note.style.left = `${rect.right + 8}px`;
+        note.style.top = `${Math.max(8, Math.min(rect.top, window.innerHeight - 80))}px`;
+        note.showPopover();
+    }
+
+    useEffect(() => {
+        const note = railLabel.current;
+        if (!student || !note) return;
+        const hide = () => { if (note.matches(":popover-open")) note.hidePopover(); };
+        let dismissal: ReturnType<typeof setTimeout> | undefined;
+        const outside = (event: Event) => {
+            clearTimeout(dismissal);
+            if (event.target instanceof Node && !sidebar.current?.contains(event.target) && !note.contains(event.target)) {
+                // Allow the pointer to cross the small gap into the hoverable label.
+                if (event.type === "pointerover") dismissal = setTimeout(hide, 150);
+                else hide();
+            }
+        };
+        const escape = (event: KeyboardEvent) => { if (event.key === "Escape") hide(); };
+        document.addEventListener("pointerover", outside);
+        document.addEventListener("focusin", outside);
+        document.addEventListener("keydown", escape);
+        window.addEventListener("scroll", hide, true);
+        window.addEventListener("resize", hide);
+        return () => {
+            clearTimeout(dismissal);
+            hide();
+            document.removeEventListener("pointerover", outside);
+            document.removeEventListener("focusin", outside);
+            document.removeEventListener("keydown", escape);
+            window.removeEventListener("scroll", hide, true);
+            window.removeEventListener("resize", hide);
+        };
+    }, [student, mode, pathname]);
 
     function openDrawer(event: MouseEvent<HTMLButtonElement>) {
         lastTrigger.current = event.currentTarget;
@@ -74,8 +123,8 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
         };
     }, []);
 
-    return <div className={styles.shell} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode} data-messaging-route={messagesRoute}>
-        <aside className={styles.sidebar} aria-label="Workspace sidebar">
+    return <div className={styles.shell} data-shell-variant={student ? "student-inset" : undefined} data-overview={student && pathname === "/dashboard/student" || undefined} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode} data-messaging-route={messagesRoute}>
+        <aside ref={sidebar} className={styles.sidebar} aria-label="Workspace sidebar" onMouseOver={event => showRailLabel(event.target)} onFocus={event => showRailLabel(event.target)}>
             <div className={styles.sidebarHeader}>
                 <span className={styles.brand} aria-label={`ThesiSHS AI, ${portalLabel}`}><BrandIdentity subtitle={portalLabel} /></span>
                 <button className={styles.desktopToggle} type="button" aria-label={mode === "compact" ? "Expand sidebar" : "Collapse sidebar"} title={mode === "compact" ? "Expand sidebar" : "Collapse sidebar"}
@@ -97,6 +146,7 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
             {children}
         </div>
         {profile === "mobile" ? <DashboardBottomNavigation primary={primary} secondary={secondary} open={open} onMore={openDrawer} /> : null}
+        {student && <span ref={railLabel} popover="manual" aria-hidden="true" className={styles.railLabel} />}
         <Sheet open={open} onOpenChange={setOpen} onCloseAutoFocus={event => {
             event.preventDefault();
             const trigger = lastTrigger.current;

@@ -30,6 +30,18 @@ The [Figma design explorations](https://www.figma.com/design/gndjW5f7Rn6PdJXBmPl
 UI-02 recorded the supplied reference without Figma inspection or mutation. On 2026-11-30 the owner selected **B — Academic Overhaul** for UI-05A/B; the local exported Light/Dark landing PNGs and Academic Mark identity assets are the implementation references. The [UI-05A/B report](docs/UI_05AB_ACADEMIC_MARK_LANDING_REPORT.md) owns integration details, provenance and validation limits. No additional Figma calls were made.
 Other screen-level layouts, component composition and detailed interaction design still need scoped decisions; approved identity does not imply every screen is finalized.
 
+### UI-06 approved shell direction (2026-12-01)
+
+Inset Academic Rail combines Layout K's inset workspace and Layout L's compact navigation. UI-06B/B.1 adapts the existing DashboardShell for verified Students only. Other-role shell layouts and navigation behavior remain unchanged; the explicitly approved cross-role exception is presentation-only dashboard theme selectors. The [implementation report](docs/UI_06B_STUDENT_INSET_SHELL_REPORT.md) owns exact scope and evidence.
+
+Student desktop (1024px+, excluding installed-mobile profiles): 72px compact / 224px expanded navigation, flush to the canvas with no outer border, radius, shadow or visible separating border, using `var(--background)` (#F6F4EE / #0B1117). Retain subtle active/hover surfaces, Academic Mark, readable icons, accessible names/tooltips, focus, account/logout and unread indicators. Expanded toggle sits beside branding; icon/label columns align consistently; compact icons remain centered.
+
+Retain one rounded main workspace with 16px inset/gap and radius, 64px minimum naturally expanding header, 24px content padding (32px from 1440px), and 1280px Student overview cap. Other routes retain 1360px or existing exceptions. Student welcome/header decoration and notification trigger borders are removed; functional widgets remain. All dashboard theme triggers/menus are borderless, with soft-shadow menus. Existing header architecture, themes, ordinary scrolling, messaging, mobile drawer/bottom navigation and safe areas remain.
+
+Final preference decision: Student browser users without a valid saved preference default Compact; saved Expanded/Compact choices remain respected, with Settings synchronized. Preserve existing keys, other-role defaults, installed-desktop compact/hidden modes and messaging overrides. No login-time reset is required or implemented; authentication completion paths remain unchanged. This supersedes the earlier UI-06B.1 reset proposal.
+
+Compact desktop visual review in both themes is OWNER-REPORTED from submitted screenshots. Expanded navigation, live keyboard behavior, hydration, mobile/PWA and hosted acceptance remain pending. UI-06C research-first content recomposition and Research Tracker implementation remain separately scoped/deferred.
+
 ### Light theme — Paper Scholar
 
 | Token role | Color |

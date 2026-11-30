@@ -62,3 +62,64 @@
 }
 
 .navigation nav a { position: relative; }
+
+/* UI-06B: presentation only; other roles retain the shared shell above. */
+.shell[data-shell-variant="student-inset"][data-overview="true"] { --dashboard-content-max-width: 1280px; }
+.railLabel { position: fixed; inset: auto; margin: 0; max-width: min(224px, calc(100vw - 112px)); padding: .5rem .75rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--foreground); font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+@media (min-width: 1024px) {
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) {
+        --sidebar-gap: 16px;
+        --dashboard-content-padding: 24px;
+        padding-left: calc(var(--sidebar-width) + 16px + var(--navigation-safe-left));
+        padding-top: calc(16px + var(--navigation-safe-top));
+        padding-right: calc(16px + env(safe-area-inset-right, 0px));
+        padding-bottom: calc(16px + var(--navigation-safe-bottom));
+    }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]):not([data-sidebar-mode="hidden"]) { --sidebar-width: 224px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"])[data-sidebar-mode="compact"] { --sidebar-width: 72px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"])[data-sidebar-mode="hidden"] { padding-left: calc(16px + var(--navigation-safe-left)); }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .content {
+        min-height: calc(100dvh - 32px - var(--navigation-safe-top) - var(--navigation-safe-bottom));
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+        /* No overflow clipping: theme/notification popovers and focus stay visible. */
+    }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .content > main { padding: var(--dashboard-content-padding); }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .sidebar {
+        --surface: var(--background);
+        inset: var(--navigation-safe-top) auto var(--navigation-safe-bottom) var(--navigation-safe-left);
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: var(--background);
+    }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .sidebar .footer { border-top: 0; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .sidebar .navigation a[aria-current="page"] { border-left: 1px solid transparent; padding-left: 10px; }
+    .shell[data-shell-variant="student-inset"] .sidebarHeader { flex-direction: row; align-items: center; gap: 8px; }
+    .shell[data-shell-variant="student-inset"] .brand { --brand-identity-gap: 6px; --brand-wordmark-wrap: normal; --brand-mark-size: 28px; --brand-wordmark-size: 1rem; --brand-description-size: .625rem; flex: 1; }
+    .shell[data-shell-variant="student-inset"] .desktopToggle { align-self: center; }
+    .shell[data-shell-variant="student-inset"] .sidebar .navigation a { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .shell[data-shell-variant="student-inset"] .sidebar .navigation a > svg { width: 22px; height: 22px; }
+    .shell[data-shell-variant="student-inset"] .sidebar .navigation a > span { min-width: 0; overflow-wrap: anywhere; }
+    .shell[data-shell-variant="student-inset"][data-sidebar-mode="compact"] .sidebarHeader { flex-direction: column; align-items: center; }
+    .shell[data-shell-variant="student-inset"][data-sidebar-mode="compact"] .sidebar .brand { display: flex; justify-content: center; --brand-text-display: none; }
+    .shell[data-shell-variant="student-inset"][data-sidebar-mode="compact"] .desktopToggle { align-self: center; }
+    .shell[data-shell-variant="student-inset"][data-sidebar-mode="compact"] .sidebar .navigation a,
+    .shell[data-shell-variant="student-inset"][data-sidebar-mode="compact"] .sidebar .logout { display: flex; justify-content: center; }
+    .shell[data-shell-variant="student-inset"] .sidebar .accountDetails strong,
+    .shell[data-shell-variant="student-inset"] .sidebar .accountDetails span { white-space: normal; overflow-wrap: anywhere; }
+    .shell[data-shell-variant="student-inset"] .menuRow { border-radius: 16px 16px 0 0; }
+    /* Messaging keeps its local flex/scroll regions; account for inset and borders. */
+    .shell[data-shell-variant="student-inset"][data-messaging-route="true"]:not([data-navigation-profile="mobile"]) .content > main {
+        height: calc(var(--messaging-visible-height, 100dvh) - 34px - var(--navigation-safe-top) - var(--navigation-safe-bottom));
+        padding: .85rem;
+    }
+    .shell[data-shell-variant="student-inset"][data-messaging-route="true"]:not([data-navigation-profile="mobile"])[data-sidebar-mode="hidden"] .content > main {
+        height: calc(var(--messaging-visible-height, 100dvh) - 98px - var(--navigation-safe-top) - var(--navigation-safe-bottom));
+    }
+}
+@media (min-width: 1440px) {
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) { --dashboard-content-padding: 32px; }
+}

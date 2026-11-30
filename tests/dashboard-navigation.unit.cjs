@@ -16,6 +16,8 @@ test('Settings sidebar preference exposes only applicable modes and routes selec
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
     }).outputText, { exports, require: id => {
         if (id === 'react/jsx-runtime') return require(id);
+        if (id.endsWith('dashboard-header')) return { useDashboardIdentity: () => ({ roleId: 3 }) };
+        if (id.endsWith('/auth/roles')) return { ROLE_IDS: { STUDENT: 3 } };
         if (id.endsWith('.css')) return { default: {} };
         if (id.endsWith('use-display-mode')) return { useDisplayMode: () => displayMode, usePwaPlatform: () => platform };
         if (id.endsWith('navigation-preferences')) return { useSidebarPreference: profile => profile === 'desktop' ? 'hidden' : 'compact',
@@ -85,7 +87,7 @@ test('stored values are validated independently for browser and desktop', () => 
     for (const mode of ['expanded', 'compact']) for (const profile of ['browser', 'desktop']) assert.equal(sidebarPreference(mode, profile), mode);
 });
 
-function storeFixture(blocked = false) {
+function storeFixture(blocked = false, serverRender = false) {
     const events = new Map(), values = new Map(), writes = [], subscribers = [], snapshots = [];
     const storage = { getItem: key => { if (blocked) throw Error('Blocked'); return values.get(key) ?? null; },
         setItem: (key, value) => { if (blocked) throw Error('Blocked'); values.set(key, value); writes.push([key, value]); } };
@@ -95,7 +97,7 @@ function storeFixture(blocked = false) {
     }).outputText, { exports, localStorage: storage,
         window: { addEventListener: (name, cb) => events.set(name, cb), removeEventListener: name => events.delete(name) },
         require: id => { assert.equal(id, 'react'); return { useSyncExternalStore(subscribe, snapshot, server) {
-            assert.equal(server(), null); snapshots.push(snapshot); subscribers.push(subscribe(() => {})); return snapshot();
+            assert.equal(server(), null); snapshots.push(snapshot); subscribers.push(subscribe(() => {})); return serverRender ? server() : snapshot();
         } }; },
     });
     return { api: exports, events, storage, writes, subscribers, values, snapshots };
@@ -118,11 +120,54 @@ test('storage events synchronize only matching local preferences, including clea
     assert.equal(f.writes.length, 1);
     const event = (key, newValue, storageArea = f.storage) => f.events.get('storage')({ key, newValue, storageArea });
     event(keys.browser, 'compact', {});
-    assert.equal(f.snapshots[0](), 'expanded');
+    assert.equal(f.api.useSidebarPreference('browser'), 'expanded');
     event(keys.browser, 'compact');
-    assert.equal(f.snapshots[0](), 'compact'); assert.equal(f.snapshots[1](), 'hidden');
-    event(keys.desktop, 'invalid'); assert.equal(f.snapshots[1](), 'compact');
-    event(null, null); assert.equal(f.snapshots[0](), 'expanded'); assert.equal(f.snapshots[1](), 'compact');
+    assert.equal(f.api.useSidebarPreference('browser'), 'compact'); assert.equal(f.api.useSidebarPreference('desktop'), 'hidden');
+    event(keys.desktop, 'invalid'); assert.equal(f.api.useSidebarPreference('desktop'), 'compact');
+    event(null, null); assert.equal(f.api.useSidebarPreference('browser'), 'expanded'); assert.equal(f.api.useSidebarPreference('desktop'), 'compact');
     assert.equal(f.writes.length, 1, 'Responsive reads and cross-tab updates do not write preferences');
     f.subscribers.forEach(unsubscribe => unsubscribe());
+});
+
+
+test('Student browser default does not cache over other roles or persist a fallback', () => {
+    const f = storeFixture();
+    assert.equal(f.api.useSidebarPreference('browser'), 'expanded');
+    assert.equal(f.api.useSidebarPreference('browser', 'compact'), 'compact');
+    assert.equal(f.api.useSidebarPreference('browser'), 'expanded');
+    assert.equal(f.api.useSidebarPreference('desktop', 'compact'), 'compact');
+    assert.equal(f.writes.length, 0);
+    for (const mode of ['expanded', 'compact']) {
+        f.api.selectSidebarMode('browser', mode);
+        assert.equal(f.api.useSidebarPreference('browser', 'compact'), mode);
+        assert.equal(f.api.useSidebarPreference('browser'), mode);
+    }
+});
+
+test('Student fallback respects saved initialization, invalid browser hidden and storage clear', () => {
+    for (const saved of ['expanded', 'compact', 'hidden', 'invalid', null]) {
+        const f = storeFixture();
+        if (saved !== null) f.values.set(f.api.NAVIGATION_STORAGE_KEYS.browser, saved);
+        const expected = saved === 'expanded' ? 'expanded' : 'compact';
+        assert.equal(f.api.useSidebarPreference('browser', 'compact'), expected);
+        assert.equal(f.writes.length, 0);
+        f.events.get('storage')({ key: null, newValue: null, storageArea: f.storage });
+        assert.equal(f.api.useSidebarPreference('browser', 'compact'), 'compact');
+        assert.equal(f.api.useSidebarPreference('browser'), 'expanded');
+    }
+    const blocked = storeFixture(true);
+    assert.equal(blocked.api.useSidebarPreference('browser', 'compact'), 'compact');
+    blocked.api.selectSidebarMode('browser', 'expanded');
+    assert.equal(blocked.api.useSidebarPreference('browser', 'compact'), 'expanded');
+});
+
+
+test('server snapshot uses the caller fallback without consuming or overwriting saved preferences', () => {
+    const f = storeFixture(false, true);
+    f.values.set(f.api.NAVIGATION_STORAGE_KEYS.browser, 'expanded');
+    assert.equal(f.api.useSidebarPreference('browser', 'compact'), 'compact');
+    assert.equal(f.api.useSidebarPreference('browser'), 'expanded');
+    assert.equal(f.api.useSidebarPreference('desktop', 'expanded'), 'compact');
+    assert.equal(f.writes.length, 0);
+    assert.equal(f.values.get(f.api.NAVIGATION_STORAGE_KEYS.browser), 'expanded');
 });

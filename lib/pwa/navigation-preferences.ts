@@ -12,9 +12,9 @@ export const NAVIGATION_STORAGE_KEYS = {
     desktop: "thesishs-navigation-v1-desktop",
 } as const;
 
-export function sidebarPreference(value: string | null, profile: PreferenceProfile): SidebarMode {
+export function sidebarPreference(value: string | null, profile: PreferenceProfile, browserDefault: "expanded" | "compact" = "expanded"): SidebarMode {
     if (value === "expanded" || value === "compact" || value === "hidden" && profile === "desktop") return value;
-    return profile === "desktop" ? "compact" : "expanded";
+    return profile === "desktop" ? "compact" : browserDefault;
 }
 
 export function navigationProfile(mode: DisplayMode, platform: PwaPlatform, hasMobileDestinations: boolean): NavigationProfile {
@@ -26,13 +26,14 @@ export function navigationProfile(mode: DisplayMode, platform: PwaPlatform, hasM
 
 // Browser-only presentation preferences, independent of accounts and research.
 // No viewport fallback or transient Sheet state is written to storage.
-const current: Partial<Record<PreferenceProfile, SidebarMode>> = {};
+// Cache stored input, not a consumer's fallback: Student and other roles share keys.
+const current: Partial<Record<PreferenceProfile, string | null>> = {};
 const listeners = new Set<() => void>();
 function snapshot(profile: PreferenceProfile) {
     if (current[profile] === undefined) {
         let value: string | null = null;
         try { value = localStorage.getItem(NAVIGATION_STORAGE_KEYS[profile]); } catch { /* Safe default; session selection still works. */ }
-        current[profile] = sidebarPreference(value, profile);
+        current[profile] = value;
     }
     return current[profile];
 }
@@ -40,7 +41,7 @@ function synchronize(event: StorageEvent) {
     try { if (event.storageArea !== localStorage) return; } catch { return; }
     for (const profile of ["browser", "desktop"] as const) {
         if (event.key === NAVIGATION_STORAGE_KEYS[profile] || event.key === null) {
-            current[profile] = sidebarPreference(event.key === null ? null : event.newValue, profile);
+            current[profile] = event.key === null ? null : event.newValue;
         }
     }
     listeners.forEach(listener => listener());
@@ -62,7 +63,7 @@ export function selectSidebarMode(profile: PreferenceProfile, mode: SidebarMode)
 const browserSnapshot = () => snapshot("browser");
 const desktopSnapshot = () => snapshot("desktop");
 const serverSnapshot = () => null;
-export function useSidebarPreference(profile: PreferenceProfile) {
+export function useSidebarPreference(profile: PreferenceProfile, browserDefault: "expanded" | "compact" = "expanded") {
     const value = useSyncExternalStore(subscribe, profile === "desktop" ? desktopSnapshot : browserSnapshot, serverSnapshot);
-    return value ?? sidebarPreference(null, profile);
+    return sidebarPreference(value ?? null, profile, browserDefault);
 }

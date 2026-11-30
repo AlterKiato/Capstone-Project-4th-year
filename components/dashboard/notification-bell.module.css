@@ -19,3 +19,8 @@
 .status { padding: 1rem; font-size: 0.875rem; }
 .footer { position: sticky; bottom: 0; display: flex; align-items: center; min-height: 44px; padding: 0.75rem 1rem; border-top: 1px solid var(--border); background: var(--surface); font-size: 0.875rem; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* UI-06B.1: only Student header icon triggers lose their enclosing border. */
+:global([data-shell-variant="student-inset"]) .trigger { border: 0; background: transparent; }
+:global([data-shell-variant="student-inset"]) .trigger:hover:not(:disabled),
+:global([data-shell-variant="student-inset"]) .trigger[aria-expanded="true"] { background: var(--surface-hover); }
