@@ -1,6 +1,12 @@
 # ThesiSHS AI — Development and Protected Preview Playbook
 
-**Updated:** 2026-11-19 (Asia/Manila). Canonical operating procedure for small feature batches. This document grants no execution permission. Current progress belongs in [Master Context](MASTER_CONTEXT_UPDATED.md) and the affected feature handoff; configuration and synthetic fixtures belong in the [Preview baseline](VERCEL_PREVIEW_BASELINE.md); incident causes and established remedies belong in the [prevention register](PHASE10_S34B1_PREVIEW_OPERATOR.md#preview-prevention-register).
+**Updated:** 2026-11-30 (Asia/Manila). Canonical operating procedure for small feature batches. This document grants no execution permission. Current progress belongs in [Master Context](MASTER_CONTEXT_UPDATED.md) and the affected feature handoff; configuration and synthetic fixtures belong in the [Preview baseline](VERCEL_PREVIEW_BASELINE.md); incident causes and established remedies belong in the [prevention register](PHASE10_S34B1_PREVIEW_OPERATOR.md#preview-prevention-register).
+
+## WP4-PAC operating handoff (2026-11-30)
+
+WP4 protected Preview acceptance is **OWNER-REPORTED 53/53 PASS across eight checkpoints, CLOSED / PASS with no outstanding defects reported**; [the WP4 closure](WP4_CONSOLIDATED_CLOSURE.md#wp4-pac-consolidated-preview-acceptance-2026-11-30) owns results and limitations. Preview migrations through 0029 (30 entries), runtime privilege verification and publication/acceptance are recorded complete. Reuse these accepted prerequisites instead of replaying migrations or repeating accepted suites. Next planning checkpoint is **WP5 release-critical scope review**; Production R1 readiness remains separate and requires scoped approval.
+
+OAuth configuration lesson: use an exact canonical callback in both the application and Google Cloud, without an empty query delimiter (`?`), tracking parameters, fragment or trailing whitespace. The owner reports that removing trailing question marks from both callbacks and redeploying resolved linking. The original specific provider error was not conclusively identified; retain sanitized diagnostics. The proposed noncanonical callback guard remains deferred/unimplemented. Environment edits require a separately approved deployment before acceptance; an older immutable deployment retains its previous configuration. This reconciliation changes no configuration or operating authorization.
 
 ## 1. Default: two prompts per feature batch
 

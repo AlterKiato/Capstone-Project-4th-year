@@ -1,6 +1,16 @@
 # ThesiSHS AI — Vercel Preview Configuration Baseline
 
-## Current progress overlay (2026-11-29)
+## Current progress overlay (2026-11-30)
+
+**WP4-PAC: OWNER-REPORTED 53/53 PASS across PA-01 through PA-08; agreed protected Preview scope CLOSED / PASS, no outstanding defects reported.** Owner-confirmed Preview migration installation/verification is complete through 0029 (30 entries), with runtime privilege verification complete. This supersedes the historical pending schema/grant and acceptance statements below; no hosted/database checks were repeated. [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md#wp4-pac-consolidated-preview-acceptance-2026-11-30) owns exact counts and limits.
+
+Latest source publication observed in this session: `deae128642d5383e17cd26fef031141964389ee3`, remote SHA verified and GitHub Vercel check success. The owner subsequently reports corrected callback configuration, redeployment and full acceptance. The final configuration-redeployment ID was not supplied; the earlier diagnostic deployment is not independently verified as that final instance. Stable Preview origin: `https://thesishs-ai-git-feature-development-thesi-shs-ai.vercel.app`.
+
+Both application and Google Cloud callback configurations previously ended with `?`. Canonical callback is `https://thesishs-ai-git-feature-development-thesi-shs-ai.vercel.app/api/auth/google/callback`, without an empty query delimiter, tracking parameters, fragment or trailing whitespace. Correcting both and redeploying resolved linking; final Google checks are owner-reported 4/4 PASS within PA-01. The exact provider error remains unconfirmed; sanitized diagnostics are retained and the proposed noncanonical-configuration guard is deferred. Gmail OTP/password login passed; Mailpit remains local-only. Existing private variables/scopes and protection are retained, not independently refreshed or changed here.
+
+Next is WP5 release-critical scope review. Preview acceptance does not satisfy Production R1 readiness: isolated resources, Preview-only authentication gates and retained security prerequisites remain. No configuration, database or deployment operation is authorized by this record.
+
+## Historical progress overlay (2026-11-29)
 
 The settings/fixtures below remain dated evidence, reusable where unchanged. Latest recorded accepted hosted SHA is E4.1 `1b882ce47249a8526313b25bb4a4f6862511d342` (November 22): owner-reported 4/4 PASS, Ready/Preview/expected SHA/protection; November 29 read-only GitHub lookup again reports Vercel success. This does not independently refresh Dashboard settings or runtime acceptance. It supersedes November 10 publication below as the latest known hosted baseline.
 

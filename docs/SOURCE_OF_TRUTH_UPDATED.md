@@ -1,6 +1,16 @@
 # ThesiSHS AI --- Source of Truth
 
+## Current WP4-PAC acceptance and release boundary (2026-11-30)
+
+**WP4 CLOSED / PASS for the agreed protected Vercel Preview scope: OWNER-REPORTED PA-01 through PA-08, 53/53 PASS, no outstanding defects reported.** [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md#wp4-pac-consolidated-preview-acceptance-2026-11-30) owns counts and evidence attribution. Owner-confirmed completed Preview prerequisites include all 30 migrations through 0029 and runtime privilege verification; no new database inspection or hosted execution is claimed here. Prior GitHub Vercel success belongs to source `deae128642d5383e17cd26fef031141964389ee3`; the final configuration-redeployment ID is unspecified.
+
+Both configured Google callback URIs previously contained a trailing `?`, allowing differing authorization/exchange representations. The owner confirms correction of both configurations, redeployment and 4/4 final Google checks: linking, Sign-In, same-account identity and password fallback. The original specific provider error is not conclusively identified. Canonical OAuth callbacks must contain no empty query delimiters, tracking parameters, fragments or trailing whitespace. Retain sanitized diagnostics; the proposed configuration guard is deferred, not implemented. Google linking remains deliberate, password-confirmed and distinct from Student OTP; no automatic registration or merging.
+
+The dated pending-hosted statements below are historical where superseded by the accepted Preview scope. H.5 remains cancelled, optional visual modernization/export explanatory copy and the noncanonical callback guard remain deferred; broader device, manual unlink/disconnected-account, activity-history and Production security limitations are not silently closed. **Next planning checkpoint: WP5 release-critical scope review.** WP4 acceptance is not Production R1 readiness or permission to provision, configure, migrate, merge or deploy. Production still requires isolated database/private Storage, controlled demo data/access, resolution of Preview-only Google/Gmail OTP gates and retained authorization/isolation/expiry safeguards with focused acceptance. Supabase Data API remains disabled. Documentation-only reconciliation; no new operational authority.
+
 ## Current authoritative rules through WP4 (2026-11-29)
+
+Historical rules snapshot; current status and next actions are superseded by WP4-PAC above where applicable. Unchanged implementation/security contracts remain authoritative.
 
 WP4-A–E and G are closed; H.1–H.4.2A and the current H.4.2B functional authentication layout are owner-accepted. H.4.2B.1 and broader modernization are deferred; H.5 intensive local verification is cancelled and outstanding checks transfer to manual Preview acceptance. [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md) owns the consolidated evidence and deployment delta; [G closure](WP4_G_CONSOLIDATED_CLOSURE.md) owns detailed academic/import contracts. Historical WP4-not-started statements below no longer describe current progress.
 

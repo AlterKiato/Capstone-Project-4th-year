@@ -1,4 +1,57 @@
-# WP4 consolidated closure and Preview readiness
+# WP4 consolidated local and Preview acceptance closure
+
+## WP4-PAC: consolidated Preview acceptance (2026-11-30)
+
+**WP4 CLOSED / PASS for the agreed protected Vercel Preview scope. OWNER-REPORTED: 53/53 PASS across eight checkpoints, with no outstanding defects reported.** Codex did not independently execute these hosted workflows. This acceptance supersedes historical WP4-F pending-publication, migration/grant blockers and hosted NOT TESTED statements below only for the accepted scope; it does not convert cancelled or unexecuted tests into PASS.
+
+| Hosted checkpoint | Owner-reported result |
+| --- | --- |
+| PA-01 Authentication | 7/7 PASS |
+| PA-02 Leadership and delegation | 6/6 PASS |
+| PA-03 Messaging and read states | 6/6 PASS |
+| PA-04 Institutional verification | 6/6 PASS |
+| PA-05 Academic sections and affiliation | 7/7 PASS |
+| PA-06 Bulk Excel import | 6/6 PASS |
+| PA-07 Analytics, reports and exports | 8/8 PASS |
+| PA-08 UI/UX and responsiveness | 7/7 PASS |
+| **Total** | **53/53 PASS** |
+
+Acceptance date: November 30, 2026 (Asia/Manila). Environment: Vercel Preview; branch: `feature/development`. No additional individual scenarios, negative-security coverage or device matrix are inferred from the supplied checkpoint totals.
+
+### Publication and prerequisite evidence
+
+- **LOCAL GIT INSPECTION:** documentation entry HEAD `deae128642d5383e17cd26fef031141964389ee3`, clean worktree and empty index. H/application closure is committed in `f522365`; guarded Preview upgrade support in `d78e194`; sanitized diagnostics in `f5e33a1` and `deae128`. These source facts do not prove runtime configuration.
+- **OWNER-CONFIRMED completed Preview prerequisites:** all 30 migrations through `0029_academic_sections` are installed and verified; Preview runtime privilege verification is complete. Reuse accepted execution/verification evidence. This reconciliation performs no database connection, migration or grant check and adds no new per-object ACL, preservation or concurrency claim.
+- **PRIOR CODEX-OBSERVED publication:** diagnostic commit `deae128642d5383e17cd26fef031141964389ee3` was pushed once by normal fast-forward and its remote SHA verified. GitHub's Vercel check reported `success`, linked to [deployment details](https://vercel.com/thesi-shs-ai/thesishs-ai/7nBobAdtkHBuDDnZvdL95M7LyZpW). This was a GitHub status observation, not direct Dashboard Ready/protection verification.
+- **OWNER-REPORTED hosted outcome:** callback configuration was corrected and redeployed, followed by the 53/53 acceptance above. Stable origin: `https://thesishs-ai-git-feature-development-thesi-shs-ai.vercel.app`. No final configuration-redeployment ID was supplied; do not invent one or treat an earlier immutable deployment URL as proof of corrected settings. No hosted state is refreshed here.
+
+### Google OAuth configuration resolution
+
+Both the application-configured callback URI and the Google Cloud authorized callback URI previously contained a trailing question mark (`?`). Authorization initiation used the configured string, while token exchange could use a URL representation with the empty query delimiter removed. The owner reports that correcting both configurations and redeploying resolved the observed linking failure.
+
+Canonical callback; no empty query delimiter, tracking parameters, fragment or trailing whitespace:
+
+```text
+https://thesishs-ai-git-feature-development-thesi-shs-ai.vercel.app/api/auth/google/callback
+```
+
+**Final Google acceptance: OWNER-REPORTED 4/4 PASS** for account linking, Google Sign-In, preservation of existing account identity and password fallback. These four checks support PA-01; they are not added to the 53 total. Registration, real Gmail OTP verification and password login also passed within PA-01. Email ownership verification remains separate from deliberate Google linking and informational institutional confirmation; no automatic registration or account merge is introduced.
+
+The original specific provider error was **not conclusively identified**. Retained evidence was HTTP 400 at `token_exchange`, `OAUTH_RESPONSE_BODY_ERROR`, `provider_rejected` and later `provider_error: unrecognized`; do not relabel it as confirmed `redirect_uri_mismatch`. Keep the existing sanitized diagnostics. The proposed noncanonical callback configuration guard remains **DEFERRED / NOT IMPLEMENTED**; no further diagnostic deployment or speculative functional fix is required by this closure.
+
+### Retained limits and next checkpoint
+
+WP4-H.4.2B.1 and broader optional visual modernization remain deferred. H.5 intensive local verification remains cancelled; manual Preview acceptance closes the agreed outstanding workflow scope, not every possible regression or cancelled suite. Manual Google unlink/disconnected-account rejection, broader device/PWA/screen-reader and load/reliability coverage are not inferred. Historical activity timestamp/coverage limitations and the approved reporting boundary remain unchanged.
+
+**WP4 Preview acceptance is not Production R1 readiness.** Production still needs isolated database/private Storage, controlled demo data and operational access, resolution of Preview-only Google/Gmail OTP restrictions, and retained hosted authorization/isolation/signed-capability-expiry security gates. Production provisioning, configuration, migrations/grants, merge and release need applicable separate approval and focused acceptance. Supabase Data API remains disabled; institutional Live AI and real manuscript processing remain unauthorized.
+
+**Next planning checkpoint: WP5 release-critical scope review.** Reuse accepted evidence, select only unresolved release-critical reliability/demo/Production-readiness work, preserve WP5/WP6 objectives and deferred enhancements, and obtain separate implementation/execution authorization. No work starts automatically.
+
+This WP4-PAC reconciliation changes documentation only. No tests, builds, hosted requests, database/environment changes, implementation, staging, commit, push or deployment were performed.
+
+## Historical WP4-F local closure and readiness snapshot (2026-11-29)
+
+The following dated snapshot retains its original evidence and inventory. Its pending actions and blockers are superseded above where completed; they are not instructions to repeat publication or migrations.
 
 Date: 2026-11-29 (Asia/Manila). **WP4 CLOSED for the owner-accepted local scope; hosted acceptance remains NOT TESTED.** WP4-F consolidates documentation and assesses readiness only. No application/test/configuration change, test execution, database connection, staging, commit, push or deployment is authorized or performed here.
 

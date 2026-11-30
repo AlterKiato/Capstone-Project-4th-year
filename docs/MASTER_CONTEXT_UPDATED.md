@@ -1,6 +1,18 @@
 # ThesiSHS AI — Master Context
 
+## Current handoff: WP4-PAC Preview acceptance closure (2026-11-30)
+
+**WP4 CLOSED / PASS for the agreed protected Preview scope. OWNER-REPORTED: PA-01 through PA-08, 53/53 PASS across eight checkpoints; no outstanding defects reported.** The [consolidated WP4 closure](WP4_CONSOLIDATED_CLOSURE.md#wp4-pac-consolidated-preview-acceptance-2026-11-30) owns the per-checkpoint counts, configuration resolution and retained limits. Codex did not independently rerun hosted acceptance.
+
+Local documentation entry: `feature/development`, HEAD `deae128642d5383e17cd26fef031141964389ee3`, clean tree/index. Prior publication of that diagnostic commit was remote-SHA verified and GitHub's Vercel check reported success. The owner confirms completed Preview migrations (30 entries through 0029), runtime privilege verification, corrected callback configuration/redeployment and successful hosted acceptance. No database or hosted state was refreshed here; the final configuration-redeployment ID was not supplied.
+
+Both configured OAuth callback URIs previously ended in `?`; authorization and exchange could use different representations. Correcting the application and Google Cloud callbacks and redeploying resolved the failure. Final Google linking, Sign-In, same-account identity and password fallback are owner-reported 4/4 PASS within PA-01, not additional cases. The specific original provider error remains unidentified. Retain sanitized diagnostics and canonical callbacks without empty query delimiters, tracking parameters, fragments or trailing whitespace. The proposed noncanonical-configuration guard remains deferred/unimplemented.
+
+**Next: WP5 release-critical scope review, planning only.** Optional visual modernization stays deferred; H.5 stays cancelled without an inferred automated PASS. WP4 acceptance does not establish Production R1 readiness: isolated database/private Storage, controlled data/access, Preview-only Google/OTP gate decisions and retained hosted security/expiry prerequisites still require scoped review and execution approval. No Production authorization is granted. This reconciliation edits documentation only, with no tests/builds, hosted/database operations, configuration changes, commit or push.
+
 ## Current handoff: WP4 consolidated local closure (2026-11-29)
+
+Historical snapshot; WP4-PAC above supersedes its pending publication and acceptance instructions within the completed scope.
 
 **WP4-A–E and G CLOSED; H.1–H.4.2A accepted; H.4.2B functional authentication layout accepted**, per owner decision. H.4.2B.1 and broader visual modernization are deferred. H.5 intensive local verification is cancelled; remaining checks move to manual Preview acceptance. [Consolidated WP4 closure](WP4_CONSOLIDATED_CLOSURE.md) owns implementation/evidence limits, current inventory and delta-based readiness; [G closure](WP4_G_CONSOLIDATED_CLOSURE.md) retains detailed academic/import and disposable PostgreSQL evidence. Older WP4-pending statements below are historical.
 
