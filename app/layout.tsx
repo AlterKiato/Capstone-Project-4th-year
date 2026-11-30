@@ -1,14 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { Manrope, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { THEME_INITIALIZATION } from "@/lib/theme";
+import { THEME_COLORS, THEME_INITIALIZATION } from "@/lib/theme";
 
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
   display: "swap",
   fallback: ["Arial", "Helvetica", "sans-serif"],
+});
+
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  style: "normal",
+  weight: "variable",
+  display: "swap",
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -22,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f3ea",
+  themeColor: THEME_COLORS.light,
   colorScheme: "light dark",
 };
 
@@ -35,7 +45,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${manrope.variable} h-full antialiased`}
+      className={`${manrope.variable} ${sourceSerif.variable} h-full antialiased`}
     >
       <head><script dangerouslySetInnerHTML={{ __html: THEME_INITIALIZATION }} /></head>
       <body className="min-h-full flex flex-col"><ThemeProvider>{children}</ThemeProvider></body>

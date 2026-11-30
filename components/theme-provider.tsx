@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useSyncExternalStore } from "react";
-import { effectiveTheme, themePreference, THEME_STORAGE_KEY, type ThemePreference } from "@/lib/theme";
+import { effectiveTheme, themePreference, THEME_COLORS, THEME_STORAGE_KEY, type ThemePreference } from "@/lib/theme";
 
 const ThemeContext = createContext<{
     preference: ThemePreference;
@@ -23,7 +23,9 @@ function clientSnapshot(): ThemePreference {
 }
 
 function apply() {
-    document.documentElement.dataset.theme = effectiveTheme(clientSnapshot(), window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const theme = effectiveTheme(clientSnapshot(), window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[theme]);
 }
 
 function subscribe(notify: () => void) {
