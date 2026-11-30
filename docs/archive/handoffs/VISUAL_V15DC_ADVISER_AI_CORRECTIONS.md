@@ -11,7 +11,7 @@ Exactly three existing files change, plus this report:
 - `components/dashboard/adviser-research-assistant.tsx`
 - `components/dashboard/adviser-research-assistant.module.css`
 - `tests/ai-a11-research-assistant.browser.cjs`
-- `docs/VISUAL_V15DC_ADVISER_AI_CORRECTIONS.md` (new)
+- `docs/archive/handoffs/VISUAL_V15DC_ADVISER_AI_CORRECTIONS.md` (new)
 
 Read project instructions/design, D-B report, relevant assistant/governance presentation, installed Next client-component guidance and Anti-Slop. The owner's five screenshot files were not present in this attachment; the follow-up supplied reference links. Corrections follow the detailed written findings, incoming implementation/screenshots and [shadcn Chat](https://ui.shadcn.com/docs/ai-elements/base/chat), [Bubble](https://ui.shadcn.com/docs/components/base/bubble) and [Vercel chatbot](https://github.com/vercel/chatbot) as interaction/visual references only. No reference code, assets, components or dependencies were imported.
 
@@ -72,6 +72,6 @@ Branch/HEAD remain as recorded above; index remains empty. Baseline/final file h
 
 **Anti-Slop During verdict: PASS for the correction scope**, pending owner visual acceptance. Delivery review: existing palette/type/window retained, one guide rather than repeated visible instructions, meaningful two-sided bubbles, compact real controls with keyboard/touch access, no avatars, ornament, animation, gradients or new assets. Required synthetic labels take precedence over stylistic simplification.
 
-[Owner gallery](../test-results/visual-v15dc/index.html): eight selected default/guide/bubble/long-response/touch views, additional confirmation/evaluation/access-loss links, and side-by-side actual favicon/transparent-source evidence. Local screenshots use fallback fonts and synthetic content. The original five owner screenshots, authenticated runtime, real provider/database/email/Storage, physical-device safe areas/software keyboards, Safari and screen-reader speech remain **NOT TESTED** here.
+[Owner gallery](../../../test-results/visual-v15dc/index.html): eight selected default/guide/bubble/long-response/touch views, additional confirmation/evaluation/access-loss links, and side-by-side actual favicon/transparent-source evidence. Local screenshots use fallback fonts and synthetic content. The original five owner screenshots, authenticated runtime, real provider/database/email/Storage, physical-device safe areas/software keyboards, Safari and screen-reader speech remain **NOT TESTED** here.
 
 Ready for owner correction review. No commit, push, merge, deployment, dependency installation, canonical-document edit, approved icon edit or Admin AI modernization. Stop for owner acceptance.

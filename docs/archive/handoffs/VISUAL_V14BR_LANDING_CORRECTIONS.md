@@ -15,7 +15,7 @@ Exact correction deliverables:
 - `public/images/landing/research-study.jpg` (new)
 - `public/images/landing/library-study.jpg` (new)
 - `public/images/landing/ATTRIBUTION.md` (new)
-- `docs/VISUAL_V14BR_LANDING_CORRECTIONS.md` (this new report)
+- `docs/archive/handoffs/VISUAL_V14BR_LANDING_CORRECTIONS.md` (this new report)
 
 No SVG, official CASAP seal, original V1.4B report, shared token, theme provider, dashboard/PWA branding, favicon, auth page/form/action, OTP, service, schema, configuration or dependency change. Only the two intended existing source files change; all other incoming files, including the five protected paths below, remain byte-for-byte unchanged and unstaged:
 
@@ -39,7 +39,7 @@ The existing live wordmark, its prior contrast adaptation and 64/52px symbol siz
 
 ## Verified academic imagery
 
-Two photographs are incorporated, with [full source/license/download/hash records](../public/images/landing/ATTRIBUTION.md):
+Two photographs are incorporated, with [full source/license/download/hash records](../../../public/images/landing/ATTRIBUTION.md):
 
 | Asset / placement | Verified creator and individual source |
 |---|---|
@@ -60,7 +60,7 @@ The role image uses a simple editorial 16:9 crop alongside existing role text. T
 
 ## Focused evidence and limitations
 
-Ignored [desktop/mobile before-after gallery](../test-results/visual-v14br/index.html) and [computed evidence](../test-results/visual-v14br/evidence.json). Baseline screenshots are the incoming V1.4B work, not committed V1.3. The prior B gallery/package review stays intact.
+Ignored [desktop/mobile before-after gallery](../../../test-results/visual-v14br/index.html) and [computed evidence](../../../test-results/visual-v14br/evidence.json). Baseline screenshots are the incoming V1.4B work, not committed V1.3. The prior B gallery/package review stays intact.
 
 | Check | Result |
 |---|---|

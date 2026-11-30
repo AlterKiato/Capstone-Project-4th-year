@@ -1,10 +1,10 @@
 # ThesiSHS AI — Development and Protected Preview Playbook
 
-**Updated:** 2026-11-30 (Asia/Manila). Canonical operating procedure for small feature batches. This document grants no execution permission. Current progress belongs in [Master Context](MASTER_CONTEXT_UPDATED.md) and the affected feature handoff; configuration and synthetic fixtures belong in the [Preview baseline](VERCEL_PREVIEW_BASELINE.md); incident causes and established remedies belong in the [prevention register](PHASE10_S34B1_PREVIEW_OPERATOR.md#preview-prevention-register).
+**Updated:** 2026-11-30 (Asia/Manila). Canonical operating procedure for small feature batches. This document grants no execution permission. Current progress belongs in [CURRENT](CURRENT.md); dated evidence belongs in [Master Context](MASTER_CONTEXT_UPDATED.md) and the affected feature handoff; configuration and synthetic fixtures belong in the [Preview baseline](VERCEL_PREVIEW_BASELINE.md); incident causes and established remedies belong in the [prevention register](PHASE10_S34B1_PREVIEW_OPERATOR.md#preview-prevention-register).
 
 ## WP4-PAC operating handoff (2026-11-30)
 
-WP4 protected Preview acceptance is **OWNER-REPORTED 53/53 PASS across eight checkpoints, CLOSED / PASS with no outstanding defects reported**; [the WP4 closure](WP4_CONSOLIDATED_CLOSURE.md#wp4-pac-consolidated-preview-acceptance-2026-11-30) owns results and limitations. Preview migrations through 0029 (30 entries), runtime privilege verification and publication/acceptance are recorded complete. Reuse these accepted prerequisites instead of replaying migrations or repeating accepted suites. Next planning checkpoint is **WP5 release-critical scope review**; Production R1 readiness remains separate and requires scoped approval.
+WP4 protected Preview acceptance is **OWNER-REPORTED 53/53 PASS across eight checkpoints, CLOSED / PASS with no outstanding defects reported**; [the WP4 closure](WP4_CONSOLIDATED_CLOSURE.md#wp4-pac-consolidated-preview-acceptance-2026-11-30) owns results and limitations. Preview migrations through 0029 (30 entries), runtime privilege verification and publication/acceptance are recorded complete. Reuse these accepted prerequisites instead of replaying migrations or repeating accepted suites. The revised roadmap prioritizes improvements before Production. WP5-A implementation/publication are owner-reported complete; WP5-B implementation and Production preparation are deferred. After this documentation review, separately scope UI/UX design foundations.
 
 OAuth configuration lesson: use an exact canonical callback in both the application and Google Cloud, without an empty query delimiter (`?`), tracking parameters, fragment or trailing whitespace. The owner reports that removing trailing question marks from both callbacks and redeploying resolved linking. The original specific provider error was not conclusively identified; retain sanitized diagnostics. The proposed noncanonical callback guard remains deferred/unimplemented. Environment edits require a separately approved deployment before acceptance; an older immutable deployment retains its previous configuration. This reconciliation changes no configuration or operating authorization.
 
@@ -14,7 +14,7 @@ OAuth configuration lesson: use an exact canonical callback in both the applicat
 
 **Prompt 1 implements the approved feature and, only if explicitly authorized, creates one reviewed local commit. Prompt 2 publishes that pinned commit to protected Preview after explicit push/deployment authorization.** Owner-led acceptance follows publication, one action at a time. Simple batches may use one prompt containing both explicitly authorized checkpoints, conditional on every applicable gate passing. Two prompts are a default, not permission to cross a security boundary.
 
-Read this playbook **first before every Preview push**, then the baseline, current `AGENTS.md`, Master Context, Source of Truth and affected feature handoff. Inspect actual Git state and affected source. Treat dated handoffs as historical evidence, never reusable authorization. Preserve unrelated work. Prefer the smallest check that detects a concrete changed risk; reuse accepted evidence when its dependencies are unchanged. Do not turn routine UI work into a complete infrastructure or recovery audit.
+Before a Preview push, read this playbook and the affected baseline sections, current `AGENTS.md` and CURRENT. Retrieve only relevant Source of Truth contracts and historical feature evidence; do not read full accumulated histories automatically. Inspect actual Git state and affected source. Treat dated handoffs as historical evidence, never reusable authorization. Preserve unrelated work. Prefer the smallest check that detects a concrete changed risk; reuse accepted evidence when its dependencies are unchanged. Do not turn routine UI work into a complete infrastructure or recovery audit.
 
 ## 2. Compact dependency check before coding
 
@@ -31,7 +31,7 @@ Record each row as **changed / unchanged / not applicable**, with only the affec
 | Notifications and providers | Any new recipients, privacy exposure, post-commit side effects or external calls? Keep failures isolated and Groq/Resend disabled. |
 | Fixtures and acceptance | Which existing disposable account/paper/version and current status are needed? State safe actions, owner authorizations and deferred coverage before testing. |
 
-For UI work also read `DESIGN.md` and `ANTISLOP.md`, apply approved During mode and retain themes, accessibility, routes and workflow semantics. Read relevant installed Next.js guides before writing application code. Preserve UI → Server Actions → Zod → services → repositories → Drizzle layering and server-side authorization.
+For UI work read `DESIGN.md` and applicable UI guidance; retain accessibility, responsiveness, usability, themes, routes and workflow semantics. Anti-Slop is inactive historical guidance: do not automatically load or apply it, even for UI tasks, unless explicitly requested by the owner. Existing visual direction is subject to the upcoming overhaul. Read relevant installed Next.js guides before writing application code. Preserve UI → Server Actions → Zod → services → repositories → Drizzle layering and server-side authorization.
 
 ## 3. Risk tiers and execution boundaries
 
@@ -124,12 +124,12 @@ The `-c` settings apply only to these commands, allowing conventional CRLF while
 
 ## 8. Reusable prompts (future instructions; no present authorization)
 
-### Prompt 1 template — next R1 batch
+### Prompt 1 template — approved feature batch
 
 ```text
-Read AGENTS.md, current Master Context/Source of Truth, the Preview playbook and baseline, relevant architecture/database guidance, and applicable prevention entries. Implement only this approved R1 specification: [paste exact approved paper-scoped milestone scope, roles, validation rules and exclusions]. Do not infer the entire R1-R3 roadmap as approved.
+Read AGENTS.md, CURRENT and affected Preview playbook/baseline sections; select relevant contracts, architecture/database guidance and prevention entries through INDEX. Implement only this approved feature specification: [paste exact approved scope, roles, validation rules and exclusions]. Do not infer the entire roadmap as approved.
 
-Inspect actual Git/source state; identify dependencies before coding and classify Tier A/B/C. Reuse current-Main/paper authority and existing architecture. Prepare any approved additive migration, guarded operator compatibility, minimum-grant plan and acceptance prerequisites in the same batch. Use the reusable Preview fixture inventory; do not create/reset fixtures. Read installed Next.js guidance and DESIGN.md/ANTISLOP.md when applicable.
+Inspect actual Git/source state; identify dependencies before coding and classify Tier A/B/C. Reuse current-Main/paper authority and existing architecture. Prepare any approved additive migration, guarded operator compatibility, minimum-grant plan and acceptance prerequisites in the same batch. Use the reusable Preview fixture inventory; do not create/reset fixtures. Read installed Next.js guidance and DESIGN.md/applicable UI guidance when relevant; do not load/apply inactive Anti-Slop unless explicitly requested by the owner.
 
 Run focused relevant tests/static/build checks, inspect secret/authorization/schema regressions, correct routine test/documentation issues and update only affected docs. I authorize ONE reviewed local commit containing only this approved batch after applicable checks pass. Preserve unrelated work. Stop for an unexpected security-sensitive/destructive requirement. No push, deployment, database/Storage connection or hosted mutation, configuration change or provider call is authorized. Return SHA, validation/evidence limits, Preview dependencies and the smallest next action.
 ```
@@ -144,4 +144,4 @@ If R1 needs schema/grants, publish only after the separately approved exact migr
 Prepare a short owner-led acceptance procedure using existing safe fixtures, one action at a time when I begin testing. Stop before executing it. No hosted user-workflow writes, fixture creation/cleanup, Storage operation, sensitive configuration change, provider call or Production operation is authorized.
 ```
 
-Replace placeholders before use. Schema execution can require an additional explicit authorization; the two-prompt default never waives it. The owner reviews this documentation checkpoint before authorizing a documentation commit or beginning R1.
+Replace placeholders before use. Schema execution can require an additional explicit authorization; the two-prompt default never waives it. The owner reviews this documentation checkpoint before authorizing a documentation commit or beginning separately scoped development.

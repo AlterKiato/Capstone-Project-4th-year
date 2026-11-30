@@ -129,8 +129,8 @@ SHA-256 captured before modification for **697 nonignored files**. Final compari
 | `public/icons/thesishs-512.png` | `06d4d96daaa994344b3a6cb4617c7bbb689daf6549712a2f646e393143de601f` | PASS |
 | `public/icons/thesishs-apple-180.png` | `8ac0dbe411805d57023aaf3839c436eb5c7d4d4361ea6e02e14597f3606467c3` | PASS |
 | `tests/phase9-pwa.browser.cjs` | `9946c074209e7ece658179f91a25a316d9f8a7f75a86ec1e6f53542dfaf5669f` | PASS |
-| `docs/VISUAL_V15B_DASHBOARD_BRANDING.md` | `a07d8a622d71742d8173ba727a8d1984ae62e3d46eeaf69e67d39363c8efc2cc` | PASS |
-| `docs/VISUAL_V15C_PWA_IDENTITY.md` | `70e6497606f41d53d1a49c4017664172a6e3435a7b9972db6d450d756d09df85` | PASS |
+| `docs/archive/handoffs/VISUAL_V15B_DASHBOARD_BRANDING.md` | `a07d8a622d71742d8173ba727a8d1984ae62e3d46eeaf69e67d39363c8efc2cc` | PASS |
+| `docs/archive/handoffs/VISUAL_V15C_PWA_IDENTITY.md` | `70e6497606f41d53d1a49c4017664172a6e3435a7b9972db6d450d756d09df85` | PASS |
 | `scripts/groq-developer-test.cjs` | `59f684334a9782b812351b41ad6c98f573e30acf6a366ba3e424f64bdb5f017c` | PASS |
 | `tests/ai-p212-developer-groq.unit.cjs` | `cb9b4e2bd582dadbcab1049540b09e6d3a61fadd81ccf6de16324b0e59f63a35` | PASS |
 

@@ -39,7 +39,7 @@ Before implementation, 676 nonignored repository files were hashed. The six appl
 - `components/ui/sheet.module.css`
 - `components/theme-preferences.module.css`
 
-This report was C's only added nonignored document. At closure, only this report and `docs/VISUAL_V12A_THEME_FOUNDATION.md` receive documentation updates; the A token mapping remains historical and this report owns current sidebar/depth values. The combined commit scope is exactly the six CSS files listed above plus these two reports. The pending Master/Source of Truth/OTP documentation and both Groq CLI files remain outside this checkpoint, byte-for-byte preserved and unstaged. No application TSX, theme provider/store/initializer, actions, services, schema, migrations, assets or configuration changes.
+This report was C's only added nonignored document. At closure, only this report and `docs/archive/handoffs/VISUAL_V12A_THEME_FOUNDATION.md` receive documentation updates; the A token mapping remains historical and this report owns current sidebar/depth values. The combined commit scope is exactly the six CSS files listed above plus these two reports. The pending Master/Source of Truth/OTP documentation and both Groq CLI files remain outside this checkpoint, byte-for-byte preserved and unstaged. No application TSX, theme provider/store/initializer, actions, services, schema, migrations, assets or configuration changes.
 
 ## Sidebar colors
 

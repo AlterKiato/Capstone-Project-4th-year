@@ -6,7 +6,7 @@ Date: 2026-11-17 (Asia/Manila). **IMPLEMENTED / focused local checks PASS; owner
 
 Before editing: `feature/development`, HEAD `811495d89bf2d50d1b37fb992bb14acb14c5a20c`, empty index. Eight incoming pending paths: the two V1.5B source files, V1.5B report, three protected canonical documents and two untracked Groq developer files. All 696 nonignored files were hashed. After this checkpoint, branch/HEAD/index and all incoming pending paths are preserved. Only seven incoming files change; the other 689 remain byte-for-byte identical. This report is the sole new nonignored file.
 
-Read current `AGENTS.md`, `DESIGN.md`, `ANTISLOP.md`, architecture/PWA guidance, V1.2A token documentation, V1.4D closure, V1.5B report and installed Next.js icon/manifest/PWA documentation. No dependency installation, backend connection, authentication, email, Storage, AI, staging, commit, push, merge or deployment.
+Read current `AGENTS.md`, `DESIGN.md`, `docs/archive/design/ANTISLOP.md`, architecture/PWA guidance, V1.2A token documentation, V1.4D closure, V1.5B report and installed Next.js icon/manifest/PWA documentation. No dependency installation, backend connection, authentication, email, Storage, AI, staging, commit, push, merge or deployment.
 
 ## Assets and exact changed files
 
@@ -21,7 +21,7 @@ Source of truth: unchanged `public/branding/thesishs-mark.svg`, SHA-256 `df0e4c5
 | `app/manifest.ts` | Static `theme_color` and `background_color`: `#f6f8fb` to `#f5f3ea`. |
 | `app/layout.tsx` | Static viewport `themeColor`: `#f6f8fb` to `#f5f3ea`; all other layout/metadata source unchanged. |
 | `tests/phase9-pwa.browser.cjs` | Update only two obsolete color expectations to `#f5f3ea`; test execution remains deferred because it uses database/authentication. |
-| `docs/VISUAL_V15C_PWA_IDENTITY.md` | This report. |
+| `docs/archive/handoffs/VISUAL_V15C_PWA_IDENTITY.md` | This report. |
 
 All four previous assets were inspected and contained temporary blue TS artwork. Existing destinations are retained. Next's top-level `app/favicon.ico` convention serves `/favicon.ico` and provides its icon metadata; `app/manifest.ts` supplies `/manifest.webmanifest`. Existing public PNG paths remain in the manifest; the Apple-touch PNG remains explicitly referenced by root `metadata.icons.apple` with `180x180` / `image/png`. No additional application icon files or duplicate metadata links were added.
 
@@ -49,7 +49,7 @@ Before = after SHA-256 for every incoming pending path:
 | --- | --- |
 | `components/dashboard/dashboard-shell.tsx` | `5b9b06e2edf3b8e6c9534dbdcf6e825041c1466be22bdd9db558b2d5eaece916` |
 | `components/dashboard/dashboard-shell.module.css` | `d8a3c4225b8e4009fdfbf4482058ca5a76aa8a66853867308d1cdfbda1f08519` |
-| `docs/VISUAL_V15B_DASHBOARD_BRANDING.md` | `a07d8a622d71742d8173ba727a8d1984ae62e3d46eeaf69e67d39363c8efc2cc` |
+| `docs/archive/handoffs/VISUAL_V15B_DASHBOARD_BRANDING.md` | `a07d8a622d71742d8173ba727a8d1984ae62e3d46eeaf69e67d39363c8efc2cc` |
 | `docs/MASTER_CONTEXT_UPDATED.md` | `bb72b97e82a7c1dcd1df468218b2f58e9f974953291885e4c5ffc70773f736fe` |
 | `docs/PHASE10_STUDENT_EMAIL_OTP.md` | `de6385df2cb27b491af0de4366e72ec7abcc9f2d57baf6d77118780d2e49a44d` |
 | `docs/SOURCE_OF_TRUTH_UPDATED.md` | `827f92703f2b6bbc72ed2e6b577aa353890813f4e855edbae8f007d7f3ea135a` |
@@ -58,7 +58,7 @@ Before = after SHA-256 for every incoming pending path:
 
 ## Owner acceptance and next checkpoint
 
-Gallery: [`../test-results/visual-v15c/index.html`](../test-results/visual-v15c/index.html); full-page image: [`gallery.png`](../test-results/visual-v15c/gallery.png). Includes all native icon sizes, pixel-enlarged favicon previews, dark-surface context and previous TS examples. Ignored evidence also includes `generate.cjs`, `check.cjs`, `generation.json`, `results.json`, `baseline.json` and `preservation.json`; no generated fixture is part of application source.
+Gallery: [`../test-results/visual-v15c/index.html`](../../../test-results/visual-v15c/index.html); full-page image: [`gallery.png`](../../../test-results/visual-v15c/gallery.png). Includes all native icon sizes, pixel-enlarged favicon previews, dark-surface context and previous TS examples. Ignored evidence also includes `generate.cjs`, `check.cjs`, `generation.json`, `results.json`, `baseline.json` and `preservation.json`; no generated fixture is part of application source.
 
 **Anti-Slop PASS:** one approved identity, restrained flat background, no gradients, ornamental borders, effects, animation or extra symbols. Generation is deterministic using existing tooling.
 

@@ -1,5 +1,13 @@
 # ThesiSHS AI --- Source of Truth
 
+## Active contract routing ? 2026-11-30
+
+This reference owns durable product/security requirements; [CURRENT](CURRENT.md) owns current status/next action and [the roadmap](THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md) owns future priorities. Read only affected contract sections.
+The owner-selected improvement sequence supersedes earlier Production-first/demo-first ordering. WP4 owner-reported 53/53 PASS and WP5-A implementation/publication remain complete; WP5-B implementation/Production preparation are deferred. No completed migration or acceptance is reopened.
+Explicit Google/Gmail OTP configuration is supported by HEAD source for Vercel Preview/Production; old Preview-only compatibility statements below are superseded. This does not establish Production configuration, activation or acceptance.
+Anti-Slop is inactive historical guidance and must not be loaded/applied automatically, including for UI tasks, unless the owner explicitly requests it. Past assessments/dials/gates are historical evidence, not present requirements. Existing visual direction is subject to the overhaul; accessibility, responsiveness, usability, correctness, security and maintainability remain required.
+Dated status, pending/next-action and aesthetic statements below are historical where superseded; unchanged functional/security contracts remain applicable. Preserve current authority checks, private Storage/history, disabled Supabase Data API, provider/privacy restrictions and separate operational approvals. No new implementation, test/build, database/hosted or Git execution authority is granted.
+
 ## Current WP4-PAC acceptance and release boundary (2026-11-30)
 
 **WP4 CLOSED / PASS for the agreed protected Vercel Preview scope: OWNER-REPORTED PA-01 through PA-08, 53/53 PASS, no outstanding defects reported.** [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md#wp4-pac-consolidated-preview-acceptance-2026-11-30) owns counts and evidence attribution. Owner-confirmed completed Preview prerequisites include all 30 migrations through 0029 and runtime privilege verification; no new database inspection or hosted execution is claimed here. Prior GitHub Vercel success belongs to source `deae128642d5383e17cd26fef031141964389ee3`; the final configuration-redeployment ID is unspecified.
@@ -245,7 +253,7 @@ ThesiSHS AI is a college capstone deployment project. Prioritize a functional, s
 
 ### Research Before Implementation Policy (Owner Decision, 2026-10-27)
 
-This permanent development policy applies to future Codex tasks within the owner's authorized scope. Operational instructions are in [AGENTS.md](../AGENTS.md#research-before-implementation-policy). Research does not authorize implementation, dependencies, external services or separately gated database, Storage, environment, migration, AI or deployment operations.
+This permanent development policy applies to future Codex tasks within the owner's authorized scope. Operational instructions are in [AGENTS.md](../AGENTS.md#research-and-supplementary-skills). Research does not authorize implementation, dependencies, external services or separately gated database, Storage, environment, migration, AI or deployment operations.
 
 **Research triggers.** Conduct preliminary research before implementing unfamiliar, technically uncertain, security-sensitive or architecturally significant features. Routine UI refinements, simple bug fixes and established project patterns do not require external research unless a material uncertainty is identified.
 

@@ -12,7 +12,7 @@ Deliverable changes are limited to:
 - `app/page.module.css`
 - `public/branding/thesishs-mark.svg` (new, unchanged supplied symbol)
 - `public/branding/casap-official.png` (new, unchanged official-source image)
-- `docs/VISUAL_V14B_LANDING_BRANDING.md` (this report)
+- `docs/archive/handoffs/VISUAL_V14B_LANDING_BRANDING.md` (this report)
 
 The two existing source paths intentionally change. Every other incoming nonignored file must remain byte-for-byte unchanged. No authentication page/form/action, OTP workflow, dashboard component, provider restriction, global token, PWA icon/favicon, dependency, configuration or academic logic change. Temporary source snapshots, package review copies, fixtures, scripts and screenshots remain ignored under `test-results/visual-v14b/`.
 
@@ -71,7 +71,7 @@ No optional academic photography or third-party image selection was needed.
 
 ## Focused validation
 
-Ignored [before/after gallery](../test-results/visual-v14b/index.html), [computed evidence](../test-results/visual-v14b/evidence.json) and [asset-size review](../test-results/visual-v14b/asset-review.png).
+Ignored [before/after gallery](../../../test-results/visual-v14b/index.html), [computed evidence](../../../test-results/visual-v14b/evidence.json) and [asset-size review](../../../test-results/visual-v14b/asset-review.png).
 
 | Check | Result |
 |---|---|

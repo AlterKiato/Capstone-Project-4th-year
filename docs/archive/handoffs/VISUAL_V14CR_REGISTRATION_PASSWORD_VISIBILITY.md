@@ -9,7 +9,7 @@ The owner reports acceptance of all five V1.4C visual areas. That owner-reported
 Verified branch `feature/development`, HEAD `155b3b2ce9fcb899be2102797057235b680d1b69`, empty index. The incoming uncommitted landing/auth presentation, assets, reports, three protected documentation changes and two protected Groq files were inspected and preserved. SHA-256 baseline: 693 nonignored files.
 
 - `components/auth/register-form.tsx`: two independent, initially false visibility states; existing inputs wrapped in the existing password-control structure; two accessible eye buttons using the existing Login inline SVG pattern.
-- `docs/VISUAL_V14CR_REGISTRATION_PASSWORD_VISIBILITY.md`: this new report.
+- `docs/archive/handoffs/VISUAL_V14CR_REGISTRATION_PASSWORD_VISIBILITY.md`: this new report.
 
 No CSS, layout, page, Login/OTP component, dependency, server action, schema or validation change. Existing `.auth-password-field` / `.auth-password-toggle` styles supply positioning, input padding, colors, hover, visible keyboard focus and 44 x 44px button targets. Accepted form geometry and styling are retained.
 
@@ -25,7 +25,7 @@ All original field names, order, labels, autocomplete, required flags, min/max a
 
 Reused the existing V1.4C offline fixture builder with actual current pages, forms, CSS and theme components. Session/status/configuration, Server Actions and Next presentation boundaries are doubles. No server, real account, email, database, Storage or AI/provider operation occurred. The established filesystem-only esbuild fallback was used; all browser requests were fulfilled locally or blocked. Fallback fonts are used in screenshots.
 
-Ignored evidence: [gallery](../test-results/visual-v14cr/index.html), [browser results](../test-results/visual-v14cr/evidence.json), [browser checks](../test-results/visual-v14cr/verify.cjs), [incoming hashes](../test-results/visual-v14cr/baseline-hashes.json), and [preservation proof](../test-results/visual-v14cr/preservation.json).
+Ignored evidence: [gallery](../../../test-results/visual-v14cr/index.html), [browser results](../../../test-results/visual-v14cr/evidence.json), [browser checks](../../../test-results/visual-v14cr/verify.cjs), [incoming hashes](../../../test-results/visual-v14cr/baseline-hashes.json), and [preservation proof](../../../test-results/visual-v14cr/preservation.json).
 
 | Check | Result |
 | --- | --- |

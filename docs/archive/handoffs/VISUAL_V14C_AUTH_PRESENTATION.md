@@ -14,9 +14,9 @@ Initial status, with Git's directory grouping preserved:
  M docs/MASTER_CONTEXT_UPDATED.md
  M docs/PHASE10_STUDENT_EMAIL_OTP.md
  M docs/SOURCE_OF_TRUTH_UPDATED.md
-?? docs/VISUAL_V14BR2_PREVIEW_MEDIA.md
-?? docs/VISUAL_V14BR_LANDING_CORRECTIONS.md
-?? docs/VISUAL_V14B_LANDING_BRANDING.md
+?? docs/archive/handoffs/VISUAL_V14BR2_PREVIEW_MEDIA.md
+?? docs/archive/handoffs/VISUAL_V14BR_LANDING_CORRECTIONS.md
+?? docs/archive/handoffs/VISUAL_V14B_LANDING_BRANDING.md
 ?? public/branding/
 ?? public/images/
 ?? scripts/groq-developer-test.cjs
@@ -34,7 +34,7 @@ Read project agent/design/Anti-Slop guidance, authentication safeguards and OTP 
 | `app/(auth)/login/page.tsx` | Remove duplicated appearance header/product text; use concise Welcome back heading |
 | `app/(auth)/register/page.tsx` | Remove duplicated appearance header/product text |
 | `app/(auth)/verify-email/page.tsx` | Remove duplicated product text only |
-| `docs/VISUAL_V14C_AUTH_PRESENTATION.md` | This new implementation/evidence report |
+| `docs/archive/handoffs/VISUAL_V14C_AUTH_PRESENTATION.md` | This new implementation/evidence report |
 
 No global CSS changes were needed. Every new descendant override is under the local shell; other module classes are locally scoped. There are no root token, body-style, landing, dashboard, form-component, service, action, schema, configuration, dependency, asset or PWA edits.
 
@@ -62,8 +62,8 @@ All four original auth form files remain byte-for-byte unchanged. Source compari
 
 Existing esbuild, React and Playwright infrastructure was reused; no dependencies installed. Evidence is ignored under `test-results/visual-v14c/`:
 
-- [Before/after gallery](../test-results/visual-v14c/index.html): 12 paired views, plus representative message-state screenshots.
-- [Computed results](../test-results/visual-v14c/evidence.json), [browser checks](../test-results/visual-v14c/verify.cjs), [fixture builder](../test-results/visual-v14c/build-fixture.cjs), and [incoming hashes](../test-results/visual-v14c/baseline-hashes.json).
+- [Before/after gallery](../../../test-results/visual-v14c/index.html): 12 paired views, plus representative message-state screenshots.
+- [Computed results](../../../test-results/visual-v14c/evidence.json), [browser checks](../../../test-results/visual-v14c/verify.cjs), [fixture builder](../../../test-results/visual-v14c/build-fixture.cjs), and [incoming hashes](../../../test-results/visual-v14c/baseline-hashes.json).
 
 The isolated fixture bundles the actual before/current page components, actual unchanged form components, current CSS and real unchanged theme provider/selector. Session, OTP status, delivery configuration and Server Actions are explicit doubles; Next Link/Image/redirect have presentation doubles. All HTTP requests are intercepted and fulfilled locally or blocked. No Next dev server, real login, account creation, email sending, database/Storage connection or external AI/provider call is used. Fonts use the browser fallback rather than the production Manrope fetch. Thus these results establish presentation and client interactions with simulated results, not authenticated runtime, actual rate limits, real redirect execution or physical-device acceptance.
 

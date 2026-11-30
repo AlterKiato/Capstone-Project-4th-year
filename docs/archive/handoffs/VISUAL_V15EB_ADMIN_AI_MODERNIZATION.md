@@ -17,7 +17,7 @@ Exact checkpoint files:
 - `tests/ai-p22-admin-report.unit.cjs`
 - `tests/developer-ai-evaluation.unit.cjs`
 - `tests/visual-v15eb-admin-ai.browser.cjs` (new)
-- `docs/VISUAL_V15EB_ADMIN_AI_MODERNIZATION.md` (new)
+- `docs/archive/handoffs/VISUAL_V15EB_ADMIN_AI_MODERNIZATION.md` (new)
 
 The three test paths are relevant focused validation outside the four preferred application paths. The evaluation unit fixture had a missing relative Student-verification import and modeled current-account validation at its former boundary. Its synthetic session now calls the real account resolver, matching the current session contract; production authentication is untouched. Initial fixture failures are not claimed as passing runs.
 

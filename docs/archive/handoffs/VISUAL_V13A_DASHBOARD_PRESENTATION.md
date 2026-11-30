@@ -8,7 +8,7 @@ Verified branch `feature/development`, HEAD `0d2c0ef8b707207ffb61c68da006b307472
 
 All 677 incoming nonignored repository files were hashed before implementation. The five intended CSS deltas are listed below; the only added nonignored file is this report. No canonical documentation, V1.2 reports, global theme tokens, TSX, theme provider, authentication, authorization, submission/review logic, research milestones, AI eligibility/provider paths, schema, configuration or dependencies changed.
 
-Read `AGENTS.md`, `DESIGN.md`, applicable `ANTISLOP.md` rules, both V1.2 reports and current canonical handoffs. The explicit V1.3A owner palette/decoration direction supersedes historical provisional palette wording without editing it. The installed Next.js CSS guide recommends scoped CSS Modules because route styles can persist; all implementation changes stay in existing modules.
+Read `AGENTS.md`, `DESIGN.md`, applicable `docs/archive/design/ANTISLOP.md` rules, both V1.2 reports and current canonical handoffs. The explicit V1.3A owner palette/decoration direction supersedes historical provisional palette wording without editing it. The installed Next.js CSS guide recommends scoped CSS Modules because route styles can persist; all implementation changes stay in existing modules.
 
 ## Exact changed files
 
@@ -17,7 +17,7 @@ Read `AGENTS.md`, `DESIGN.md`, applicable `ANTISLOP.md` rules, both V1.2 reports
 - `components/dashboard/student-progress-widgets.module.css`
 - `components/dashboard/adviser-overview.module.css`
 - `components/dashboard/admin-overview.module.css`
-- `docs/VISUAL_V13A_DASHBOARD_PRESENTATION.md` (new report)
+- `docs/archive/handoffs/VISUAL_V13A_DASHBOARD_PRESENTATION.md` (new report)
 
 ## Presentation by role
 

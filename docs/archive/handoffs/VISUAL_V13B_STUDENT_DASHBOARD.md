@@ -4,7 +4,7 @@ Date: 2026-11-16 (Asia/Manila). Status: **implemented locally; focused synthetic
 
 ## Baseline and scope
 
-Verified branch `feature/development`, HEAD `0d2c0ef8b707207ffb61c68da006b307472e4f0a`, empty index. Incoming modified paths: `components/dashboard/admin-overview.module.css`, `components/dashboard/adviser-overview.module.css`, `components/dashboard/dashboard-shell.module.css`, `components/dashboard/student-progress-widgets.module.css`, `components/dashboard/student-ui.module.css`, `docs/MASTER_CONTEXT_UPDATED.md`, `docs/PHASE10_STUDENT_EMAIL_OTP.md`, `docs/SOURCE_OF_TRUTH_UPDATED.md`. Incoming untracked paths: `docs/VISUAL_V13AR_BACKDROP_CORRECTION.md`, `docs/VISUAL_V13A_DASHBOARD_PRESENTATION.md`, `scripts/groq-developer-test.cjs`, `tests/ai-p212-developer-groq.unit.cjs`.
+Verified branch `feature/development`, HEAD `0d2c0ef8b707207ffb61c68da006b307472e4f0a`, empty index. Incoming modified paths: `components/dashboard/admin-overview.module.css`, `components/dashboard/adviser-overview.module.css`, `components/dashboard/dashboard-shell.module.css`, `components/dashboard/student-progress-widgets.module.css`, `components/dashboard/student-ui.module.css`, `docs/MASTER_CONTEXT_UPDATED.md`, `docs/PHASE10_STUDENT_EMAIL_OTP.md`, `docs/SOURCE_OF_TRUTH_UPDATED.md`. Incoming untracked paths: `docs/archive/handoffs/VISUAL_V13AR_BACKDROP_CORRECTION.md`, `docs/archive/handoffs/VISUAL_V13A_DASHBOARD_PRESENTATION.md`, `scripts/groq-developer-test.cjs`, `tests/ai-p212-developer-groq.unit.cjs`.
 
 All 679 incoming nonignored files were hashed. Work is limited to the seven Student source paths below plus this report. Incoming Student CSS is intentionally refined within the authorized scope; all other V1.3A/V1.3A-R work and unrelated authentication/Groq files remain byte-for-byte unchanged. Nothing is staged. No commit, push, merge, branch switch, deployment, database/Storage operation, email, AI call, dependency, configuration or schema change.
 
@@ -19,7 +19,7 @@ Read project design/agent guidance, current canonical handoffs and the V1.2/V1.3
 - `components/dashboard/research-progress-widget.tsx`
 - `components/dashboard/revision-widget.tsx`
 - `components/dashboard/group-workspace-widget.tsx`
-- `docs/VISUAL_V13B_STUDENT_DASHBOARD.md` (new)
+- `docs/archive/handoffs/VISUAL_V13B_STUDENT_DASHBOARD.md` (new)
 
 ## Existing inventory and findings
 

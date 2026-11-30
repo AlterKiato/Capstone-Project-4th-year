@@ -13,7 +13,7 @@ Exact checkpoint files:
 - `components/dashboard/adviser-research-assistant.tsx`
 - `components/dashboard/adviser-research-assistant.module.css`
 - `tests/ai-a11-research-assistant.browser.cjs`
-- `docs/VISUAL_V15DB_ADVISER_AI_MODERNIZATION.md` (this report)
+- `docs/archive/handoffs/VISUAL_V15DB_ADVISER_AI_MODERNIZATION.md` (this report)
 
 No staging, commit, push, merge, deployment, dependency installation or canonical-document edit. No real database, email, Storage, authentication or AI operation.
 
@@ -33,7 +33,7 @@ Existing Server Actions, services, entitlement checks, institutional eligibility
 
 Reviewed [assistant-ui](https://github.com/assistant-ui/assistant-ui), [shadcn chatbot template](https://github.com/shadcn-ui/chatbot-template) and [Vercel chatbot](https://github.com/vercel/chatbot) for thread hierarchy, controlled whitespace, suggestion controls and persistent composition patterns only. No repository was cloned; no code, assets or dependencies were imported. Implementation uses existing React components, CSS modules, design tokens and installed Next.js documentation.
 
-`DESIGN.md`, `ANTISLOP.md`, the V1.3/V1.4 closure evidence and V1.5D-A findings guided this scope. Manrope configuration, accepted Light/Dark/System themes, cream/deep surfaces, blue/gold accents, rounded geometry and focus treatment remain in place.
+`DESIGN.md`, `docs/archive/design/ANTISLOP.md`, the V1.3/V1.4 closure evidence and V1.5D-A findings guided this scope. Manrope configuration, accepted Light/Dark/System themes, cream/deep surfaces, blue/gold accents, rounded geometry and focus treatment remain in place.
 
 Anti-Slop During review: **PASS for the implemented local scope**, subject to owner visual acceptance.
 
@@ -70,7 +70,7 @@ No new production build was run. Prior SEC-Next16-P1 build evidence remains hist
 
 ## Owner review and next boundary
 
-[Open the local review gallery](../test-results/visual-v15db/index.html): 20 selected views covering Main/Co entries, empty/thread states, evaluation and access loss across desktop/mobile and Light/Dark. Representative PNGs were inspected locally. Owner acceptance remains pending; local checks do not automatically approve the presentation.
+[Open the local review gallery](../../../test-results/visual-v15db/index.html): 20 selected views covering Main/Co entries, empty/thread states, evaluation and access loss across desktop/mobile and Light/Dark. Representative PNGs were inspected locally. Owner acceptance remains pending; local checks do not automatically approve the presentation.
 
 V1.5D-B is ready for owner visual review. **V1.5E / Admin AI modernization has not started** and requires acceptance plus separate scope authorization.
 
@@ -94,7 +94,7 @@ For each row below, the **before and after SHA-256 are identical**:
 | `public/icons/thesishs-512.png` | `06d4d96daaa994344b3a6cb4617c7bbb689daf6549712a2f646e393143de601f` |
 | `public/icons/thesishs-apple-180.png` | `8ac0dbe411805d57023aaf3839c436eb5c7d4d4361ea6e02e14597f3606467c3` |
 | `tests/phase9-pwa.browser.cjs` | `9946c074209e7ece658179f91a25a316d9f8a7f75a86ec1e6f53542dfaf5669f` |
-| `docs/VISUAL_V15B_DASHBOARD_BRANDING.md` | `a07d8a622d71742d8173ba727a8d1984ae62e3d46eeaf69e67d39363c8efc2cc` |
-| `docs/VISUAL_V15C_PWA_IDENTITY.md` | `70e6497606f41d53d1a49c4017664172a6e3435a7b9972db6d450d756d09df85` |
+| `docs/archive/handoffs/VISUAL_V15B_DASHBOARD_BRANDING.md` | `a07d8a622d71742d8173ba727a8d1984ae62e3d46eeaf69e67d39363c8efc2cc` |
+| `docs/archive/handoffs/VISUAL_V15C_PWA_IDENTITY.md` | `70e6497606f41d53d1a49c4017664172a6e3435a7b9972db6d450d756d09df85` |
 | `scripts/groq-developer-test.cjs` | `59f684334a9782b812351b41ad6c98f573e30acf6a366ba3e424f64bdb5f017c` |
 | `tests/ai-p212-developer-groq.unit.cjs` | `cb9b4e2bd582dadbcab1049540b09e6d3a61fadd81ccf6de16324b0e59f63a35` |

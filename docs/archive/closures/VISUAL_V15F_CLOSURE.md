@@ -82,13 +82,13 @@ tests/ai-p22-admin-report.unit.cjs
 tests/developer-ai-evaluation.unit.cjs
 tests/phase9-pwa.browser.cjs
 tests/visual-v15eb-admin-ai.browser.cjs
-docs/VISUAL_V15B_DASHBOARD_BRANDING.md
-docs/VISUAL_V15C_PWA_IDENTITY.md
-docs/VISUAL_V15CR_TRANSPARENT_ICON.md
-docs/VISUAL_V15DB_ADVISER_AI_MODERNIZATION.md
-docs/VISUAL_V15DC_ADVISER_AI_CORRECTIONS.md
-docs/VISUAL_V15EB_ADMIN_AI_MODERNIZATION.md
-docs/VISUAL_V15F_CLOSURE.md
+docs/archive/handoffs/VISUAL_V15B_DASHBOARD_BRANDING.md
+docs/archive/handoffs/VISUAL_V15C_PWA_IDENTITY.md
+docs/archive/handoffs/VISUAL_V15CR_TRANSPARENT_ICON.md
+docs/archive/handoffs/VISUAL_V15DB_ADVISER_AI_MODERNIZATION.md
+docs/archive/handoffs/VISUAL_V15DC_ADVISER_AI_CORRECTIONS.md
+docs/archive/handoffs/VISUAL_V15EB_ADMIN_AI_MODERNIZATION.md
+docs/archive/closures/VISUAL_V15F_CLOSURE.md
 ```
 
 Explicitly excluded and preserved byte-for-byte, unstaged:

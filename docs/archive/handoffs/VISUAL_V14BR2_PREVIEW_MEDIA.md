@@ -13,7 +13,7 @@ Verified starting and ending branch: `feature/development`. HEAD remains `155b3b
 ## Implementation and exact changed files
 
 1. `app/page.module.css`: five added rules/comment lines immediately after the existing `.preview` rule. The existing library photograph now sits behind the preview body on a decorative `::before` layer, with a 5px blur and a uniform neutral veil. Light uses the existing cream surface RGB at 88% opacity; Dark uses the existing dark surface RGB at 86% opacity. The layer is clipped to the existing rounded preview, isolated locally, and cannot intercept pointer events. No foreground text or interface element is blurred.
-2. `docs/VISUAL_V14BR2_PREVIEW_MEDIA.md`: this checkpoint report.
+2. `docs/archive/handoffs/VISUAL_V14BR2_PREVIEW_MEDIA.md`: this checkpoint report.
 
 Readability adjustment: the preview header and sample-content caption explicitly retain opaque `var(--surface)` backgrounds. They previously inherited the same visible surface from the figure, so their accepted appearance remains intact. Existing sample cards already have opaque `var(--background)` surfaces. The image is intentionally visible in the rail, heading area, and spaces between cards. No text color, font, padding, gap, size, breakpoint, border, shadow, or markup change was required.
 
@@ -21,13 +21,13 @@ Readability adjustment: the preview header and sample-content caption explicitly
 
 ## Existing photograph and provenance
 
-The enhancement reuses `public/images/landing/library-study.jpg`, already present in the accepted landing page. Existing attribution and provenance remain in [ATTRIBUTION.md](../public/images/landing/ATTRIBUTION.md), including creator Tuyen Vo, the individual source page, standard Unsplash license, downloaded dimensions, and SHA-256 `3ffab95c0964f9423e7dd2ec03c80c3c4399ba95237fe7fc854b69151ee5f9e0`.
+The enhancement reuses `public/images/landing/library-study.jpg`, already present in the accepted landing page. Existing attribution and provenance remain in [ATTRIBUTION.md](../../../public/images/landing/ATTRIBUTION.md), including creator Tuyen Vo, the individual source page, standard Unsplash license, downloaded dimensions, and SHA-256 `3ffab95c0964f9423e7dd2ec03c80c3c4399ba95237fe7fc854b69151ee5f9e0`.
 
 The file is a generic illustrative library, not a CASAP facility. It is served locally, with no new download, hotlink, remote image configuration, or runtime service. Its existing public creator credit remains on the page. CSS applies the crop, blur, and veil; the source image bytes remain unchanged. ThesiSHS branding and the secondary CASAP affiliation treatment are unchanged.
 
 ## Focused local evidence
 
-Ignored evidence directory: `test-results/visual-v14br2/`. [Before/after gallery](../test-results/visual-v14br2/index.html), [computed evidence](../test-results/visual-v14br2/evidence.json), and [browser check source](../test-results/visual-v14br2/verify.cjs).
+Ignored evidence directory: `test-results/visual-v14br2/`. [Before/after gallery](../../../test-results/visual-v14br2/index.html), [computed evidence](../../../test-results/visual-v14br2/evidence.json), and [browser check source](../../../test-results/visual-v14br2/verify.cjs).
 
 The fixture bundles the actual incoming and current landing component/CSS and the unchanged real theme provider/selector. Only Next Link/Image rendering is replaced with presentation doubles; local image requests are intercepted and fulfilled from repository files. It uses fallback fonts, not the production Manrope fetch. No dev server, authentication, database, Storage, email, hosted record, or AI/provider operation was used. Browser requests outside the local fixture were blocked; there were zero unexpected requests and zero browser errors.
 
@@ -50,7 +50,7 @@ Validation commands/results:
 - `node test-results/visual-v14br2/verify.cjs`: PASS; four requested views, geometry, contrast, CTA activation, and theme checks above.
 - Current-source TypeScript using `typescript.createProgram`, `incremental: false`, `noEmit: true`: PASS, **402 current source roots, zero diagnostics**. Excluded 3,586 ignored historical/fixture TypeScript roots under `test-results`; no source exclusion was added to project configuration and no output was emitted.
 - `npx.cmd eslint app/page.tsx`: PASS for the unchanged landing consumer. CSS Modules are not an ESLint target in the current configuration; the changed stylesheet was parsed by the fixture build and exercised in Chromium.
-- `git diff --check -- app/page.module.css docs/VISUAL_V14BR2_PREVIEW_MEDIA.md`, explicit trailing-whitespace check, and strict UTF-8 decoding of both changed files: PASS; no replacement characters or NUL bytes.
+- `git diff --check -- app/page.module.css docs/archive/handoffs/VISUAL_V14BR2_PREVIEW_MEDIA.md`, explicit trailing-whitespace check, and strict UTF-8 decoding of both changed files: PASS; no replacement characters or NUL bytes.
 - Compared SHA-256 for all **689 incoming nonignored files**: 688 unchanged; only `app/page.module.css` changed. This report is the only new nonignored file. Fixture scripts, snapshots, screenshots, and gallery remain ignored and unstaged.
 
 No broad test suite or production build was run for this CSS-only delta. Isolated Chromium evidence does not establish physical-device, deployed-runtime, or owner visual acceptance.

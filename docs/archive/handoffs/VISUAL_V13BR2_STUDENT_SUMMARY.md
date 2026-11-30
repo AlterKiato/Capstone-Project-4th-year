@@ -56,7 +56,7 @@ Exact R2 deliverables:
 
 - `components/dashboard/student-progress-widgets.module.css`: summary-card layout and emphasis only.
 - `components/dashboard/group-members.tsx`: visible count label and descriptive accessible name only; existing interaction handlers unchanged.
-- `docs/VISUAL_V13BR2_STUDENT_SUMMARY.md`: this new report.
+- `docs/archive/handoffs/VISUAL_V13BR2_STUDENT_SUMMARY.md`: this new report.
 
 All other incoming paths, including accepted backdrop/navigation and other-role styling, remain byte-for-byte unchanged. Previous reports remain historical records. No Student section reordering, Research Progress/Latest Feedback content change, project-selection logic, membership/status logic, service, authorization, database, Storage, email, AI/provider, configuration, asset or dependency change.
 

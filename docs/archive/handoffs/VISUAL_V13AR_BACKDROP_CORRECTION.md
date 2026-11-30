@@ -6,12 +6,12 @@ Date: 2026-11-16 (Asia/Manila). Status: **implemented locally; focused synthetic
 
 The owner reported V1.3A outcomes: Main Adviser PASS, Co-Adviser PASS, Admin PASS, Navigation/Responsiveness PASS; Student FAIL for card layout/sizing/cluttered descriptions (deferred to separately scoped V1.3B-Student); Backdrop FAIL because it was too subtle, especially in Light mode. These are **owner-reported local visual results**, not agent-executed acceptance. This correction addresses the backdrop only and does not close the Student failure or the overall V1.3A checkpoint.
 
-Verified branch `feature/development`, HEAD `0d2c0ef8b707207ffb61c68da006b307472e4f0a`, empty index. Incoming V1.3A work comprises five modified dashboard CSS modules and untracked `docs/VISUAL_V13A_DASHBOARD_PRESENTATION.md`. Three pending modified documents (`docs/MASTER_CONTEXT_UPDATED.md`, `docs/PHASE10_STUDENT_EMAIL_OTP.md`, `docs/SOURCE_OF_TRUTH_UPDATED.md`) and two untracked Groq files (`scripts/groq-developer-test.cjs`, `tests/ai-p212-developer-groq.unit.cjs`) remain protected. All 678 incoming nonignored files were hashed before this correction.
+Verified branch `feature/development`, HEAD `0d2c0ef8b707207ffb61c68da006b307472e4f0a`, empty index. Incoming V1.3A work comprises five modified dashboard CSS modules and untracked `docs/archive/handoffs/VISUAL_V13A_DASHBOARD_PRESENTATION.md`. Three pending modified documents (`docs/MASTER_CONTEXT_UPDATED.md`, `docs/PHASE10_STUDENT_EMAIL_OTP.md`, `docs/SOURCE_OF_TRUTH_UPDATED.md`) and two untracked Groq files (`scripts/groq-developer-test.cjs`, `tests/ai-p212-developer-groq.unit.cjs`) remain protected. All 678 incoming nonignored files were hashed before this correction.
 
 Only these deliverable paths change in V1.3A-R:
 
 - `components/dashboard/dashboard-shell.module.css`: backdrop declarations only; preserve all incoming V1.3A card work and navigation declarations.
-- `docs/VISUAL_V13AR_BACKDROP_CORRECTION.md`: this new report.
+- `docs/archive/handoffs/VISUAL_V13AR_BACKDROP_CORRECTION.md`: this new report.
 
 The original V1.3A report remains an unchanged historical implementation record; this report supersedes only its backdrop values and pending owner-result wording. No Student card CSS/content, Adviser/Admin CSS, shared theme tokens, TSX, services, authorization, workflows, AI/provider configuration, schema, dependencies or assets change.
 

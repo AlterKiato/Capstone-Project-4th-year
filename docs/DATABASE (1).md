@@ -1,12 +1,18 @@
 # ThesiSHS AI --- Database Reference
 
+## Current-state and operational routing — 2026-11-30
+
+[CURRENT](CURRENT.md) owns active status; [INDEX](INDEX.md) selects relevant database references. Dated ledger counts, pending upgrades and old next actions below are historical at their stated checkpoint, not permission to replay them.
+Production preparation is deferred. [WP5-B.0](archive/design/WP5_B0_PRESERVED_SUMMARY.md) preserves historical design only; future migration/schema/grant/provider/recovery assumptions require reassessment.
+Retain exact-source/ledger recognition, verified target/identity/TLS, distinct operator/runtime roles, minimum grants, transaction/history integrity, durable failure handling and scoped operational approvals. Supabase Data API stays disabled. No database/hosted operation occurred here.
+
 **Purpose:** Database/schema reference for AI agents and developers.
 
 ## Current source and applied-evidence boundary (2026-11-29)
 
 Source contains 30 migration entries through `0029_academic_sections`. Compared with latest accepted hosted E4.1 commit `1b882ce47249a8526313b25bb4a4f6862511d342`, the schema delta is 0024 leadership/delegated permissions, 0025 messages, 0026 per-account read state, 0027 Google identities, 0028 informational Student institutional confirmation and 0029 academic catalog/affiliation. Existing records/history and service authorization must be preserved; affiliation does not confer group membership or institutional verification.
 
-Local Development 0027/0028 application (29 entries) is recorded in [WP3 closure](WP3_CONSOLIDATED_CLOSURE.md); 0029 application (30 entries) and actual disposable integrity evidence are recorded in [G closure](WP4_G_CONSOLIDATED_CLOSURE.md). Neither proves current Preview ledger or least-privilege grants. Current Preview operator paths support through 0023; 0024–0029 require separately scoped guarded upgrade/minimum-grant preparation and actual target/ledger readback before any approved execution. Never replay local helpers or empty initialization as a hosted upgrade. No database was contacted for this reconciliation. [WP4 readiness](WP4_CONSOLIDATED_CLOSURE.md) owns the missing confirmations and execution boundaries. Supabase Data API remains disabled; Production requires isolated resources.
+Local Development 0027/0028 application (29 entries) is recorded in [WP3 closure](WP3_CONSOLIDATED_CLOSURE.md); 0029 application (30 entries) and actual disposable integrity evidence are recorded in [G closure](WP4_G_CONSOLIDATED_CLOSURE.md). Those local/disposable results remain distinct from hosted evidence. Subsequent WP4-PAC owner confirmation records Preview migrations through 0029 (30 entries) and runtime privilege verification complete; source includes the guarded WP4 upgrade executor. Do not replay completed upgrades, local helpers or empty initialization. No database was contacted for this reconciliation. [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md) owns the later confirmation and retained evidence limits. Supabase Data API remains disabled; Production requires isolated resources.
 
 **P.3E.2 / P.3F.0 status (2026-11-01):** migration 0015 is **verified only in a fresh disposable PostgreSQL 18.4 cluster**, not applied to any existing local/hosted project database. Twenty real checks passed: exact 16-entry ledger, additive table/constraints, prior 16-table catalog preservation, non-owner runtime permissions, DB-clock/session/browser expiry, independent-connection races and generation-safe erasure. Complete owned-resource cleanup is recorded in ignored evidence; no capability/credential/cluster artifact is committed. F.0 reran only offline smoke/integrity checks, not SQL. Historical 0000-0014 SQL/snapshots and journal prefix are unchanged.
 

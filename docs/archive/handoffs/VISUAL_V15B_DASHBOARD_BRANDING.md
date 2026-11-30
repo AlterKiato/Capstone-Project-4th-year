@@ -18,7 +18,7 @@ SHA-256 values below are **identical before and after**; all five paths remain u
 
 Only two incoming files change; the other 693 incoming nonignored files remain byte-for-byte identical. This report is the sole new nonignored path. The approved shared SVG is unchanged: SHA-256 `df0e4c53464c43d965af9230f8fd03fad4ecb1301256444d8654b6467e0df333`.
 
-Read: `AGENTS.md`, `DESIGN.md`, `ANTISLOP.md`, relevant layered-architecture documentation, V1.3 closure in `VISUAL_V13BR2_STUDENT_SUMMARY.md`, `VISUAL_V14D_CLOSURE.md`, installed Next Image documentation, and existing Landing/Auth asset usage. The newer owner-approved logo direction supersedes historical temporary-branding wording without changing those documents.
+Read: `AGENTS.md`, `DESIGN.md`, `docs/archive/design/ANTISLOP.md`, relevant layered-architecture documentation, V1.3 closure in `docs/archive/handoffs/VISUAL_V13BR2_STUDENT_SUMMARY.md`, `docs/archive/closures/VISUAL_V14D_CLOSURE.md`, installed Next Image documentation, and existing Landing/Auth asset usage. The newer owner-approved logo direction supersedes historical temporary-branding wording without changing those documents.
 
 ## Exact change and root cause
 
@@ -26,7 +26,7 @@ Read: `AGENTS.md`, `DESIGN.md`, `ANTISLOP.md`, relevant layered-architecture doc
 | --- | --- |
 | `components/dashboard/dashboard-shell.tsx` | Import existing Next Image; replace only the brand-slot `NavigationIcon name="book"` with `/branding/thesishs-mark.svg`, width/height 22, decorative `alt=""`. |
 | `components/dashboard/dashboard-shell.module.css` | One `.brandSymbol` rule reserves the original 22px square and prevents flex shrinking. |
-| `docs/VISUAL_V15B_DASHBOARD_BRANDING.md` | This checkpoint report. |
+| `docs/archive/handoffs/VISUAL_V15B_DASHBOARD_BRANDING.md` | This checkpoint report. |
 
 Root cause: the shared shell still used the generic navigation book glyph for product identity, while Landing/Auth used the approved Open Book + Check mark. The repository navigation book icon remains correct and unchanged. The replacement uses the same SVG and Next Image pattern as Landing/Auth. No duplicate logo, institutional seal, framing, filter, recoloring or asset variant is introduced.
 
@@ -66,6 +66,6 @@ Initial sandbox fixture bundling was blocked by ancestor-directory access; a fil
 
 **Anti-Slop PASS:** During mode, project-approved academic palette/layout retained, consistent existing product mark, zero new decoration, animation, gradients or borders. CSS/source edits are direct and limited to the logo slot. Compact-mode invisibility is an accepted-layout preservation decision rather than a new branding treatment.
 
-Owner acceptance gallery: [`../test-results/visual-v15b/index.html`](../test-results/visual-v15b/index.html), with **24 screenshots** covering all four role presentations in Light/Dark expanded, compact and open mobile navigation. The ignored folder also contains `check.cjs`, original source snapshots, `baseline.json`, `results.json` and `preservation.json`. Evidence is local and excluded from commit scope. Content is deliberately synthetic and uses system font fallback; the deployed application's font loading and physical-device/installed-PWA behavior are not newly tested.
+Owner acceptance gallery: [`../test-results/visual-v15b/index.html`](../../../test-results/visual-v15b/index.html), with **24 screenshots** covering all four role presentations in Light/Dark expanded, compact and open mobile navigation. The ignored folder also contains `check.cjs`, original source snapshots, `baseline.json`, `results.json` and `preservation.json`. Evidence is local and excluded from commit scope. Content is deliberately synthetic and uses system font fallback; the deployed application's font loading and physical-device/installed-PWA behavior are not newly tested.
 
 **Ready for owner visual acceptance of V1.5B.** Review the expanded mark's small-size appearance in both themes and confirm preservation of the compact rail and mobile drawer. V1.5C can be considered only after owner acceptance and a separately scoped instruction; favicon/PWA-icon alignment has not started. No commit, push, merge, deployment, backend operation or AI modernization performed.

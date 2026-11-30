@@ -11,7 +11,7 @@ Only these deliverables change here:
 - `components/dashboard/group-members.tsx`
 - `components/dashboard/student-ui.module.css`
 - `components/dashboard/student-progress-widgets.module.css`
-- `docs/VISUAL_V13BR_STUDENT_CORRECTIONS.md` (new)
+- `docs/archive/handoffs/VISUAL_V13BR_STUDENT_CORRECTIONS.md` (new)
 
 The shared GroupMembers component has one current consumer: the Student Dashboard. No membership service, query, authorization, data contract, theme token, backdrop/navigation stylesheet, other-role component or previous report changes.
 

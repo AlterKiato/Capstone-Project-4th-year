@@ -9,7 +9,7 @@ Verified `feature/development`, HEAD `b3d19d44e90132da1335773f90472fcb10fe15ce`,
 Only these nonignored paths change in this checkpoint:
 
 - `app/favicon.ico` — regenerated transparent favicon.
-- `docs/VISUAL_V15CR_TRANSPARENT_ICON.md` — this new report.
+- `docs/archive/handoffs/VISUAL_V15CR_TRANSPARENT_ICON.md` — this new report.
 
 The approved SVG, all three PNG assets, manifest/layout, accepted V1.5B/D/E implementation and the five protected authentication/Groq files remain byte-for-byte unchanged and unstaged. Of 703 incoming files, only the authorized favicon differs; the other 702 match. Preservation evidence: ignored `test-results/visual-v15cr/baseline.json` and `preservation.json`. The original favicon is backed up beside them; no incoming evidence or history was overwritten.
 

@@ -9,9 +9,9 @@ This is the controlling V1.4 closure record. It supersedes pending/open owner-ac
 | Checkpoint | Accepted outcome |
 | --- | --- |
 | V1.4A readiness audit | Completed; owner-approved PASS recorded in the V1.4B report. Audit completion does not establish runtime/deployment acceptance. |
-| [V1.4B](VISUAL_V14B_LANDING_BRANDING.md), [B-R](VISUAL_V14BR_LANDING_CORRECTIONS.md), [B-R2](VISUAL_V14BR2_PREVIEW_MEDIA.md) | Six-part landing hierarchy, natural document scrolling, balanced header navigation, transparent product mark, secondary official CASAP seal, academic photographs, single workflow glass pane and subtle blurred-library workspace preview |
-| [V1.4C](VISUAL_V14C_AUTH_PRESENTATION.md) | Shared route-scoped authentication presentation for Login, Student Registration and Email OTP/resend; consistent brand, stationary background, readable solid surfaces and one theme selector |
-| [V1.4C-R](VISUAL_V14CR_REGISTRATION_PASSWORD_VISIBILITY.md) | Independent accessible, non-submitting Password and Confirm Password eye controls with existing validation/submission preserved |
+| [V1.4B](../handoffs/VISUAL_V14B_LANDING_BRANDING.md), [B-R](../handoffs/VISUAL_V14BR_LANDING_CORRECTIONS.md), [B-R2](../handoffs/VISUAL_V14BR2_PREVIEW_MEDIA.md) | Six-part landing hierarchy, natural document scrolling, balanced header navigation, transparent product mark, secondary official CASAP seal, academic photographs, single workflow glass pane and subtle blurred-library workspace preview |
+| [V1.4C](../handoffs/VISUAL_V14C_AUTH_PRESENTATION.md) | Shared route-scoped authentication presentation for Login, Student Registration and Email OTP/resend; consistent brand, stationary background, readable solid surfaces and one theme selector |
+| [V1.4C-R](../handoffs/VISUAL_V14CR_REGISTRATION_PASSWORD_VISIBILITY.md) | Independent accessible, non-submitting Password and Confirm Password eye controls with existing validation/submission preserved |
 
 All following results are **owner-reported local visual acceptance**, supplied for this closure, not independently executed hosted or physical-device acceptance:
 
@@ -56,12 +56,12 @@ public/branding/casap-official.png
 public/images/landing/research-study.jpg
 public/images/landing/library-study.jpg
 public/images/landing/ATTRIBUTION.md
-docs/VISUAL_V14B_LANDING_BRANDING.md
-docs/VISUAL_V14BR_LANDING_CORRECTIONS.md
-docs/VISUAL_V14BR2_PREVIEW_MEDIA.md
-docs/VISUAL_V14C_AUTH_PRESENTATION.md
-docs/VISUAL_V14CR_REGISTRATION_PASSWORD_VISIBILITY.md
-docs/VISUAL_V14D_CLOSURE.md
+docs/archive/handoffs/VISUAL_V14B_LANDING_BRANDING.md
+docs/archive/handoffs/VISUAL_V14BR_LANDING_CORRECTIONS.md
+docs/archive/handoffs/VISUAL_V14BR2_PREVIEW_MEDIA.md
+docs/archive/handoffs/VISUAL_V14C_AUTH_PRESENTATION.md
+docs/archive/handoffs/VISUAL_V14CR_REGISTRATION_PASSWORD_VISIBILITY.md
+docs/archive/closures/VISUAL_V14D_CLOSURE.md
 ```
 
 Exactly one local commit is authorized with message `feat(visual-v1): refine landing and authentication presentation`. The commit introducing this report is the closure commit; resolve its SHA from Git after creation rather than embedding a self-referential hash. Postcommit integrity must confirm this exact file set, one parent, unchanged branch, empty index and preservation of all incoming file bytes. The machine-readable local verification is retained under ignored `test-results/visual-v14d/` and the actual SHA is reported after verification. No staging of screenshots, fixtures, downloaded source HTML or package-review copies.
@@ -70,7 +70,7 @@ Exactly one local commit is authorized with message `feat(visual-v1): refine lan
 
 ThesiSHS AI remains primary. The supplied Open Book + Check SVG matches its recorded original SHA-256; previous Light/Dark legibility evidence is reused. CASAP appears only as secondary affiliation. Its PNG matches the recorded original from `https://casap.edu.ph/wp-content/uploads/2022/01/logo-casap.png`: SHA-256 `752257fa0608ee62d0b24c2b33afa1b9544ff4b50e01961d3951b5153e0f9f79`, 447 x 387. The existing no-filter, proportional rendering preserves the original seal colors and aspect ratio. Permission remains **owner-reported verbal authorization**, not written approval or independently verified institutional permission.
 
-Both photographs match the download hashes and creator/source/license records in [ATTRIBUTION.md](../public/images/landing/ATTRIBUTION.md): Yen Vu study materials and Tuyen Vo library, under the recorded standard Unsplash license. Their captions identify generic illustrative settings. No replacement asset download or new provenance claim during closure. Existing favicon, PWA manifest/icons, dashboard branding, global theme tokens and Manrope configuration are unchanged.
+Both photographs match the download hashes and creator/source/license records in [ATTRIBUTION.md](../../../public/images/landing/ATTRIBUTION.md): Yen Vu study materials and Tuyen Vo library, under the recorded standard Unsplash license. Their captions identify generic illustrative settings. No replacement asset download or new provenance claim during closure. Existing favicon, PWA manifest/icons, dashboard branding, global theme tokens and Manrope configuration are unchanged.
 
 The final diff is presentation plus the two approved local visibility states and eye buttons. Auth Server Actions, session/cookies, Student authority, server password/confirmation validation, OTP issuance/confirmation, five-minute expiry, newest-code-only rules, resend/attempt quotas, redirect targets, role authorization and schema/migrations are unchanged. Verify availability remains independent of delivery availability. Existing password buttons remain `type="button"`, independently controlled and keyboard accessible.
 

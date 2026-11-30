@@ -1,5 +1,12 @@
 # ThesiSHS AI --- Architecture Reference
 
+## Reference routing and current compatibility ? 2026-11-30
+
+Use [CURRENT](CURRENT.md) for current status and [INDEX](INDEX.md) for affected-section reading. This reference owns architecture, not roadmap sequencing or historical operational permission.
+WP4 Preview prerequisites and 53/53 acceptance are owner-confirmed complete; old pending preparation statements below are historical. WP5-A implementation/publication are owner-reported complete at entry HEAD 7c54684c5a49bae813eeee65362295243a138e48. Production preparation is deferred under the revised owner roadmap.
+The online-first PWA is implemented with historical owner-reported installation/standalone acceptance; older installation-not-implemented statements do not govern current status. No new hosted/device verification occurred.
+The upcoming overhaul may revise existing presentation; [DESIGN](../DESIGN.md) preserves independent quality and functional requirements. Anti-Slop is inactive and must not be loaded/applied automatically, including for UI work, unless explicitly requested by the owner.
+
 **Purpose:** Technical reference for the current application's
 architecture, module boundaries, data flow, and security model.
 
@@ -7,7 +14,7 @@ architecture, module boundaries, data flow, and security model.
 
 The layered custom-authentication/Drizzle/private-Storage architecture remains intact. Academic catalog and nullable Student affiliation (0029) are independent of research-group authority and soft institutional confirmation (0028). Admin Excel import reuses ExcelJS and existing validation, binds confirmation to exact bytes/current actor, and commits section/audit rows atomically; no upload persistence or new import migration. Native CSS/SVG reporting charts reuse authorized aggregates; Admin affiliation and designated-Main active-group milestone reads extend existing repositories, while initial current-month activity is loaded through existing services. No new chart library, caching layer or CI/CD infrastructure.
 
-Google linking/sign-in (0027) retains custom sessions and existing-account-only authority; current Google and Gmail OTP activation are Preview-only. Production support needs separately scoped resolution before release. [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md) owns consolidated evidence and hosted prerequisites; older operational/version statements below are historical. Accepted Node 24/default Vercel configuration is reused; current package uses Next 16.4.6, not the historical 16.4.3 below. No fresh build/runtime or hosted configuration verification is claimed.
+Google linking/sign-in (0027) retains custom sessions and existing-account-only authority; HEAD source supports explicitly configured Google and Gmail OTP on Vercel Preview and Production. Production configuration/activation/acceptance remain separately scoped; source compatibility is not hosted readiness evidence. [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md) owns consolidated evidence and hosted prerequisites; older operational/version statements below are historical. Accepted Node 24/default Vercel configuration is reused; current package uses Next 16.4.6, not the historical 16.4.3 below. No fresh build/runtime or hosted configuration verification is claimed.
 
 ## Preview Web Push operational closure (P.3F.3, recorded 2026-11-05)
 
