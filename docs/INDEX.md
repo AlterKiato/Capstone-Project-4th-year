@@ -1,6 +1,6 @@
 # ThesiSHS AI — Documentation Index
 
-Updated: 2026-11-30 (Asia/Manila).
+Updated: 2026-12-01 (Asia/Manila).
 
 ## Always start here
 
@@ -27,7 +27,7 @@ Documentation grants no execution authority; preserve the active assignment's bo
 
 ## Task-specific routes
 
-- **UI:** DESIGN and relevant UI-guideline sections, then affected pages/components/styles and applicable accessibility/React guidance.
+- **UI:** DESIGN and relevant UI-guideline sections, then affected pages/components/styles and applicable accessibility/React guidance. The [UI-04D/UI-05D closure](UI_04D_UI_05D_ACCEPTANCE_CLOSURE.md) owns consolidated December 1 owner-hosted acceptance and remaining coverage limits.
 - **Backend:** relevant product/security contract, validation/action/service/repository chain and focused existing tests.
 - **Database:** applicable database/schema/migration/security references, PostgreSQL Skill and exact guarded target procedures.
 - **Authentication:** [Google](WP3_A2_GOOGLE_SIGN_IN.md), [registration/OTP](WP3_A3_REGISTRATION_UX.md), [institutional confirmation](WP3_A4_SOFT_INSTITUTIONAL_VERIFICATION.md) as affected; inspect current source for environment compatibility.

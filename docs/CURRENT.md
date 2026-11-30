@@ -1,6 +1,6 @@
 # ThesiSHS AI — Current State
 
-Updated: 2026-11-30 (Asia/Manila).
+Updated: 2026-12-01 (Asia/Manila).
 
 ## Responsibility and precedence
 
@@ -29,14 +29,11 @@ Dated handoffs and archived instructions preserve evidence, not current executio
 
 ## Active checkpoint
 
-UI-05C/C.1 authentication presentation is complete with OWNER-REPORTED desktop visual review from submitted screenshots (2026-11-30), including the subsequent right-panel centering and link underline refinements. The owner authorized local commit finalization only. The [refinement/finalization report](UI_05C1_EDITORIAL_AUTH_REPORT.md) owns the nine reviewed paths, editorial/photo/compact-form scope, screenshot provenance and remaining limits; the [original report](UI_05C_AUTH_VISUAL_REPORT.md) retains historical CSS-only evidence. Mobile, live keyboard/focus/scroll, rendered composite contrast, device/provider and hosted regression acceptance remain NOT TESTED; integrated authentication acceptance remains deferred to UI-04D/UI-05D.
+UI-04A/B/C/D and UI-05A/B/B.1/C/C.1/D are COMPLETE / CLOSED for the defined consolidated Preview checklist: **OWNER-REPORTED 23/23 PASS, zero failed and zero untested within that checklist**, accepted December 1, 2026 (Asia/Manila). The [consolidated acceptance closure](UI_04D_UI_05D_ACCEPTANCE_CLOSURE.md) owns checkpoint status, coverage, Google domain incident/retest and evidence limitations.
 
-UI-05A/B Academic Mark and B — Academic Overhaul landing implementation, UI-05B.1 proportions and subsequent borderless theme-trigger/dropdown-shadow/link refinements are complete and visually accepted (OWNER-REPORTED, 2026-11-30). The owner explicitly authorized local commit finalization. The [implementation/finalization report](UI_05AB_ACADEMIC_MARK_LANDING_REPORT.md) owns the accepted paths, provenance, retained evidence and limits; the [proportional delta report](UI_05B1_LANDING_PROPORTION_REPORT.md) owns original dimensional changes.
-The current owner assignment authorized this frontend/brand implementation and local finalization of the twelve previously reviewed UI-04C paths. UI-04C was committed as `c12e23495a87508f6935ef74b5d29e9620773919` (`feat(ui): align shared components with academic design system`); its [report](UI_04C_SHARED_COMPONENT_REPORT.md) retains original execution evidence.
-Verified authentication-finalization parent: `feature/development`, HEAD `5487109a56c5eabeddcc8f9a3cde18a790fa6a11`, empty index, exactly nine authorized paths, 3 ahead / 0 behind recorded upstream. This checkpoint is included in the authorized local commit `feat(ui): refine authentication with academic editorial layout`; resulting SHA/statistics, clean tree and recorded divergence are verified after commit in the owner handoff. No push or fetch.
-Prior focused lint, one TypeScript check, CSS compilation, asset/geometry checks and selected semantic contrast arithmetic passed. The earlier single automated browser attempt stopped when the theme selector remained disabled, with no page screenshot; that blocker was not diagnosed or retested. Owner visual acceptance does not establish comprehensive responsive/zoom, keyboard, rendered contrast, persistence, favicon/device or hosted acceptance. Finalization reuses prior checks and performs lightweight scope/focus review plus whitespace validation only; no repeated tests/builds.
-No dependencies, authentication behavior, database/migration, hosted operation, additional Figma call or push changed. UI-05C.1 expands the earlier CSS-only presentation scope only for the specified editorial/background/compact-form refinement; authentication mechanisms and unrelated layouts remain outside scope. UI-04D/UI-05D acceptance remains separately scoped. No automatic next phase.
-UI-03 requirements/UI-03D architecture remain documented; only RT-01's documentation portion is satisfied, not implementation-stage technical validation.
+Accepted application baseline: `06103a2985eb48a6a34fb2ac956e7d6990afb629` on `feature/development`, published with the preceding three reviewed UI commits. This documentation closure starts from that clean baseline; its resulting commit and remote synchronization are verified in the owner handoff. Historical implementation reports retain original source checks and then-untested limitations; later owner-hosted checklist acceptance supersedes only the corresponding pending acceptance status, not the provenance of earlier checks.
+
+Next initiative: **UI-06 — Application Shell and Dashboard Overhaul**, subject to a separately approved assignment. No UI-06 implementation is authorized here. During future UI-06/UI-07 planning, account for approved Student and Main Research Adviser workflows in the [Research Tracker specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md); RT-02 through RT-06 implementation remains deferred and unauthorized. UI-03/RT-01 documentation completion does not establish implementation-stage technical validation.
 
 ## Revised owner direction
 
@@ -49,7 +46,7 @@ The demonstration environment remains a separate decision; no new CI/CD or hosti
 - WP5-B implementation and Production R1 preparation are temporarily deferred.
 - [WP5-B.0](archive/design/WP5_B0_PRESERVED_SUMMARY.md) is a reviewed historical design summary derived from the owner's supplied conversation record, not the verbatim original report.
 - Its migration/schema/grant/provider/recovery assumptions require reassessment against the future release baseline.
-- Modern Academic theme foundations, UI-04C shared presentation and UI-05A/B Academic Mark/landing composition are implemented; UI-05A/B and owner-directed refinements have OWNER-REPORTED visual acceptance and authorized local finalization. Broader integrated accessibility/functional/device acceptance remains separately scoped.
+- Academic theme/shared components, branding/landing and authentication presentation are implemented and accepted within the owner-hosted consolidated checklist. Comprehensive WCAG certification, exhaustive devices and full installed-PWA lifecycle coverage are not established.
 - Further system-wide UI/UX work requires separately approved scope. Research Tracker functional overhaul stays deferred until scheduled; do not start RT-02 or later.
 - Anti-Slop is inactive historical guidance. Do not automatically load/apply it, including for UI work, unless explicitly requested by the owner.
 - Accessibility, responsiveness, usability, functional correctness, security and maintainability remain requirements.
@@ -65,6 +62,4 @@ Source/offline, isolated-runtime, owner-reported, hosted and physical-device evi
 
 ## Exact next action
 
-Stop after the authorized authentication local commit and clean-tree/recorded-divergence report. Owner selects the next separately scoped task. Desktop screenshot review and source contrast arithmetic do not establish mobile, keyboard or measured background-contrast acceptance; earlier browser/provider and integrated/hosted limits remain recorded.
-No push, deployment, automatic UI-04D/UI-05D acceptance, RT-02 work or Production preparation is authorized by this checkpoint.
-The earlier UI-02/UI-03 documentation entry baseline above is historical; the verified UI-04C entry is recorded under Active checkpoint.
+Complete this authorized documentation-only closure commit and normal push, verify synchronization and clean tree, then stop. The owner selects the separately scoped UI-06 assignment. No application changes, repeated tests/hosted acceptance, Research Tracker implementation, Production preparation or automatic next phase follows this checkpoint.
