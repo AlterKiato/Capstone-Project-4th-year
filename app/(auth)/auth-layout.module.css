@@ -1,45 +1,68 @@
 .shell { min-height: 100svh; display: grid; place-items: center; padding: 1rem; background: var(--background); overflow-wrap: anywhere; }
-.frame { display: grid; grid-template-columns: minmax(18rem, .85fr) minmax(0, 1.15fr); width: 100%; max-width: 74rem; min-height: min(48rem, calc(100svh - 2rem)); border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
-.branding { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; padding: 1.5rem clamp(1.5rem, 3vw, 2.5rem); background: var(--surface-secondary); border-right: 1px solid var(--border); border-radius: .75rem 0 0 .75rem; }
+.frame { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); width: 100%; max-width: 74rem; min-height: min(48rem, calc(100svh - 2rem)); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.branding { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; padding: clamp(2.5rem, 4vw, 4rem); background: var(--surface); border-right: 1px solid var(--border); border-radius: var(--radius-card) 0 0 var(--radius-card); }
+/* Only the decorative layer clips; foreground controls and the theme menu stay sharp and uncut. */
+.backdrop { position: absolute; z-index: 0; inset: 0; overflow: hidden; border-radius: inherit; background: var(--surface); pointer-events: none; }
+.backdrop::before { content: ""; position: absolute; inset: -24px; background: url("/images/landing/library-study.jpg") center 48% / cover; filter: blur(8px) saturate(.35) contrast(.75); opacity: .16; }
+.backdrop::after { content: ""; position: absolute; inset: 0; background: var(--surface); opacity: .5; }
+.panelContent { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; gap: 1.5rem; min-width: 0; }
 .navigation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.home { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); font-weight: 600; font-size: .875rem; }
-.home:hover { color: var(--action-hover); text-decoration: underline; }
+/* Match the accepted landing treatment within authentication only. */
+.navigation button[aria-haspopup="menu"] { border: 0; background: transparent; }
+.navigation button[aria-haspopup="menu"]:hover:not(:disabled), .navigation button[aria-haspopup="menu"][aria-expanded="true"] { background: var(--surface-hover); }
+.navigation [role="menu"] { border: 0; box-shadow: 0 12px 32px rgb(0 0 0 / 24%), 0 3px 8px rgb(0 0 0 / 12%); }
+.home { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); font-weight: 600; font-size: .875rem; text-decoration: none; }
+.home:hover { color: var(--action-hover); text-decoration: none; }
 .identity { margin-block: auto; padding-block: 1rem; }
 .brand { --brand-mark-size: 52px; --brand-wordmark-size: 1.5rem; display: inline-flex; align-items: center; min-width: 0; color: var(--heading); text-decoration: none; }
 .brand:hover { color: var(--heading); }
 .introduction { margin-top: 2rem; max-width: 24rem; }
-.introduction h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; color: var(--heading); }
-.introduction p { margin-top: .75rem; color: var(--muted); }
+.introduction h2 { margin: 0; font-family: var(--font-editorial); font-size: clamp(2.5rem, 3.4vw, 3rem); font-weight: 400; line-height: 1.12; letter-spacing: -.02em; color: var(--heading); text-wrap: balance; }
+.introduction h2::after { content: ""; display: block; width: 48px; height: 2px; margin-top: 1.5rem; background: var(--brand-gold); }
+.introduction p { margin-top: 1.25rem; color: var(--muted); }
+.introduction .eyebrow { margin: 0 0 1rem; color: var(--action); font-size: .75rem; font-weight: 700; letter-spacing: .06em; line-height: 1.5; }
+.panelFooter { min-width: 0; }
 .affiliation { color: var(--muted); font-size: .8125rem; }
-.formPanel { display: grid; align-items: center; min-width: 0; }
+.photoCredit { margin-top: .5rem; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.photoCredit a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.formPanel { display: grid; align-items: safe center; min-width: 0; padding: clamp(2.5rem, 4vw, 4rem); }
 
 /* Route scope prevents these refinements from reaching dashboards or the landing page. */
-.shell :global(.auth-page) { width: 100%; max-width: none; margin: 0; padding: 1.5rem; border: 0; border-radius: 0; background: transparent; }
+.shell :global(.auth-page) { width: 100%; max-width: var(--auth-content-max-width, 420px); margin: 0 auto; padding: 0; border: 0; border-radius: 0; background: transparent; }
 
-.shell :global(.auth-page) h1 { color: var(--heading); font-weight: 750; font-size: 1.75rem; line-height: 1.25; }
+.shell :global(.auth-page) h1 { color: var(--heading); font-family: var(--font-app); font-weight: 650; font-size: 1.75rem; line-height: 1.25; }
 .shell :global(.auth-page) > p { margin-top: .5rem; }
-.shell :global(.auth-page) > p[role="status"] { padding: .75rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--notice); }
+.shell :global(.auth-page) > p[role="status"] { padding: .75rem; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--notice); color: var(--foreground); }
+.shell :global(.auth-page) > p:global(.form-message) { border-color: var(--error-border); background: var(--error-surface); color: var(--error-text); }
+.shell :global(.verification-message) { border-radius: var(--radius-control); background: var(--notice); color: var(--action); }
 .shell :global(.auth-form) { max-width: none; margin-top: .75rem; gap: .75rem; }
 .shell :global(.auth-form) label { font-size: .875rem; line-height: 1.4; margin-bottom: .25rem; }
 .shell :global(.auth-form) > label { margin-bottom: -.5rem; }
 .shell :global(.auth-form) input { min-width: 0; min-height: 44px; padding-block: .5rem; }
-.shell :global(.auth-form) button[type="submit"] { min-height: 44px; padding-block: .5rem; font-weight: 700; }
+.shell :global(.auth-form) input:not([aria-invalid="true"]):not(:disabled):not(:read-only):hover { border-color: var(--action); }
+.shell :global(.auth-form) button[type="submit"] { min-height: 44px; padding-block: .5rem; font-weight: 650; }
+.shell :global(.auth-form)[aria-busy="true"] button[type="submit"]:disabled { cursor: progress; }
 .shell :global(.auth-form) button:disabled { opacity: 1; background: var(--surface-hover); border-color: var(--border); color: var(--muted); }
 .shell :global(.auth-form) + :global(.auth-form) { padding-top: .75rem; border-top: 1px solid var(--border-subtle); }
 .shell :global(.auth-form) + :global(.auth-form) button[type="submit"] { background: var(--surface); border-color: var(--input-border); color: var(--action); }
 .shell :global(.auth-form) + :global(.auth-form) button[type="submit"]:hover:not(:disabled) { background: var(--surface-hover); color: var(--action-hover); }
 .shell :global(.auth-form) + :global(.auth-form) button:disabled { background: var(--surface-hover); border-color: var(--border); color: var(--muted); }
 .shell :global(.auth-switch) { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .35rem; margin-top: .5rem; padding-top: .5rem; }
-.shell :global(.auth-switch) a { display: inline-flex; align-items: center; min-height: 44px; }
+.shell :global(.auth-switch) a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 
 @media (max-width: 850px) {
     .frame { grid-template-columns: minmax(0, 1fr); max-width: 40rem; min-height: 0; }
-    .branding { gap: .75rem; padding: 1rem 1.5rem; border-right: 0; border-bottom: 1px solid var(--border); border-radius: .75rem .75rem 0 0; }
+    .branding { padding: 1rem 1.5rem; border-right: 0; border-bottom: 1px solid var(--border); border-radius: var(--radius-card) var(--radius-card) 0 0; }
+    .panelContent { gap: .75rem; }
+    .formPanel { padding: 1.5rem; }
     .identity { margin: 0; padding: 0; }
-    .introduction { display: none; }
+    .introduction, .backdrop, .photoCredit { display: none; }
+}
+@media (max-height: 760px) {
+    .shell { align-items: start; }
 }
 @media (max-width: 480px) {
     .shell { padding: .75rem; }
-    .branding, .shell :global(.auth-page) { padding: 1rem; }
+    .branding, .formPanel { padding: 1rem; }
     .brand { --brand-mark-size: 44px; --brand-wordmark-size: 1.25rem; }
 }

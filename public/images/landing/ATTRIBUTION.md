@@ -29,5 +29,6 @@ The reviewed license permits free commercial/noncommercial use, downloading, cop
 - HTTP 200; `image/jpeg`; **1200 x 1797**; **275,744 bytes**.
 - SHA-256: `3ffab95c0964f9423e7dd2ec03c80c3c4399ba95237fe7fc854b69151ee5f9e0`.
 - Current use (UI-05B, 2026-11-30): study environment alongside role descriptions, explicitly captioned as illustrative and not a CASAP facility. A CSS 1.7:1 cover frame follows the Academic Overhaul composition without stretching; the original local image is unchanged.
+- Additional use (UI-05C.1, 2026-11-30): decorative background behind the desktop authentication editorial panel. CSS cover at center 48%, 8px blur, 35% saturation, 75% contrast and 16% image opacity, followed by a 50%-opaque semantic surface tint. The separate clipped layer is non-interactive, hidden from accessibility APIs and suppressed through the existing 850px compact-layout breakpoint. Foreground credit names Tuyen Vo and links to the source above, with an explicit illustrative/not-CASAP disclaimer. No source-image bytes were edited, copied or downloaded again.
 
 Images are local application assets; browser rendering does not depend on external image hotlinks or a remote-loader allowlist. Downloaded individual-page HTML is retained only in ignored `test-results/visual-v14br/` provenance evidence.

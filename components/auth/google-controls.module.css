@@ -1,9 +1,9 @@
 .login { margin-top: 1rem; }
-.login .google { width: 100%; }
+.login .google { width: 100%; border-radius: var(--radius-control); }
 .google { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 10px 12px; border: 1px solid #747775; border-radius: 4px; background: #fff; color: #1f1f1f; font: 500 14px Arial, sans-serif; cursor: pointer; }
 .google svg { flex: none; }
 .google:hover { background: #f2f2f2; }
-.google:focus-visible { outline: 3px solid var(--focus-ring, #1a73e8); outline-offset: 3px; }
+.google:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .google:disabled { opacity: .65; cursor: wait; }
 .connectionStatus { display: flex; align-items: center; gap: 0.5rem; width: fit-content; max-width: 100%; margin: 0 0 0.75rem; padding: 0.5rem 0.65rem; border-left: 3px solid var(--border-strong); background: var(--surface-secondary); color: var(--foreground); font-size: 0.875rem; font-weight: 650; overflow-wrap: anywhere; }
 .connectionStatus > span { width: 0.5rem; height: 0.5rem; flex: 0 0 0.5rem; border: 1px solid currentColor; border-radius: 50%; background: transparent; }

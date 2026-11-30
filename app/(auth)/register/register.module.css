@@ -1,7 +1,7 @@
-.card:global(.auth-page) { min-width: 0; }
+.card:global(.auth-page) { --auth-content-max-width: 520px; min-width: 0; }
 .progress { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: .5rem; padding: .25rem 0; border-bottom: 1px solid var(--border-subtle); list-style: none; font-size: .8125rem; color: var(--muted); }
 .progress li { display: flex; align-items: center; gap: .4rem; }
-.progress [aria-current="step"] { color: var(--heading); font-weight: 700; }
+.progress [aria-current="step"] { color: var(--action); font-weight: 700; }
 .progress span { font-variant-numeric: tabular-nums; }
 .googleNote { color: var(--muted); font-size: .8125rem; line-height: 1.5; }
 .card :global(.auth-switch) { font-size: .875rem; }

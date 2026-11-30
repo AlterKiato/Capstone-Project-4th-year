@@ -9,7 +9,7 @@
 .requirements p + p { margin-top: .2rem; }
 .requirements [data-met="true"] { color: var(--feedback); }
 .requirements span { display: inline-block; width: 1rem; }
-.message { padding: .75rem; border: 1px solid var(--error-border); border-radius: .375rem; color: var(--error-text); background: var(--error-surface); }
+.message { padding: .75rem; border: 1px solid var(--error-border); border-radius: var(--radius-control); color: var(--error-text); background: var(--error-surface); }
 
 @media (max-width: 600px) {
     .form { grid-template-columns: minmax(0, 1fr); }
