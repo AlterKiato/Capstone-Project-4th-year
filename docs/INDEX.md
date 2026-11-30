@@ -18,7 +18,7 @@ Documentation grants no execution authority; preserve the active assignment's bo
 | Durable product and security requirements | [Source of Truth](SOURCE_OF_TRUTH_UPDATED.md) | Relevant contract sections |
 | Architecture and module boundaries | [Architecture](ARCHITECTURE_UPDATED.md) | Affected technical sections |
 | Schema and guarded database operations | [Database](DATABASE%20%281%29.md) | Database-related work only |
-| UI baseline and future design scope | [DESIGN](../DESIGN.md) | Authorized UI/design work |
+| Approved UI design foundation and current implementation context | [DESIGN](../DESIGN.md) | Authorized UI/design work |
 | UI behavior/pattern registry | [UI guidelines](UI_UX_IMPLEMENTATION_GUIDELINES.md) | Relevant pattern/quality requirements |
 | Preview publication procedure | [Playbook](THESISHS_PREVIEW_DEPLOYMENT_PLAYBOOK.md) | Deployment-related work |
 | Environment and synthetic fixture facts | [Preview baseline](VERCEL_PREVIEW_BASELINE.md) | Affected operational dependencies |
@@ -33,7 +33,7 @@ Documentation grants no execution authority; preserve the active assignment's bo
 - **Authentication:** [Google](WP3_A2_GOOGLE_SIGN_IN.md), [registration/OTP](WP3_A3_REGISTRATION_UX.md), [institutional confirmation](WP3_A4_SOFT_INSTITUTIONAL_VERIFICATION.md) as affected; inspect current source for environment compatibility.
 - **Groups/messaging:** [leadership closure/contracts](WP2_A_LOCAL_CLOSURE.md), [messaging closure/contracts](WP2_B_LOCAL_CLOSURE.md) and relevant WP2 subtask references.
 - **Academic sections/import:** [G contracts/evidence](WP4_G_CONSOLIDATED_CLOSURE.md) and [bulk import handoff](WP4_G6A_BULK_IMPORT_BACKEND_HANDOFF.md).
-- **Research tracker/revisions:** [progress contract](R1_MINIMAL_RESEARCH_PROGRESS.md), [revision contract](R2_LEAN_REVISION_MANAGEMENT.md) and affected current source; upcoming requirements review does not erase existing behavior.
+- **Research tracker/revisions:** [existing progress contract](R1_MINIMAL_RESEARCH_PROGRESS.md), [revision contract](R2_LEAN_REVISION_MANAGEMENT.md) and affected current source. The [UI-03/UI-03D development specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md) owns approved future tracker policies and RT-01–RT-06 sequencing; it does not establish implementation or erase existing acceptance limits.
 - **Reports/exports:** relevant reporting sections and [Activity Log export contract](WP3_B_ACTIVITY_LOG_EXPORTS.md); preserve snapshot/activity semantics and coverage limits.
 - **Publication:** playbook, affected baseline facts and [prevention register](PHASE10_S34B1_PREVIEW_OPERATOR.md#preview-prevention-register); no hosted inspection merely to populate a checklist.
 - **Historical evidence:** search headings first; retrieve the matching record and retain its evidence limits.
@@ -53,7 +53,7 @@ Documentation grants no execution authority; preserve the active assignment's bo
 Anti-Slop is inactive historical guidance. Do not automatically load or apply it, including during UI/UX tasks, unless the owner explicitly requests it.
 Historical During-mode assessments, dials, gates and rule references are evidence of past work, not present requirements.
 Existing visual direction is subject to the upcoming overhaul. Accessibility, responsiveness, usability, functional correctness, security and maintainability remain required.
-This cleanup introduces no replacement aesthetic restrictions or design system.
+UI-02 records approved visual direction and proposed component defaults in DESIGN; no design system is implemented by documentation consolidation.
 
 ## Reading discipline
 

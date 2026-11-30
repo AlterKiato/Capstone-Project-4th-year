@@ -12,7 +12,7 @@ Dated handoffs and archived instructions preserve evidence, not current executio
 ## Entry baseline
 
 - Branch: feature/development.
-- Verified entry HEAD: 7c54684c5a49bae813eeee65362295243a138e48.
+- Verified UI-02/UI-03 entry HEAD: c68bab5c0de727c50c4df7a6b05f6655d139156e.
 - Entry tree and index: clean. This documentation checkpoint intentionally leaves unstaged changes for review.
 - Do not treat this entry SHA as a future live HEAD without checking Git.
 
@@ -29,7 +29,8 @@ Dated handoffs and archived instructions preserve evidence, not current executio
 
 ## Active checkpoint
 
-Documentation and agent-context optimization only: compact instructions, current-state routing, historical classification, reference reconciliation and Anti-Slop suspension.
+UI-02/UI-03 documentation consolidation only: reconcile the [design foundation](../DESIGN.md) and preserve the approved [Research Tracker development specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md).
+Codebase/agent-context optimization is complete. UI-02 visual direction and UI-03 requirements/UI-03D architecture are documented for owner review; only RT-01's documentation portion is satisfied, not implementation-stage technical validation.
 No application, dependency, migration, test-structure, UI implementation or Production preparation change is authorized.
 No application tests/builds, database/hosted operation, commit, push, merge or deployment is authorized.
 
@@ -44,8 +45,8 @@ The demonstration environment remains a separate decision; no new CI/CD or hosti
 - WP5-B implementation and Production R1 preparation are temporarily deferred.
 - [WP5-B.0](archive/design/WP5_B0_PRESERVED_SUMMARY.md) is a reviewed historical design summary derived from the owner's supplied conversation record, not the verbatim original report.
 - Its migration/schema/grant/provider/recovery assumptions require reassessment against the future release baseline.
-- Upcoming system-wide UI/UX design foundations and implementation need separate scoped authorization.
-- Existing visual direction is subject to that overhaul; no replacement aesthetic rules or new design system are introduced here.
+- Approved Modern Academic design foundations are documented, not implemented or accessibility-validated; final landing-page exploration selection remains pending.
+- System-wide UI/UX implementation is the next development initiative, requiring separately approved scope. Research Tracker functional overhaul stays deferred until scheduled; do not start RT-02 or later.
 - Anti-Slop is inactive historical guidance. Do not automatically load/apply it, including for UI work, unless explicitly requested by the owner.
 - Accessibility, responsiveness, usability, functional correctness, security and maintainability remain requirements.
 - WP4 H.5 stays cancelled; no automated PASS is inferred. Optional old proposals are not automatically implementation scope.
@@ -60,5 +61,5 @@ Source/offline, isolated-runtime, owner-reported, hosted and physical-device evi
 
 ## Exact next action
 
-Owner reviews the [documentation cleanup handoff](archive/handoffs/FOUNDATION_CLEANUP_2026-11-30.md) and preservation/reference results.
-After review, separately scope system-wide UI/UX design foundations; do not start implementation or Production preparation automatically.
+Owner reviews the UI-02 [design reconciliation](../DESIGN.md) and UI-03 [tracker specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md), then separately scopes system-wide UI/UX implementation.
+The [earlier cleanup handoff](archive/handoffs/FOUNDATION_CLEANUP_2026-11-30.md) remains historical preservation evidence. No staging/commit/push, UI implementation, RT-02 work or Production preparation is authorized by this checkpoint.

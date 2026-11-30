@@ -11,12 +11,12 @@ WP5-A implementation/publication are owner-reported complete at entry HEAD 7c546
 
 ## Revised sequence — supersedes Production-first ordering
 
-1. Documentation and agent-context optimization.
-2. System-wide UI/UX design foundations.
-3. Student and Main Research Adviser tracker requirements review.
-4. System-wide UI/UX implementation.
-5. Research tracker functional improvements.
-6. Announcement system.
+1. Codebase and agent-context optimization — completed.
+2. System-wide UI/UX design foundations — UI-02 documentation consolidated for review.
+3. Research Tracker requirements review — UI-03 approved planning preserved; RT-01 documentation portion only.
+4. System-wide UI/UX implementation — next development initiative, separately scoped.
+5. Research Tracker functional overhaul — deferred until scheduled; follow [RT-01–RT-06](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md#accepted-implementation-sequence-and-exclusions).
+6. Adviser and Admin announcement system.
 7. Reliability, concurrency, optimization and failure recovery.
 8. Additional approved requirements.
 9. Production readiness and stable release.
@@ -32,16 +32,16 @@ The earlier Production-hosted-demo-first plan and old WP5/WP6 next-action orderi
 - RELIABILITY-01 retains focused concurrency/consistency objectives for submissions, review decisions, revocation, tasks, chat, exports and account status; extend to approved new features after implementation.
 - DEMO-01/DEMO-02 retain separately approved synthetic setup and repeatable walkthrough objectives. Do not create/reset data automatically or assume a Production target.
 - DEPLOY-01/DEPLOY-02 retain the need for a separately selected, secure demonstration environment and focused acceptance; earlier primary/fallback hosting choices are historical proposals.
-- Existing research tracker/revision, group permission, messaging and academic-import contracts remain authoritative until explicitly revised.
+- Existing research tracker/revision, group permission, messaging and academic-import implementations remain unchanged. The [tracker specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md) owns approved future changes; UI-03D is accepted in principle, with implementation-stage validation outstanding and no RT-02 start.
 - Announcement audience, authorship/permissions, lifecycle and delivery requirements remain to be scoped; no implementation is inferred.
 - The proposed noncanonical OAuth callback configuration guard remains deferred/unimplemented; canonical callback requirements and sanitized diagnostics remain.
 - WP4 H.5 remains cancelled. Accepted evidence is not converted into an inferred automated PASS.
 
 ## UI direction boundary
 
-The existing visual design is subject to the upcoming system-wide overhaul; [DESIGN](../DESIGN.md) records implementation context and independent quality requirements.
+The existing visual design is subject to the upcoming system-wide overhaul; [DESIGN](../DESIGN.md) records approved Modern Academic direction, proposed component defaults, current implementation context and preserved quality requirements.
 Anti-Slop is inactive historical guidance and must not be loaded/applied automatically, even for UI tasks, unless the owner explicitly requests it.
-This cleanup creates no replacement aesthetic rules, design system, UI source change or design-foundation implementation.
+UI-02 consolidates documentation without implementing palette, typography, logo, components or a design system. Accessibility validation and screen-level decisions remain; final landing-page exploration selection is pending.
 Accessibility, responsiveness, usability, functional correctness, security and maintainability remain requirements.
 
 ## Development and release workflow
@@ -57,4 +57,4 @@ No roadmap entry authorizes commits, pushes, migrations, hosted/configuration/pr
 
 The [original Production-first sequence](archive/roadmaps/PRODUCTION_FIRST_SEQUENCE_2026-11-30.original.txt) is preserved byte-for-byte as inactive historical text.
 Its completed package descriptions, security/permission requirements and earlier demonstration alternatives remain inspectable; old commands/next actions grant no authority.
-Next: owner reviews the documentation checkpoint; separately scope UI/UX design foundations afterward.
+Next: owner reviews UI-02/UI-03 documentation, then separately scopes system-wide UI/UX implementation. Research Tracker functional work and Production preparation remain deferred; no automatic next phase.

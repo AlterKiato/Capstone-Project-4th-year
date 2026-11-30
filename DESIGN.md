@@ -1,22 +1,86 @@
-# ThesiSHS AI — UI/UX Baseline and Upcoming Overhaul
+# ThesiSHS AI — UI/UX Design Foundation
 
 Owner direction updated: 2026-11-30 (Asia/Manila).
 
 ## Status and scope
 
-The existing visual design direction is subject to the upcoming system-wide UI/UX overhaul.
-This document records implementation context and independent quality requirements; it does not freeze the existing aesthetic or select a replacement.
+UI-02 records the owner-approved visual direction for the upcoming system-wide UI/UX overhaul, alongside current implementation context and preserved quality requirements.
 [CURRENT](docs/CURRENT.md) owns present scope; the [roadmap](docs/THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md) places design foundations before separately authorized UI implementation.
-No UI code, new design system or replacement aesthetic restriction is introduced by this documentation checkpoint.
+This documentation checkpoint implements no palette, typography, logo, component specification or design system, and establishes no accessibility-validation result.
+The owner's UI-02/UI-03 specification supplied on 2026-11-30 is the reconciliation source; no separate external DESIGN.md draft was supplied for comparison.
 
 Anti-Slop is inactive historical design guidance. Do not automatically load or apply it, including for UI/UX assignments, unless the owner explicitly requests it.
 Its former During mode, ENERGY/RHYTHM/MOTION dials, gates and aesthetic restrictions are suspended.
 The [archive index](docs/archive/README.md) retains provenance, licensing and original documents; these are historical references, not required reading.
 
+## Approved visual direction — UI-02
+
+| Area | Approved direction |
+| --- | --- |
+| Design direction | Modern Academic |
+| Brand mark | Academic Mark |
+| Color direction | Hybrid Academic |
+| Light theme | Paper Scholar |
+| Dark theme | Midnight Scholar |
+| Editorial typography | Source Serif 4 |
+| Functional interface typography | Manrope |
+| Overall aesthetic | Contemporary academic, professional, approachable and restrained |
+
+The [Figma design explorations](https://www.figma.com/design/gndjW5f7Rn6PdJXBmPl7uv/) are external design references, not implemented application screens.
+This checkpoint records the supplied reference without Figma inspection or mutation. Final landing-page exploration selection remains pending.
+Screen-level layouts, component composition and detailed interaction design still need scoped decisions; approved identity does not imply every screen is finalized.
+
+### Light theme — Paper Scholar
+
+| Token role | Color |
+| --- | --- |
+| Page background | #F6F4EE |
+| Surface | #FFFDF8 |
+| Primary text | #203541 |
+| Secondary text | #566A73 |
+| Primary brand and links | #0B4A59 |
+| Academic gold accent | #A17624 |
+| Borders | #D7D9CF |
+| Tinted surface | #E5EDF0 |
+
+### Dark theme — Midnight Scholar
+
+| Token role | Color |
+| --- | --- |
+| Page background | #0B1117 |
+| Surface | #111A22 |
+| Feature surface | #1D303A |
+| Primary brand | #7FAFBD |
+| Interactive accent | #91D2C5 |
+| Academic gold accent | #D2BF6A |
+| Primary text | #E8EFF3 |
+| Secondary text | #B8C3CC |
+| Borders | #344553 |
+| Revision-related accent | #EDC27D |
+
+These are approved design roles, not implemented CSS token names or validated foreground/background pairings.
+Validate text, control, focus and status combinations against the WCAG 2.2 AA target before implementation acceptance in both themes.
+
+### Proposed component defaults
+
+- Spacing scale: 4, 8, 12, 16, 24, 32, 48 and 64 pixels.
+- Button/input radius: approximately 8 pixels; card radius: approximately 12 pixels; dialog radius: approximately 16 pixels.
+- Subtle 1-pixel borders and comfortable interactive control targets, generally 44 pixels.
+- Restrained motion, approximately 150–250 milliseconds, respecting reduced-motion preferences.
+- Consistent loading, empty, error, disabled, focus, success and warning states.
+
+These are design defaults, not rigid restrictions on appropriate component-level decisions. No new token set or shared component implementation is introduced here.
+
+### Design principles
+
+Keep a consistent identity across light and dark themes, with strong typography and information hierarchy.
+Support desktop, tablet and mobile layouts; accessible navigation, forms, dialogs and controls; reusable shared components and semantic design tokens; and clear academic workflow states.
+Avoid excessive decoration, animation and visual clutter. Future UI changes must preserve functional behavior, security boundaries and the quality requirements below.
+
 ## Current implementation context
 
 - Product: ThesiSHS AI; audience: Senior High School Students, Research Advisers and Administrators.
-- Existing presentation has an academic style; that style may be reconsidered in the authorized overhaul.
+- Existing presentation has an academic style; the approved direction above guides its future overhaul.
 - Light, Dark and System theme functionality is implemented, default System; preserve usable theme behavior and contrast during approved changes.
 - Current typography uses Manrope with Arial/Helvetica/sans-serif fallbacks; native PDF/browser-viewer fonts are outside that configuration.
 - Current theme values come from app/globals.css. Palette C and previous layout/type/branding choices describe accepted implementation history rather than an immutable future palette.
@@ -41,5 +105,5 @@ The [archive index](docs/archive/README.md) retains provenance, licensing and or
 Read AGENTS, this document and relevant sections of the [UI implementation reference](docs/UI_UX_IMPLEMENTATION_GUIDELINES.md) for an authorized UI task.
 Inspect affected source and relevant installed Next.js guides before code changes. Select applicable accessibility/React guidance without reactivating Anti-Slop.
 Security/authorization, owner-approved scope and verified functional contracts take precedence over historical visual preferences.
-Design foundations and actual UI implementation remain separate upcoming authorized checkpoints.
+UI-02 consolidates design-foundation documentation only. Actual UI implementation requires separate authorization; the deferred [Research Tracker specification](docs/RESEARCH_TRACKER_DEVELOPMENT_SPEC.md) owns its future functional changes.
 Figma Make inspection remains cancelled; do not recreate the cancelled UI_UX_REFERENCE.md plan.
