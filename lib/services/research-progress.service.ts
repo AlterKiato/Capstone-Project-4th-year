@@ -3,7 +3,7 @@ import { getCurrentAccount } from "@/lib/auth/current-account";
 import { db } from "@/lib/db";
 import { createResearchProgressRepository } from "@/lib/repositories/research-progress.repository";
 import { progressMutationSchema, progressPaperSchema } from "@/lib/validations/research-progress";
-import { manilaToday, type ResearchProgress } from "@/lib/research-progress";
+import { manilaToday, legacyMilestoneWritable, type ResearchProgress } from "@/lib/research-progress";
 import { SUBMISSION_STATUS } from "@/lib/constants/submission-status";
 
 type Result<T = never> = { success: boolean; message: string; data?: T };
@@ -17,9 +17,10 @@ export function createResearchProgressService(repository: ReturnType<typeof crea
                 if (!actor || !parsed.success) return denied;
                 return await repository.withPaper(actor.userId, actor.roleId, parsed.data.paperId, async scope => {
                     const rows = await scope.list();
-                    return { success: true, message: "Research progress loaded.", data: { canManage: scope.canManage, today: manilaToday(), submissions: rows.submissions,
+                    return { success: true, message: "Research progress loaded.", data: { canManage: scope.canManage, canCreate: scope.canManage && !scope.templateAssigned, today: manilaToday(), submissions: rows.submissions,
                         milestones: rows.milestones.map(row => ({ id: row.id, paperId: row.paperId, title: row.title, dueDate: row.dueDate, revision: row.revision,
                             submissionId: row.submissionId, verifiedBy: row.verifiedBy, verifiedAt: row.verifiedAt?.toISOString() ?? null,
+                            canMutate: !scope.templateAssigned && legacyMilestoneWritable(row),
                             evidence: rows.submissions.find(evidence => evidence.id === row.submissionId) ?? null })) } };
                 }) ?? denied;
             } catch { return { success: false, message: "Research progress could not be loaded. Reload to try again." }; }
@@ -33,11 +34,13 @@ export function createResearchProgressService(repository: ReturnType<typeof crea
                 return await repository.withPaper(actor.userId, actor.roleId, data.paperId, async scope => {
                     if (data.operation === "link" ? scope.canManage : !scope.canManage) return denied;
                     if (data.operation === "create") {
+                        if (scope.templateAssigned) return { success: false, message: "Template-assigned papers cannot add individual milestones." };
                         const row = await scope.create(data.title, data.dueDate);
                         await scope.log("Research Milestone Created", row);
                     } else {
                         const row = await scope.milestone(data.milestoneId);
                         if (!row) return denied;
+                        if (scope.templateAssigned || !legacyMilestoneWritable(row)) return { success: false, message: "This milestone is read-only until the integrated Tracker workflow is available." };
                         if (row.revision !== data.expectedRevision) return { success: false, message: "This milestone changed. Reload progress before trying again." };
                         let patch;
                         if (data.operation === "edit") {

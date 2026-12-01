@@ -4,12 +4,14 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import { lockCurrentMainAdviser } from "./research-supervision.repository";
 import { ROLE_IDS } from "@/lib/auth/roles";
+import { legacyMilestoneWritable } from "@/lib/research-progress";
 
 const { users, researchGroups, groupMembers, researchPapers, researchMilestones: milestones, submissions, activityLogs } = schema;
 type Database = PostgresJsDatabase<typeof schema>;
 type Milestone = typeof milestones.$inferSelect;
 export type ProgressScope = {
     canManage: boolean;
+    templateAssigned: boolean;
     list(): Promise<{ milestones: Milestone[]; submissions: { id: number; version: string; status: string }[] }>;
     milestone(id: number): Promise<Milestone | undefined>;
     evidence(id: number): Promise<{ id: number; status: string } | undefined>;
@@ -43,10 +45,11 @@ export function createResearchProgressRepository(database: Database) {
                 // Official decisions lock a submission before updating its paper. Preserve that
                 // order so evidence linking cannot deadlock with a concurrent review decision.
                 await tx.select({ id: submissions.id }).from(submissions).where(eq(submissions.paperId, paperId)).orderBy(asc(submissions.id)).for("share");
-                const [paper] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, paperId)).for("share");
+                const [paper] = await tx.select({ groupId: researchPapers.groupId, milestoneTemplateId: researchPapers.milestoneTemplateId }).from(researchPapers).where(eq(researchPapers.id, paperId)).for("share");
                 if (paper?.groupId !== group.id) return null;
                 return operation({
                     canManage: roleId === ROLE_IDS.ADVISER,
+                    templateAssigned: paper.milestoneTemplateId !== null,
                     async list() {
                         return { milestones: await tx.select().from(milestones).where(eq(milestones.paperId, paperId)).orderBy(asc(milestones.dueDate), asc(milestones.id)),
                             submissions: await tx.select({ id: submissions.id, version: submissions.version, status: submissions.status }).from(submissions)
@@ -62,11 +65,13 @@ export function createResearchProgressRepository(database: Database) {
                         return row;
                     },
                     async create(title, dueDate) {
+                        if (paper.milestoneTemplateId !== null) throw new Error("Template-assigned papers cannot add individual milestones.");
                         const [row] = await tx.insert(milestones).values({ paperId, title, dueDate }).returning();
                         if (!row) throw new Error("Milestone write unconfirmed.");
                         return row;
                     },
                     async patch(row, data) {
+                        if (paper.milestoneTemplateId !== null || !legacyMilestoneWritable(row)) throw new Error("This milestone requires the integrated Tracker workflow.");
                         const [saved] = await tx.update(milestones).set({ ...data, revision: row.revision + 1, updatedAt: sql`clock_timestamp()` })
                             .where(and(eq(milestones.id, row.id), eq(milestones.paperId, paperId), eq(milestones.revision, row.revision))).returning();
                         if (!saved) throw new Error("Milestone write unconfirmed.");

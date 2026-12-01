@@ -1,8 +1,9 @@
 import {
-    createResearchPaper,
     findResearchPaperById,
     findResearchPapersByGroupId,
 } from "@/lib/repositories/research-paper.repository";
+import { createResearchMilestoneTemplateRepository } from "@/lib/repositories/research-milestone-template.repository";
+import { db } from "@/lib/db";
 
 import {
     findResearchGroupById,
@@ -269,8 +270,9 @@ export async function createStudentResearch(
         };
     }
 
-    const research =
-        await createResearchPaper({
+    const assignmentRepository = createResearchMilestoneTemplateRepository(db);
+    const assigned =
+        await assignmentRepository.createAssignedPaper(studentId, data.groupId, {
             groupId: data.groupId,
             title: data.title.trim(),
             abstract: data.abstract.trim(),
@@ -282,6 +284,13 @@ export async function createStudentResearch(
                 null,
             status: "Draft",
         });
+    if (!assigned) {
+        return {
+            success: false,
+            message: "Student is not authorized to create this research project.",
+        };
+    }
+    const research = assigned.paper;
 
     return {
         success: true,

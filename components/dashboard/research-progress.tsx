@@ -36,16 +36,16 @@ function ProgressPanel({ paperId }: { paperId: number }) {
         {progress && <>
             <p>{progress.milestones.length ? `${completedMilestones(progress.milestones)} of ${progress.milestones.length} milestones completed` : "Milestones not configured."}</p>
             <p className="form-help">Completion requires Main Adviser verification of an Approved version. Deadlines use Asia/Manila dates.</p>
-            {progress.canManage && <button type="button" onClick={() => setModal({ operation: "create" })}>Create milestone</button>}
+            {progress.canManage && progress.canCreate !== false && <button type="button" onClick={() => setModal({ operation: "create" })}>Create milestone</button>}
             <ul className={local.list}>{progress.milestones.map(row => <li key={row.id}>
                 <h3>{row.title}</h3>
                 <p>Due <time dateTime={row.dueDate}>{taskDueDate(row.dueDate)}</time>{milestoneOverdue(row, progress.today) && <strong> · Overdue</strong>}</p>
                 <p>{row.evidence ? `Evidence: ${row.evidence.version} · ${row.evidence.status}` : "No evidence linked"}</p>
                 <p><strong>{milestoneStatus(row)}</strong>{row.verifiedAt && <> · Verified <time dateTime={row.verifiedAt}>{new Date(row.verifiedAt).toLocaleString("en-PH", { timeZone: "Asia/Manila" })}</time></>}</p>
-                <div className={local.actions}>{progress.canManage ? <>
+                {row.canMutate === false ? <p className="form-help">This milestone is read-only while Tracker updates are being prepared.</p> : <div className={local.actions}>{progress.canManage ? <>
                     <button type="button" onClick={() => setModal({ operation: "edit", row })} aria-label={`Edit milestone: ${row.title}`}>Edit</button>
                     {!milestoneCompleted(row) && <button type="button" disabled={row.evidence?.status !== "Approved"} onClick={() => setModal({ operation: "verify", row })} aria-label={`Verify completion: ${row.title}`}>Verify completion</button>}
-                </> : <button type="button" disabled={!progress.submissions.length} onClick={() => setModal({ operation: "link", row })} aria-label={`Link submission: ${row.title}`}>{row.submissionId ? "Change linked version" : "Link submission"}</button>}</div>
+                </> : <button type="button" disabled={!progress.submissions.length} onClick={() => setModal({ operation: "link", row })} aria-label={`Link submission: ${row.title}`}>{row.submissionId ? "Change linked version" : "Link submission"}</button>}</div>}
             </li>)}</ul>
             {!progress.canManage && !progress.submissions.length && <p className="form-help">Submit a PDF through Submission History before linking evidence.</p>}
         </>}

@@ -62,7 +62,7 @@ export async function createStudentResearchAction(
     try { result = await createStudentResearch(
             parsed.data,
             session.userId
-        ); } catch { return { success: false, message: "The research project could not be created. Please try again." }; }
+        ); } catch { return { success: false, message: "The research project creation could not be confirmed. Reload and inspect your saved projects before deliberately trying again." }; }
 
     if (!result.success) {
         return { success: false, message: "The research project could not be created. Check your group assignment and try again." };

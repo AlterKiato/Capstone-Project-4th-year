@@ -211,6 +211,13 @@
       "when": 1795872799044,
       "tag": "0029_academic_sections",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796121267019,
+      "tag": "0030_thin_deathstrike",
+      "breakpoints": true
     }
   ]
 }

@@ -2,15 +2,24 @@
 // Offline service/action policy and generated artifact checks. No database or environment access.
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),path=require('node:path');
-const source=require('../scripts/preview-migration-source.ts');
+// Historical operator checks retain their exact 30-entry source view. The live
+// operator must continue refusing unpublished 0030; no operational pins are widened.
+const baselineJournal=require('node:child_process').execFileSync('git',['show','ca94841c73f7bebe03b3274092f64a358e0c3036:db/migrations/meta/_journal.json']);
+const source=load('scripts/preview-migration-source.ts',{
+ 'node:fs':{readFileSync:(file,...args)=>String(file).endsWith('meta/_journal.json')?baselineJournal:fs.readFileSync(file,...args)},
+ 'drizzle-orm/migrator':{readMigrationFiles:options=>require('drizzle-orm/migrator').readMigrationFiles(options).slice(0,30)},
+});
 const view=require('../lib/research-progress.ts');
 const {progressMutationSchema}=require('../lib/validations/research-progress.ts');
-function load(file,mocks){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,Date,require(id){if(id==='server-only')return {};if(Object.hasOwn(mocks,id))return mocks[id];if(/lib\/db|postgres|dotenv/.test(id))throw Error('Live adapter forbidden');return require(id.startsWith('@/')?path.resolve(id.slice(2)):id);}});return exports;}
+function load(file,mocks){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,Date,Buffer,JSON,require(id){if(id==='server-only')return {};if(Object.hasOwn(mocks,id))return mocks[id];if(/lib\/db|postgres|dotenv/.test(id))throw Error('Live adapter forbidden');return require(id.startsWith('@/')?path.resolve(id.slice(2)):id);}});return exports;}
+test('live historical operator remains fail-closed with unpublished 0030 present',()=>{
+ assert.throws(()=>require('../scripts/preview-migration-source.ts').progressMigrationSource(),/Reviewed Preview migration source mismatch/);
+});
 function fixture(){
  const state={actor:{userId:1,roleId:2},main:1,active:true,member:true,rows:[],logs:[],evidence:[{id:1,version:'v1',status:'Submitted'},{id:2,version:'v2',status:'Revision Required'},{id:3,version:'v3',status:'Approved'}],failLog:false};
  const repo={async withPaper(id,role,paperId,operation){if(!state.active||paperId!==1||!(role===2&&id===state.main||role===3&&id===3&&state.member))return null;
- const old=structuredClone(state);try{return await operation({canManage:role===2,list:async()=>({milestones:state.rows,submissions:state.evidence}),milestone:async id=>state.rows.find(r=>r.id===id),evidence:async id=>state.evidence.find(r=>r.id===id),
- create:async(title,dueDate)=>{const row={id:1,paperId:1,title,dueDate,submissionId:null,verifiedBy:null,verifiedAt:null,revision:0};state.rows.push(row);return row;},
+ const old=structuredClone(state);try{return await operation({canManage:role===2,templateAssigned:false,list:async()=>({milestones:state.rows,submissions:state.evidence}),milestone:async id=>state.rows.find(r=>r.id===id),evidence:async id=>state.evidence.find(r=>r.id===id),
+ create:async(title,dueDate)=>{const row={id:1,paperId:1,title,dueDate,submissionId:null,verifiedBy:null,verifiedAt:null,revision:0,verificationType:'manuscript',templateId:null,templateRequirementId:null,baselineDueDate:null,effectiveDueDate:null,currentManualAttemptId:null,extensionReason:null};state.rows.push(row);return row;},
  patch:async(row,patch)=>{const saved={...row,...patch,revision:row.revision+1};state.rows=state.rows.map(r=>r.id===row.id?saved:r);return saved;},log:async(...args)=>{if(state.failLog)throw Error('PRIVATE_AUDIT_FAILURE');state.logs.push(args);}});}catch(e){Object.assign(state,old);throw e;}}};
  const service=load('lib/services/research-progress.service.ts',{'@/lib/db':{db:{}},'@/lib/auth/current-account':{getCurrentAccount:async()=>state.actor},'@/lib/repositories/research-progress.repository':{createResearchProgressRepository:()=>repo}}).createResearchProgressService(repo,async()=>state.actor);
  const existing=operation=>({operation,paperId:1,milestoneId:1,expectedRevision:state.rows[0].revision});
@@ -64,7 +73,7 @@ test('action refresh failure preserves acknowledged academic success',async()=>{
  assert.equal((await action.mutateResearchProgressAction({})).success,true);assert.equal(writes,1);
 });
 test('0018 orchestration refuses bad source/target/history and validates independent durable preservation',async()=>{
- const {upgradePreview0018}=require('../scripts/preview-progress.ts');const ledger=source.progressMigrationSource().migrations.map(m=>({hash:m.hash,created_at:String(m.folderMillis)}));
+ const {upgradePreview0018}=load('scripts/preview-progress.ts',{'./preview-migration-source':source});const ledger=source.progressMigrationSource().migrations.map(m=>({hash:m.hash,created_at:String(m.folderMillis)}));
  const before={target:'test',empty:false,preservedData:'old',catalog:'before',ledger:ledger.slice(0,18)},after={...before,catalog:'after',ledger};let applied=0,reads=0;
  const io={inspect:async()=>++reads===1?before:after,apply:async()=>{applied++;return 'after';}};
  assert.equal(await upgradePreview0018(io,{execute:true,target:'test',source:source.PROGRESS_SOURCE_DIGEST},source.PROGRESS_SOURCE_DIGEST),'upgraded-0018-confirmed');assert.equal(applied,1);assert.equal(reads,2);
@@ -75,7 +84,7 @@ test('0018 orchestration refuses bad source/target/history and validates indepen
 
 test('real repository SQL pins current authority, membership, paper/evidence and locks submission before paper',async()=>{
  const {drizzle}=require('drizzle-orm/pg-proxy'),schema=require('../db/schema/index.ts');
- const guard=load('lib/repositories/research-supervision.repository.ts',{'@/lib/db':{db:{}}});
+ const guard=load('lib/repositories/research-supervision.repository.ts',{'@/lib/db':{db:{}},'./group-message-read-state.repository':{reconcileMessageReaders:async()=>{}}});
  const {createResearchProgressRepository}=load('lib/repositories/research-progress.repository.ts',{'./research-supervision.repository':guard});
  const state={id:3,role:3,active:true,main:1,member:true,groupStatus:'active',queries:[]};
  const db=drizzle(async(query,params)=>{
@@ -98,7 +107,7 @@ test('real repository SQL pins current authority, membership, paper/evidence and
 });
 
 test('0018 grants are exactly two statements and reject excess privileges or exposure',async()=>{
- const {grantProgressRuntime,verifyProgressRuntime}=require('../scripts/preview-progress.ts');let excess=false,exposed=false;const queries=[];
+ const {grantProgressRuntime,verifyProgressRuntime}=load('scripts/preview-progress.ts',{'./preview-migration-source':source});let excess=false,exposed=false;const queries=[];
  const sql=(parts,...params)=>{const text=parts.join('?');queries.push(text);
   if(text.includes('from drizzle.__drizzle_migrations'))return Promise.resolve(source.progressMigrationSource().migrations.map(m=>({hash:m.hash,created_at:String(m.folderMillis)})));
   if(text.includes('as grantable')){const sequence=params[1].endsWith('_seq');return Promise.resolve([{allowed:sequence?params[2]==='USAGE':['SELECT','INSERT','UPDATE'].includes(params[2])||excess&&params[2]==='DELETE',grantable:false}]);}

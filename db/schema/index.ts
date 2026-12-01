@@ -25,3 +25,5 @@ export * from "./submission-evaluation";
 export * from "./group-message";
 export * from "./group-message-read-state";
 export * from "./google-auth-attempt";
+export * from "./research-milestone-template";
+export * from "./research-milestone-verification-attempt";

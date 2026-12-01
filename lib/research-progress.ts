@@ -5,8 +5,20 @@ export type ProgressMilestone = {
     id: number; paperId: number; title: string; dueDate: string; revision: number;
     submissionId: number | null; verifiedBy: number | null; verifiedAt: string | null;
     evidence: ProgressEvidence | null;
+    canMutate?: boolean;
 };
-export type ResearchProgress = { milestones: ProgressMilestone[]; submissions: ProgressEvidence[]; canManage: boolean; today: string };
+export type ResearchProgress = { milestones: ProgressMilestone[]; submissions: ProgressEvidence[]; canManage: boolean; canCreate?: boolean; today: string };
+
+/** The R1 mutation contract applies only to untouched, unconfigured manuscript rows. */
+export function legacyMilestoneWritable(row: {
+    verificationType: string; templateId: number | null; templateRequirementId: number | null;
+    baselineDueDate: string | null; effectiveDueDate: string | null;
+    currentManualAttemptId: number | null; extensionReason: string | null;
+}) {
+    return row.verificationType === "manuscript" && row.templateId === null && row.templateRequirementId === null
+        && row.baselineDueDate === null && row.effectiveDueDate === null
+        && row.currentManualAttemptId === null && row.extensionReason === null;
+}
 
 export function milestoneCompleted(milestone: Pick<ProgressMilestone, "verifiedBy" | "verifiedAt" | "submissionId">) {
     return milestone.verifiedBy !== null && milestone.verifiedAt !== null && milestone.submissionId !== null;

@@ -63,6 +63,8 @@ async function main() {
     assert.equal((await createStudentResearchAction(form)).success, true); assert.equal(creationCalls.length, 2);
     assert.equal(creationCalls[0].studentId, 7); assert.equal(creationCalls[0].data.groupId, 1);
     failCreation = true; const failure = await createStudentResearchAction(form); assert.equal(failure.success, false); assert.ok(!failure.message.includes('PRIVATE_'));
+    assert.match(failure.message, /Reload and inspect your saved projects before deliberately trying again/);
+    assert.equal(creationCalls.length, 3, 'an uncertain mutation is attempted once');
     console.log('PASS Student target authorization, cross-project isolation, deterministic defaults, denied account/role, member names, submitter-only feedback and minimized DTO. No DB/storage operations.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
