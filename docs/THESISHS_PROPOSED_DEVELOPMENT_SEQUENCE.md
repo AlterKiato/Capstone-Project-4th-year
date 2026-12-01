@@ -14,7 +14,7 @@ WP5-A implementation/publication are owner-reported complete at entry HEAD 7c546
 1. Codebase and agent-context optimization — completed.
 2. System-wide UI/UX design foundations — UI-02 documentation consolidated for review.
 3. Research Tracker requirements review — UI-03 approved planning preserved; RT-01 documentation portion only.
-4. System-wide UI/UX implementation — UI-04A–D and UI-05A–D (including B.1/C.1) complete for the [owner-hosted consolidated checklist](UI_04D_UI_05D_ACCEPTANCE_CLOSURE.md); UI-06B/B.1 shell and UI-06C Student refinements are implemented locally with acceptance limits recorded in the [cumulative report](UI_06C_STUDENT_DASHBOARD_REPORT.md).
+4. System-wide UI/UX implementation — UI-04A–D and UI-05A–D (including B.1/C.1) complete for the [owner-hosted consolidated checklist](UI_04D_UI_05D_ACCEPTANCE_CLOSURE.md); UI-06B/C is accepted for the tested protected Preview scope (owner-reported 20 PASS, 0 FAIL, 4 NOT TESTED of 24). The [closure](UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md) owns counts/limits; next checkpoint is UI-06D - Main Research Adviser dashboard.
 5. Research Tracker functional overhaul — deferred until scheduled; follow [RT-01–RT-06](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md#accepted-implementation-sequence-and-exclusions).
 6. Adviser and Admin announcement system.
 7. Reliability, concurrency, optimization and failure recovery.
@@ -42,9 +42,13 @@ The earlier Production-hosted-demo-first plan and old WP5/WP6 next-action orderi
 The existing visual design is subject to the upcoming system-wide overhaul; [DESIGN](../DESIGN.md) records approved Modern Academic direction, proposed component defaults, current implementation context and preserved quality requirements.
 Anti-Slop is inactive historical guidance and must not be loaded/applied automatically, even for UI tasks, unless the owner explicitly requests it.
 UI-02 originally consolidated design documentation. Subsequent UI-04/UI-05 work implements academic foundations, shared components, Academic Mark/icons, the selected B — Academic Overhaul landing page and editorial authentication. Integrated Preview acceptance is OWNER-REPORTED 23/23 PASS on December 1, 2026; the [closure](UI_04D_UI_05D_ACCEPTANCE_CLOSURE.md) owns scope and limits. Future UI-06/UI-07 planning must account for approved Student and Main Research Adviser workflows in the [tracker specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md), without changing its requirements/technical decisions or authorizing RT-02–RT-06.
-Student dedicated-page presentation work for submissions, Group Workspace/My Group, messaging, repository and Settings is already completed locally under the UI-06C owner refinements and covers part of planned Student UI-07 scope. Preserve that work when scoping UI-07; remaining Main Research Adviser, Co-Adviser, Admin and other-role dedicated-page refinements remain pending/separately authorized. Global palette and workspace shadow propagation is not completion of those role-specific workflows. Visual/hosted acceptance is still pending.
+Student dedicated-page presentation work for submissions, Group Workspace/My Group, messaging, repository and Settings is already implemented and accepted within the tested scope under UI-06C and covers part of planned Student UI-07 scope. Preserve that work when scoping UI-07; remaining Main Research Adviser, Co-Adviser, Admin and other-role dedicated-page refinements remain pending/separately authorized. Global palette and workspace shadow propagation is not completion of those role-specific workflows. Owner-hosted acceptance is recorded only for the tested UI-06B/C scope; four obligations below remain NOT TESTED.
 
 Accessibility, responsiveness, usability, functional correctness, security and maintainability remain requirements.
+
+## UI-08 deferred system-wide acceptance
+
+Carry forward all four UI-06B/C obligations, each NOT TESTED: mobile browser layout/navigation drawer; installed mobile PWA navigation; keyboard navigation/tooltips/visible focus; notifications/theme dropdown/representative dialogs. Installed desktop PWA navigation preferences passed. These checks are deferred, not waived; [the closure](UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md) retains the 24-check total and owner evidence. Do not duplicate accepted Student dedicated-page UI work during UI-07; preserve the remaining role-specific scope.
 
 ## Development and release workflow
 
@@ -59,4 +63,4 @@ No roadmap entry authorizes commits, pushes, migrations, hosted/configuration/pr
 
 The [original Production-first sequence](archive/roadmaps/PRODUCTION_FIRST_SEQUENCE_2026-11-30.original.txt) is preserved byte-for-byte as inactive historical text.
 Its completed package descriptions, security/permission requirements and earlier demonstration alternatives remain inspectable; old commands/next actions grant no authority.
-Next: owner visual acceptance of the local UI-06 checkpoint, then separately scope remaining role-specific UI-06/UI-07 work. Research Tracker functional work and Production preparation remain deferred; no automatic implementation or next phase.
+Next: separately scope UI-06D - Main Research Adviser dashboard. Preserve remaining role-specific UI-07 work and the four UI-08 acceptance obligations. Research Tracker functional work and Production preparation remain deferred; no automatic implementation or next phase.

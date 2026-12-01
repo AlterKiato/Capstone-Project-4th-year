@@ -1,5 +1,7 @@
 # Global Soft Academic Light Mode refinement
 
+> Later owner-hosted closure (2026-12-01): UI-06B/C is accepted for the tested scope, **20 PASS / 0 FAIL / 4 NOT TESTED of 24**. See [the acceptance closure](UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md). Earlier implementation-stage pending statements below are historical and superseded only where this owner evidence covers the check. Four outstanding checks carry into UI-08; comprehensive accessibility/device acceptance is not established.
+
 Date: 2026-12-01 (Asia/Manila). Implementation status: **PARTIAL - implemented locally, source/contrast checks PASS; rendered/owner acceptance pending**. Implementation-stage evidence below precedes the subsequent authorized local checkpoint. No push, deployment, hosted resource or database operation.
 
 ## Baseline and preservation

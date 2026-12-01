@@ -40,7 +40,7 @@ Retain one rounded main workspace with 16px inset/gap and radius, 64px minimum n
 
 Final preference decision: Student browser users without a valid saved preference default Compact; saved Expanded/Compact choices remain respected, with Settings synchronized. Preserve existing keys, other-role defaults, installed-desktop compact/hidden modes and messaging overrides. No login-time reset is required or implemented; authentication completion paths remain unchanged. This supersedes the earlier UI-06B.1 reset proposal.
 
-Compact desktop visual review in both themes is OWNER-REPORTED from submitted screenshots. Expanded navigation, live keyboard behavior, hydration, mobile/PWA and hosted acceptance remain pending. UI-06C research-first content and owner-directed Student dedicated-page refinements are complete locally. Some planned Student UI-07 work is therefore already covered; remaining Main Research Adviser/Co-Adviser/Admin and other-role UI-07 work remains separately scoped. Research Tracker implementation remains deferred under its unchanged specification.
+UI-06B/C owner-hosted acceptance on 2026-12-01 is accepted for the tested scope: 20 PASS, 0 FAIL, 4 NOT TESTED of 24. [The closure](docs/UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md) owns provenance and supersedes corresponding earlier pending statements; four mobile/keyboard/interaction checks carry into UI-08. No exhaustive accessibility/device certification is established. UI-06C research-first content and owner-directed Student dedicated-page refinements are complete locally. Those dedicated-page visual refinements are accepted within the tested scope, so some planned Student UI-07 work is already covered and must not be duplicated; remaining Main Research Adviser/Co-Adviser/Admin and other-role UI-07 work remains separately scoped. Research Tracker implementation remains deferred under its unchanged specification.
 
 ### Light theme — Paper Scholar
 
@@ -90,6 +90,20 @@ Role-dashboard outer containers are borderless in appearance with `--workspace-s
 
 These are design defaults, not rigid restrictions on appropriate component-level decisions. No new token set or shared component implementation is introduced here.
 
+### Owner-approved button reference (2026-12-01)
+
+For future authorized UI/UX fixes across roles, use the owner's first screenshot, **Create Project**, as the base button design. It has a compact, content-width silhouette, balanced padding, a small leading icon and a readable medium-weight label. The second screenshot, **View / Download PDF**, represents the older oversized button treatment; its larger label/icon proportions are not the reference for future refinements. This decision records the supplied screenshot comparison, not a new rendered accessibility acceptance result.
+
+Use the existing `createProjectButton` treatment in [Student UI styles](components/dashboard/student-ui.module.css) as the concrete implementation reference:
+
+- Manrope interface label at `.875rem` (14px at the default root size), weight `650`, line-height `1.4`.
+- Content-width inline-flex layout, centered icon/label, `.5rem` (8px) gap and `.5rem .875rem` padding.
+- Minimum 44px interaction height and existing `--radius-control` rounding; allow natural wrapping/responsive accommodation rather than a fixed clipped height.
+- Primary fill/text from the current theme action/on-action tokens, preserving readable Light/Dark colors and existing hover, pressed, focus and disabled states.
+- Keep icons proportional to the label; reuse the existing icon system. Decorative icons stay hidden from assistive technology; meaningful labels remain explicit.
+
+Carry these compact proportions into the appropriate primary, secondary, destructive or navigation treatment without changing action hierarchy, wording, destinations, permissions or behavior. Preserve third-party branding requirements. Apply this reference when a future UI task authorizes the affected controls; this documentation update does not implement a global button replacement.
+
 ### Design principles
 
 Keep a consistent identity across light and dark themes, with strong typography and information hierarchy.
@@ -126,3 +140,8 @@ Inspect affected source and relevant installed Next.js guides before code change
 Security/authorization, owner-approved scope and verified functional contracts take precedence over historical visual preferences.
 UI-02 consolidates design-foundation documentation only. Actual UI implementation requires separate authorization; the deferred [Research Tracker specification](docs/RESEARCH_TRACKER_DEVELOPMENT_SPEC.md) owns its future functional changes.
 Figma Make inspection remains cancelled; do not recreate the cancelled UI_UX_REFERENCE.md plan.
+
+
+### Next UI checkpoint and deferred acceptance
+
+Next implementation checkpoint: **UI-06D - Main Research Adviser dashboard**, separately authorized. UI-08 retains NOT TESTED mobile browser layout/drawer, installed mobile PWA navigation, keyboard/tooltips/focus and notifications/theme dropdown/representative dialogs. Other-role UI-07 work and the approved Research Tracker specification remain preserved. The compact-button reference above is an owner direction for future authorized refinements, not evidence that every existing button was restyled or tested.

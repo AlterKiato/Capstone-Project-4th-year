@@ -1,5 +1,7 @@
 # UI-06C - Consolidated implementation and review report
 
+> Later owner-hosted closure (2026-12-01): UI-06B/C is accepted for the tested scope, **20 PASS / 0 FAIL / 4 NOT TESTED of 24**. See [the acceptance closure](UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md). Earlier implementation-stage pending statements below are historical and superseded only where this owner evidence covers the check. Four outstanding checks carry into UI-08; comprehensive accessibility/device acceptance is not established.
+
 Date: 2026-12-01 (Asia/Manila). Status: LOCAL IMPLEMENTATION COMPLETE / LOCAL CHECKPOINT FINALIZATION; visual and hosted acceptance pending. This report now covers the final cumulative Student UI, Global Soft Academic Light Mode and cross-role outer-workspace shadow. The earlier pre-light-mode snapshot is historical and superseded for final scope/status.
 
 ## 1. Verified baseline and current assignment

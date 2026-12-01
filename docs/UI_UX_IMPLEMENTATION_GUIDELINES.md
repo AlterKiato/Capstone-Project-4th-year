@@ -68,3 +68,8 @@ This is a shared implementation reference for Codex and Copilot. It complements 
 | Current shared theme and dashboard tokens | `app/globals.css`; `components/dashboard/dashboard-shell.module.css` |
 
 Update this reference when a cited pattern or its acceptance status changes. Do not turn a design proposal or an unaccepted implementation into an accepted project standard.
+
+
+## Future button refinements - owner reference (2026-12-01)
+
+Use [DESIGN's owner-approved button reference](../DESIGN.md#owner-approved-button-reference-2026-12-01) for future authorized button styling across roles: the compact Create Project screenshot is the base; the older oversized View / Download PDF screenshot is superseded for proportions. Preserve action-specific variants, accessible targets/focus, meaningful labels, theme contrast and behavior. This is documentation guidance, not authorization for an automatic application-wide replacement.

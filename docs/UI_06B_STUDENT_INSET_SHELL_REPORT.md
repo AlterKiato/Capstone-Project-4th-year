@@ -1,5 +1,7 @@
 # UI-06B/B.1 - Student Inset Academic Rail local checkpoint
 
+> Later owner-hosted closure (2026-12-01): UI-06B/C is accepted for the tested scope, **20 PASS / 0 FAIL / 4 NOT TESTED of 24**. See [the acceptance closure](UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md). Earlier implementation-stage pending statements below are historical and superseded only where this owner evidence covers the check. Four outstanding checks carry into UI-08; comprehensive accessibility/device acceptance is not established.
+
 Date: 2026-12-01 (Asia/Manila). Status: implementation/reviewed refinements complete; authorized for one local commit. Compact desktop visual review in both themes is OWNER-REPORTED from submitted screenshots. Expanded navigation, live keyboard, hydration, mobile/PWA and hosted acceptance remain pending.
 
 ## Baseline and authorization
