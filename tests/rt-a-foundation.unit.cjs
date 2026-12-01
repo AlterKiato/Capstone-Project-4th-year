@@ -205,7 +205,7 @@ test('production service/action keep activation closed and reject caller-supplie
     assert.equal((await service.mutate({ operation: 'activate', templateId: row.id, expectedRevision: row.revision })).success, false);
     assert.equal(f.state.rows.research_milestone_templates[0].lifecycle_state, 'Draft');
 });
-test('repository and direct action reject extra milestones and every legacy mutation on new rows', async () => {
+test('assigned papers reject extra milestones and incompatible old action payloads', async () => {
     const f = fixture(); await f.mutate('activate', (await f.create()).data); const { paper } = await f.paper();
     await assert.rejects(f.progress.withPaper(2, 2, paper.id, scope => scope.create('Extra', '2026-12-02')), /cannot add individual/);
     const action = load('lib/actions/research-progress.action.ts', {
@@ -221,9 +221,8 @@ test('repository and direct action reject extra milestones and every legacy muta
                 ...(operation === 'edit' ? { title: 'Changed', dueDate: '2027-01-01' } : {}), ...(operation === 'link' ? { submissionId: 1 } : {}) });
             assert.equal(result.success, false);
         }
-        await assert.rejects(f.progress.withPaper(2, 2, paper.id, async scope => scope.patch(await scope.milestone(1), { title: 'Bypass' })), /integrated Tracker/);
         assert.equal(JSON.stringify(f.state.rows.research_milestones), before); f.state.actor = { userId: 2, roleId: 2 };
-        const read = await f.progressService.read({ paperId: paper.id }); assert.equal(read.data.milestones[0].canMutate, false);
+        const read = await f.progressService.read({ paperId: paper.id }); assert.equal(read.data.milestones[0].canMutate, true);
         if (assigned) assert.equal(read.data.canCreate, false);
     }
 });

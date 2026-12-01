@@ -1,5 +1,6 @@
 import "server-only";
-import { and, asc, count, countDistinct, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, asc, count, countDistinct, eq, inArray, sql } from "drizzle-orm";
+import { milestoneCompletionSql } from "./research-progress-predicate";
 import { db } from "@/lib/db";
 import { mainAdviserDesignation, researchGroups, researchPapers, submissions, researchMilestones } from "@/db/schema";
 import { summarizeMilestoneBuckets } from "@/lib/reporting/analytics";
@@ -24,14 +25,11 @@ export async function readMainAdviserReportSnapshot(actorId: number, sections: M
             const [papers] = await tx.select({ total: countDistinct(researchPapers.id), configured: countDistinct(researchMilestones.paperId) })
                 .from(researchPapers).innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
                 .leftJoin(researchMilestones, eq(researchMilestones.paperId, researchPapers.id)).where(activeScope);
-            const hasVerifier = isNotNull(researchMilestones.verifiedBy).mapWith(Boolean);
-            const hasVerification = isNotNull(researchMilestones.verifiedAt).mapWith(Boolean);
-            const hasSubmission = isNotNull(researchMilestones.submissionId).mapWith(Boolean);
-            const buckets = await tx.select({ hasVerifier, hasVerification, hasSubmission, count: count() })
+            const [counts] = await tx.select({ configured: count(), verified: sql<number>`coalesce(sum(case when ${milestoneCompletionSql()} then 1 else 0 end),0)`.mapWith(Number) })
                 .from(researchMilestones).innerJoin(researchPapers, eq(researchMilestones.paperId, researchPapers.id))
-                .innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id)).where(activeScope)
-                .groupBy(hasVerifier, hasVerification, hasSubmission);
-            snapshot.milestoneProgress = summarizeMilestoneBuckets(buckets, Number(papers?.total ?? 0), Number(papers?.configured ?? 0));
+                .innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id)).where(activeScope);
+            const configured = Number(counts?.configured ?? 0), verified = Number(counts?.verified ?? 0);
+            snapshot.milestoneProgress = summarizeMilestoneBuckets([{ completed: true, count: verified }, { completed: false, count: configured - verified }], Number(papers?.total ?? 0), Number(papers?.configured ?? 0));
         }
         if (sections.includes("submissions") || sections.includes("revisions")) snapshot.submissions = await tx.select({ status: submissions.status, count: count() })
             .from(submissions).innerJoin(researchPapers, eq(submissions.paperId, researchPapers.id))

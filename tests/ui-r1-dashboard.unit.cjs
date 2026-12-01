@@ -10,7 +10,7 @@ const milestone = (id, dueDate, patch = {}) => ({
     id, paperId: 10, title: `Milestone ${id}`, dueDate, revision: 0,
     submissionId: null, verifiedBy: null, verifiedAt: null, evidence: null, ...patch,
 });
-const verified = { submissionId: 7, verifiedBy: 2, verifiedAt: '2026-11-01T01:00:00Z' };
+const verified = { submissionId: 7, verifiedBy: 2, verifiedAt: '2026-11-01T01:00:00Z', evidence: {id:7,paperId:10,status:'Approved'} };
 const summarize = milestones => researchProgressSummary({ milestones, today });
 
 test('summary counts exact verified evidence, not linkage or Approved evidence awaiting verification', () => {
@@ -21,7 +21,7 @@ test('summary counts exact verified evidence, not linkage or Approved evidence a
     ]);
     assert.equal(result.completed, 1);
     assert.equal(result.total, 3);
-    assert.equal(result.overdue, 1);
+    assert.equal(result.overdue, 2);
     assert.equal(result.next.id, 3);
 });
 
@@ -35,8 +35,8 @@ test('upcoming excludes completed/past deadlines, includes today and resolves da
 });
 
 test('empty, all verified, only overdue and no verified milestones retain honest distinct states', () => {
-    assert.deepEqual(summarize([]), { completed: 0, total: 0, overdue: 0, next: null });
-    assert.deepEqual(summarize([milestone(1, today, verified)]), { completed: 1, total: 1, overdue: 0, next: null });
+    assert.deepEqual(summarize([]), { completed: 0, total: 0, percent: null, overdue: 0, next: null });
+    assert.deepEqual(summarize([milestone(1, today, verified)]), { completed: 1, total: 1, percent: 100, overdue: 0, next: null });
     const overdue = summarize([milestone(1, '2026-11-10')]);
     assert.equal(overdue.completed, 0); assert.equal(overdue.overdue, 1); assert.equal(overdue.next, null);
 });

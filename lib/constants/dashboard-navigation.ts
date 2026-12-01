@@ -7,8 +7,10 @@ export const EVALUATION_CRITERIA_HREF = "/dashboard/adviser/evaluation-criteria"
 // Presentation only; Reports independently verifies current designation server-side.
 export function withAdviserReports(links: DashboardLink[], roleId: number, canViewAdviserReports = false): DashboardLink[] {
     const href = "/dashboard/adviser/reports";
-    if (roleId !== ROLE_IDS.ADVISER || canViewAdviserReports !== true || links.some(link => link.href === href)) return links;
-    return [...links, { href, label: "Reports", icon: "report" }];
+    if (roleId !== ROLE_IDS.ADVISER || canViewAdviserReports !== true) return links;
+    const withReports: DashboardLink[] = links.some(link => link.href === href) ? links : [...links, { href, label: "Reports", icon: "report" }];
+    return withReports.some(link => link.href === "/dashboard/adviser/tracker") ? withReports
+        : [...withReports, { href: "/dashboard/adviser/tracker", label: "Research Tracker", icon: "checklist" }];
 }
 
 // Presentation metadata only. The server still supplies the authorized role's links.
@@ -39,6 +41,7 @@ export function dashboardLinks(roleId: number): DashboardLink[] {
         ...(destination ? { bottomLabel: "Dashboard", bottomOrder: 0 } : {}) };
     switch (roleId) {
         case ROLE_IDS.STUDENT: return [home,
+            { href: "/dashboard/student/tracker", label: "Research Tracker", icon: "checklist", exact: true },
             { href: "/dashboard/student/submissions", label: "My Research & Submissions", icon: "document", bottomLabel: "Submissions", bottomOrder: 1 },
             { href: "/dashboard/student/workspace", label: "Group Workspace", icon: "group", bottomLabel: "Workspace", bottomOrder: 2 },
             { href: "/dashboard/student/group", label: "My Group", icon: "users", exact: true },

@@ -107,7 +107,9 @@ ALTER TABLE "research_papers" ADD CONSTRAINT "research_papers_template_assignmen
         and "research_papers"."milestone_template_revision" is not null and "research_papers"."milestone_template_revision" >= 0));--> statement-breakpoint
 ALTER TABLE "research_milestones" ADD CONSTRAINT "research_milestones_verification_type_check" CHECK ("research_milestones"."verification_type" in ('manual', 'manuscript'));--> statement-breakpoint
 ALTER TABLE "research_milestones" ADD CONSTRAINT "research_milestones_template_snapshot_check" CHECK (("research_milestones"."template_id" is null and "research_milestones"."template_requirement_id" is null
-        and "research_milestones"."display_sequence" is null and "research_milestones"."baseline_due_date" is null and "research_milestones"."effective_due_date" is null)
+        and ("research_milestones"."display_sequence" is null or ("research_milestones"."display_sequence" >= 0 and "research_milestones"."display_sequence" <= 999))
+        and (("research_milestones"."baseline_due_date" is null and "research_milestones"."effective_due_date" is null)
+            or ("research_milestones"."baseline_due_date" is not null and "research_milestones"."effective_due_date" is not null)))
         or ("research_milestones"."template_id" is not null and "research_milestones"."template_requirement_id" is not null and "research_milestones"."display_sequence" is not null
         and "research_milestones"."baseline_due_date" is not null and "research_milestones"."effective_due_date" is not null
         and "research_milestones"."display_sequence" >= 0 and "research_milestones"."display_sequence" <= 999));--> statement-breakpoint

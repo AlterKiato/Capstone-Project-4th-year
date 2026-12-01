@@ -10,7 +10,7 @@ import type { GroupPermissionView } from "@/lib/groups/permission-view";
 import type { GroupPermission } from "@/lib/validations/group-leadership";
 import styles from "./adviser-groups.module.css";
 import shared from "./student-ui.module.css";
-import ResearchProgress from "./research-progress";
+import Link from "next/link";
 import NavigationIcon from "./navigation-icon";
 
 type Group = Awaited<ReturnType<typeof readAdviserGroups>>[number];
@@ -35,7 +35,6 @@ export default function AdviserGroups({ groups }: { groups: Group[] }) {
     const [creating, setCreating] = useState(false);
     const [managing, setManaging] = useState<number | null>(null);
     const [notice, setNotice] = useState("");
-    const [progressPaper, setProgressPaper] = useState<number | null>(null);
     const query = normalize(search);
     const groupOptions = useMemo(() => ({
         strands: [...new Set(groups.map(group => value(group.strand)).filter(text => text !== "Not provided"))].sort((a, b) => a.localeCompare(b)),
@@ -90,7 +89,7 @@ export default function AdviserGroups({ groups }: { groups: Group[] }) {
                             <tbody>{filtered.map(group => {
                                 const statusClass = group.status === "active" ? styles.statusActive : styles.statusInactive;
                                 return <GroupTableRows key={group.id} group={group} expanded={expanded === group.id} statusClass={statusClass}
-                                    progressPaper={progressPaper} setProgressPaper={setProgressPaper} onToggle={() => setExpanded(expanded === group.id ? null : group.id)}
+                                    onToggle={() => setExpanded(expanded === group.id ? null : group.id)}
                                     onManage={() => setManaging(group.id)} />;
                             })}</tbody>
                         </table>
@@ -109,7 +108,7 @@ export default function AdviserGroups({ groups }: { groups: Group[] }) {
                                 </div>
                                 <div id={`compact-details-${group.id}`} className={styles.compactProjectDetails} hidden={expanded !== group.id}>
                                     <h3>Research Projects ({group.projects.length})</h3>
-                                    {!group.projects.length ? <p>This group has no research projects yet.</p> : <ul>{group.projects.map(project => <li key={project.id}><strong>{value(project.title)}</strong><span className="form-help">{value(project.status)}</span><button type="button" className={shared.toggle} onClick={() => setProgressPaper(progressPaper === project.id ? null : project.id)} aria-expanded={progressPaper === project.id}>Research progress</button>{progressPaper === project.id && <ResearchProgress paperId={project.id} />}</li>)}</ul>}
+                                    {!group.projects.length ? <p>This group has no research projects yet.</p> : <ul>{group.projects.map(project => <li key={project.id}><strong>{value(project.title)}</strong><span className="form-help">{value(project.status)}</span><Link className={shared.toggle} href={`/dashboard/adviser/tracker?paper=${project.id}`}>Research progress</Link></li>)}</ul>}
                                 </div>
                             </li>;
                         })}</ul>
@@ -122,9 +121,9 @@ export default function AdviserGroups({ groups }: { groups: Group[] }) {
     </>;
 }
 
-function GroupTableRows({ group, expanded, statusClass, progressPaper, setProgressPaper, onToggle, onManage }: {
-    group: Group; expanded: boolean; statusClass: string; progressPaper: number | null;
-    setProgressPaper: (paperId: number | null) => void; onToggle: () => void; onManage: () => void;
+function GroupTableRows({ group, expanded, statusClass, onToggle, onManage }: {
+    group: Group; expanded: boolean; statusClass: string;
+    onToggle: () => void; onManage: () => void;
 }) {
     return <>
         <tr>
@@ -135,7 +134,7 @@ function GroupTableRows({ group, expanded, statusClass, progressPaper, setProgre
             <td data-label="Actions"><div className={styles.tableActions}><button type="button" className={styles.iconAction} aria-label={`${expanded ? "Hide" : "View"} details for ${group.groupName}`} title={`${expanded ? "Hide" : "View"} details`} aria-expanded={expanded} aria-controls={`group-details-${group.id}`} onClick={onToggle}><NavigationIcon name="workspace" size={18} /></button><button type="button" className={styles.iconAction} aria-label={`Members for ${group.groupName}`} title="Members" aria-haspopup="dialog" onClick={onManage}><NavigationIcon name="users" size={18} /></button></div></td>
         </tr>
         <tr className={styles.groupDetailsRow} id={`group-details-${group.id}`} hidden={!expanded}>
-            <td colSpan={5}><h3>Research Projects ({group.projects.length})</h3>{!group.projects.length ? <p>This group has no research projects yet.</p> : <ul className={styles.projects}>{group.projects.map(project => <li key={project.id}><strong>{value(project.title)}</strong><span className="form-help">{value(project.status)}</span><button type="button" className={shared.toggle} aria-label={`Research progress for ${value(project.title)}`} aria-expanded={progressPaper === project.id} onClick={() => setProgressPaper(progressPaper === project.id ? null : project.id)}>Research progress</button>{progressPaper === project.id && <ResearchProgress paperId={project.id} />}</li>)}</ul>}</td>
+            <td colSpan={5}><h3>Research Projects ({group.projects.length})</h3>{!group.projects.length ? <p>This group has no research projects yet.</p> : <ul className={styles.projects}>{group.projects.map(project => <li key={project.id}><strong>{value(project.title)}</strong><span className="form-help">{value(project.status)}</span><Link className={shared.toggle} href={`/dashboard/adviser/tracker?paper=${project.id}`}>Research progress</Link></li>)}</ul>}</td>
         </tr>
     </>;
 }

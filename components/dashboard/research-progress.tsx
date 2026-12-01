@@ -1,70 +1,103 @@
-"use client";
-
+﻿"use client";
 import { useEffect, useId, useState } from "react";
 import { readResearchProgressAction, mutateResearchProgressAction } from "@/lib/actions/research-progress.action";
-import { completedMilestones, milestoneCompleted, milestoneOverdue, milestoneStatus, type ProgressMilestone, type ResearchProgress as Progress } from "@/lib/research-progress";
+import { milestoneCompleted, milestoneOverdue, milestoneStatus, researchProgressSummary, type ProgressMilestone, type ResearchProgress as Progress } from "@/lib/research-progress";
+import type { ProgressMutation } from "@/lib/validations/research-progress";
 import { taskDueDate } from "@/lib/workspace/task-board-view";
 import ResearchDialog from "./research-dialog";
 import ReloadControl from "./reload-control";
-import styles from "./student-ui.module.css";
-import local from "./research-progress.module.css";
+import styles from "./research-tracker.module.css";
 
-export default function ResearchProgress({ paperId }: { paperId: number }) {
-    return <ProgressPanel key={paperId} paperId={paperId} />;
+type Operation = ProgressMutation["operation"];
+export default function ResearchProgress({ paperId, onChanged }: { paperId: number; onChanged?: () => void }) {
+    return <ProgressPanel key={paperId} paperId={paperId} onChanged={onChanged} />;
 }
-
-function ProgressPanel({ paperId }: { paperId: number }) {
-    const heading = useId();
-    const [progress, setProgress] = useState<Progress | null>(null);
-    const [loading, setLoading] = useState(true);
+function ProgressPanel({ paperId, onChanged }: { paperId: number; onChanged?: () => void }) {
+    const id = useId();
+    const [progress, setProgress] = useState<Progress | null>(null), [loading, setLoading] = useState(true);
     const [message, setMessage] = useState("");
-    const [modal, setModal] = useState<{ operation: "create" | "edit" | "link" | "verify"; row?: ProgressMilestone } | null>(null);
+    const [modal, setModal] = useState<{ operation: Operation; row?: ProgressMilestone } | null>(null);
     const [reload, setReload] = useState(0);
     useEffect(() => {
         let active = true;
         readResearchProgressAction({ paperId }).then(result => {
             if (!active) return;
-            setProgress(result.success ? result.data ?? null : null);
-            setMessage(result.success ? "" : result.message); setLoading(false);
-        }).catch(() => { if (active) { setProgress(null); setMessage("Research progress could not be loaded. Reload to try again."); setLoading(false); } });
+            setProgress(result.success ? result.data ?? null : null); setMessage(result.success ? "" : result.message); setLoading(false);
+        }).catch(() => { if (active) { setMessage("Research progress could not be loaded. Reload to try again."); setLoading(false); } });
         return () => { active = false; };
     }, [paperId, reload]);
     function refresh() { setLoading(true); setProgress(null); setModal(null); setReload(value => value + 1); }
-    return <section className={`dashboard-panel ${styles.section} ${local.panel}`} aria-labelledby={heading} aria-busy={loading}>
-        <div className={styles.toolbar}><h2 id={heading}>Research Progress</h2><ReloadControl label="Reload progress" loading={loading} onClick={refresh} /></div>
+    function saved() { refresh(); onChanged?.(); }
+    const summary = progress ? researchProgressSummary(progress) : null;
+    const approved = progress?.submissions.filter(row => row.status === "Approved") ?? [];
+    const titles: Record<Operation, string> = { create: "Create requirement", edit: "Edit requirement", extend: "Extend deadline", link: "Link Approved evidence",
+        verify: "Verify manuscript requirement", request: "Request completion verification", "verify-manual": "Verify manual requirement", return: "Return verification request" };
+    return <section className={`dashboard-panel ${styles.panel}`} aria-labelledby={id} aria-busy={loading}>
+        <div className={styles.toolbar}><h2 id={id}>Research Progress</h2><ReloadControl label="Reload progress" loading={loading} onClick={refresh} /></div>
         <p role="status" aria-live="polite">{loading ? "Loading research progress…" : message}</p>
-        {progress && <>
-            <p>{progress.milestones.length ? `${completedMilestones(progress.milestones)} of ${progress.milestones.length} milestones completed` : "Milestones not configured."}</p>
-            <p className="form-help">Completion requires Main Adviser verification of an Approved version. Deadlines use Asia/Manila dates.</p>
-            {progress.canManage && progress.canCreate !== false && <button type="button" onClick={() => setModal({ operation: "create" })}>Create milestone</button>}
-            <ul className={local.list}>{progress.milestones.map(row => <li key={row.id}>
-                <h3>{row.title}</h3>
-                <p>Due <time dateTime={row.dueDate}>{taskDueDate(row.dueDate)}</time>{milestoneOverdue(row, progress.today) && <strong> · Overdue</strong>}</p>
-                <p>{row.evidence ? `Evidence: ${row.evidence.version} · ${row.evidence.status}` : "No evidence linked"}</p>
-                <p><strong>{milestoneStatus(row)}</strong>{row.verifiedAt && <> · Verified <time dateTime={row.verifiedAt}>{new Date(row.verifiedAt).toLocaleString("en-PH", { timeZone: "Asia/Manila" })}</time></>}</p>
-                {row.canMutate === false ? <p className="form-help">This milestone is read-only while Tracker updates are being prepared.</p> : <div className={local.actions}>{progress.canManage ? <>
-                    <button type="button" onClick={() => setModal({ operation: "edit", row })} aria-label={`Edit milestone: ${row.title}`}>Edit</button>
-                    {!milestoneCompleted(row) && <button type="button" disabled={row.evidence?.status !== "Approved"} onClick={() => setModal({ operation: "verify", row })} aria-label={`Verify completion: ${row.title}`}>Verify completion</button>}
-                </> : <button type="button" disabled={!progress.submissions.length} onClick={() => setModal({ operation: "link", row })} aria-label={`Link submission: ${row.title}`}>{row.submissionId ? "Change linked version" : "Link submission"}</button>}</div>}
+        {progress && summary && <>
+            <p className={styles.summary}>{summary.total ? `${summary.completed} / ${summary.total} verified · ${Math.round(summary.percent ?? 0)}%` : "Not configured"}</p>
+            <p className="form-help">{summary.overdue} overdue. Overdue dates and verified completion are separate states. Deadlines use Asia/Manila dates.</p>
+            {progress.readOnly && <p role="status">Archived research progress is read-only.</p>}
+            {progress.canCreate && <button type="button" onClick={() => setModal({ operation: "create" })}>Create requirement</button>}
+            <ul className={styles.requirements}>{progress.milestones.map(row => <li key={row.id}>
+                <div className={styles.toolbar}><h3>{row.title}</h3><span className={styles.badge}>{row.verificationType === "manual" ? "Manual verification" : "Approved manuscript"}</span></div>
+                {row.description && <p className={styles.prose}>{row.description}</p>}
+                {row.completionCriteria && <p className={styles.prose}><strong>Completion criteria: </strong>{row.completionCriteria}</p>}
+                <p><strong>{milestoneStatus(row)}</strong>{milestoneOverdue(row, progress.today) && <span> · Overdue</span>}</p>
+                <p>Effective deadline: <time dateTime={row.effectiveDueDate ?? row.dueDate}>{taskDueDate(row.effectiveDueDate ?? row.dueDate)}</time>
+                    {row.baselineDueDate && <> · Baseline: <time dateTime={row.baselineDueDate}>{taskDueDate(row.baselineDueDate)}</time></>}</p>
+                {row.extensionReason && <p className={styles.prose}>Extension reason: {row.extensionReason}</p>}
+                {row.evidence && <p>Evidence: {row.evidence.version} · {row.evidence.status}</p>}
+                {row.verifiedAt && <p>Verified <time dateTime={row.verifiedAt}>{new Date(row.verifiedAt).toLocaleString("en-PH", { timeZone: "Asia/Manila" })}</time></p>}
+                {row.pendingAttempt && <p className={styles.prose}>Pending request: {row.pendingAttempt.notes}</p>}
+                {row.canMutate && <div className={styles.actions}>{progress.canManage ? <>
+                    <button type="button" onClick={() => setModal({ operation: "edit", row })}>Edit {row.title}</button>
+                    <button type="button" onClick={() => setModal({ operation: "extend", row })}>Extend deadline</button>
+                    {!milestoneCompleted(row) && <button type="button" disabled={row.verificationType !== "manual" && row.evidence?.status !== "Approved"}
+                        onClick={() => setModal({ operation: row.verificationType === "manual" ? "verify-manual" : "verify", row })}>Verify completion</button>}
+                    {row.pendingAttempt && <button type="button" onClick={() => setModal({ operation: "return", row })}>Return request</button>}
+                </> : row.verificationType === "manual" ? <button type="button" disabled={Boolean(row.pendingAttempt) || milestoneCompleted(row)}
+                    onClick={() => setModal({ operation: "request", row })}>{row.attempts?.[0]?.state === "Returned" ? "Resubmit request" : "Request verification"}</button>
+                    : <button type="button" disabled={!approved.length} onClick={() => setModal({ operation: "link", row })}>{row.submissionId ? "Replace linked evidence" : "Link Approved evidence"}</button>}</div>}
+                {Boolean(row.attempts?.length) && <details><summary>Verification history ({row.attempts?.length})</summary><ol>{row.attempts?.map(attempt => <li key={attempt.id}>
+                    <p><strong>{attempt.state}</strong> · <time dateTime={attempt.requestedAt}>{new Date(attempt.requestedAt).toLocaleString("en-PH", { timeZone: "Asia/Manila" })}</time></p>
+                    <p className={styles.prose}>Notes: {attempt.notes}</p>{attempt.returnReason && <p className={styles.prose}>Returned: {attempt.returnReason}</p>}
+                    {attempt.verificationNotes && <p className={styles.prose}>Main verification notes: {attempt.verificationNotes}</p>}
+                </li>)}</ol></details>}
             </li>)}</ul>
-            {!progress.canManage && !progress.submissions.length && <p className="form-help">Submit a PDF through Submission History before linking evidence.</p>}
+            {progress.historyLimited && <p className="form-help">Showing the latest 100 historical attempts for this paper, plus current and pending references. Earlier records remain preserved.</p>}
         </>}
-        {modal && progress && <ResearchDialog title={modal.operation === "create" ? "Create milestone" : modal.operation === "edit" ? "Edit milestone" : modal.operation === "link" ? "Link submission evidence" : "Verify milestone completion"}
-            submitLabel={modal.operation === "verify" ? "Confirm completion" : "Save milestone"} showCancel onClose={() => setModal(null)} onSuccess={refresh}
-            action={async form => mutateResearchProgressAction({ operation: modal.operation, paperId,
-                ...(modal.row ? { milestoneId: modal.row.id, expectedRevision: modal.row.revision } : {}),
-                ...(["create", "edit"].includes(modal.operation) ? { title: form.get("title"), dueDate: form.get("dueDate") } : {}),
-                ...(modal.operation === "link" ? { submissionId: Number(form.get("submissionId")) } : {}) })}>
+        {modal && progress && <ResearchDialog title={titles[modal.operation]} submitLabel={modal.operation === "verify" || modal.operation === "verify-manual" ? "Confirm verification" : "Save"}
+            showCancel initialFocus="first" onClose={() => setModal(null)} onSuccess={saved} action={async form => {
+                const base = { operation: modal.operation, paperId, ...(modal.row ? { milestoneId: modal.row.id, expectedRevision: modal.row.revision } : {}) };
+                const fields = modal.operation === "create" || modal.operation === "edit" ? { title: form.get("title"), description: form.get("description"),
+                    completionCriteria: form.get("completionCriteria"), verificationType: form.get("verificationType"), displaySequence: form.get("displaySequence") === "" ? null : Number(form.get("displaySequence")) } : {};
+                return mutateResearchProgressAction({ ...base, ...fields,
+                    ...(modal.operation === "create" || modal.operation === "extend" ? { dueDate: form.get("dueDate") } : {}),
+                    ...(modal.operation === "extend" || modal.operation === "return" ? { reason: form.get("reason") } : {}),
+                    ...(modal.operation === "request" ? { notes: form.get("notes") } : {}),
+                    ...(modal.operation === "verify-manual" ? { verificationNotes: form.get("verificationNotes") } : {}),
+                    ...(modal.operation === "link" ? { submissionId: Number(form.get("submissionId")), confirmReplacement: form.get("confirmReplacement") === "on" } : {}),
+                    ...(modal.operation === "return" ? { attemptId: modal.row?.pendingAttempt?.id, expectedAttemptRevision: modal.row?.pendingAttempt?.revision } : {}) });
+            }}>
             {modal.row && <p>{modal.row.title}</p>}
-            {["create", "edit"].includes(modal.operation) && <>
-                <div><label htmlFor={`${heading}-title`}>Milestone title</label><input id={`${heading}-title`} name="title" required maxLength={200} defaultValue={modal.row?.title} /></div>
-                <div><label htmlFor={`${heading}-due`}>Deadline (Asia/Manila)</label><input id={`${heading}-due`} name="dueDate" type="date" required min="1900-01-01" max="9999-12-31" defaultValue={modal.row?.dueDate} /></div>
+            {(modal.operation === "create" || modal.operation === "edit") && <>
+                <label htmlFor={`${id}-title`}>Requirement title</label><input id={`${id}-title`} name="title" required maxLength={200} defaultValue={modal.row?.title} />
+                <label htmlFor={`${id}-description`}>Description</label><textarea id={`${id}-description`} name="description" maxLength={2000} defaultValue={modal.row?.description} />
+                <label htmlFor={`${id}-criteria`}>Completion criteria</label><textarea id={`${id}-criteria`} name="completionCriteria" maxLength={2000} defaultValue={modal.row?.completionCriteria} />
+                <label htmlFor={`${id}-type`}>Verification type</label><select id={`${id}-type`} name="verificationType" defaultValue={modal.row?.verificationType ?? "manuscript"}><option value="manuscript">Approved manuscript</option><option value="manual">Manual</option></select>
+                <label htmlFor={`${id}-order`}>Display sequence (0–999)</label><input id={`${id}-order`} name="displaySequence" type="number" min={0} max={999} defaultValue={modal.row?.displaySequence ?? 0} />
+                {modal.operation === "edit" && <p>Substantive title, description, criteria or type changes clear verification and supersede pending requests. Sequence-only changes preserve verification.</p>}
             </>}
-            {modal.operation === "link" && <div><label htmlFor={`${heading}-evidence`}>Existing submission version</label><select id={`${heading}-evidence`} name="submissionId" required defaultValue={modal.row?.submissionId ?? progress.submissions[0]?.id}>
-                {progress.submissions.map(row => <option key={row.id} value={row.id}>{row.version} · {row.status}</option>)}
-            </select></div>}
-            {["edit", "link"].includes(modal.operation) && <p className="form-help">Changing the title, deadline or evidence clears completion and requires Main Adviser verification again.</p>}
-            {modal.operation === "verify" && <p>Confirm completion using {modal.row?.evidence?.version} ({modal.row?.evidence?.status}). This records verification for this version only.</p>}
+            {(modal.operation === "create" || modal.operation === "extend") && <><label htmlFor={`${id}-due`}>Deadline (Asia/Manila)</label><input id={`${id}-due`} name="dueDate" type="date" required min="1900-01-01" max="9999-12-31" defaultValue={modal.row?.effectiveDueDate ?? modal.row?.dueDate} /></>}
+            {(modal.operation === "extend" || modal.operation === "return") && <><label htmlFor={`${id}-reason`}>Reason (required)</label><textarea id={`${id}-reason`} name="reason" required maxLength={2000} /></>}
+            {modal.operation === "extend" && <p>The original baseline and completed verification will be preserved.</p>}
+            {modal.operation === "request" && <><label htmlFor={`${id}-notes`}>Request notes (required)</label><textarea id={`${id}-notes`} name="notes" required maxLength={2000} /></>}
+            {modal.operation === "verify-manual" && <><label htmlFor={`${id}-verification`}>Main verification notes (required)</label><textarea id={`${id}-verification`} name="verificationNotes" required maxLength={2000} /><p>Any pending request is resolved with this verification.</p></>}
+            {modal.operation === "link" && <><label htmlFor={`${id}-evidence`}>Approved submission from this paper</label><select id={`${id}-evidence`} name="submissionId" required defaultValue={modal.row?.submissionId ?? approved[0]?.id}>{approved.map(row => <option key={row.id} value={row.id}>{row.version} · {row.status}</option>)}</select>
+                {modal.row?.verifiedAt && <label><input name="confirmReplacement" type="checkbox" required /> I understand replacing this evidence clears completion and requires Main verification again.</label>}</>}
+            {modal.operation === "verify" && <p>Confirm completion using the linked Approved submission {modal.row?.evidence?.version}. This does not change the official manuscript decision.</p>}
         </ResearchDialog>}
     </section>;
 }

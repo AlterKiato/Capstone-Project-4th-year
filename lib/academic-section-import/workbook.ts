@@ -31,7 +31,7 @@ function inspectLocalExtra(bytes: Buffer, start: number, length: number) {
  * reject ZIP64, encryption, duplicate/ambiguous paths and unsupported package parts.
  * All XML is parsed with bounded depth/events/dimensions before ExcelJS allocates rows.
  */
-function inspectArchive(bytes: Buffer) {
+export function inspectXlsxArchive(bytes: Buffer, worksheetMessage = worksheetRequired) {
     const allowed = /^(?:\[Content_Types\]\.xml|_rels\/\.rels|docProps\/(?:core|app)\.xml|xl\/(?:workbook|styles|sharedStrings)\.xml|xl\/_rels\/workbook\.xml\.rels|xl\/theme\/theme1\.xml|xl\/worksheets\/sheet1\.xml)$/;
     const end = bytes.length - 22;
     requireWorkbook(end >= 0 && bytes.readUInt32LE(end) === 0x06054b50);
@@ -53,7 +53,7 @@ function inspectArchive(bytes: Buffer) {
         requireWorkbook(extra === 0 && comment === 0 && bytes.readUInt16LE(cursor + 34) === 0, unsupportedArchive);
         const nameBytes = bytes.subarray(cursor + 46, cursor + 46 + nameLength);
         const name = nameBytes.toString("utf8");
-        if (/^xl\/worksheets\/sheet[0-9]+\.xml$/.test(name)) requireWorkbook(name === "xl/worksheets/sheet1.xml", worksheetRequired);
+        if (/^xl\/worksheets\/sheet[0-9]+\.xml$/.test(name)) requireWorkbook(name === "xl/worksheets/sheet1.xml", worksheetMessage);
         requireWorkbook(!names.has(name));
         requireWorkbook(allowed.test(name) || /^(?:_rels|docProps|xl|xl\/_rels|xl\/theme|xl\/worksheets)\/$/.test(name), unsupportedContent);
         names.add(name);
@@ -89,7 +89,7 @@ function inspectArchive(bytes: Buffer) {
             // Named ranges and data validation can expand into huge cell collections in ExcelJS.
             if (name === "xl/workbook.xml") requireWorkbook(tag.local !== "definedName", unsupportedContent);
             if (name === "xl/workbook.xml" && tag.local === "sheet") {
-                requireWorkbook(++sheetCount === 1 && [undefined, "visible"].includes(attr("state")), worksheetRequired);
+                requireWorkbook(++sheetCount === 1 && [undefined, "visible"].includes(attr("state")), worksheetMessage);
                 requireWorkbook(Number(attr("sheetId")) >= 1 && Number(attr("sheetId")) <= 1000, "Workbook sheet dimensions exceed the supported limit.");
             }
             if (name === "xl/worksheets/sheet1.xml") {
@@ -145,7 +145,7 @@ export async function createAcademicSectionTemplate() {
 export async function parseAcademicWorkbook(bytes: Buffer): Promise<ParsedAcademicRow[]> {
     requireWorkbook(bytes.length > 0 && bytes.length <= ACADEMIC_IMPORT_MAX_BYTES, "Choose an XLSX file no larger than 1 MiB (1,048,576 bytes).");
     try {
-        inspectArchive(bytes);
+        inspectXlsxArchive(bytes);
         const workbook = new ExcelJS.Workbook();
         await workbook.xlsx.load(bytes as unknown as ExcelJS.Buffer);
         requireWorkbook(workbook.worksheets.length === 1 && workbook.worksheets[0].name === "Academic Sections", worksheetRequired);

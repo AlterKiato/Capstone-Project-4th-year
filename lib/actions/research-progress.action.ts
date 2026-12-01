@@ -11,6 +11,10 @@ export async function mutateResearchProgressAction(input: unknown) {
         try {
             revalidatePath("/dashboard/student/submissions");
             revalidatePath("/dashboard/adviser/groups");
+            revalidatePath("/dashboard/student/tracker");
+            revalidatePath("/dashboard/adviser/tracker");
+            revalidatePath("/dashboard/student");
+            revalidatePath("/dashboard/adviser/reports");
         } catch { return { ...result, message: "Research progress saved. Reload progress to see the current state." }; }
     }
     return result;

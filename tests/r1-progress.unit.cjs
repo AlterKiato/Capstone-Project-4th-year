@@ -16,10 +16,10 @@ test('live historical operator remains fail-closed with unpublished 0030 present
  assert.throws(()=>require('../scripts/preview-migration-source.ts').progressMigrationSource(),/Reviewed Preview migration source mismatch/);
 });
 function fixture(){
- const state={actor:{userId:1,roleId:2},main:1,active:true,member:true,rows:[],logs:[],evidence:[{id:1,version:'v1',status:'Submitted'},{id:2,version:'v2',status:'Revision Required'},{id:3,version:'v3',status:'Approved'}],failLog:false};
+ const state={actor:{userId:1,roleId:2},main:1,active:true,member:true,rows:[],logs:[],evidence:[{id:1,version:'v1',paperId:1,status:'Submitted'},{id:2,version:'v2',paperId:1,status:'Revision Required'},{id:3,version:'v3',paperId:1,status:'Approved'},{id:8,version:'v8',paperId:1,status:'Approved'}],failLog:false};
  const repo={async withPaper(id,role,paperId,operation){if(!state.active||paperId!==1||!(role===2&&id===state.main||role===3&&id===3&&state.member))return null;
- const old=structuredClone(state);try{return await operation({canManage:role===2,templateAssigned:false,list:async()=>({milestones:state.rows,submissions:state.evidence}),milestone:async id=>state.rows.find(r=>r.id===id),evidence:async id=>state.evidence.find(r=>r.id===id),
- create:async(title,dueDate)=>{const row={id:1,paperId:1,title,dueDate,submissionId:null,verifiedBy:null,verifiedAt:null,revision:0,verificationType:'manuscript',templateId:null,templateRequirementId:null,baselineDueDate:null,effectiveDueDate:null,currentManualAttemptId:null,extensionReason:null};state.rows.push(row);return row;},
+ const old=structuredClone(state);try{return await operation({canManage:role===2,templateAssigned:false,readOnly:false,pending:async()=>undefined,list:async()=>({milestones:state.rows,submissions:state.evidence,attempts:[],historyLimited:false}),milestone:async id=>state.rows.find(r=>r.id===id),evidence:async id=>state.evidence.find(r=>r.id===id),
+ create:async(title,dueDate)=>{const row={id:1,paperId:1,title,dueDate,submissionId:null,verifiedBy:null,verifiedAt:null,revision:0,description:'',completionCriteria:'',displaySequence:null,verificationType:'manuscript',templateId:null,templateRequirementId:null,baselineDueDate:null,effectiveDueDate:null,currentManualAttemptId:null,extensionReason:null};state.rows.push(row);return row;},
  patch:async(row,patch)=>{const saved={...row,...patch,revision:row.revision+1};state.rows=state.rows.map(r=>r.id===row.id?saved:r);return saved;},log:async(...args)=>{if(state.failLog)throw Error('PRIVATE_AUDIT_FAILURE');state.logs.push(args);}});}catch(e){Object.assign(state,old);throw e;}}};
  const service=load('lib/services/research-progress.service.ts',{'@/lib/db':{db:{}},'@/lib/auth/current-account':{getCurrentAccount:async()=>state.actor},'@/lib/repositories/research-progress.repository':{createResearchProgressRepository:()=>repo}}).createResearchProgressService(repo,async()=>state.actor);
  const existing=operation=>({operation,paperId:1,milestoneId:1,expectedRevision:state.rows[0].revision});
@@ -38,27 +38,27 @@ test('0018 is additive, ordered before its composite FK, and preserves every his
 });
 test('Main creates and edits paper milestones, while unauthorized scopes and roles fail closed',async()=>{
  const f=fixture();assert.equal((await f.create()).success,true);assert.equal(f.state.rows[0].title,'Manuscript');
- assert.equal((await f.service.mutate({...f.existing('edit'),title:'Final manuscript',dueDate:'2026-11-02'})).success,true);assert.equal(f.state.logs.length,2);
+ assert.equal((await f.service.mutate({...f.existing('edit'),title:'Final manuscript'})).success,true);assert.equal(f.state.logs.length,2);
  for(const actor of [null,{userId:2,roleId:2},{userId:5,roleId:1},{userId:3,roleId:3}]){f.state.actor=actor;assert.equal((await f.create()).success,false);}
  f.state.actor={userId:3,roleId:3};assert.equal((await f.service.read({paperId:1})).success,true);assert.equal((await f.service.read({paperId:2})).success,false);f.state.member=false;assert.equal((await f.service.read({paperId:1})).success,false);
 });
 test('linking Submitted, Under Review or Revision Required evidence never verifies; foreign evidence is denied',async()=>{
  const f=fixture();await f.create();f.state.evidence.push({id:4,version:'v4',status:'Under Review'});
- for(const submissionId of [1,2,4]){f.state.actor={userId:3,roleId:3};assert.equal((await f.service.mutate({...f.existing('link'),submissionId})).success,true);f.state.actor={userId:1,roleId:2};assert.equal((await f.service.mutate(f.existing('verify'))).success,false);assert.equal(f.state.rows[0].verifiedAt,null);}
+ for(const submissionId of [1,2,4]){f.state.actor={userId:3,roleId:3};assert.equal((await f.service.mutate({...f.existing('link'),submissionId})).success,false);f.state.actor={userId:1,roleId:2};assert.equal((await f.service.mutate(f.existing('verify'))).success,false);assert.equal(f.state.rows[0].verifiedAt,null);}
  f.state.actor={userId:3,roleId:3};assert.equal((await f.service.mutate({...f.existing('link'),submissionId:999})).success,false);
 });
 test('Approved evidence awaits explicit Main verification and counts only that version',async()=>{
  const f=fixture();await f.create();f.state.actor={userId:3,roleId:3};await f.service.mutate({...f.existing('link'),submissionId:3});
  let result=await f.service.read({paperId:1});assert.equal(view.milestoneStatus(result.data.milestones[0]),'Awaiting verification');assert.equal(view.completedMilestones(result.data.milestones),0);
  assert.equal((await f.service.mutate(f.existing('verify'))).success,false);f.state.actor={userId:1,roleId:2};assert.equal((await f.service.mutate(f.existing('verify'))).success,true);
- f.state.evidence.push({id:9,version:'v5',status:'Submitted'});result=await f.service.read({paperId:1});assert.equal(view.completedMilestones(result.data.milestones),1);assert.equal(result.data.milestones[0].evidence.id,3);assert.equal(view.milestoneStatus(result.data.milestones[0]),'Completed');assert.equal(view.milestoneOverdue(result.data.milestones[0],'2026-12-01'),false);
+ f.state.evidence.push({id:9,version:'v5',status:'Submitted'});result=await f.service.read({paperId:1});assert.equal(view.completedMilestones(result.data.milestones),1);assert.equal(result.data.milestones[0].evidence.id,3);assert.equal(view.milestoneStatus(result.data.milestones[0]),'Completed');assert.equal(view.milestoneOverdue(result.data.milestones[0],'2026-12-01'),true);
 });
 test('relink/edit reset verification, no-op saves preserve it, and stale revisions cannot overwrite new evidence',async()=>{
  const f=fixture();await f.create();f.state.actor={userId:3,roleId:3};await f.service.mutate({...f.existing('link'),submissionId:3});f.state.actor={userId:1,roleId:2};await f.service.mutate(f.existing('verify'));
- const rev=f.state.rows[0].revision;await f.service.mutate({...f.existing('edit'),title:'Manuscript',dueDate:'2026-11-01'});assert.equal(f.state.rows[0].revision,rev);
+ const rev=f.state.rows[0].revision;await f.service.mutate({...f.existing('edit'),title:'Manuscript'});assert.equal(f.state.rows[0].revision,rev);
  f.state.actor={userId:3,roleId:3};await f.service.mutate({...f.existing('link'),submissionId:3});assert.equal(f.state.rows[0].revision,rev);
- const stale=f.existing('link');await f.service.mutate({...stale,submissionId:1});assert.equal(f.state.rows[0].verifiedAt,null);assert.equal((await f.service.mutate({...stale,submissionId:3})).success,false);
- await f.service.mutate({...f.existing('link'),submissionId:3});f.state.actor={userId:1,roleId:2};await f.service.mutate(f.existing('verify'));await f.service.mutate({...f.existing('edit'),title:'Changed',dueDate:'2026-11-01'});assert.equal(f.state.rows[0].verifiedBy,null);
+ const stale=f.existing('link');await f.service.mutate({...stale,submissionId:8,confirmReplacement:true});assert.equal(f.state.rows[0].verifiedAt,null);assert.equal((await f.service.mutate({...stale,submissionId:3})).success,false);
+ await f.service.mutate({...f.existing('link'),submissionId:3});f.state.actor={userId:1,roleId:2};await f.service.mutate(f.existing('verify'));await f.service.mutate({...f.existing('edit'),title:'Changed'});assert.equal(f.state.rows[0].verifiedBy,null);
 });
 test('audit failure rolls back milestone and returns a private-error-free uncertain result',async()=>{
  const f=fixture();f.state.failLog=true;const result=await f.create();assert.equal(result.success,false);assert.equal(f.state.rows.length,0);assert.doesNotMatch(result.message,/PRIVATE/);

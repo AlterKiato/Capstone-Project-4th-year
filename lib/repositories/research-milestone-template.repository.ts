@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
-import { lockCurrentMainAdviser } from "./research-supervision.repository";
+import { currentMainAdviserPredicate, lockCurrentMainAdviser } from "./research-supervision.repository";
 
 const { researchMilestoneTemplates: templates, researchMilestoneTemplateRequirements: requirements,
     researchPapers, researchMilestones, researchGroups, groupMembers, users, activityLogs } = schema;
@@ -11,6 +11,18 @@ type Draft = { name: string; schoolYear: string; requirements: Array<{ title: st
 
 export function createResearchMilestoneTemplateRepository(database: Database) {
     return {
+        async list(actorId: number, page: number, templateId?: number) {
+            return database.transaction(async tx => {
+                const [actor] = await tx.select({ id: users.id }).from(users).where(and(eq(users.id, actorId), currentMainAdviserPredicate(actorId)));
+                if (!actor) return null;
+                const rows = await tx.select().from(templates).where(currentMainAdviserPredicate(actorId)).orderBy(asc(templates.id)).limit(21).offset((page - 1) * 20);
+                const selectedId = templateId ?? rows[0]?.id;
+                const [selected] = selectedId ? await tx.select().from(templates).where(and(eq(templates.id, selectedId), currentMainAdviserPredicate(actorId))) : [];
+                const items = selected ? await tx.select().from(requirements).where(and(eq(requirements.templateId, selected.id), currentMainAdviserPredicate(actorId)))
+                    .orderBy(asc(requirements.displaySequence)).limit(1000) : [];
+                return { rows: rows.slice(0, 20), hasMore: rows.length > 20, selected: selected ? { ...selected, requirements: items } : null };
+            }, { isolationLevel: "repeatable read", accessMode: "read only" });
+        },
         async withOwner<T>(actorId: number, operation: (scope: {
             create(draft: Draft): Promise<typeof templates.$inferSelect>;
             read(templateId: number): Promise<(typeof templates.$inferSelect & { requirements: Array<typeof requirements.$inferSelect> }) | undefined>;

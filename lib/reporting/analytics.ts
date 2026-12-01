@@ -1,4 +1,3 @@
-import { milestoneCompleted } from "@/lib/research-progress";
 
 export type AffiliationCount = {
     sectionId: number | null; schoolYear: string | null; strand: string | null; section: string | null; count: number;
@@ -24,14 +23,13 @@ export function projectStudentAffiliation(rows: AffiliationCount[]): StudentAffi
 export type MilestoneProgress = {
     configured: number; verified: number; notYetVerified: number; papersWithMilestones: number; papersWithoutMilestones: number;
 };
-export type MilestoneBucket = { hasVerifier: boolean; hasVerification: boolean; hasSubmission: boolean; count: number };
+export type MilestoneBucket = { completed: boolean; count: number };
 export function summarizeMilestoneBuckets(buckets: MilestoneBucket[], papers: number, configuredPapers: number): MilestoneProgress {
     let configured = 0, verified = 0;
     for (const bucket of buckets) {
         configured += Number(bucket.count);
-        // The grouped presence flags retain the existing completion rule without returning identities or evidence.
-        if (milestoneCompleted({ verifiedBy: bucket.hasVerifier ? 1 : null,
-            verifiedAt: bucket.hasVerification ? "present" : null, submissionId: bucket.hasSubmission ? 1 : null })) verified += Number(bucket.count);
+        // Repository groups by the shared type-aware SQL completion predicate.
+        if (bucket.completed) verified += Number(bucket.count);
     }
     return { configured, verified, notYetVerified: configured - verified,
         papersWithMilestones: configuredPapers, papersWithoutMilestones: papers - configuredPapers };

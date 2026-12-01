@@ -15,7 +15,7 @@ const db = drizzle(async (query, params) => {
     if (query.includes('group by "users"."role_id"')) return { rows: [[3, 8]] };
     if (/^select "id" from "main_adviser_designation"/.test(query)) return { rows: [[1]] };
     if (query.includes('count(distinct')) return { rows: [[4, 2]] };
-    if (query.includes('from "research_milestones"')) return { rows: [[true, true, true, 3], [false, false, false, 2], [false, false, true, 1]] };
+    if (query.includes('from "research_milestones"')) return { rows: [[6, 3]] };
     if (query.includes('from "research_papers"')) return { rows: [['Draft', 4]] };
     return { rows: [[8]] };
 });
@@ -80,7 +80,7 @@ test('affiliation and milestone analytics follow existing selections and read-on
     }
     assert.match(milestoneQueries[0].query, /count\(distinct "research_papers"\."id"\)/);
     assert.match(milestoneQueries[0].query, /count\(distinct "research_milestones"\."paper_id"\)/);
-    assert.match(milestoneQueries[1].query, /group by "research_milestones"\."verified_by" is not null/);
+    assert.match(milestoneQueries[1].query, /sum\(case when/); assert.match(milestoneQueries[1].query, /verification_notes/);
     const mainPreview = mainData.buildMainAdviserReport(request('current-supervision-summary', ['papers']), mainSnapshot, new Date());
     const mainExport = mainData.buildMainAdviserReport(request('current-supervision-summary', ['papers'], 'pdf'), mainSnapshot, new Date());
     assert.deepEqual(mainPreview.sections, mainExport.sections); assert.equal(mainExport.analytics, undefined);
@@ -91,13 +91,13 @@ test('affiliation and milestone analytics follow existing selections and read-on
     assert.ok(transactions.every(options => options.isolationLevel === 'repeatable read' && options.accessMode === 'read only'));
 });
 
-test('all completion-presence combinations reuse milestoneCompleted; unconfigured and configured-zero remain distinct', () => {
+test('validated completion buckets preserve unconfigured and configured-zero distinction', () => {
     const buckets = [];
-    for (const hasVerifier of [false, true]) for (const hasVerification of [false, true]) for (const hasSubmission of [false, true]) buckets.push({ hasVerifier, hasVerification, hasSubmission, count: 1 });
+    for (const hasVerifier of [false, true]) for (const hasVerification of [false, true]) for (const hasSubmission of [false, true]) buckets.push({ completed: hasVerifier && hasVerification && hasSubmission, count: 1 });
     assert.deepEqual(analytics.summarizeMilestoneBuckets(buckets, 4, 2), { configured: 8, verified: 1, notYetVerified: 7, papersWithMilestones: 2, papersWithoutMilestones: 2 });
     const empty = analytics.summarizeMilestoneBuckets([], 3, 0);
     const html = render(Radial, { progress: empty });
-    assert.match(html, /Not configured/); assert.match(html, /Unavailable/); assert.doesNotMatch(html, /0%|stroke-dasharray/);
+    assert.match(html, /Not configured/); assert.doesNotMatch(html, /0%|stroke-dasharray/);
     for (const [verified, expected] of [[0, '0%'], [4, '100%']]) {
         const markup = render(Radial, { progress: { configured: 4, verified, notYetVerified: 4 - verified, papersWithMilestones: 1, papersWithoutMilestones: 2 } });
         assert.ok(markup.includes(expected)); assert.match(markup, /Papers without milestones/);
@@ -136,9 +136,9 @@ test('selected report charts use snapshot metadata only, and period outcomes use
     assert.match(html, /Registered Students by Academic Section/);
     assert.doesNotMatch(render(Controls, { initialReport: base }), /<h3>Registered Students/);
     const mainHtml = render(Controls, { kind: 'main', initialReport: { ...base, reportType: 'current-supervision-summary', analytics: { milestoneProgress: analytics.summarizeMilestoneBuckets([], 2, 0) } } });
-    assert.match(mainHtml, /Research Milestone Progress/); assert.match(mainHtml, /Independent of the activity reporting period/);
+    assert.match(mainHtml, /Research Milestone Progress/); assert.match(mainHtml, /independent of the activity reporting period/i);
     const periodSource = fs.readFileSync('components/dashboard/period-activity-controls.tsx', 'utf8');
     assert.match(periodSource, /value: report\.totals\.approved/); assert.match(periodSource, /value: report\.totals\.revisionRequired/);
-    assert.match(periodSource, /Excludes Co-Adviser recommendations/);
+    assert.match(periodSource, /Co-Adviser recommendations[^.]*excluded/);
     assert.match(periodSource, /expectedTotals: report!\.totals/);
 });

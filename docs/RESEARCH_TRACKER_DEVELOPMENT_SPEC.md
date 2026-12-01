@@ -24,6 +24,14 @@ Those implementations and acceptance records remain unchanged. In particular, ex
 Match school years using existing research-group cohort labels. Mismatched or malformed labels must not receive an incorrectly matched template, while paper creation remains available.
 Do not introduce an academic-year entity or infer academic years from dates or Student affiliation. Canonical label matching remains an implementation-stage validation concern.
 
+### Excel Draft import — owner-approved RT-B.1 enhancement (2026-12-01)
+
+The current active Main Research Adviser may import a blank-template Excel workbook into an empty Draft or explicitly replace all requirements in an existing Draft. School year is selected in the system. Requirements remain individually editable, removable and reorderable through existing Draft controls.
+
+Require a read-only preview with row-level validation; any invalid populated row or empty workbook blocks the entire import. Confirmation must bind the actor, exact workbook content, target Draft/school year, current version, expiration and initial-import versus replacement intent. Revalidate on confirmation and replace requirements plus audit atomically; stale state or lost authority requires a fresh preview. Nonempty Draft replacement requires an explicit warning and confirmation.
+
+Active/Historical requirements remain immutable. Import does not synchronize or selectively merge workbooks, store them permanently, activate templates, backfill papers or alter assigned milestones, deadlines or verification history. Existing activation safety and all other functional policies remain unchanged.
+
 ## Verification and evidence
 
 Support manual verification and Approved manuscript-based verification. Both require explicit verification by the current Main Research Adviser to count as completed.

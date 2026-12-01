@@ -51,7 +51,9 @@ export const researchMilestones = pgTable("research_milestones", {
     )`),
     check("research_milestones_verification_type_check", sql`${table.verificationType} in ('manual', 'manuscript')`),
     check("research_milestones_template_snapshot_check", sql`(${table.templateId} is null and ${table.templateRequirementId} is null
-        and ${table.displaySequence} is null and ${table.baselineDueDate} is null and ${table.effectiveDueDate} is null)
+        and (${table.displaySequence} is null or (${table.displaySequence} >= 0 and ${table.displaySequence} <= 999))
+        and ((${table.baselineDueDate} is null and ${table.effectiveDueDate} is null)
+            or (${table.baselineDueDate} is not null and ${table.effectiveDueDate} is not null)))
         or (${table.templateId} is not null and ${table.templateRequirementId} is not null and ${table.displaySequence} is not null
         and ${table.baselineDueDate} is not null and ${table.effectiveDueDate} is not null
         and ${table.displaySequence} >= 0 and ${table.displaySequence} <= 999)`),
