@@ -41,7 +41,7 @@ Carry four NOT TESTED obligations into **UI-08 system-wide acceptance**: mobile 
 
 ## Revised owner direction
 
-Improvements precede Production readiness/release. The [roadmap](THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md) records the approved nine-step order.
+Improvements precede Production readiness/release. The [roadmap](THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md#revised-execution-order---option-c-admin-only-2026-12-01) records the owner-approved Option C dependency order: Admin-only UI-06F, then Tracker implementation/Preview acceptance before UI-06D, followed by UI-06E, UI-06G/UI-07 and UI-08. Historical checkpoint identifiers are retained.
 Production is an approved stable release environment, not necessarily the capstone demonstration environment.
 The demonstration environment remains a separate decision; no new CI/CD or hosting arrangement is implied.
 
@@ -51,7 +51,8 @@ The demonstration environment remains a separate decision; no new CI/CD or hosti
 - [WP5-B.0](archive/design/WP5_B0_PRESERVED_SUMMARY.md) is a reviewed historical design summary derived from the owner's supplied conversation record, not the verbatim original report.
 - Its migration/schema/grant/provider/recovery assumptions require reassessment against the future release baseline.
 - Academic theme/shared components, branding/landing and authentication presentation are implemented and accepted within the owner-hosted consolidated checklist. Comprehensive WCAG certification, exhaustive devices and full installed-PWA lifecycle coverage are not established.
-- Further system-wide UI/UX work requires separately approved scope. Research Tracker functional overhaul stays deferred until scheduled; do not start RT-02 or later.
+- UI-06F Admin-only visual refinement is next. Tracker RT-01 through RT-06 implementation/Preview acceptance is scheduled after it and before UI-06D; requirements are unchanged and no RT implementation/migration starts under this documentation assignment. Further UI/Tracker execution needs its applicable scoped authorization.
+- Panel-specific visual refinement is deferred because no current Panel user is available for owner acceptance. Preserve Panel routes, functionality, permissions and shared presentation compatibility; do not remove or disable the role.
 - Anti-Slop is inactive historical guidance. Do not automatically load/apply it, including for UI work, unless explicitly requested by the owner.
 - Accessibility, responsiveness, usability, functional correctness, security and maintainability remain requirements.
 - WP4 H.5 stays cancelled; no automated PASS is inferred. Optional old proposals are not automatically implementation scope.
@@ -66,4 +67,6 @@ Source/offline, isolated-runtime, owner-reported, hosted and physical-device evi
 
 ## Exact next action
 
-**UI-06D - Main Research Adviser dashboard** is the next implementation checkpoint, requiring a separately scoped owner assignment. Do not start it automatically. Retain the four UI-08 deferred acceptance checks and remaining role-specific UI-07 work. Research Tracker implementation and Production preparation remain deferred. This documentation-only closure authorizes one local commit and normal feature/development push; final commit/synchronization are reported in the handoff. No further implementation, tests, builds, deployment/configuration changes or Production operations follow from this closure.
+**UI-06F - Admin dashboard and dedicated-page visual refinement only**, under a separately scoped owner assignment. The former immediate UI-06D priority is superseded by Option C (Admin only). Implement/accept Tracker capabilities after UI-06F before refining Main Research Adviser dashboards; then follow the canonical roadmap for UI-06E and UI-06G/UI-07. This closure performs none of that implementation.
+
+Student tested acceptance remains 20 PASS / 0 FAIL / 4 NOT TESTED of 24. Carry all four outstanding checks into UI-08; do not duplicate accepted Student dedicated-page refinements in UI-07. Panel-specific visuals remain deferred without removing existing functionality. The approved Research Tracker specification, milestone engine, template/verification/authorization/deadline/reporting contracts and readiness/migration gates remain unchanged. This documentation checkpoint authorizes one local commit and normal branch push only; stop after reporting synchronization. No builds/tests, database/Storage, configuration or Production operations.

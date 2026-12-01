@@ -27,7 +27,7 @@ Documentation grants no execution authority; preserve the active assignment's bo
 
 ## Task-specific routes
 
-- **UI:** DESIGN and relevant UI-guideline sections, then affected pages/components/styles and applicable accessibility/React guidance. The [UI-04D/UI-05D closure](UI_04D_UI_05D_ACCEPTANCE_CLOSURE.md) owns consolidated December 1 owner-hosted acceptance and remaining coverage limits.
+- **UI:** DESIGN and relevant UI-guideline sections, then affected pages/components/styles and applicable accessibility/React guidance. The [UI-04D/UI-05D closure](UI_04D_UI_05D_ACCEPTANCE_CLOSURE.md) owns consolidated December 1 owner-hosted acceptance and remaining coverage limits. The [UI-06B/C closure](UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md) owns Student tested acceptance (20 PASS / 0 FAIL / 4 NOT TESTED) and UI-08 obligations; use the [Option C execution order](THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md#revised-execution-order---option-c-admin-only-2026-12-01) for Admin-only UI-06F next, then Tracker before Adviser dashboard refinements. Panel-specific visuals are deferred while existing role functionality is preserved.
 - **Backend:** relevant product/security contract, validation/action/service/repository chain and focused existing tests.
 - **Database:** applicable database/schema/migration/security references, PostgreSQL Skill and exact guarded target procedures.
 - **Authentication:** [Google](WP3_A2_GOOGLE_SIGN_IN.md), [registration/OTP](WP3_A3_REGISTRATION_UX.md), [institutional confirmation](WP3_A4_SOFT_INSTITUTIONAL_VERIFICATION.md) as affected; inspect current source for environment compatibility.

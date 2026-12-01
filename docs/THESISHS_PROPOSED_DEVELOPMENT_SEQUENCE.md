@@ -9,21 +9,22 @@ WP1–WP3/M01 remain closed for their recorded scope. WP4 protected Preview acce
 WP5-A implementation/publication are owner-reported complete at entry HEAD 7c54684c5a49bae813eeee65362295243a138e48.
 [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md#wp4-pac-consolidated-preview-acceptance-2026-11-30) retains completed evidence and limitations.
 
-## Revised sequence — supersedes Production-first ordering
+## Revised execution order - Option C, Admin only (2026-12-01)
 
-1. Codebase and agent-context optimization — completed.
-2. System-wide UI/UX design foundations — UI-02 documentation consolidated for review.
-3. Research Tracker requirements review — UI-03 approved planning preserved; RT-01 documentation portion only.
-4. System-wide UI/UX implementation — UI-04A–D and UI-05A–D (including B.1/C.1) complete for the [owner-hosted consolidated checklist](UI_04D_UI_05D_ACCEPTANCE_CLOSURE.md); UI-06B/C is accepted for the tested protected Preview scope (owner-reported 20 PASS, 0 FAIL, 4 NOT TESTED of 24). The [closure](UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md) owns counts/limits; next checkpoint is UI-06D - Main Research Adviser dashboard.
-5. Research Tracker functional overhaul — deferred until scheduled; follow [RT-01–RT-06](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md#accepted-implementation-sequence-and-exclusions).
-6. Adviser and Admin announcement system.
-7. Reliability, concurrency, optimization and failure recovery.
-8. Additional approved requirements.
-9. Production readiness and stable release.
+The owner-approved dependency order below supersedes the previous immediate UI-06D priority. Historical checkpoint identifiers remain stable; numbering here is execution order, not checkpoint renumbering. Existing UI-04/UI-05 and earlier work remain accepted for their recorded scope.
 
-These are owner-selected priorities, not implementation or operational permission. Scope, acceptance criteria and dependencies must be approved for each increment.
-Production is a stable release environment, not necessarily the capstone demonstration environment. No demonstration hosting choice is made here.
-The earlier Production-hosted-demo-first plan and old WP5/WP6 next-action ordering are superseded; completed evidence and useful backlog objectives remain preserved.
+1. **Close Student UI acceptance for the tested scope - recorded.** UI-06B/C is owner-accepted: 24 checks, 20 PASS, 0 FAIL, 4 NOT TESTED. [The existing closure](UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md) owns deployment readiness, Copilot CONDITIONAL PASS and evidence limits.
+2. **UI-06F - Admin dashboard and dedicated-page visual refinement only.** Immediate next checkpoint; Admin only. No Panel redesign, workflow/backend change or Tracker implementation is implied.
+3. **RT-01 through RT-06 - Research Tracker functional overhaul and Preview acceptance.** Preserve the [approved specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md#accepted-implementation-sequence-and-exclusions), including existing milestone behavior, institutional templates, verification, authorization, deadline/reporting semantics, technical readiness and controlled migrations. UI-03/RT-01 documentation is already complete; validate outstanding implementation-stage readiness rather than redoing accepted requirements. Execution/migrations/Preview operations require their applicable scoped authorization.
+4. **UI-06D - Main Research Adviser dashboard refinement**, using implemented Tracker capabilities instead of speculative interfaces.
+5. **UI-06E - Ordinary Adviser and Co-Adviser dashboards.**
+6. **UI-06G / UI-07 - Integrated dashboards and remaining workspace refinements.** Account for Student dedicated-page work already implemented and accepted within the tested scope; do not duplicate it.
+7. **UI-08 - System-wide UI acceptance**, including all four outstanding UI-06B/C checks below.
+8. **Remaining approved improvements, reliability and Production preparation.** Preserve existing announcement, failure-recovery, demonstration and release prerequisites; no provider or Production activation is automatic.
+
+Panel-specific visual refinement is deferred because no current Panel user is available for owner acceptance. Keep existing Panel routes, functionality, permissions and shared presentation compatibility; do not remove/disable the role. Resume its dedicated visual scope only with a separately approved acceptance path.
+
+This documentation changes implementation order only. It implements no Admin/Panel/Tracker/Adviser functionality and grants no migration, database, hosted configuration or Production execution. Production remains the stable release destination; demonstration hosting is a separate owner decision.
 
 ## Deferrals and preserved objectives
 
@@ -63,4 +64,4 @@ No roadmap entry authorizes commits, pushes, migrations, hosted/configuration/pr
 
 The [original Production-first sequence](archive/roadmaps/PRODUCTION_FIRST_SEQUENCE_2026-11-30.original.txt) is preserved byte-for-byte as inactive historical text.
 Its completed package descriptions, security/permission requirements and earlier demonstration alternatives remain inspectable; old commands/next actions grant no authority.
-Next: separately scope UI-06D - Main Research Adviser dashboard. Preserve remaining role-specific UI-07 work and the four UI-08 acceptance obligations. Research Tracker functional work and Production preparation remain deferred; no automatic implementation or next phase.
+Next: separately scope UI-06F - Admin dashboard and dedicated-page visual refinement only. Tracker implementation follows UI-06F and precedes UI-06D in the order above; no implementation starts from this documentation checkpoint. Preserve Panel deferral, completed Student work, remaining UI-07 scope and the four UI-08 obligations.
