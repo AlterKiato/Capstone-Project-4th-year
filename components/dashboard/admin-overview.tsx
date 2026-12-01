@@ -9,13 +9,12 @@ import ContextHelp from "./context-help";
 import Link from "next/link";
 
 export function AdminUserDistribution({ stats }: { stats: Pick<AdminDashboardStats, "usersByRole" | "studentAffiliation" | "papersByStatus"> }) {
-    return <div className={chartStyles.pair}>
+    return <div className={`${chartStyles.pair} ${styles.charts}`}>
         <section className={`dashboard-panel ${styles.section}`} aria-label="Registered Students by Strand">
             <div className={chartStyles.heading}><h2>Registered Students by Strand</h2>
                 <ContextHelp label="About Student strand counts">Current registered Student affiliations across all school years, including inactive accounts, inactive sections and Unassigned Students. Affiliation is not verified institutional enrollment and is independent of research groups.</ContextHelp></div>
             <p className="form-help">Current Student affiliations by strand.</p>
             <CompactBarChart label="Registered Students by Strand" rows={stats.studentAffiliation.strands} vertical emptyMessage="No registered Students." />
-            <dl className={styles.roleCounts} aria-label="Current accounts by role">{stats.usersByRole.map(row => <div key={row.role}><dt>{row.role}</dt><dd>{row.count.toLocaleString("en-PH")}</dd></div>)}</dl>
         </section>
         <section className={`dashboard-panel ${styles.section}`} aria-label="Research Paper Status">
             <div className={chartStyles.heading}><h2>Research Paper Status</h2>
@@ -24,6 +23,28 @@ export function AdminUserDistribution({ stats }: { stats: Pick<AdminDashboardSta
             <DonutChart label="Research Paper Status" totalLabel="Research papers" rows={stats.papersByStatus.map(row => ({ label: row.status, value: row.count, color: researchStatusColor(row.status) }))} emptyMessage="No research papers." />
         </section>
     </div>;
+}
+
+export function AdminAccountSummary({ stats }: { stats: Pick<AdminDashboardStats, "totalStudents" | "totalAdvisers" | "usersByRole"> }) {
+    return <section className={styles.accountSummary} aria-labelledby="admin-account-summary">
+        <div className={styles.accountSummaryHeader}>
+            <h2 id="admin-account-summary">Account Breakdown</h2>
+            <p>Current accounts, including inactive accounts.</p>
+        </div>
+        <div className={styles.accountSummaryBody}>
+            <div className={styles.accountTotals}>
+                <h3>Student and Adviser Totals</h3>
+                <dl className={styles.secondary} aria-label="Additional user statistics">
+                    <div><dt>Total Students</dt><dd>{stats.totalStudents.toLocaleString("en-PH")}</dd></div>
+                    <div><dt>Total Advisers</dt><dd>{stats.totalAdvisers.toLocaleString("en-PH")}</dd></div>
+                </dl>
+            </div>
+            <div className={styles.accountRoles}>
+                <h3>All Account Roles</h3>
+                <dl className={styles.roleCounts} aria-label="Current accounts by role">{stats.usersByRole.map(row => <div key={row.role}><dt>{row.role}</dt><dd>{row.count.toLocaleString("en-PH")}</dd></div>)}</dl>
+            </div>
+        </div>
+    </section>;
 }
 
 export function AdminMetrics({ stats, reports = false }: { stats: AdminDashboardStats; reports?: boolean }) {

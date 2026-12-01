@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AdminActivityQuery } from "@/lib/validations/admin-activity";
 import styles from "./admin-activity-logs.module.css";
+import NavigationIcon from "./navigation-icon";
 
 export default function ActivityLogExport({ query }: { query: Pick<AdminActivityQuery, "q" | "category"> }) {
     const [busy, setBusy] = useState(false);
@@ -11,13 +12,23 @@ export default function ActivityLogExport({ query }: { query: Pick<AdminActivity
     const locked = useRef(false);
     const dropdown = useRef<HTMLDetailsElement>(null);
     const controller = useRef<AbortController | null>(null);
+    useEffect(() => {
+        const closeOutside = (event: PointerEvent) => {
+            if (event.target instanceof Node && dropdown.current?.open && !dropdown.current.contains(event.target)) dropdown.current.open = false;
+        };
+        document.addEventListener("pointerdown", closeOutside);
+        return () => document.removeEventListener("pointerdown", closeOutside);
+    }, []);
     useEffect(() => () => controller.current?.abort(), []);
     useEffect(() => () => { if (download) URL.revokeObjectURL(download.url); }, [download]);
 
     async function generate(format: "pdf" | "xlsx") {
         if (locked.current) return;
         locked.current = true; setBusy(true); setError(""); setDownload(null);
-        if (dropdown.current) dropdown.current.open = false;
+        if (dropdown.current) {
+            dropdown.current.open = false;
+            dropdown.current.querySelector("summary")?.focus();
+        }
         const abort = new AbortController(); controller.current = abort;
         try {
             const response = await fetch("/api/admin/activity-logs/export", { method: "POST", credentials: "same-origin", cache: "no-store",
@@ -39,15 +50,34 @@ export default function ActivityLogExport({ query }: { query: Pick<AdminActivity
         } finally { if (!abort.signal.aborted) { locked.current = false; setBusy(false); } }
     }
     return <div className={styles.exportControls} aria-busy={busy}>
-        <details ref={dropdown} className={styles.exportDropdown}>
-            <summary aria-disabled={busy} onClick={event => { if (locked.current) event.preventDefault(); }}>{busy ? "Generating export..." : "Export"}</summary>
+        <details ref={dropdown} className={styles.exportDropdown} onKeyDown={event => {
+            if (event.key === "Escape" && event.currentTarget.open) {
+                event.preventDefault();
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+            }
+        }}>
+            <summary aria-disabled={busy} onClick={event => { if (locked.current) event.preventDefault(); }}>
+                <NavigationIcon name="download" size={18} />
+                <span>{busy ? "Generating export…" : "Export"}</span>
+                <span className={styles.exportChevron}><NavigationIcon name="chevron-down" size={16} /></span>
+            </summary>
             <div className={styles.exportOptions}>
-                <button type="button" disabled={busy} onClick={() => void generate("pdf")}>Export PDF</button>
-                <button type="button" disabled={busy} onClick={() => void generate("xlsx")}>Export Excel</button>
+                <p className={styles.exportHeading}>Download activity logs</p>
+                <button type="button" aria-label="Export PDF" disabled={busy} onClick={() => void generate("pdf")}>
+                    <NavigationIcon name="document" size={20} />
+                    <span className={styles.exportOptionText}><strong>Export PDF</strong><span>Portable document</span></span>
+                    <span className={styles.exportFormat}>PDF</span>
+                </button>
+                <button type="button" aria-label="Export Excel" disabled={busy} onClick={() => void generate("xlsx")}>
+                    <NavigationIcon name="report" size={20} />
+                    <span className={styles.exportOptionText}><strong>Export Excel</strong><span>Spreadsheet workbook</span></span>
+                    <span className={styles.exportFormat}>XLSX</span>
+                </button>
             </div>
         </details>
         <p role="status" aria-live="polite" className={download ? `research-notice ${styles.exportSuccess}` : undefined}>
-            {busy ? "Generating activity log export..." : download ? <>Report generated. Download requested. <a href={download.url} download={download.name}>Download again</a></> : null}
+            {busy ? "Generating activity log export…" : download ? <>Report generated. Download requested. <a href={download.url} download={download.name}>Download again</a></> : null}
         </p>
         {error && <p role="alert" className="form-message">{error}</p>}
     </div>;

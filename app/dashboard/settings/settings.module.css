@@ -33,20 +33,20 @@
 }
 
 
-/* Compact academic presentation for Student Settings. */
-.sections[data-role="3"] :is(.primary, .secondary) > :global(.dashboard-panel) { padding: 1.25rem; border-radius: .75rem; }
-.sections[data-role="3"] h2 { margin: 0 0 .75rem; font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.sections[data-role="3"] .account dd { font-size: .875rem; line-height: 1.5; }
-.sections[data-role="3"] .about p { color: var(--muted); font-size: .875rem; line-height: 1.65; }
-.sections[data-role="3"] :is(button[type="submit"], .signOut button) { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; max-width: 100%; padding: .5rem .875rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
-.sections[data-role="3"] .verificationLink { padding: .5rem .625rem; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--action); line-height: 1.4; }
-.sections[data-role="3"] .verificationLink:hover { background: var(--surface-hover); color: var(--action-hover); }
-.sections[data-role="3"] .appearance fieldset { gap: .375rem; }
-.sections[data-role="3"] .appearance fieldset label { font-size: .875rem; line-height: 1.4; }
-.sections[data-role="3"] :is(select, input[type="password"], input[type="text"]) { min-height: 44px; border-radius: var(--radius-control); }
-.sections[data-role="3"] summary { min-height: 44px; align-content: center; font-size: .875rem; font-weight: 600; color: var(--action); }
-.sections[data-role="3"] :is(a, button, input, select, summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* Shared compact academic presentation for Student and Admin Settings. */
+.sections:is([data-role="3"], [data-role="1"]) :is(.primary, .secondary) > :global(.dashboard-panel) { padding: 1.25rem; border-radius: .75rem; }
+.sections:is([data-role="3"], [data-role="1"]) h2 { margin: 0 0 .75rem; font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.sections:is([data-role="3"], [data-role="1"]) .account dd { font-size: .875rem; line-height: 1.5; }
+.sections:is([data-role="3"], [data-role="1"]) .about p { color: var(--muted); font-size: .875rem; line-height: 1.65; }
+.sections:is([data-role="3"], [data-role="1"]) :is(button[type="submit"], .signOut button) { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; max-width: 100%; padding: .5rem .875rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
+.sections:is([data-role="3"], [data-role="1"]) .verificationLink { padding: .5rem .625rem; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--action); line-height: 1.4; }
+.sections:is([data-role="3"], [data-role="1"]) .verificationLink:hover { background: var(--surface-hover); color: var(--action-hover); }
+.sections:is([data-role="3"], [data-role="1"]) .appearance fieldset { gap: .375rem; }
+.sections:is([data-role="3"], [data-role="1"]) .appearance fieldset label { font-size: .875rem; line-height: 1.4; }
+.sections:is([data-role="3"], [data-role="1"]) :is(select, input[type="password"], input[type="text"]) { min-height: 44px; border-radius: var(--radius-control); }
+.sections:is([data-role="3"], [data-role="1"]) summary { min-height: 44px; align-content: center; font-size: .875rem; font-weight: 600; color: var(--action); }
+.sections:is([data-role="3"], [data-role="1"]) :is(a, button, input, select, summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 @media (max-width: 640px) {
-    .sections[data-role="3"] :is(.primary, .secondary) > :global(.dashboard-panel) { padding: 1rem; }
-    .sections[data-role="3"] :is(select, input[type="password"], input[type="text"]) { font-size: 1rem; }
+    .sections:is([data-role="3"], [data-role="1"]) :is(.primary, .secondary) > :global(.dashboard-panel) { padding: 1rem; }
+    .sections:is([data-role="3"], [data-role="1"]) :is(select, input[type="password"], input[type="text"]) { font-size: 1rem; }
 }

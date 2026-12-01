@@ -1,9 +1,9 @@
 import styles from "./dashboard-skeleton.module.css";
 
-type SkeletonPage = "student" | "submissions" | "workspace" | "adviser" | "groups" | "admin";
+type SkeletonPage = "student" | "submissions" | "workspace" | "adviser" | "groups" | "admin" | "activity-logs";
 const titles: Record<SkeletonPage, string> = {
     student: "Student Dashboard", submissions: "Research Submissions", workspace: "Group Workspace",
-    adviser: "Adviser Dashboard", groups: "Research Groups", admin: "Admin Dashboard",
+    adviser: "Adviser Dashboard", groups: "Research Groups", admin: "Admin Dashboard", "activity-logs": "Activity Logs",
 };
 
 function Lines() {
@@ -31,7 +31,7 @@ function Selector() {
 /** Static presentation only. Placeholder shapes never represent records or controls. */
 export default function DashboardSkeleton({ page }: { page: SkeletonPage }) {
     return <main className={`dashboard-page ${styles.page}`} aria-label={titles[page]} aria-busy="true" data-skeleton={page}>
-        <p role="status" className={styles.status}>Loading {titles[page].toLowerCase()}…</p>
+        <p role="status" className={styles.status}>Loading {page === "activity-logs" ? "activity history" : titles[page].toLowerCase()}…</p>
         <div aria-hidden="true">
             <div className={styles.header}><span className={styles.heading} /><div className={styles.headerTools}><span /><span /></div></div>
             {page !== "student" && <span className={styles.context} />}
@@ -58,8 +58,30 @@ export default function DashboardSkeleton({ page }: { page: SkeletonPage }) {
                 <Metrics count={3} /><div className={styles.toolbar}><span className={styles.medium} /><span className={styles.action} /></div>
                 <div className={styles.panel}><Selector /><div className={styles.row}><Lines /></div><div className={styles.row}><Lines /></div></div>
             </>}
+            {page === "activity-logs" && <div className={styles.panel}>
+                <div className={styles.activityNotices}><span /><span className={styles.medium} /><span className={styles.short} /></div>
+                <div className={styles.activityFilters}><Selector /><Selector /></div>
+                <span className={styles.action} />
+                <div className={styles.activityCount}><span className={styles.medium} /><span className={styles.sectionTitle} /></div>
+                <div className={styles.activityScroll}>
+                    <div className={styles.activityTable}>
+                        <div className={styles.activityTableHeader}>{Array.from({ length: 4 }, (_, index) => <div key={index}><span className={styles.medium} /></div>)}</div>
+                        {Array.from({ length: 5 }, (_, index) => <div className={styles.activityTableRow} key={index}>
+                            <div><span className={styles.medium} /></div>
+                            <div><span className={styles.medium} /><span className={styles.short} /></div>
+                            <div><span /></div>
+                            <div><span className={styles.medium} /></div>
+                        </div>)}
+                    </div>
+                </div>
+                <div className={styles.activityPagination}><span className={styles.action} /><span className={styles.action} /></div>
+            </div>}
             {page === "admin" && <>
-                <Metrics count={4} /><div className={styles.secondary}><span /><span /></div><Panel rows={3} />
+                <Metrics count={4} />
+                <div className={styles.columns}><Panel rows={3} /><Panel rows={3} /></div>
+                <div className={styles.secondary}><span /><span /></div>
+                <Panel rows={5} />
+                <div className={styles.toolbar}><span className={styles.medium} /><span className={styles.action} /></div>
             </>}
         </div>
     </main>;

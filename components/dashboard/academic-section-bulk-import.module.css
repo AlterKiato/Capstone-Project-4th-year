@@ -1,4 +1,4 @@
-.content { display: grid; grid-column: 1 / -1; gap: .85rem; min-width: 0; }
+.content { display: grid; grid-column: 1 / -1; gap: 1rem; min-width: 0; }
 .content > p, .content h3 { margin: 0; }
 .subtitle { color: var(--muted); font-size: .9rem; }
 
@@ -174,6 +174,7 @@
     background: var(--surface-secondary);
 }
 .workbookSummary {
+    border-radius: var(--radius-control);
     display: flex;
     align-items: center;
     min-width: 0;
@@ -210,10 +211,10 @@
     overscroll-behavior: contain;
     border: 1px solid var(--border-subtle);
     border-radius: .5rem;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    scrollbar-width: thin;
 }
-.previewScroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.previewScroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.previewScroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
 .previewScroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .previewTable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .82rem; }
 .previewTable th, .previewTable td { padding: .5rem; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
@@ -230,7 +231,7 @@
 .duplicate { color: var(--revision); }
 .invalid { color: var(--error-text); }
 .empty { padding: .75rem; border: 1px solid var(--border-subtle); border-radius: .5rem; background: var(--surface-secondary); }
-.sectionHeading { font-size: 1rem; font-weight: 700; }
+.sectionHeading { font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
 .proposedCounts { display: grid; gap: .4rem; margin: 0; }
 .proposedCounts > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .55rem .7rem; border-bottom: 1px solid var(--border-subtle); }
 .proposedCounts dt { color: var(--muted); }
@@ -302,3 +303,10 @@
     .footerActions { flex-direction: column; align-items: stretch; }
     .footerActions button { width: 100%; }
 }
+
+/* Preview classifications and warnings retain their explicit text and state colors. */
+.summary p { border-radius: var(--radius-control); padding: .75rem; }
+.summary span { font-size: .8125rem; line-height: 1.5; }
+.previewTable th, .previewTable td { padding: .625rem; line-height: 1.5; }
+.confirmation { padding: .875rem; border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface-secondary); font-size: .875rem; line-height: 1.6; }
+@media (max-width: 640px) { .previewTable td { padding: .25rem 0; } }

@@ -1,13 +1,13 @@
 .panel { margin-top: 1rem; }
 .panel > p + p { margin-top: .5rem; }
-.filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; gap: 1rem; margin: 1.25rem 0; }
-.filters label { display: grid; gap: .4rem; min-width: 0; font-weight: 600; }
-.filters input:not([type="hidden"]), .filters select, .filters button { width: 100%; min-width: 0; min-height: 44px; }
+.filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; gap: .75rem 1rem; margin: 1rem 0; }
+.filters label { display: grid; gap: .4rem; min-width: 0; font-size: .8125rem; font-weight: 650; }
+.filters input:not([type="hidden"]), .filters select { width: 100%; min-width: 0; min-height: 44px; }
 .scroll { max-width: 100%; overflow-x: auto; }
 .scroll:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
-.scroll table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .9375rem; }
+.scroll table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .875rem; }
 .scroll caption { text-align: left; font-weight: 650; padding-bottom: .75rem; }
-.scroll th, .scroll td { text-align: left; vertical-align: top; padding: .8rem; border-bottom: 1px solid var(--border-subtle); overflow-wrap: anywhere; }
+.scroll th, .scroll td { text-align: left; vertical-align: top; padding: .875rem 1rem; border-bottom: 1px solid var(--border-subtle); overflow-wrap: anywhere; }
 .scroll thead { background: var(--surface-secondary); }
 .scroll tbody th { width: 22%; font-weight: 600; }
 .scroll td:nth-child(2) { width: 22%; }
@@ -18,14 +18,33 @@
 .pagination a { font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .pagination [aria-disabled] { color: var(--muted); }
 .empty { margin: 1rem 0; }
-.exportControls { margin: 1rem 0; }
+.exportControls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; margin: 1rem 0; }
 .exportControls > p:empty { display: none; }
 .exportControls > p:not(:empty) { margin-top: .75rem; }
-.exportDropdown { position: relative; width: fit-content; }
-.exportDropdown summary { cursor: pointer; min-height: 44px; padding: .6rem 1rem; border: 1px solid var(--input-border); border-radius: .5rem; background: var(--surface-secondary); font-weight: 600; }
+.exportDropdown { position: relative; width: fit-content; max-width: 100%; }
+.exportDropdown summary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; max-width: 100%; padding: .5rem .875rem; border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: transparent; color: var(--foreground); font-size: .875rem; font-weight: 650; line-height: 1.4; list-style: none; cursor: pointer; }
+.exportDropdown summary::-webkit-details-marker { display: none; }
+.exportDropdown summary::marker { content: ""; }
+.exportDropdown summary:hover, .exportDropdown[open] summary { background: var(--surface-hover); color: var(--heading); }
 .exportDropdown summary[aria-disabled="true"] { cursor: wait; opacity: .7; }
-.exportDropdown summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-.exportOptions { position: absolute; z-index: 2; display: grid; gap: .25rem; min-width: 170px; max-width: calc(100vw - 4rem); padding: .5rem; background: var(--surface-secondary); border: 1px solid var(--input-border); border-radius: .5rem; }
-.exportOptions button { text-align: left; min-height: 44px; }
+.exportDropdown summary > svg, .exportChevron { flex-shrink: 0; }
+.exportChevron { display: inline-flex; color: var(--muted); }
+.exportDropdown[open] .exportChevron { transform: rotate(180deg); }
+.exportDropdown summary:focus-visible, .exportOptions button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.exportOptions { position: absolute; z-index: 10; top: calc(100% + .5rem); left: 0; display: grid; gap: .25rem; width: min(19rem, calc(100vw - 4rem)); padding: .375rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); color: var(--foreground); box-shadow: var(--workspace-shadow); }
+.exportHeading { margin: 0; padding: .5rem .625rem .375rem; color: var(--muted); font-size: .75rem; font-weight: 600; line-height: 1.5; }
+.exportDropdown .exportOptions button { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: .75rem; width: 100%; min-height: 56px; padding: .625rem; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--foreground); text-align: left; font-size: .875rem; font-weight: 400; line-height: 1.4; }
+.exportDropdown .exportOptions button:hover:not(:disabled) { background: var(--surface-hover); color: var(--heading); }
+.exportDropdown .exportOptions button:disabled { opacity: .6; cursor: wait; }
+.exportOptions button > svg { color: var(--action); }
+.exportOptionText { display: grid; gap: .125rem; min-width: 0; overflow-wrap: anywhere; }
+.exportOptionText strong { font-size: .875rem; font-weight: 650; }
+.exportOptionText > span { color: var(--muted); font-size: .75rem; }
+.exportFormat { padding: .2rem .35rem; border: 1px solid var(--border-subtle); border-radius: .25rem; color: var(--muted); font-size: .625rem; font-weight: 650; letter-spacing: .025em; }
 .exportSuccess:global(.research-notice) { border-left-color: var(--feedback); background: var(--surface-secondary); color: var(--feedback); }
 @media (max-width: 700px) { .filters { grid-template-columns: minmax(0, 1fr); } }
+
+.scroll thead th { font-size: .8125rem; font-weight: 650; line-height: 1.5; }
+.pagination { justify-content: flex-end; padding-top: .75rem; border-top: 1px solid var(--border-subtle); font-size: .875rem; }
+.pagination a { padding: .375rem .625rem; border-radius: var(--radius-control); text-decoration: none; }
+.pagination a:hover { background: var(--surface-hover); color: var(--action-hover); }

@@ -1,11 +1,12 @@
 .page :global(.dashboard-welcome) { display: none; }
 .managementTabs[role="tablist"] { margin-bottom: 1.25rem; }
-.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1rem; margin-bottom: 1.25rem; }
 .toolbar p { margin: 0; }
 .toolbar button { flex-shrink: 0; }
 .sectionActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 .sectionActions button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; }
 .directory { padding: 1.25rem; }
+.directory h2 { font-family: var(--font-editorial); font-size: 1.25rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); align-items: end; gap: .75rem; margin: 1rem 0; }
 .successNotice:global(.research-notice) { border-left-color: var(--feedback); background: var(--surface-secondary); color: var(--feedback); }
 .filters label { display: grid; gap: .35rem; min-width: 0; }
@@ -48,16 +49,16 @@
 .advancedFilters select { width: 100%; min-width: 0; }
 .activeFilterSummary { margin: .75rem 0 0; color: var(--muted); font-size: .875rem; }
 .accountTable { width: 100%; border-collapse: collapse; margin-top: 1rem; table-layout: fixed; }
-.accountTable th { background: var(--surface-secondary); padding: .65rem .75rem; border-bottom: 1px solid var(--border-strong); color: var(--muted); font-size: .75rem; text-align: left; text-transform: uppercase; letter-spacing: .04em; }
-.accountTable th:nth-child(1) { width: 28%; }
-.accountTable th:nth-child(2) { width: 16%; }
-.accountTable th:nth-child(3) { width: 24%; }
+.accountTable th { background: var(--surface-secondary); padding: .65rem .75rem; border-bottom: 1px solid var(--border-strong); color: var(--muted); font-size: .75rem; text-align: left; font-weight: 650; line-height: 1.5; }
+.accountTable th:nth-child(1) { width: 27%; }
+.accountTable th:nth-child(2) { width: 15%; }
+.accountTable th:nth-child(3) { width: 23%; }
 .accountTable th:nth-child(4) { width: 20%; }
-.accountTable th:nth-child(5) { width: 12%; text-align: right; }
-.accountTable td { font-variant-numeric: tabular-nums; padding: .8rem .75rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; overflow-wrap: anywhere; }
+.accountTable th:nth-child(5) { width: 15%; text-align: right; }
+.accountTable td { font-variant-numeric: tabular-nums; padding: 1rem .75rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; overflow-wrap: anywhere; }
 .accountTable tbody tr:last-child td { border-bottom: 0; }
 .accountTable td:last-child { text-align: right; }
-.accountTable td button { min-height: 44px; white-space: nowrap; }
+.accountTable td button { min-height: 44px; white-space: normal; }
 .accountCell { display: flex; align-items: center; gap: .65rem; min-width: 0; }
 .avatar { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface-secondary); color: var(--heading); font-size: .75rem; font-weight: 750; }
 .identity { min-width: 0; display: grid; gap: .15rem; }
@@ -97,7 +98,7 @@
 .confirmationPanel > button { width: fit-content; min-height: 44px; }
 .verificationDetail { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; padding: .65rem .75rem; border: 1px solid var(--border-subtle); border-radius: .5rem; background: var(--surface-secondary); }
 .verificationDetail span { color: var(--muted); }
-@media (min-width: 641px) and (max-width: 1000px) {
+@media (min-width: 641px) and (max-width: 1200px) {
     .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .filterToolbar { grid-template-columns: minmax(12rem, 1fr) minmax(9rem, 12rem) auto; }
     .filterToolbar button:last-child { grid-column: 3; }
@@ -144,3 +145,12 @@
     .pagination label, .pageActions { width: 100%; }
     .pageActions button { flex: 1 1 8rem; }
 }
+
+/* Directory controls and affiliation labels share compact functional typography. */
+.directory :is(label, .activeFilterSummary) { font-size: .8125rem; font-weight: 600; }
+.directory :is(input, select) { min-height: 44px; border-radius: var(--radius-control); font-size: .875rem; font-weight: 400; }
+.directory :is(.statusStack, .academicSummary, .verificationStack) { gap: .4rem; font-size: .8125rem; line-height: 1.5; }
+.directory .academicSummary span { overflow-wrap: anywhere; }
+.pagination .pageActions button { padding: .5rem .875rem; font-size: .875rem; font-weight: 650; }
+.designation { margin-bottom: 1.25rem; }
+@media (max-width: 640px) { .directory :is(input, select) { font-size: 1rem; } }

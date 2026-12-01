@@ -9,7 +9,7 @@
 .clearSearch { min-height: 44px; }
 .inspect { display: none; }
 .publish { display: inline-flex; }
-.selected { box-shadow: inset 3px 0 var(--action); background: var(--surface-hover); padding-inline: .75rem; }
+.selected { box-shadow: none; background: var(--surface-hover); padding-inline: .75rem; border-radius: var(--radius-control); }
 .inspect { min-height: 44px; background: var(--surface); color: var(--action); border-color: var(--border-strong); }
 .inspect[aria-pressed="true"] { border-color: var(--action); }
 .inspect:focus-visible, .workspace h2:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
@@ -25,3 +25,16 @@
     .publish { display: none; }
     .details { display: block; }
 }
+
+/* Existing directory/detail composition, with compact academic proportions. */
+.search label { font-size: .8125rem; font-weight: 650; }
+.search input { border-radius: var(--radius-control); font-size: .875rem; font-weight: 400; }
+.workspace .inspect { width: 44px; padding: .5rem; align-items: center; justify-content: center; flex: 0 0 44px; }
+.details h2 { font-family: var(--font-editorial); font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
+.details h3 { font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; line-height: 1.5; }
+.details > p { color: var(--muted); font-size: .875rem; line-height: 1.65; }
+.metadata { gap: 0; }
+.metadata > div { padding: .75rem 0; border-bottom: 1px solid var(--border-subtle); }
+.metadata dt { font-size: .8125rem; }
+.metadata dd { font-size: .875rem; line-height: 1.5; }
+@media (max-width: 640px) { .search input { font-size: 1rem; } }

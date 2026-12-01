@@ -32,6 +32,8 @@ function AccountFooter() {
 export default function DashboardShell({ links: initialLinks, canViewAdviserReports = false, children }: { links: DashboardLink[]; canViewAdviserReports?: boolean; children: React.ReactNode }) {
     const { roleId } = useDashboardIdentity();
     const student = roleId === ROLE_IDS.STUDENT;
+    const admin = roleId === ROLE_IDS.ADMIN;
+    const inset = student || admin;
     const links = withAdviserReports(initialLinks, roleId, canViewAdviserReports);
     const displayMode = useDisplayMode();
     const platform = usePwaPlatform();
@@ -57,7 +59,7 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
     // duplicate supplements existing accessible names without changing link semantics.
     function showRailLabel(target: EventTarget | null) {
         const note = railLabel.current;
-        if (!note || !student || mode !== "compact" || !(target instanceof Element)) return;
+        if (!note || !inset || mode !== "compact" || !(target instanceof Element)) return;
         const control = target.closest<HTMLElement>("a, button");
         if (!control || !sidebar.current?.contains(control) || !sidebar.current.getClientRects().length) return;
         const label = control.getAttribute("aria-label") || control.title;
@@ -71,7 +73,7 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
 
     useEffect(() => {
         const note = railLabel.current;
-        if (!student || !note) return;
+        if (!inset || !note) return;
         const hide = () => { if (note.matches(":popover-open")) note.hidePopover(); };
         let dismissal: ReturnType<typeof setTimeout> | undefined;
         const outside = (event: Event) => {
@@ -97,7 +99,7 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
             window.removeEventListener("scroll", hide, true);
             window.removeEventListener("resize", hide);
         };
-    }, [student, mode, pathname]);
+    }, [inset, mode, pathname]);
 
     function openDrawer(event: MouseEvent<HTMLButtonElement>) {
         lastTrigger.current = event.currentTarget;
@@ -123,7 +125,7 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
         };
     }, []);
 
-    return <div className={styles.shell} data-shell-variant={student ? "student-inset" : undefined} data-overview={student && pathname === "/dashboard/student" || undefined} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode} data-messaging-route={messagesRoute}>
+    return <div className={styles.shell} data-shell-variant={student ? "student-inset" : admin ? "admin-inset" : undefined} data-overview={student && pathname === "/dashboard/student" || undefined} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode} data-messaging-route={messagesRoute}>
         <aside ref={sidebar} className={styles.sidebar} aria-label="Workspace sidebar" onMouseOver={event => showRailLabel(event.target)} onFocus={event => showRailLabel(event.target)}>
             <div className={styles.sidebarHeader}>
                 <span className={styles.brand} aria-label={`ThesiSHS AI, ${portalLabel}`}><BrandIdentity subtitle={portalLabel} /></span>
@@ -146,7 +148,7 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
             {children}
         </div>
         {profile === "mobile" ? <DashboardBottomNavigation primary={primary} secondary={secondary} open={open} onMore={openDrawer} /> : null}
-        {student && <span ref={railLabel} popover="manual" aria-hidden="true" className={styles.railLabel} />}
+        {inset && <span ref={railLabel} popover="manual" aria-hidden="true" className={styles.railLabel} />}
         <Sheet open={open} onOpenChange={setOpen} onCloseAutoFocus={event => {
             event.preventDefault();
             const trigger = lastTrigger.current;

@@ -58,3 +58,34 @@
     .studentProject, .studentProgress { padding: 1rem; }
     .studentFlow { gap: 1rem; }
 }
+
+/* UI-06F: Admin loading mirrors metrics, chart pair, breakdown, activity and assistance. */
+.page[data-skeleton="admin"] .header { min-height: 64px; }
+.page[data-skeleton="admin"] .columns { margin-bottom: 1.25rem; }
+.page[data-skeleton="admin"] .secondary { margin: 0 0 1.25rem; }
+.page[data-skeleton="admin"] .toolbar { margin-bottom: 0; }
+@media (max-width: 1100px) { .page[data-skeleton="admin"] .columns { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 381px) and (max-width: 640px) { .page[data-skeleton="admin"] .four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Activity Logs: mirrors the real filters/export/history layout without fake controls. */
+.page[data-skeleton="activity-logs"] .header { min-height: 44px; margin-bottom: .5rem; }
+.page[data-skeleton="activity-logs"] .heading { width: 12rem; height: 1.75rem; }
+.page[data-skeleton="activity-logs"] .context { width: min(70ch, 100%); margin-bottom: 2rem; }
+.page[data-skeleton="activity-logs"] .panel { padding: clamp(1rem, 3vw, 1.5rem); }
+.page[data-skeleton="activity-logs"] .headerTools span { border-radius: 50%; }
+.activityNotices { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+.activityFilters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; gap: 1rem; margin-bottom: 1rem; }
+.activityFilters .selector { width: 100%; }
+.activityCount { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.activityCount > .medium { max-width: 22rem; }
+.activityCount .sectionTitle { margin-bottom: 0; }
+.activityScroll { max-width: 100%; overflow-x: auto; margin-top: 1rem; }
+.activityTable { min-width: 760px; }
+.activityTableHeader, .activityTableRow { display: grid; grid-template-columns: 22% 22% 36% 20%; }
+.activityTableHeader { min-height: 54px; align-items: center; background: var(--surface-secondary); }
+.activityTableHeader > div, .activityTableRow > div { min-width: 0; padding: 1rem; }
+.activityTableRow { min-height: 88px; border-bottom: 1px solid var(--border-subtle); }
+.activityTableRow > div { display: grid; align-content: start; gap: .875rem; }
+.activityPagination { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.25rem; }
+.activityPagination .action { width: 6rem; }
+@media (max-width: 700px) { .activityFilters { grid-template-columns: minmax(0, 1fr); } }

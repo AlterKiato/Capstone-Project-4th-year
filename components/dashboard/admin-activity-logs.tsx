@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Form from "next/form";
-import ActivityFilterSubmit from "./activity-filter-submit";
+import ActivityCategoryFilter from "./activity-category-filter";
+import ActivitySearchInput from "./activity-search-input";
+import ActivityLogTitleGuard from "./activity-log-title-guard";
 import ActivityLogExport from "./activity-log-export";
 import { ACTIVITY_CATEGORIES, ACTIVITY_HISTORY_PATH, ACTIVITY_PAGE_SIZE, DEFAULT_ACTIVITY_QUERY, activityHistoryHref, formatActivityDescription, type AdminActivityResult } from "@/lib/validations/admin-activity";
 import styles from "./admin-activity-logs.module.css";
@@ -8,15 +10,16 @@ import styles from "./admin-activity-logs.module.css";
 export default function AdminActivityLogs({ result }: { result: AdminActivityResult }) {
     const query = result.success ? result.query : DEFAULT_ACTIVITY_QUERY;
     return <section className={`dashboard-panel ${styles.panel}`} aria-label="Activity history">
+        <ActivityLogTitleGuard pathname={ACTIVITY_HISTORY_PATH} />
         <p className="form-help">Recorded history is incomplete. Actor names are current account information, not historical snapshots. Some descriptions are withheld to protect sensitive details.</p>
         <p className="form-help">Recorded timestamps have no timezone. Their historical timezone interpretation is unverified.</p>
+        <p id="activity-filter-help" className="form-help">Event categories filter automatically. Press Enter to search.</p>
         <Form action={ACTIVITY_HISTORY_PATH} prefetch={false} scroll={false} className={styles.filters}>
             <input type="hidden" name="page" value="1" />
-            <label>Search activity<input type="search" name="q" maxLength={100} defaultValue={query.q} placeholder="Event, actor name or user ID" /></label>
-            <label>Event category<select name="category" defaultValue={query.category}>
+            <label>Search activity<ActivitySearchInput query={query} /></label>
+            <label>Event category<ActivityCategoryFilter category={query.category}>
                 {ACTIVITY_CATEGORIES.map(category => <option value={category.value} key={category.value}>{category.label}</option>)}
-            </select></label>
-            <ActivityFilterSubmit />
+            </ActivityCategoryFilter></label>
         </Form>
         {!result.success ? <p role="alert" className="form-message">{result.message}</p> : <>
             <ActivityLogExport key={JSON.stringify([query.q, query.category])} query={{ q: query.q, category: query.category }} />

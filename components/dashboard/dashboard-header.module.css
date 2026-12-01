@@ -37,8 +37,8 @@
     .header[data-variant="standard"] { padding: .75rem .875rem; align-items: start; }
 }
 
-/* Keep shared header semantics and controls; only Student workspace presentation changes. */
-:global([data-shell-variant="student-inset"]) .header {
+/* Keep shared header semantics and controls; Student and Admin inset workspace presentation changes. */
+:global(:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"])) .header {
     min-height: 64px;
     padding-inline: 0;
     border: 0;
@@ -46,3 +46,9 @@
     background: transparent;
     box-shadow: none;
 }
+
+/* Admin headings use the existing editorial face without changing other roles. */
+:global([data-shell-variant="admin-inset"]) .header h1 { font-family: var(--font-editorial); font-weight: 600; }
+:global([data-shell-variant="admin-inset"]) .header[data-variant="hero"] { padding-block: .75rem; }
+:global([data-shell-variant="admin-inset"]) .header[data-variant="hero"] h1.greeting { font-size: clamp(1.375rem, 2.5vw, 1.75rem); }
+:global([data-shell-variant="admin-inset"]) .header[data-variant="hero"] .description { margin-top: .375rem; }
