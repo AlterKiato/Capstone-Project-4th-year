@@ -38,7 +38,7 @@ export default async function ResearchRepositoryPage({
     const returnQuery = repositoryHref(criteria, results.page).split("?")[1];
 
     return (
-        <main className="dashboard-page discovery-page">
+        <main className={`dashboard-page discovery-page ${session.roleId === ROLE_IDS.STUDENT ? styles.studentRepository : ""}`}>
             <DashboardHeader title="Research Repository" email={session.email} description="Browse research approved by an Adviser and published by an Admin." />
             <p><Link className="context-back" href="/dashboard"><span aria-hidden="true">←</span>Back to Dashboard</Link></p>
 

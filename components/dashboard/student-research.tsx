@@ -68,21 +68,34 @@ function StudentResearchContent({ workspace, target, notice, setNotice, capabili
         else router.refresh();
     }
     return <>
-        <div className={styles.toolbar}>
-            {workspace.projects.length > 0 && <div className={styles.selector}><label htmlFor="research-project">Research project</label>
+        <div className={styles.researchProjectToolbar}>
+            {workspace.projects.length > 0 && <div className={`${styles.selector} ${styles.researchProjectSelector}`}><label htmlFor="research-project">Research project</label>
                 <select id="research-project" value={selectedId} disabled={modal !== null} onChange={event => {
                     const id = Number(event.target.value);
                     setSelectedId(id); setDetails(false); setNotice(""); setFeedback(null); setEvaluation(null); setTab("history"); setVisited({ history: true, progress: false, revisions: false });
                     setExpanded(resolveResearchTarget(workspace, { project: String(id), submission: undefined, feedback: undefined }).expandedId);
                 }}>{workspace.projects.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></div>}
-            {workspace.groups.length > 0 && <button type="button" className={styles.toggle} onClick={() => setModal("create")}>Create Project</button>}
+            {workspace.groups.length > 0 && <button type="button" className={`${styles.primary} ${styles.createProjectButton}`} onClick={() => setModal("create")}><span aria-hidden="true">+</span>Create Project</button>}
         </div>
         <p role="status" className={styles.notice}>{notice}</p>
         <section className={`dashboard-panel ${styles.compactProject}`} aria-labelledby="project-heading">
-            {project ? <><div className={styles.projectSummary}><div><h2 id="project-heading">Project control</h2>{project.category && <p className="form-help">{project.category}</p>}{project.title && <p className={styles.controlTitle}>{project.title}</p>}</div><span className={`${styles.badge} academic-status`} data-status={project.status}>{project.status}</span>
-                <button type="button" className={styles.toggle} aria-expanded={details} aria-controls="project-description" onClick={() => setDetails(!details)}>{details ? "Hide Details" : "View Details"}</button>
+            {project ? <><div className={styles.projectSummary}>
+                    <div className={styles.projectIdentity}>
+                        <p className={styles.projectEyebrow}>Project control</p>
+                        <h2 id="project-heading" className={styles.controlTitle}>{project.title}</h2>
+                        {project.category && <p className="form-help">{project.category}</p>}
+                    </div>
+                    <span className={`${styles.badge} academic-status`} data-status={project.status}>{project.status}</span>
+                    <button type="button" className={styles.projectDetailsToggle} aria-expanded={details} aria-controls="project-description" onClick={() => setDetails(!details)}>
+                        <NavigationIcon name={details ? "chevron-up" : "chevron-down"} size={18} />{details ? "Hide Details" : "View Details"}
+                    </button>
                 </div>
-                <div id="project-description" className={styles.details} hidden={!details}><h4>Abstract</h4><p>{project.abstract}</p><h4>Keywords</h4><p>{project.keywords || "Not specified"}</p></div>
+                <div id="project-description" className={styles.projectDescription} hidden={!details}>
+                    <dl className={styles.projectMetadata}>
+                        <div><dt>Abstract</dt><dd>{project.abstract}</dd></div>
+                        <div><dt>Keywords</dt><dd>{project.keywords || "Not specified"}</dd></div>
+                    </dl>
+                </div>
             </> : <><h2 id="project-heading">Research Project</h2><p>{selectedId ? "Loading the created research project…" : workspace.groups.length ? "No research projects yet." : "Your Adviser must assign you to a research group before you can create a project."}</p></>}
         </section>
         <section className={`dashboard-panel ${styles.submissionsPanel}`} aria-label="Research submissions">

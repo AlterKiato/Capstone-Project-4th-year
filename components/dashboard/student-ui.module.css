@@ -1,20 +1,24 @@
 /* Opaque, labeled badges keep academic states readable in either theme. */
 /* Dashboard-only context; other Student screens retain their existing panel styles. */
-.dashboardGroup { margin-bottom: 1.25rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
-.dashboardGroupRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.dashboardGroup { margin: 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
+.dashboardGroupRow { display: grid; grid-template-columns: minmax(10rem, 12rem) minmax(0, 1fr); align-items: start; gap: 1rem; }
 .dashboardGroupRow + .dashboardGroupRow { margin-top: 1rem; }
 .dashboardGroupRow > div { min-width: 0; }
 .dashboardGroupRow h2 { font-size: 1rem; font-weight: 700; margin: 0 0 .25rem; }
 .dashboardGroupRow :global(.form-help) { margin: 0; }
 .dashboardGroupRow > .memberSection { width: auto; max-width: 100%; margin: 0; }
-.dashboardGroupRow .members { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .5rem; list-style: none; padding: 0; margin: .75rem 0; }
-.dashboardGroupRow .members li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: .5rem; min-height: 44px; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-secondary); }
+.dashboardGroupRow .members { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .5rem 1rem; align-items: start; list-style: none; padding: 0; margin: 0 0 .5rem; }
+.dashboardGroupRow .members li { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; align-content: start; gap: .5rem; min-width: 0; min-height: 44px; margin: 0; padding: .25rem 0; border: 0; border-radius: 0; background: transparent; }
+.memberDetails { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; min-width: 0; }
+.memberDetails .memberRoles { justify-content: flex-start; }
+.memberDetails .memberName { line-height: 1.5; }
 .memberAvatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); color: var(--heading); font-size: .75rem; font-weight: 700; }
 .memberName { min-width: 0; overflow-wrap: anywhere; font-size: .875rem; font-weight: 600; }
 .memberRoles { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .25rem; }
 .memberRole { max-width: 7.5rem; padding: .15rem .35rem; border: 1px solid var(--border-strong); border-radius: .3rem; color: var(--muted); font-size: .75rem; text-align: center; }
 .memberCount { margin: .25rem 0 0; color: var(--muted); font-size: .875rem; font-weight: 650; }
-.verificationNotice { display: flex; align-items: flex-start; gap: .75rem; }
+.verificationNotice { display: flex; align-items: flex-start; gap: .75rem; border-left-color: var(--warning); background: color-mix(in srgb, var(--warning) 10%, var(--surface)); }
+.verificationNotice h2, .verificationNotice > svg, .verificationNotice a { color: var(--warning); }
 .verificationNotice > svg { flex: 0 0 20px; margin-top: .15rem; }
 .verificationNotice h2 { margin: 0 0 .25rem; font-size: 1rem; }
 .verificationNotice p { margin: 0 0 .25rem; }
@@ -93,7 +97,9 @@
 .feedbackDialog::backdrop { background: rgb(0 0 0 / 55%); }
 .feedbackMeta { margin-bottom: 1rem; }
 .feedbackScroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .dashboardGroupRow { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
+    .dashboardGroupRow .members { grid-template-columns: minmax(0, 1fr); }
     .dashboardGroupRow > div:first-child, .dashboardGroupRow > .memberSection { flex-basis: 100%; }
     .projectSummary > div { flex: 0 0 100%; }
     .projectSummary > .badge { max-width: 100%; overflow-wrap: anywhere; }
@@ -109,3 +115,44 @@
     .row .expandLabel { grid-column: 2; grid-row: 2; }
     .feedbackDialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); padding: 1rem; }
 }
+
+/* Owner refinement: Student submissions project selector/control only. */
+.researchProjectToolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem 1rem; margin-bottom: 1rem; }
+.researchProjectToolbar .researchProjectSelector { min-width: 0; max-width: 44rem; }
+.researchProjectSelector label { display: block; margin-bottom: .375rem; font-size: .875rem; font-weight: 650; }
+.researchProjectSelector select { width: 100%; min-height: 44px; margin: 0; padding: .5rem .75rem; font-size: .9375rem; }
+.researchProjectToolbar .createProjectButton { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; justify-self: end; min-height: 44px; padding: .5rem .875rem; font-size: .875rem; font-weight: 650; line-height: 1.4; }
+.createProjectButton > span { font-size: 1.25rem; line-height: 1; }
+.compactProject .projectSummary { gap: .75rem 1rem; }
+.projectIdentity { min-width: 0; }
+.projectEyebrow { margin: 0 0 .375rem; color: var(--muted); font-size: .75rem; font-weight: 650; letter-spacing: .04em; }
+.compactProject .controlTitle { margin: 0; font-family: var(--font-editorial); font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.projectIdentity > :global(.form-help) { margin: .375rem 0 0; }
+.projectDetailsToggle { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem .625rem; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--action); font-size: .875rem; font-weight: 600; }
+.projectDetailsToggle:hover:not(:disabled) { background: var(--surface-hover); color: var(--action-hover); }
+.projectDetailsToggle > svg { flex-shrink: 0; }
+.projectDescription { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.projectMetadata { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.25rem 2rem; margin: 0; }
+.projectMetadata > div { min-width: 0; }
+.projectMetadata dt { margin-bottom: .5rem; color: var(--muted); font-size: .8125rem; font-weight: 650; }
+.projectMetadata dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+@media (max-width: 640px) {
+    .researchProjectToolbar { grid-template-columns: minmax(0, 1fr); }
+    .researchProjectToolbar .createProjectButton { justify-self: start; }
+    .compactProject .projectSummary > .projectDetailsToggle { width: fit-content; }
+    .projectMetadata { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+
+/* Match the submissions card to the refined project-control presentation. */
+.submissionsPanel > .toolbar { align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.submissionsPanel .researchTabs { gap: .375rem; padding: 0; border: 0; }
+.submissionsPanel .researchTabs button { min-height: 44px; padding: .5rem .75rem; border: 0; border-radius: var(--radius-control); font-size: .875rem; font-weight: 600; line-height: 1.4; }
+.submissionsPanel > .toolbar > .primary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem .875rem; font-size: .875rem; font-weight: 650; line-height: 1.4; }
+.submissionsPanel .historyHeading,
+.submissionsPanel .tabPanel > section > div:first-child > :is(h2, h3) { margin: 0 0 .75rem; font-family: var(--font-editorial); font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.3; }
+.submissionsPanel .tabPanel > p { margin: .75rem 0 0; color: var(--muted); }
+
+/* Keep Progress and Revisions aligned with the History panel typography. */
+.submissionsPanel .tabPanel > section > div:first-child { margin-bottom: .75rem; }
+.submissionsPanel .tabPanel > section > div:first-child > :is(h2, h3) { margin: 0; }
+.submissionsPanel .tabPanel > section > p:not([role="alert"]):not([role="status"]) { margin: .75rem 0 0; color: var(--muted); }

@@ -26,7 +26,8 @@
 .accountDetails strong, .accountDetails span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .accountDetails strong { font-size: .8125rem; line-height: 1.5; }
 .accountDetails span { font-size: .6875rem; line-height: 1.5; }
-.content { min-width: 0; }
+.content { min-width: 0; border: 0; box-shadow: var(--workspace-shadow); }
+:global(:root:not([data-theme="dark"])) .content { background: var(--workspace); }
 .content > main { width: 100%; max-width: var(--dashboard-content-max-width); margin: auto; padding: 1.25rem var(--dashboard-content-padding) 2rem; overflow-wrap: anywhere; }
 @media (min-width: 641px) { .shell { --dashboard-content-padding: 16px; } }
 .content:focus { outline: none; }
@@ -80,9 +81,9 @@
     .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"])[data-sidebar-mode="hidden"] { padding-left: calc(16px + var(--navigation-safe-left)); }
     .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .content {
         min-height: calc(100dvh - 32px - var(--navigation-safe-top) - var(--navigation-safe-bottom));
-        border: 1px solid var(--border);
+        border: 1px solid transparent;
         border-radius: 16px;
-        background: var(--surface);
+        background: var(--workspace);
         /* No overflow clipping: theme/notification popovers and focus stay visible. */
     }
     .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .content > main { padding: var(--dashboard-content-padding); }

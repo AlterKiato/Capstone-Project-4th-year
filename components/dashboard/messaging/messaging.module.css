@@ -83,3 +83,28 @@
 .launcherWrap { display: block; position: relative; width: 48px; height: 48px; }
 
 .selector option[data-unread="true"] { font-weight: 700; }
+
+
+/* Student Messages follows the refined academic cards; shared quick chat stays unchanged. */
+.workspace[data-adviser="false"] { border-radius: .75rem; }
+.workspace[data-adviser="false"] .studentHeading { padding: 1rem 1.25rem .5rem; border-bottom: 0; }
+.workspace[data-adviser="false"] .studentHeading h2 { font-family: var(--font-editorial); font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.3; }
+.workspace[data-adviser="false"] .chatHeader { gap: .75rem; padding: .75rem 1.25rem 1rem; }
+.workspace[data-adviser="false"] .chatHeader h2 { font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+.workspace[data-adviser="false"] .chatHeader .avatar { flex-basis: 36px; width: 36px; height: 36px; }
+.workspace[data-adviser="false"] .help summary { border-radius: var(--radius-control); }
+.workspace[data-adviser="false"] .help summary:hover { background: var(--surface-hover); }
+.workspace[data-adviser="false"] .history { padding: 1rem 1.25rem; }
+.workspace[data-adviser="false"] .bubble { padding: .5rem .75rem; border-radius: var(--radius-control); }
+.workspace[data-adviser="false"] .composer { gap: .5rem; padding: .75rem 1.25rem; }
+.workspace[data-adviser="false"] .composer textarea { border-radius: var(--radius-control); }
+.workspace[data-adviser="false"] .composer button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-control); }
+.workspace[data-adviser="false"] :is(.earlier, .textButton, .jump) { max-width: 100%; border-radius: var(--radius-control); font-size: .875rem; font-weight: 600; line-height: 1.4; }
+.workspace[data-adviser="false"] :is(.earlier, .textButton, .jump):hover:not(:disabled) { background: var(--surface-hover); color: var(--action-hover); }
+.workspace[data-adviser="false"] .selector { max-width: 44rem; }
+@media (max-width: 767px) {
+    .workspace[data-adviser="false"] .studentHeading { padding: .75rem .75rem .5rem; }
+    .workspace[data-adviser="false"] .chatHeader { padding: .5rem .75rem .75rem; }
+    .workspace[data-adviser="false"] .history { padding: .75rem; }
+    .workspace[data-adviser="false"] .composer { padding: .75rem; }
+}

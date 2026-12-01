@@ -1,54 +1,53 @@
-.widgets { min-width: 0; }
-.top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; margin-bottom: 1rem; }
-.top > section { min-width: 0; margin: 0; }
-.projectCard { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
-.projectHeading { min-width: 0; grid-column: 1; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
-.projectHeading h2 { margin: .15rem 0 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+.widgets { display: grid; gap: 1.25rem; min-width: 0; }
+.widgets > section, .secondary > section { min-width: 0; }
+.projectCard { display: flex; flex-direction: column; gap: 1.25rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-secondary); }
+.projectHeading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.5rem; min-width: 0; }
+.projectHeading > div { flex: 1; min-width: min(100%, 16rem); }
+.projectHeading h2 { margin: .5rem 0; color: var(--heading); font-family: var(--font-editorial); font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; text-wrap: balance; }
+.projectHeading :global(.form-help) { margin: 0; }
 .projectHeading > :global(.academic-status) { max-width: 100%; }
-.projectCard .selector { grid-column: 1 / -1; grid-row: 2; max-width: 28rem; }
-.compactSummary { grid-column: 1; grid-row: 3; display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 0; }
-.compactSummary > div { display: flex; align-items: baseline; gap: .35rem; }
-.compactSummary dt { display: inline-flex; align-items: center; gap: .25rem; color: var(--muted); font-size: .875rem; }
-.compactSummary dd { margin: 0; color: var(--heading); font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.projectCard > :global(.context-detail) { align-self: start; }
-.selector { min-width: 0; flex: 1; max-width: 42rem; }
-.selector label { display: block; font-weight: 700; }
+.projectCohort { margin: .5rem 0 0; color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.selector { width: 100%; max-width: 32rem; min-width: 0; }
+.selector label { display: block; font-weight: 650; }
 .selector select { display: block; width: 100%; margin-top: .35rem; }
-.selector h2 { margin: .25rem 0 0; font-size: 1.25rem; font-weight: 700; }
-.projectContext > a { flex-shrink: 0; }
-.summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
-.summary > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; align-items: start; row-gap: .45rem; min-width: 0; min-height: 8rem; padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface) linear-gradient(var(--brand), var(--brand)) 1.25rem 0 / 2rem 2px no-repeat; box-shadow: 0 2px 6px #0f172a05; }
-.summary dt { min-width: 0; color: var(--heading); font-size: 1.1rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
-.summary dd { margin: 0; }
-.summary dd:first-of-type { min-width: 0; color: var(--heading); font-weight: 700; font-size: 1.25rem; overflow-wrap: anywhere; }
-.summary dd.summaryValue { font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.summary :global(:where(.academic-status)) { display: inline-block; max-width: 100%; padding: .25rem .5rem; border: 1px solid var(--border-strong); border-radius: .3rem; font-size: 1.125rem; }
-/* Research Progress gets the larger column; feedback retains its cross-submission source. */
-.primary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
-.secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; align-items: stretch; }
-.primary > section:global(.dashboard-panel), .secondary > section:global(.dashboard-panel) { min-width: 0; margin: 0; padding: 1.25rem; border-color: var(--border); background: var(--surface) linear-gradient(var(--brand), var(--brand)) 1.25rem 0 / 2rem 2px no-repeat; }
-.primary h2, .secondary h2 { font-size: 1.1rem; font-weight: 700; }
-.primary > section:first-child { display: flex; flex-direction: column; }
+.projectFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.compactSummary { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: 0; }
+.compactSummary > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem; }
+.compactSummary dt { display: inline-flex; align-items: center; gap: .25rem; color: var(--muted); font-size: .875rem; }
+.compactSummary dd { margin: 0; color: var(--heading); font-size: 1.125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.widgets > section:global(.dashboard-panel), .secondary > section:global(.dashboard-panel) { margin: 0; padding: 1.5rem; border-color: var(--border); background: var(--surface); }
+.widgets > section h2:global(.dashboard-label), .secondary h2 { font-size: 1.1rem; font-weight: 650; }
+.secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch; }
+.progressLayout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(9rem, 1fr); gap: 2rem; align-items: center; }
+.progressDetails { min-width: 0; }
 .count { margin: 1rem 0; }
 .count strong { display: block; font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.3; font-weight: 650; font-variant-numeric: tabular-nums; }
 .count span { display: block; margin-top: .25rem; }
-.taskCounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: .75rem 0; }
-.taskCounts dt { color: var(--muted); font-size: .875rem; }
-.taskCounts dd { margin: .35rem 0 0; font-weight: 650; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.deadlines { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; margin: 1rem 0; }
+.deadlines { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; margin: 1.25rem 0; }
 .deadlines dt { color: var(--muted); font-size: .875rem; }
 .deadlines dd { margin: .35rem 0 0; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .deadlineTitle { display: block; color: var(--muted); font-weight: 400; font-size: .875rem; margin-top: .25rem; }
-.progressLink { display: inline-flex; align-items: center; min-height: 44px; margin-top: .5rem; }
+.completion { display: grid; justify-items: center; gap: .5rem; min-width: 0; }
+.completion > p { margin: 0; text-align: center; }
+.completionRing { display: grid; place-items: center; width: min(100%, 10rem); aspect-ratio: 1; }
+.completionRing > svg, .completionRing > span { grid-area: 1 / 1; }
+.completionRing > svg { width: 100%; height: auto; }
+.completionRing > span { color: var(--heading); font-size: 2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.completionRing small { font-size: 1rem; }
+.ringTrack, .ringValue { fill: none; stroke-width: 7px; }
+.ringTrack { stroke: var(--border); }
+.ringValue { stroke: var(--action); }
+.taskCounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: .75rem 0; }
+.taskCounts dt { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.taskCounts dd { margin: .35rem 0 0; font-weight: 650; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.progressLink, .widgets :global(a.context-detail) { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: fit-content; max-width: 100%; min-height: 44px; padding: .375rem .5rem; border: 0; border-radius: .375rem; background: transparent; font-size: .875rem; font-weight: 600; line-height: 1.4; text-decoration: none; align-self: flex-start; justify-self: start; }
+.progressLink { margin-top: .5rem; }
+.widgets :global(a.context-detail:hover) { color: var(--action-hover); background: var(--surface-hover); }
 .progressTarget { scroll-margin-top: 1.5rem; }
-@media (max-width: 900px) { .top, .primary { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .progressLayout { grid-template-columns: minmax(0, 1fr); gap: .5rem; } }
 @media (max-width: 640px) {
-    .projectCard { grid-template-columns: minmax(0, 1fr); }
-    .projectHeading, .projectCard .selector, .compactSummary, .projectCard > :global(.context-detail) { grid-column: 1; grid-row: auto; }
-    .projectCard > :global(.context-detail) { justify-self: start; }
-    .selector { max-width: none; }
-    .projectContext > a { align-self: flex-start; }
-    .summary, .secondary { grid-template-columns: 1fr; gap: .75rem; }
-    .summary > div { min-height: 7rem; padding: 1rem; background-position: 1rem 0; }
-    .primary > section:global(.dashboard-panel), .secondary > section:global(.dashboard-panel) { padding: 1rem; background-position: 1rem 0; }
+    .widgets { gap: 1rem; }
+    .secondary { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .widgets > section:global(.dashboard-panel), .secondary > section:global(.dashboard-panel) { padding: 1rem; }
+    .projectCard { padding: 1rem; }
 }

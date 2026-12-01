@@ -21,7 +21,9 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
         .sort((a, b) => Date.parse(b.feedback.createdAt) - Date.parse(a.feedback.createdAt) || b.feedback.id - a.feedback.id)[0];
     const projectSummaries = projects.map(project => {
         const history = resolveResearchTarget(workspace, { project: String(project.id), submission: undefined, feedback: undefined }).submissions;
-        return { id: project.id, title: project.title, status: project.status, submissionCount: history.length, latestVersion: history[0]?.version ?? null };
+        const group = groups.find(group => group.id === project.groupId);
+        return { id: project.id, title: project.title, status: project.status, submissionCount: history.length, latestVersion: history[0]?.version ?? null,
+            groupContext: group ? [group.groupName, group.schoolYear, group.strand, group.section].filter(Boolean).join(" \u00b7 ") : undefined };
     });
     return <main className="dashboard-page student-overview">
         <DashboardHeader title="Student Dashboard" description="Follow your group’s research, upcoming work and Adviser feedback." />
@@ -37,7 +39,7 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
                 <GroupMembers members={group.members} />
             </div>)}</section>}>
             <section className={`dashboard-panel ${styles.dashboardFeedback}`} aria-labelledby="dashboard-feedback-heading">
-                <h2 id="dashboard-feedback-heading" className="dashboard-label"><NavigationIcon name="feedback" size={18} />Latest Feedback</h2>
+                <h2 id="dashboard-feedback-heading" className="dashboard-label"><NavigationIcon name="feedback" size={18} />Latest Adviser Feedback</h2>
                 <p className="form-help">Across your submissions</p>
                 {latestFeedback ? <>
                     <div className={styles.excerpt}><FeedbackContent value={latestFeedback.feedback.comments} /></div>

@@ -41,3 +41,20 @@
     .page .heading { height: 1.75rem; }
     .panel, .metrics .panel { padding: 1rem; }
 }
+
+/* UI-06C: only the Student loading composition changes. */
+.page[data-skeleton="student"] .header { min-height: 64px; }
+.studentFlow { display: grid; gap: 1.25rem; }
+.studentFlow > .panel, .studentSecondary > .panel { margin: 0; }
+.studentProject, .studentProgress { min-width: 0; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.studentProject { display: grid; gap: 1rem; background: var(--surface-secondary); }
+.studentProject .sectionTitle { margin: 0; }
+.studentProgress { display: grid; grid-template-columns: minmax(0, 2fr) minmax(9rem, 1fr); gap: 2rem; align-items: center; }
+.studentProgress .studentRing { width: min(100%, 10rem); height: auto; aspect-ratio: 1; justify-self: center; border: .75rem solid var(--border-subtle); border-radius: 50%; background: transparent; }
+.studentSecondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 700px) { .studentProgress { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+@media (max-width: 640px) {
+    .studentSecondary { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .studentProject, .studentProgress { padding: 1rem; }
+    .studentFlow { gap: 1rem; }
+}

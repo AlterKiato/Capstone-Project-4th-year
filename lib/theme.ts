@@ -1,5 +1,5 @@
 export const THEME_STORAGE_KEY = "thesishs-theme";
-export const THEME_COLORS = { light: "#f6f4ee", dark: "#0b1117" } as const;
+export const THEME_COLORS = { light: "#dfe0db", dark: "#0b1117" } as const;
 export type ThemePreference = "light" | "dark" | "system";
 
 export function themePreference(value: string | null): ThemePreference {

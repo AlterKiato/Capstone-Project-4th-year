@@ -27,3 +27,27 @@
 .pagination [aria-disabled="true"] { color: var(--muted); }
 @media (max-width: 1050px) { .form { grid-template-columns: repeat(3, minmax(0, 1fr)); } .search { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .form { grid-template-columns: minmax(0, 1fr); } .record { padding: 1rem; grid-template-columns: minmax(0, 1fr); } .record > svg { display: none; } .active .reset { margin-left: 0; } }
+
+
+/* Student repository aligns with the refined academic workspace presentation. */
+.studentRepository .filters { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.studentRepository .form { gap: .75rem 1rem; }
+.studentRepository .form label { font-size: .8125rem; font-weight: 650; }
+.studentRepository .form :is(input, select) { min-height: 44px; border-radius: var(--radius-control); font-size: .875rem; font-weight: 400; }
+.studentRepository .active button { border: 0; border-radius: var(--radius-control); font-weight: 600; line-height: 1.4; }
+.studentRepository .active .reset { text-decoration: none; }
+.studentRepository .record { gap: .75rem; padding: 1.25rem; }
+.studentRepository .record > div { min-width: 0; }
+.studentRepository .record h2, .studentRepository .empty h2 { font-family: var(--font-editorial); font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.studentRepository .record h2 { margin-bottom: .5rem; font-size: 1.125rem; }
+.studentRepository .abstract { max-width: 75ch; font-size: .875rem; }
+.studentRepository .metadata { gap: .25rem 1rem; line-height: 1.5; }
+.studentRepository .record :global(a.context-detail) { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .375rem .5rem; border: 0; border-radius: var(--radius-control); background: transparent; font-size: .875rem; font-weight: 600; line-height: 1.4; }
+.studentRepository .record :global(a.context-detail:hover) { background: var(--surface-hover); color: var(--action-hover); }
+.studentRepository .pagination a { justify-content: center; padding: .375rem .75rem; border-radius: var(--radius-control); font-weight: 600; text-decoration: none; }
+.studentRepository .pagination a:hover { background: var(--surface-hover); color: var(--action-hover); }
+.studentRepository :is(a, button, input, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 640px) {
+    .studentRepository .record { padding: 1rem; }
+    .studentRepository .form :is(input, select) { font-size: 1rem; }
+}

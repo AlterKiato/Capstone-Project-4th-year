@@ -1,5 +1,5 @@
 .shell { min-height: 100svh; display: grid; place-items: center; padding: 1rem; background: var(--background); overflow-wrap: anywhere; }
-.frame { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); width: 100%; max-width: 74rem; min-height: min(48rem, calc(100svh - 2rem)); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.frame { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); width: 100%; max-width: 74rem; min-height: min(48rem, calc(100svh - 2rem)); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--workspace); }
 .branding { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; padding: clamp(2.5rem, 4vw, 4rem); background: var(--surface); border-right: 1px solid var(--border); border-radius: var(--radius-card) 0 0 var(--radius-card); }
 /* Only the decorative layer clips; foreground controls and the theme menu stay sharp and uncut. */
 .backdrop { position: absolute; z-index: 0; inset: 0; overflow: hidden; border-radius: inherit; background: var(--surface); pointer-events: none; }

@@ -35,7 +35,13 @@ export default function DashboardSkeleton({ page }: { page: SkeletonPage }) {
         <div aria-hidden="true">
             <div className={styles.header}><span className={styles.heading} /><div className={styles.headerTools}><span /><span /></div></div>
             {page !== "student" && <span className={styles.context} />}
-            {page === "student" && <div className={styles.columns}><Panel rows={2} /><Panel /></div>}
+            {page === "student" && <div className={styles.studentFlow}>
+                <div className={styles.studentProject}><span className={styles.sectionTitle} /><span className={styles.heading} /><Selector /><Lines /></div>
+                <div className={styles.studentProgress}><Lines /><span className={styles.studentRing} /></div>
+                <Panel />
+                <div className={styles.studentSecondary}><Panel /><Panel /></div>
+                <Panel rows={2} />
+            </div>}
             {page === "submissions" && <>
                 <div className={styles.toolbar}><Selector /><span className={styles.action} /></div>
                 <Panel />

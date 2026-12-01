@@ -1,12 +1,12 @@
 # ThesiSHS AI — UI/UX Design Foundation
 
-Owner direction updated: 2026-11-30 (Asia/Manila).
+Owner direction updated: 2026-12-01 (Asia/Manila).
 
 ## Status and scope
 
 UI-02 records the owner-approved visual direction for the upcoming system-wide UI/UX overhaul, alongside current implementation context and preserved quality requirements.
 [CURRENT](docs/CURRENT.md) owns present scope; the [roadmap](docs/THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md) places design foundations before separately authorized UI implementation.
-This documentation checkpoint implements no palette, typography, logo, component specification or design system, and establishes no accessibility-validation result.
+The original UI-02 documentation checkpoint implemented no design-system code. Later UI-04/UI-05 and UI-06 implementation records below supersede that historical status for their approved scope; rendered accessibility and visual acceptance remain separately evidenced.
 The owner's UI-02/UI-03 specification supplied on 2026-11-30 is the reconciliation source; no separate external DESIGN.md draft was supplied for comparison.
 
 Anti-Slop is inactive historical design guidance. Do not automatically load or apply it, including for UI/UX assignments, unless the owner explicitly requests it.
@@ -32,28 +32,31 @@ Other screen-level layouts, component composition and detailed interaction desig
 
 ### UI-06 approved shell direction (2026-12-01)
 
-Inset Academic Rail combines Layout K's inset workspace and Layout L's compact navigation. UI-06B/B.1 adapts the existing DashboardShell for verified Students only. Other-role shell layouts and navigation behavior remain unchanged; the explicitly approved cross-role exception is presentation-only dashboard theme selectors. The [implementation report](docs/UI_06B_STUDENT_INSET_SHELL_REPORT.md) owns exact scope and evidence.
+Inset Academic Rail combines Layout K's inset workspace and Layout L's compact navigation. UI-06B/B.1 adapts the existing DashboardShell for verified Students only. Other-role shell layouts and navigation behavior remain unchanged; approved cross-role presentation exceptions are dashboard theme selectors, Global Soft Academic Light Mode and the outer-workspace shadow in both themes. The [implementation report](docs/UI_06B_STUDENT_INSET_SHELL_REPORT.md) owns exact scope and evidence.
 
-Student desktop (1024px+, excluding installed-mobile profiles): 72px compact / 224px expanded navigation, flush to the canvas with no outer border, radius, shadow or visible separating border, using `var(--background)` (#F6F4EE / #0B1117). Retain subtle active/hover surfaces, Academic Mark, readable icons, accessible names/tooltips, focus, account/logout and unread indicators. Expanded toggle sits beside branding; icon/label columns align consistently; compact icons remain centered.
+Student desktop (1024px+, excluding installed-mobile profiles): 72px compact / 224px expanded navigation, flush to the canvas with no outer border, radius, shadow or visible separating border, using `var(--background)` (#DFE0DB / #0B1117). Retain subtle active/hover surfaces, Academic Mark, readable icons, accessible names/tooltips, focus, account/logout and unread indicators. Expanded toggle sits beside branding; icon/label columns align consistently; compact icons remain centered.
 
 Retain one rounded main workspace with 16px inset/gap and radius, 64px minimum naturally expanding header, 24px content padding (32px from 1440px), and 1280px Student overview cap. Other routes retain 1360px or existing exceptions. Student welcome/header decoration and notification trigger borders are removed; functional widgets remain. All dashboard theme triggers/menus are borderless, with soft-shadow menus. Existing header architecture, themes, ordinary scrolling, messaging, mobile drawer/bottom navigation and safe areas remain.
 
 Final preference decision: Student browser users without a valid saved preference default Compact; saved Expanded/Compact choices remain respected, with Settings synchronized. Preserve existing keys, other-role defaults, installed-desktop compact/hidden modes and messaging overrides. No login-time reset is required or implemented; authentication completion paths remain unchanged. This supersedes the earlier UI-06B.1 reset proposal.
 
-Compact desktop visual review in both themes is OWNER-REPORTED from submitted screenshots. Expanded navigation, live keyboard behavior, hydration, mobile/PWA and hosted acceptance remain pending. UI-06C research-first content recomposition and Research Tracker implementation remain separately scoped/deferred.
+Compact desktop visual review in both themes is OWNER-REPORTED from submitted screenshots. Expanded navigation, live keyboard behavior, hydration, mobile/PWA and hosted acceptance remain pending. UI-06C research-first content and owner-directed Student dedicated-page refinements are complete locally. Some planned Student UI-07 work is therefore already covered; remaining Main Research Adviser/Co-Adviser/Admin and other-role UI-07 work remains separately scoped. Research Tracker implementation remains deferred under its unchanged specification.
 
 ### Light theme — Paper Scholar
 
 | Token role | Color |
 | --- | --- |
-| Page background | #F6F4EE |
-| Surface | #FFFDF8 |
-| Primary text | #203541 |
-| Secondary text | #566A73 |
+| Page background | #DFE0DB |
+| Main workspace | #E9EAE4 |
+| Surface | #F1F2EC |
+| Primary text | #203743 |
+| Secondary text | #465D69 |
 | Primary brand and links | #0B4A59 |
 | Academic gold accent | #A17624 |
-| Borders | #D7D9CF |
-| Tinted surface | #E5EDF0 |
+| Borders | #C4CAC3 |
+| Tinted surface | #D7E2E3 |
+
+Implemented locally on 2026-12-01 under the owner-approved Global Soft Academic Light Mode assignment. [Refinement report](docs/SOFT_ACADEMIC_LIGHT_MODE_REPORT.md) owns checked contrast pairs, technical evidence and pending rendered/device acceptance. Existing teal/gold are preserved; strong control boundaries use #5D727B separately from decorative borders. This supersedes the earlier Light palette values only.
 
 ### Dark theme — Midnight Scholar
 
@@ -70,8 +73,12 @@ Compact desktop visual review in both themes is OWNER-REPORTED from submitted sc
 | Borders | #344553 |
 | Revision-related accent | #EDC27D |
 
-These are approved design roles, not implemented CSS token names or validated foreground/background pairings.
+These roles map to the current semantic tokens. The Light refinement has 41 passing calculated contrast pairs; rendered comfort and comprehensive accessibility remain unverified. Existing Dark palette values are unchanged.
 Validate text, control, focus and status combinations against the WCAG 2.2 AA target before implementation acceptance in both themes.
+
+### Global outer-workspace treatment (owner-directed, 2026-12-01)
+
+Role-dashboard outer containers are borderless in appearance with `--workspace-shadow`: Light `0 4px 20px rgb(32 55 67 / 10%)`; Dark `0 4px 20px rgb(0 0 0 / 28%)`. Student inset retains a transparent 1px border to preserve geometry; inner card borders remain. Muted Light text is #465D69 and strong control/input border is #5D727B. Existing teal/gold and font foundations remain. This intentional all-role surface exception does not recompose other-role dashboards or imply final visual/hosted acceptance.
 
 ### Proposed component defaults
 

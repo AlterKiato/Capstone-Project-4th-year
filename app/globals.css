@@ -19,16 +19,17 @@
   --motion-standard: 200ms;
   --disabled-opacity: 0.6;
   color-scheme: light;
-  --background: #f6f4ee;
-  --foreground: #203541;
-  --surface: #fffdf8;
-  --surface-secondary: #e5edf0;
-  --surface-hover: #e0e9ed;
-  --muted: #566a73;
+  --background: #dfe0db;
+  --workspace: #e9eae4;
+  --foreground: #203743;
+  --surface: #f1f2ec;
+  --surface-secondary: #d7e2e3;
+  --surface-hover: #ccd9da;
+  --muted: #465d69;
   /* Decorative separators; inputs retain a stronger identifying boundary. */
-  --border: #d7d9cf;
+  --border: #c4cac3;
   --border-subtle: var(--border);
-  --border-strong: #708594;
+  --border-strong: #5d727b;
   --input-border: var(--border-strong);
   --brand: #0b4a59;
   --action: var(--brand);
@@ -53,15 +54,16 @@
   --success: var(--feedback);
   --info: var(--action);
   /* Root tokens reach both the desktop rail and the portaled navigation drawer. */
-  --sidebar-background: #fffdf8;
-  --sidebar-text: #203541;
-  --sidebar-hover: #e0e9ed;
-  --sidebar-active: #e5edf0;
-  --sidebar-border: #d7d9cf;
+  --sidebar-background: var(--workspace);
+  --sidebar-text: var(--foreground);
+  --sidebar-hover: var(--surface-hover);
+  --sidebar-active: var(--surface-secondary);
+  --sidebar-border: var(--border);
   --sidebar-focus: #0b4a59;
   --sidebar-accent: #0b4a59;
   /* Shared panels use borders and spacing rather than decorative depth. */
   --overview-card-shadow: none;
+  --workspace-shadow: 0 4px 20px rgb(32 55 67 / 10%);
 }
 
 :root[data-theme="dark"] {
@@ -69,6 +71,7 @@
   --background: #0b1117;
   --foreground: #e8eff3;
   --surface: #111a22;
+  --workspace: var(--surface);
   --surface-secondary: #1d303a;
   --surface-hover: #263d48;
   --muted: #b8c3cc;
@@ -104,6 +107,7 @@
   --sidebar-focus: #91d2c5;
   --sidebar-accent: #7fafbd;
   --overview-card-shadow: none;
+  --workspace-shadow: 0 4px 20px rgb(0 0 0 / 28%);
 }
 
 @theme inline {
