@@ -13,7 +13,7 @@ export async function markAllNotificationsAsRead(userId: number) {
 export async function findNotificationPreview(userId: number) {
     const [recent, totals] = await Promise.all([
         db.select({ id: notifications.id, title: notifications.title,
-            message: notifications.message, isRead: notifications.isRead,
+            message: notifications.message, announcementId: notifications.announcementId, isRead: notifications.isRead,
             createdAt: notifications.createdAt })
             .from(notifications).where(eq(notifications.userId, userId))
             .orderBy(desc(notifications.createdAt), desc(notifications.id)).limit(5),

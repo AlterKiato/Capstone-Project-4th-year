@@ -164,3 +164,119 @@
     .permissionControl { justify-content: space-between; }
     .permissionControl span { order: -1; }
 }
+
+/* UI-06D current Main presentation; existing management and responsive layouts remain. */
+:global([data-shell-variant="main-inset"]) .page :is(h2, h3) { font-family: var(--font-editorial); font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .metrics { gap: 1rem; }
+:global([data-shell-variant="main-inset"]) .metrics dt { color: var(--muted); font-size: .8125rem; }
+:global([data-shell-variant="main-inset"]) .directory { margin-top: 1.25rem; border-radius: var(--radius-card); }
+:global([data-shell-variant="main-inset"]) :is(.directoryToolbar, .groupFilters, .studentFilters) { gap: 1rem; }
+:global([data-shell-variant="main-inset"]) :is(.directoryToolbar, .groupFilters) label { color: var(--muted); font-size: .8125rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .page :is(input:not([type="checkbox"]), select) { min-height: 44px; border-radius: var(--radius-control); }
+:global([data-shell-variant="main-inset"]) .page button { min-height: 44px; max-width: 100%; font-size: .875rem; font-weight: 650; line-height: 1.4; }
+:global([data-shell-variant="main-inset"]) .groupTable :is(th, td) { padding-block: 1rem; }
+:global([data-shell-variant="main-inset"]) .groupTable th { text-transform: none; letter-spacing: normal; }
+:global([data-shell-variant="main-inset"]) .groupTable tbody tr:hover { background: var(--surface-hover); }
+:global([data-shell-variant="main-inset"]) .groupDetailsRow td { padding: 1rem; }
+:global([data-shell-variant="main-inset"]) .projects li { gap: .75rem 1rem; padding-block: .875rem; }
+:global([data-shell-variant="main-inset"]) .compactGroupRow { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+:global([data-shell-variant="main-inset"]) .managementDialog :is(h2, h3) { font-family: var(--font-editorial); font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .managementDialog { padding: 1.25rem; }
+@media (max-width: 640px) { :global([data-shell-variant="main-inset"]) .managementDialog { padding: 1rem; } }
+
+/* Targeted group-management and creation workspace. */
+.managementDialog.managementDialog { width: min(58rem, calc(100vw - 2rem)); max-width: 58rem; height: min(85dvh, 54rem); max-height: 85dvh; padding: 0; overflow: hidden; border-radius: var(--radius-dialog, 16px); }
+.managementDialog[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.managementHeader.managementHeader { margin: 0; padding: 1.25rem 1.5rem 1rem; align-items: start; border: 0; }
+.managementEyebrow { margin: 0 0 .25rem; color: var(--muted); font-size: .75rem; font-weight: 600; }
+.managementIdentity h2 { font-family: var(--font-editorial); font-size: 1.375rem; font-weight: 600; line-height: 1.35; }
+.managementIdentity > span { font-size: .8125rem; line-height: 1.6; }
+.managementDialog .dialogClose { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; padding: .5rem; border: 0; background: transparent; color: var(--action); }
+.managementDialog .managementTabs { display: flex; flex-wrap: nowrap; margin: 0; padding: 0 1.5rem; gap: .5rem; width: 100%; border-bottom: 1px solid var(--border); }
+.managementTabs button { flex: 1; min-width: 0; min-height: 44px; font-size: .875rem; font-weight: 650; }
+.managementBody { min-width: 0; min-height: 0; padding: 1.25rem 1.5rem; overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; scrollbar-width: none; }
+.managementBody::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.managementBody:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+.managementFooter { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.5rem; border-top: 1px solid var(--border); background: var(--surface); }
+.managementFooter p { margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.managementDialog button, .createDialog button { min-height: 44px; max-width: 100%; padding: .5rem .875rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
+.managementDialog button:focus-visible, .createDialog button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.managementDialog button:disabled { opacity: .55; cursor: not-allowed; }
+.managementBody :is(h3, p) { margin-block: 0; }
+.managementBody :is(.membersPanel, .leadershipPanel, .permissionsPanel) { gap: 1rem; }
+.membersPanel > [role="status"]:empty { display: none; }
+.managementBody .membersDirectory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; margin: 0; }
+.managementBody .membersDirectory li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: .625rem; margin: 0; padding: .5rem 0; border: 0; border-bottom: 1px solid var(--border-subtle); }
+.memberAvatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-secondary); color: var(--action); font-size: .6875rem; font-weight: 700; }
+.memberIdentity, .studentIdentity { min-width: 0; display: grid; gap: .125rem; overflow-wrap: anywhere; }
+.memberIdentity strong, .studentIdentity strong { font-size: .8125rem; font-weight: 650; line-height: 1.5; }
+.memberIdentity > span, .studentIdentity > span, .studentIdentity small { color: var(--muted); font-size: .75rem; line-height: 1.6; }
+.managementBody .leaderBadge { margin: .125rem 0; border-color: var(--brand-gold); color: var(--heading); background: var(--surface-secondary); font-size: .6875rem; white-space: normal; }
+.managementBody .removeMemberAction { width: fit-content; padding: .5rem; border: 0; background: transparent; color: var(--muted); font-size: .75rem; }
+.managementBody .removeMemberAction:hover:not(:disabled) { color: var(--danger); background: var(--error-surface); }
+.managementBody .addMemberSection { gap: 1rem; padding-top: 1.25rem; }
+.managementBody .studentToolbar { grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; gap: .625rem; }
+.managementBody .studentToolbar button:last-child { grid-column: auto; }
+.managementBody .studentToolbar label, .managementBody .studentFilters label, .operationPanel label { color: var(--muted); font-size: .8125rem; }
+.managementBody :is(input:not([type="checkbox"]), select) { min-height: 44px; font-size: .875rem; border-radius: var(--radius-control); }
+.managementBody .studentFilters { padding: 1rem; border-radius: var(--radius-card, 12px); }
+.managementBody .eligibleCount { color: var(--muted); font-size: .75rem; }
+.eligibleStudents { list-style: none; margin: 0; padding: 0; display: grid; }
+.eligibleStudents li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--border-subtle); }
+.eligibleStudents li:last-child { border: 0; }
+.eligibleStudents button { min-width: 44px; }
+.managementBody .operationPanel { padding: 1rem; gap: 1rem; border-radius: var(--radius-card, 12px); }
+.managementBody :is(.managementSummary, .permissionSummary) { gap: 1rem; }
+.createDialog.createDialog { width: min(35rem, calc(100% - 2rem)); max-height: 85dvh; border-radius: var(--radius-dialog, 16px); }
+.createDialog form > fieldset { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .75rem; }
+.createFields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-bottom: 1.25rem; margin-bottom: .25rem; border-bottom: 1px solid var(--border); }
+.createDescription, .fullField { grid-column: 1 / -1; }
+.createDescription { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.6; }
+.createFields > div { min-width: 0; }
+.createFields label { font-size: .8125rem; font-weight: 650; }
+.createFields input { min-height: 44px; font-size: .875rem; border-radius: var(--radius-control); }
+.createFields ~ button[data-safe-cancel] { grid-column: 2; }
+.fieldError { margin: .375rem 0 0; color: var(--error-text); font-size: .75rem; line-height: 1.5; }
+@media (max-width: 700px) {
+    .managementDialog.managementDialog { width: calc(100vw - 1rem); height: calc(100dvh - 1rem); max-height: calc(100dvh - 1rem); }
+    .managementHeader.managementHeader, .managementBody { padding: 1rem; }
+    .managementDialog .managementTabs { padding-inline: .75rem; gap: .125rem; }
+    .managementTabs button { padding-inline: .375rem; font-size: .8125rem; }
+    .managementFooter { padding: .75rem 1rem; }
+    .managementBody .membersDirectory { grid-template-columns: minmax(0, 1fr); }
+    .managementBody .studentToolbar { grid-template-columns: minmax(0, 1fr) auto; }
+    .managementBody .studentToolbar label { grid-column: 1 / -1; }
+    .managementBody :is(.studentFilters, .managementSummary, .permissionSummary) { grid-template-columns: minmax(0, 1fr); }
+    .managementBody .inlineActions { flex-direction: row; }
+    .managementBody .inlineActions button { width: fit-content; }
+    .createDialog.createDialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
+    .createFields { grid-template-columns: minmax(0, 1fr); }
+    .createFields input { font-size: 1rem; }
+}
+@media (forced-colors: active), (prefers-contrast: more) { .managementBody { scrollbar-width: auto; } .managementBody::-webkit-scrollbar { display: revert; width: revert; height: revert; } }
+
+.createDialog h2 { font-family: var(--font-editorial); font-weight: 600; }
+
+/* Shared expanded project list for table rows and compact group cards. */
+.groupTable .groupDetailsRow td { padding: .75rem 0 1rem; background: transparent; }
+.projectPanel { min-width: 0; padding: 1rem 1.125rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface); }
+.projectPanelHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; padding-bottom: .75rem; }
+.projectPanelHeading h3 { margin: 0; font-family: var(--font-editorial); font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+.projectPanelHeading > span { color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.projectList { list-style: none; padding: 0; margin: 0; }
+.projectList > li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .75rem 0; border-top: 1px solid var(--border-subtle); }
+.projectList > li:last-child { padding-bottom: 0; }
+.projectList > li > svg { color: var(--muted); }
+.projectIdentity { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: .375rem .75rem; }
+.projectIdentity strong { color: var(--heading); font-size: .875rem; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.projectStatus { max-width: 100%; padding: .125rem .5rem; border-radius: var(--radius-control); background: var(--surface-secondary); color: var(--muted); font-size: .6875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.projectProgress { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem .625rem; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--action); font-size: .8125rem; font-weight: 650; line-height: 1.4; text-decoration: none; }
+.projectProgress svg { flex-shrink: 0; }
+.projectProgress:hover { background: var(--surface-hover); color: var(--action-hover); }
+.projectProgress:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.projectEmpty { margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
+@media (max-width: 640px) {
+    .projectPanel { padding: .875rem; }
+    .projectList > li { grid-template-columns: 20px minmax(0, 1fr); gap: .375rem .625rem; }
+    .projectProgress { grid-column: 2; justify-self: start; padding-inline: 0; }
+}

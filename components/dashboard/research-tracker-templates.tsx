@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from "react";
 import { readResearchMilestoneTemplatesAction, mutateResearchMilestoneTemplateAction } from "@/lib/actions/research-milestone-template.action";
 import ResearchDialog from "./research-dialog";
 import ReloadControl from "./reload-control";
+import NavigationIcon from "./navigation-icon";
 import styles from "./research-tracker.module.css";
 import ResearchTrackerImport, { TrackerWorkbookDownload } from "./research-tracker-import";
 type Directory = Extract<Awaited<ReturnType<typeof readResearchMilestoneTemplatesAction>>, { success: true }>["data"];
@@ -26,16 +27,17 @@ export default function ResearchTrackerTemplates() {
         <div className={styles.toolbar}><h2 id={id}>Institutional templates</h2><ReloadControl label="Reload templates" loading={loading} onClick={reload} /></div>
         <p>Templates begin empty. Activated requirements remain immutable; new draft revisions affect future papers only.</p>
         <p role="status">{loading ? "Loading templates…" : error}</p>
-        <button type="button" onClick={() => setModal("create")}>Create draft template</button>
-        <TrackerWorkbookDownload />
+        <div className={`${styles.actions} ${styles.templateEntryActions}`}><button type="button" onClick={() => setModal("create")}>Create draft template</button>
+        <TrackerWorkbookDownload /></div>
+        <p className={styles.guard}><strong>Activation guarded.</strong> Drafts can be prepared and reviewed; activation remains unavailable pending operational release prerequisites.</p>
         {data && <>
             {!data.rows.length && <p>No templates configured.</p>}
             <ul className={styles.directory}>{data.rows.map(row => <li key={row.id}>
                 <button type="button" onClick={() => { if (row.id === selectedId) return; setLoading(true); setSelectedId(row.id); }}>{row.name} · {row.schoolYear} · {row.lifecycleState}</button>
             </li>)}</ul>
-            <div className={styles.pagination}><button type="button" disabled={page === 1 || loading} onClick={() => { setLoading(true); setSelectedId(undefined); setPage(p => p - 1); }}>Previous templates</button>
-                <span>Page {page}</span><button type="button" disabled={!data.hasMore || loading} onClick={() => { setLoading(true); setSelectedId(undefined); setPage(p => p + 1); }}>Next templates</button></div>
-            {selected && <section aria-label={`Template ${selected.name}`}>
+            <div className={styles.pagination} data-icon-pagination role="navigation" aria-label="Template pages"><button type="button" aria-label="Previous templates" title="Previous templates" disabled={page === 1 || loading} onClick={() => { setLoading(true); setSelectedId(undefined); setPage(p => p - 1); }}><NavigationIcon name="arrow-left" size={18} /></button>
+                <span aria-current="page">Page {page}</span><button type="button" aria-label="Next templates" title="Next templates" disabled={!data.hasMore || loading} onClick={() => { setLoading(true); setSelectedId(undefined); setPage(p => p + 1); }}><NavigationIcon name="arrow-right" size={18} /></button></div>
+            {selected && <section className={styles.selectedTemplate} aria-label={`Template ${selected.name}`}>
                 <h3>{selected.name}</h3><p>{selected.schoolYear} · {selected.lifecycleState} · revision {selected.revision}</p>
                 {selected.activatedAt && <p>Activated {new Date(selected.activatedAt).toLocaleString("en-PH", { timeZone: "Asia/Manila" })}</p>}
                 <ol>{selected.requirements.map(row => <li key={row.id}><strong>{row.title}</strong><p className={styles.prose}>{row.description}</p><p className={styles.prose}>Criteria: {row.completionCriteria || "Not specified"}</p>

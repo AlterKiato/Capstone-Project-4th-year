@@ -1,0 +1,34 @@
+.tracker { display: grid; gap: 1.25rem; min-width: 0; }
+.tracker > .project { margin: 0; padding: 1.25rem; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.heading h2 { font-size: 1.125rem; font-weight: 650; }
+.identity { margin-top: 1rem; min-width: 0; overflow-wrap: anywhere; }
+.identity h3 { font-family: var(--font-editorial); font-size: 1.25rem; font-weight: 600; }
+.identity p { margin-top: .25rem; color: var(--muted); font-size: .875rem; }
+.project > button { margin-top: .75rem; }
+.progress { min-width: 0; }
+.progressSummary { display: grid; grid-template-columns: minmax(0, 1fr) 10rem; align-items: center; gap: 1.5rem; padding-block: .75rem 1.25rem; }
+.count { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 650; font-variant-numeric: tabular-nums; }
+.counts { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 1rem; }
+.counts dt { color: var(--muted); font-size: .875rem; }
+.counts dd { margin: .25rem 0 0; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.requirementsTitle { margin-block: 1rem; font-size: 1.125rem; font-weight: 650; }
+.progress ol.requirements { counter-reset: requirement; gap: .75rem; }
+.progress ol.requirements > li { position: relative; counter-increment: requirement; padding: 1.125rem 1.125rem 1.125rem 3.75rem; content-visibility: visible; }
+.progress ol.requirements > li::before { content: counter(requirement); position: absolute; left: 1rem; top: 1.125rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--action); font-size: .8125rem; font-weight: 650; }
+.progress ol.requirements h3 { font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; }
+.progress ol.requirements > li > p { margin-top: .5rem; font-size: .875rem; }
+.progress details { margin-top: .75rem; min-width: 0; }
+.progress summary { min-height: 44px; padding-block: .625rem; cursor: pointer; color: var(--action); font-size: .875rem; font-weight: 650; }
+.progress summary:hover { color: var(--action-hover); }
+.progress summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.progress details p { margin-top: .5rem; font-size: .875rem; }
+.progress details ol { padding-left: 1.25rem; }
+.overdue { display: inline-block; margin-left: .625rem; color: var(--revision); font-weight: 650; }
+@media (max-width: 640px) {
+    .progressSummary { grid-template-columns: minmax(0, 1fr); }
+    .progressSummary > div:last-child { justify-self: center; width: 10rem; }
+    .tracker > .project { padding: 1rem; }
+    .progress ol.requirements > li { padding: 1rem; padding-top: 3.5rem; }
+    .progress ol.requirements > li::before { top: 1rem; }
+}

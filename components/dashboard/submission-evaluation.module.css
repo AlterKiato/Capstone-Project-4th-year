@@ -40,3 +40,26 @@
 .confirmation ol { list-style: decimal; padding-left: 1.25rem; }
 .confirmation li { margin-top: .5rem; white-space: pre-wrap; }
 @media (max-height: 500px) { .window { bottom: .75rem; height: calc(100dvh - 1.5rem); } }
+
+/* Main review window: retain portal, positioning, dragging and mobile dialog behavior. */
+.window[data-appearance="academic"] { border-radius: var(--radius-card); box-shadow: var(--workspace-shadow); }
+.window[data-appearance="academic"][data-mobile="false"] { height: auto; max-height: min(38rem, calc(100dvh - 6rem)); }
+.window[data-appearance="academic"] .header { gap: .375rem; padding: .875rem 1rem; }
+.window[data-appearance="academic"] .header h2 { font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+.window[data-appearance="academic"] .header > button { width: 44px; height: 44px; padding: .5rem; border: 0; background: transparent; color: var(--muted); }
+.window[data-appearance="academic"] .header > button:hover { background: var(--surface-hover); color: var(--heading); }
+.window[data-appearance="academic"] .scroll { flex: 1 1 auto; padding: 1rem; scrollbar-gutter: stable; }
+.window[data-appearance="academic"] .warning { padding: .625rem .75rem; border-left: 2px solid var(--brand); border-radius: var(--radius-control); background: var(--surface-secondary); font-size: .8125rem; }
+.window[data-appearance="academic"] .criterion { display: block; padding: .75rem 0 0; margin: 1rem 0; }
+.window[data-appearance="academic"] .criterion legend { padding-right: .5rem; font-size: .9375rem; }
+.window[data-appearance="academic"] .criterion label { font-size: .875rem; }
+.window[data-appearance="academic"] :is(select, textarea) { padding: .625rem .75rem; border-radius: var(--radius-control); font-size: .875rem; }
+.window[data-appearance="academic"] .criterion details { margin-top: .5rem; padding: .125rem .625rem; border-radius: var(--radius-control); background: var(--surface-secondary); }
+.window[data-appearance="academic"] .criterion summary { display: list-item; min-height: 44px; padding: .625rem 0; font-size: .8125rem; font-weight: 600; }
+.window[data-appearance="academic"] .criterion details label { display: grid; }
+.window[data-appearance="academic"] .footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .625rem; padding: .875rem 1rem; background: var(--surface-secondary); }
+.window[data-appearance="academic"] .footer > span { margin: 0; font-size: .8125rem; }
+.window[data-appearance="academic"] .footer button { min-height: 44px; padding: .5rem .875rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
+.window[data-appearance="academic"] .footer .done { border-color: var(--action); background: var(--action); color: var(--on-action); }
+.window[data-appearance="academic"] .footer .done:hover { border-color: var(--action-hover); background: var(--action-hover); }
+@media (max-width: 767px) { .window[data-appearance="academic"] :is(select, textarea) { font-size: 1rem; } }

@@ -310,3 +310,49 @@
 .previewTable th, .previewTable td { padding: .625rem; line-height: 1.5; }
 .confirmation { padding: .875rem; border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface-secondary); font-size: .875rem; line-height: 1.6; }
 @media (max-width: 640px) { .previewTable td { padding: .25rem 0; } }
+
+/* Admin intake refinements, isolated to this bulk-import dialog. */
+:global(dialog).dialog { width: min(48rem, calc(100% - 2rem)); }
+.dialog .subtitle { font-size: .875rem; line-height: 1.6; }
+.dialog .content { gap: 1.25rem; }
+.dialog .progress { margin-bottom: .125rem; }
+.dialog .templateCard { padding: .875rem 1rem; gap: .75rem 1rem; border-color: var(--border-subtle); border-radius: var(--radius-control); background: transparent; }
+.dialog .templateInfo > svg { color: var(--muted); }
+.dialog .templateInfo strong { font-size: .8125rem; line-height: 1.5; }
+.dialog .templateInfo span { font-size: .75rem; line-height: 1.6; }
+.dialog .templateDownload { padding: .5rem .75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: transparent; color: var(--action); font-size: .8125rem; font-weight: 650; line-height: 1.4; }
+.dialog .templateDownload:hover:not(:disabled) { background: var(--surface-hover); }
+.dialog .fileField { gap: .5rem; }
+.dialog .fileLabel { margin: 0; font-size: .875rem; }
+.dialog .uploadArea { display: grid !important; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; justify-content: initial; gap: .875rem; min-height: 7rem; padding: 1.125rem; border-radius: var(--radius-control); background: var(--surface-secondary); text-align: left; }
+.uploadCopy { display: grid; gap: .375rem; min-width: 0; }
+.dialog .uploadCopy strong { font-size: .875rem; font-weight: 650; line-height: 1.5; }
+.uploadCopy > span { color: var(--muted); font-size: .8125rem; line-height: 1.6; }
+.dialog .browseAction { padding: .5rem .75rem; border-color: var(--border-strong); border-radius: var(--radius-control); background: var(--surface); font-size: .8125rem; line-height: 1.4; }
+.dialog .fileLimits { margin: .125rem 0 0; color: var(--muted); font-size: .75rem; line-height: 1.6; }
+.dialog .fileField > :global(.form-help) { margin: 0; font-size: .75rem; line-height: 1.6; }
+.dialog .requirements { border: 0; border-top: 1px solid var(--border-subtle); border-radius: 0; }
+.dialog .requirements > summary { padding: .75rem 0; font-size: .8125rem; }
+.dialog .requirementsContent { gap: 1rem; padding: .25rem 0 .75rem; border: 0; }
+.dialog .instructions { padding-left: 1.25rem; font-size: .8125rem; line-height: 1.65; }
+.dialog .instructions li + li { margin-top: .625rem; }
+.dialog .exampleTable th, .dialog .exampleTable td { padding: .625rem; }
+.dialog .selectedFile, .dialog .workbookSummary { border-radius: var(--radius-control); padding: 1rem; }
+.dialog .fileAction, .dialog .removeFile { border: 0; background: transparent; font-size: .8125rem; }
+.dialog .removeFile { color: var(--muted); }
+.dialog .removeFile:hover { background: var(--error-surface); color: var(--danger); }
+.dialog .footerActions { align-items: center; gap: .625rem; padding-top: 1rem; margin-top: .5rem; border-top: 1px solid var(--border-subtle); }
+.dialog .footerActions button { width: fit-content; min-width: 0; padding: .5rem .875rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
+.dialog .footerActions .footerPrimary { min-width: 0 !important; }
+.dialog .footerActions .secondary { border: 0; background: transparent; }
+.dialog :is(button, summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.dialog button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 640px) {
+    :global(dialog).dialog { width: calc(100% - 1rem); }
+    .dialog .templateCard { align-items: flex-start; }
+    .dialog .templateDownload { width: fit-content; }
+    .dialog .uploadArea { grid-template-columns: 24px minmax(0, 1fr); padding: 1rem; }
+    .dialog .browseAction { grid-column: 2; justify-self: start; }
+    .dialog .footerActions { flex-direction: row; }
+    .dialog .footerActions button { flex: 1 1 auto; }
+}

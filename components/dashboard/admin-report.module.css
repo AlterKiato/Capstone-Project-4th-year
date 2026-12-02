@@ -42,58 +42,99 @@
     .actions button { width: 100%; }
 }
 
-/* Shared report controls also serve Main Adviser; these refinements require Admin. */
-:global([data-shell-variant="admin-inset"]) .panel { padding: 1.25rem; }
-:global([data-shell-variant="admin-inset"]) .fields { grid-template-columns: repeat(2, minmax(0, 22rem)); gap: 1rem; padding: 0; margin: 1.25rem 0; border: 0; border-radius: 0; background: transparent; }
-:global([data-shell-variant="admin-inset"]) .fields > label { gap: .5rem; color: var(--muted); font-size: .8125rem; font-weight: 600; line-height: 1.5; }
-:global([data-shell-variant="admin-inset"]) .fields :is(input:not([type="checkbox"]), select) { min-height: 44px; padding: .625rem .75rem; border: 1px solid var(--input-border); border-radius: var(--radius-control); background-color: var(--surface); color: var(--foreground); font-size: .875rem; font-weight: 500; line-height: 1.4; }
-:global([data-shell-variant="admin-inset"]) .sections { gap: .5rem; padding: .25rem 0 0; }
-:global([data-shell-variant="admin-inset"]) .sections label { gap: .75rem; margin: 0; padding: .625rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); font-size: .875rem; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
-:global([data-shell-variant="admin-inset"]) .actions { flex-direction: row; align-items: center; gap: .625rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
-:global([data-shell-variant="admin-inset"]) .results { margin-top: 1.25rem; padding-top: 1rem; }
-:global([data-shell-variant="admin-inset"]) .metadata h3 { font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; }
-:global([data-shell-variant="admin-inset"]) .tables { gap: 1.25rem; }
-:global([data-shell-variant="admin-inset"]) .scroll table { font-size: .875rem; }
-:global([data-shell-variant="admin-inset"]) .scroll :is(th, td) { padding: .875rem .75rem; }
-:global([data-shell-variant="admin-inset"]) .scroll caption { font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; }
-:global([data-shell-variant="admin-inset"]) .notes { font-size: .875rem; line-height: 1.65; }
-:global([data-shell-variant="admin-inset"]) .notes summary { color: var(--action); }
+/* Shared report controls also serve Main Adviser; these refinements serve Admin and current Main Adviser. */
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .panel { padding: 1.25rem; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields { grid-template-columns: repeat(2, minmax(0, 22rem)); gap: 1rem; padding: 0; margin: 1.25rem 0; border: 0; border-radius: 0; background: transparent; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields > label { gap: .5rem; color: var(--muted); font-size: .8125rem; font-weight: 600; line-height: 1.5; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields :is(input:not([type="checkbox"]), select) { min-height: 44px; padding: .625rem .75rem; border: 1px solid var(--input-border); border-radius: var(--radius-control); background-color: var(--surface); color: var(--foreground); font-size: .875rem; font-weight: 500; line-height: 1.4; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .sections { gap: .5rem; padding: .25rem 0 0; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .sections label { gap: .75rem; margin: 0; padding: .625rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); font-size: .875rem; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .actions { flex-direction: row; align-items: center; gap: .625rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .results { margin-top: 1.25rem; padding-top: 1rem; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .metadata h3 { font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .tables { gap: 1.25rem; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .scroll table { font-size: .875rem; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .scroll :is(th, td) { padding: .875rem .75rem; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .scroll caption { font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .notes { font-size: .875rem; line-height: 1.65; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .notes summary { color: var(--action); }
 @media (max-width: 640px) {
-    :global([data-shell-variant="admin-inset"]) .panel { padding: 1rem; }
-    :global([data-shell-variant="admin-inset"]) .fields { grid-template-columns: minmax(0, 1fr); gap: .875rem; }
-    :global([data-shell-variant="admin-inset"]) .fields :is(input:not([type="checkbox"]), select) { font-size: 1rem; }
+    :global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .panel { padding: 1rem; }
+    :global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields { grid-template-columns: minmax(0, 1fr); gap: .875rem; }
+    :global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields :is(input:not([type="checkbox"]), select) { font-size: 1rem; }
 }
 
-/* Consistent Admin report options and action hierarchy; shared Adviser styles stay intact. */
-:global([data-shell-variant="admin-inset"]) .fields[data-report-options="activity"] { grid-template-columns: repeat(3, minmax(0, 18rem)); }
-:global([data-shell-variant="admin-inset"]) .fields select { cursor: pointer; }
-:global([data-shell-variant="admin-inset"]) .fields :is(input, select):hover:not(:disabled) { border-color: var(--action); }
-:global([data-shell-variant="admin-inset"]) .fields :is(input, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-:global([data-shell-variant="admin-inset"]) .fields :is(input, select):disabled { opacity: .65; cursor: not-allowed; }
-:global([data-shell-variant="admin-inset"]) .sections legend { margin-bottom: .5rem; color: var(--muted); font-size: .8125rem; font-weight: 600; }
-:global([data-shell-variant="admin-inset"]) .sections label:hover { border-color: var(--border-strong); background: var(--surface-hover); }
-:global([data-shell-variant="admin-inset"]) .sections label:has(input:checked) { border-color: var(--action); background: var(--notice); }
-:global([data-shell-variant="admin-inset"]) .sections label:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
-:global([data-shell-variant="admin-inset"]) .sections input { width: 18px; height: 18px; }
-:global([data-shell-variant="admin-inset"]) .actions button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: fit-content; min-height: 44px; max-width: 100%; padding: .5rem .875rem; border: 1px solid transparent; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
-:global([data-shell-variant="admin-inset"]) .actions button > svg { flex-shrink: 0; }
-:global([data-shell-variant="admin-inset"]) .actions [data-report-action="refresh"] { border-color: var(--border-strong); background: transparent; color: var(--foreground); }
-:global([data-shell-variant="admin-inset"]) .actions [data-report-action="refresh"]:hover:not(:disabled) { background: var(--surface-hover); color: var(--heading); }
-:global([data-shell-variant="admin-inset"]) .actions [data-report-action="download"] { border-color: var(--action); background: var(--action); color: var(--on-action); }
-:global([data-shell-variant="admin-inset"]) .actions [data-report-action="download"]:hover:not(:disabled) { border-color: var(--action-hover); background: var(--action-hover); color: var(--on-action); }
-:global([data-shell-variant="admin-inset"]) .actions button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-:global([data-shell-variant="admin-inset"]) .actions button:disabled { opacity: .6; cursor: not-allowed; }
-:global([data-shell-variant="admin-inset"]) .panel > :global(.form-help) { max-width: 85ch; line-height: 1.65; }
-:global([data-shell-variant="admin-inset"]) .panel > :global(.form-help) + :global(.form-help) { margin-top: .375rem; }
-:global([data-shell-variant="admin-inset"]) .metadata { color: var(--muted); font-size: .8125rem; line-height: 1.65; }
-:global([data-shell-variant="admin-inset"]) .metadata h3 { color: var(--heading); }
-:global([data-shell-variant="admin-inset"]) .download { padding: .625rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-secondary); font-size: .875rem; }
-:global([data-shell-variant="admin-inset"]) .download:hover { background: var(--surface-hover); }
+/* Consistent Admin report options and action hierarchy; ordinary Adviser styles stay intact. */
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields[data-report-options="activity"] { grid-template-columns: repeat(3, minmax(0, 18rem)); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields select { cursor: pointer; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields :is(input, select):hover:not(:disabled) { border-color: var(--action); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields :is(input, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields :is(input, select):disabled { opacity: .65; cursor: not-allowed; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .sections legend { margin-bottom: .5rem; color: var(--muted); font-size: .8125rem; font-weight: 600; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .sections label:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .sections label:has(input:checked) { border-color: var(--action); background: var(--notice); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .sections label:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .sections input { width: 18px; height: 18px; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .actions button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: fit-content; min-height: 44px; max-width: 100%; padding: .5rem .875rem; border: 1px solid transparent; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .actions button > svg { flex-shrink: 0; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .actions [data-report-action="refresh"] { border-color: var(--border-strong); background: transparent; color: var(--foreground); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .actions [data-report-action="refresh"]:hover:not(:disabled) { background: var(--surface-hover); color: var(--heading); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .actions [data-report-action="download"] { border-color: var(--action); background: var(--action); color: var(--on-action); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .actions [data-report-action="download"]:hover:not(:disabled) { border-color: var(--action-hover); background: var(--action-hover); color: var(--on-action); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .actions button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .actions button:disabled { opacity: .6; cursor: not-allowed; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .panel > :global(.form-help) { max-width: 85ch; line-height: 1.65; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .panel > :global(.form-help) + :global(.form-help) { margin-top: .375rem; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .metadata { color: var(--muted); font-size: .8125rem; line-height: 1.65; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .metadata h3 { color: var(--heading); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .download { padding: .625rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-secondary); font-size: .875rem; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .download:hover { background: var(--surface-hover); }
 @media (max-width: 1000px) {
-    :global([data-shell-variant="admin-inset"]) .fields[data-report-options="activity"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields[data-report-options="activity"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-    :global([data-shell-variant="admin-inset"]) .fields[data-report-options="activity"],
-    :global([data-shell-variant="admin-inset"]) .sections { grid-template-columns: minmax(0, 1fr); }
-    :global([data-shell-variant="admin-inset"]) .actions button { flex: 1 1 12rem; }
+    :global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .fields[data-report-options="activity"],
+    :global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .sections { grid-template-columns: minmax(0, 1fr); }
+    :global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .actions button { flex: 1 1 12rem; }
+}
+
+/* Only the two Main Adviser report workflows; chart panels and Admin stay unchanged. */
+:global([data-shell-variant="main-inset"]) .mainReportCard { padding: 1.5rem; }
+:global([data-shell-variant="main-inset"]) .mainReportCard > h2 { font-family: var(--font-editorial); font-size: 1.375rem; line-height: 1.35; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .fields { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 1rem 1.25rem; margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); background: var(--surface-secondary); }
+:global([data-shell-variant="main-inset"]) .mainReportCard .fields[data-report-options="activity"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:global([data-shell-variant="main-inset"]) .mainReportCard .actions { grid-column: 3; align-self: end; justify-content: flex-end; padding: 0; border: 0; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .fields[data-report-options="snapshot"] .actions { grid-row: 1; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .fields[data-report-options="activity"] .actions { grid-column: 1 / -1; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .sections { grid-row: 2; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .actions [data-report-action="refresh"] { border-color: transparent; color: var(--action); }
+:global([data-shell-variant="main-inset"]) .mainReportCard .results { margin-top: 1.5rem; padding-top: 0; border: 0; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .metadata { max-width: 90ch; margin-bottom: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .metadata h3 { margin-bottom: .5rem; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .tables { gap: 1rem; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .tableBlock { padding: 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); }
+:global([data-shell-variant="main-inset"]) .mainReportCard .scroll caption { padding: 0 0 .875rem; font-size: 1.0625rem; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .scroll thead { background: transparent; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .scroll thead th { padding-top: .5rem; padding-bottom: .5rem; color: var(--muted); font-size: .75rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .scroll :is(th, td) { padding: .75rem .5rem; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .scroll tbody tr:hover { background: var(--surface-hover); }
+:global([data-shell-variant="main-inset"]) .mainReportCard .scroll td { color: var(--heading); font-weight: 650; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .tableBlock > p { padding: 0 .5rem; font-size: .8125rem; line-height: 1.6; }
+:global([data-shell-variant="main-inset"]) .mainReportCard > form ~ :global(.form-help) { max-width: 90ch; margin: 0; padding: .25rem 0 .25rem 1rem; border-left: 2px solid var(--border-strong); font-size: .8125rem; line-height: 1.6; }
+:global([data-shell-variant="main-inset"]) .mainReportCard .notes { padding-top: .5rem; border-top: 1px solid var(--border-subtle); }
+@media (max-width: 1200px) {
+    :global([data-shell-variant="main-inset"]) .mainReportCard .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :global([data-shell-variant="main-inset"]) .mainReportCard .actions { grid-column: 1 / -1; }
+    :global([data-shell-variant="main-inset"]) .mainReportCard .fields[data-report-options="snapshot"] .actions { grid-row: auto; }
+}
+@media (max-width: 700px) {
+    :global([data-shell-variant="main-inset"]) .mainReportCard { padding: 1rem; }
+    :global([data-shell-variant="main-inset"]) .mainReportCard .fields,
+    :global([data-shell-variant="main-inset"]) .mainReportCard .fields[data-report-options="activity"],
+    :global([data-shell-variant="main-inset"]) .mainReportCard .tables { grid-template-columns: minmax(0, 1fr); }
+    :global([data-shell-variant="main-inset"]) .mainReportCard .sections { grid-row: auto; }
+    :global([data-shell-variant="main-inset"]) .mainReportCard .actions { justify-content: flex-start; }
+    :global([data-shell-variant="main-inset"]) .mainReportCard .actions button { flex: 1 1 12rem; }
+    :global([data-shell-variant="main-inset"]) .mainReportCard .tableBlock { padding: .875rem; }
 }

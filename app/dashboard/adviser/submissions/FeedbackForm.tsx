@@ -15,6 +15,7 @@ import { appendRecommendation } from "@/lib/utils/recommendation-import";
 import { useRevisionDraft } from "./RevisionDraft";
 import { revisionDraftsSchema } from "@/lib/validations/revision";
 import ContextHelp from "@/components/dashboard/context-help";
+import NavigationIcon from "@/components/dashboard/navigation-icon";
 import SubmissionEvaluation, { EvaluationConfirmation, useSubmissionEvaluation } from "@/components/dashboard/submission-evaluation";
 import { assessEvaluation } from "@/lib/submission-evaluation";
 
@@ -198,13 +199,13 @@ function VersionFeedbackForm({ submissionId }: { submissionId: number }) {
                 {confirmation.evaluation && <EvaluationConfirmation {...confirmation.evaluation} />}
                 {confirmation.decision === "Revision Required" && !!confirmation.revisionItems?.length && <><h4>Corrections to finalize</h4><ol>{confirmation.revisionItems.map((item, i) => <li key={i}>{item.correction}{item.reference && ` (${item.reference})`}</li>)}</ol></>}
                 <div className={styles.confirmationActions}>
-                    <button ref={backButton} type="button" className={styles.neutral} onClick={() => closeConfirmation()}>Back to Edit</button>
-                    <button type="button" onClick={confirmAndSubmit}>Confirm &amp; Submit</button>
+                    <button ref={backButton} type="button" className={`${styles.neutral} ${styles.secondaryButton}`} onClick={() => closeConfirmation()}>Back to Edit</button>
+                    <button type="button" className={styles.primaryButton} onClick={confirmAndSubmit}><NavigationIcon name="send" size={16} />Confirm &amp; Submit</button>
                 </div>
             </section>}
             {isSubmitting && <p ref={sendingStatus} tabIndex={-1} role="status">Submitting feedback. The request has been sent and can no longer be canceled.</p>}
             <p id="feedback-message" aria-live="polite" aria-atomic="true" className={message ? (failed ? "form-message" : "research-notice") : undefined}>{message}</p>
-            {phase !== "confirming" && <button ref={submitButton} type="submit" disabled={phase !== "editing" || evaluation.busy || !!evaluation.error}>{isSubmitting ? "Submitting Feedback…" : phase === "submitted" ? "Feedback submitted" : phase === "unknown" ? "Review outcome unknown" : "Review & Confirm Decision"}</button>}
+            {phase !== "confirming" && <button ref={submitButton} className={styles.primaryButton} type="submit" disabled={phase !== "editing" || evaluation.busy || !!evaluation.error}>{isSubmitting ? "Submitting Feedback…" : phase === "submitted" ? "Feedback submitted" : phase === "unknown" ? "Review outcome unknown" : "Review & Confirm Decision"}</button>}
         </form>
     );
 }

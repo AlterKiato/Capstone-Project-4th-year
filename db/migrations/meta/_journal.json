@@ -218,6 +218,13 @@
       "when": 1796121267019,
       "tag": "0030_thin_deathstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796197347060,
+      "tag": "0031_institutional_announcements",
+      "breakpoints": true
     }
   ]
 }

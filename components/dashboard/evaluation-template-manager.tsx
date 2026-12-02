@@ -76,21 +76,22 @@ export default function EvaluationTemplateManager({ initial }: { initial: Templa
             return result;
         }} /></section>;
     const visible = rows.filter(row => showArchived || !row.archivedAt);
-    return <>
-        <Link className="research-back context-back" href="/dashboard/adviser/submissions">Back to submissions</Link>
+    return <div className={styles.manager}>
+        <Link className={styles.back} href="/dashboard/adviser/submissions"><NavigationIcon name="arrow-left" size={16} />Back to submissions</Link>
         <section className={`dashboard-panel ${styles.panel}`} aria-labelledby="templates-heading" aria-busy={pending}>
-            <div className={styles.toolbar}><h2 id="templates-heading">Saved templates</h2><button disabled={pending || needsReload} type="button" onClick={() => {
+            <div className={styles.libraryHeader}><div><h2 id="templates-heading">Saved templates</h2><p className="form-help">Reusable criteria and rating scales for your submission reviews.</p></div><div className={styles.libraryActions}><button disabled={pending || needsReload} type="button" onClick={() => {
                 setEditor({ draft: { name: "", scale: defaultTemplateScale(), criteria: [{ key: crypto.randomUUID(), name: "", description: "", position: 0, allowsNa: false }] } }); setNotice("");
-            }} className="action-with-icon"><NavigationIcon name="copy" size={18} />Create template</button></div>
-            <div className={styles.toolbar}><label className={styles.checkbox}><input type="checkbox" checked={showArchived} disabled={pending} onChange={event => setShowArchived(event.target.checked)} />Show archived</label>
-                <button type="button" className={styles.secondary} disabled={pending} onClick={reload} aria-label="Reload templates" title="Reload templates"><NavigationIcon name="refresh" size={18} /></button></div>
+            }} className={styles.createButton}><NavigationIcon name="copy" size={16} />Create template</button>
+                <button type="button" className={styles.reloadButton} disabled={pending} onClick={reload} aria-label="Reload templates" title="Reload templates"><NavigationIcon name="refresh" size={18} /></button></div></div>
+            <div className={styles.libraryControls}><label className={styles.checkbox}><input type="checkbox" checked={showArchived} disabled={pending} onChange={event => setShowArchived(event.target.checked)} />Show archived</label>
+                {!error && <span className="form-help">{visible.length} {visible.length === 1 ? "template" : "templates"} shown</span>}</div>
             {error && <p className="form-message" role="alert">{error}</p>}
             <p role="status" className="form-help">{pending ? "Loading templates…" : notice}</p>
             {!error && !visible.length && <p>No {showArchived ? "saved" : "active"} templates. Create one to reuse its criteria and rating scale.</p>}
-            <ul className={styles.list}>{visible.map(row => <li key={row.id}>
-                <div className={styles.rowText}><h3>{row.name}</h3><p className="form-help">{row.criteria.length} {row.criteria.length === 1 ? "criterion" : "criteria"} · {row.scale.levels.length} rating levels (1–{row.scale.levels.length}){row.archivedAt ? " · Archived" : ""}</p></div>
+            <ul className={`${styles.list} ${styles.templateGrid}`}>{visible.map(row => <li key={row.id} data-archived={!!row.archivedAt}>
+                <div className={styles.rowText}><div className={styles.cardHeading}><NavigationIcon name="checklist" size={20} /><span className={styles.templateState}>{row.archivedAt ? "Archived" : "Active"}</span></div><h3>{row.name}</h3><p className="form-help">{row.criteria.length} {row.criteria.length === 1 ? "criterion" : "criteria"} · {row.scale.levels.length} rating levels (1–{row.scale.levels.length}){row.archivedAt ? " · Archived" : ""}</p></div>
                 {!row.archivedAt && <div className={styles.rowActions}>
-                    <button type="button" className={styles.secondary} disabled={pending || needsReload} aria-label={`Edit template: ${row.name}`} title={`Edit ${row.name}`} onClick={() => edit(row)}><NavigationIcon name="pencil" size={18} /></button>
+                    <button type="button" className={styles.secondary} disabled={pending || needsReload} aria-label={`Edit template: ${row.name}`} title={`Edit ${row.name}`} onClick={() => edit(row)}><NavigationIcon name="pencil" size={16} />Edit</button>
                     <button type="button" className={styles.secondary} disabled={pending || needsReload} aria-label={`Duplicate template: ${row.name}`} title={`Duplicate ${row.name}`} onClick={() => duplicate(row)}><NavigationIcon name="copy" size={18} /></button>
                     <button type="button" className={styles.secondary} disabled={pending || needsReload} aria-label={`Archive template: ${row.name}`} title={`Archive ${row.name}`} onClick={() => setArchive(row)}><NavigationIcon name="archive" size={18} /></button>
                 </div>}
@@ -100,5 +101,5 @@ export default function EvaluationTemplateManager({ initial }: { initial: Templa
             action={async () => mutate({ operation: "archive", templateId: archive.id, expectedRevision: archive.revision })}>
             <p>Archive <strong>{archive.name}</strong>? It will be unavailable for new evaluations and further editing.</p>
         </ResearchDialog>}
-    </>;
+    </div>;
 }

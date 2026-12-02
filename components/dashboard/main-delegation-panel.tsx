@@ -16,6 +16,7 @@ export default function MainDelegationPanel({ submissionId }: { submissionId: nu
     const [message, setMessage] = useState("");
     const [dialog, setDialog] = useState<"delegate" | Panel["assignments"][number] | null>(null);
     const [requiresReload, setRequiresReload] = useState(false);
+    const [selectedAdvisers, setSelectedAdvisers] = useState<number[]>([]);
     const heading = useId(), selection = useId();
     const draft = useOfficialFeedbackDraft();
     const [importing,setImporting] = useState<number | null>(null);
@@ -51,11 +52,15 @@ export default function MainDelegationPanel({ submissionId }: { submissionId: nu
     }
     const choices = panel?.advisers.filter(adviser => !panel.assignments.some(row => row.coAdviserId === adviser.id && row.state === "open")) ?? [];
     return <section className={`dashboard-panel ${styles.section}`} aria-labelledby={heading} aria-busy={loading}>
-        <div className={styles.heading}><h2 id={heading}>Co-Adviser recommendations</h2><button type="button" onClick={() => void reload()} disabled={loading} aria-label="Reload assignments" title="Reload assignments"><NavigationIcon name="refresh" size={18} /></button></div>
-        <ContextHelp label="About Co-Adviser recommendations">Private recommendations support your review. You can issue an official decision without waiting for them.</ContextHelp>
+        <div className={styles.heading}><h2 id={heading}>Co-Adviser recommendations</h2>
+            <div className={styles.headerActions} data-delegation-controls>
+                <ContextHelp label="About Co-Adviser recommendations">Private recommendations support your review. You can issue an official decision without waiting for them.</ContextHelp>
+                <button type="button" onClick={() => void reload()} disabled={loading} aria-label="Reload assignments" title="Reload assignments"><NavigationIcon name="refresh" size={18} /></button>
+            </div>
+        </div>
         <p role="status" aria-live="polite">{loading ? "Loading assignments…" : message}</p>
         {panel && !loading && <>
-            {panel.eligible ? <><button type="button" className={`${styles.primary} action-with-icon`} disabled={!choices.length} onClick={() => { setRequiresReload(false); setDialog("delegate"); }}><NavigationIcon name="users" size={18} />Delegate This Version</button>
+            {panel.eligible ? <><button type="button" className={`${styles.primary} action-with-icon`} disabled={!choices.length} onClick={() => { setRequiresReload(false); setSelectedAdvisers([]); setDialog("delegate"); }}><NavigationIcon name="users" size={18} />Delegate This Version</button>
                 {!choices.length && <p className="form-help">No additional active Advisers are available for this version.</p>}</> : <p className="form-help">This version is finalized. New delegation is unavailable.</p>}
             {panel.assignments.length ? <ul className={styles.list}>{panel.assignments.map(row => <li key={row.id}>
                 <div className={styles.heading}><h3>{row.name}</h3><span>{row.state === "closed" && row.closureReason === "main-cancelled" ? "Cancelled" : row.state === "closed" ? "Closed" : row.state === "completed" ? "Completed" : "Open"}</span></div>
@@ -68,8 +73,8 @@ export default function MainDelegationPanel({ submissionId }: { submissionId: nu
                 {row.state === "open" && <button type="button" onClick={() => { setRequiresReload(false); setDialog(row); }}>Cancel assignment for {row.name}</button>}
             </li>)}</ul> : <p>No Co-Adviser assignments for this version.</p>}
         </>}
-        {dialog && <ResearchDialog title={dialog === "delegate" ? "Delegate submission version" : "Cancel Co-Adviser assignment"}
-            submitLabel={dialog === "delegate" ? "Assign selected Advisers" : "Confirm cancellation"} showCancel submitDisabled={requiresReload}
+        {dialog && <ResearchDialog className={styles.delegationDialog} initialFocus="first" title={dialog === "delegate" ? "Delegate submission version" : "Cancel Co-Adviser assignment"}
+            submitLabel={dialog === "delegate" ? "Assign selected Advisers" : "Confirm cancellation"} showCancel submitDisabled={requiresReload || dialog === "delegate" && !selectedAdvisers.length}
             onClose={() => setDialog(null)} onSuccess={() => void reload(dialog === "delegate" ? "Co-Adviser review assigned for this version." : "Assignment cancelled.")}
             action={async data => {
                 try {
@@ -79,9 +84,18 @@ export default function MainDelegationPanel({ submissionId }: { submissionId: nu
                     return result;
                 } catch { setRequiresReload(true); return { success: false, message: "The result could not be confirmed. Reload assignments before retrying." }; }
             }}>
-            {dialog === "delegate" ? <><label htmlFor={selection}>Eligible Co-Advisers</label><select id={selection} name="coAdviserIds" multiple required size={Math.min(6, Math.max(2, choices.length))}>
-                {choices.map(row => <option key={row.id} value={row.id}>{row.name} ({row.email})</option>)}
-            </select><p className="form-help">Select up to twenty Advisers. On a desktop, use Ctrl or Command to select more than one. Each assignment covers only this submission version.</p></> : <>
+            {dialog === "delegate" ? <>
+                <div className={styles.selectionSummary}><strong>Eligible Co-Advisers</strong><span role="status">{selectedAdvisers.length} / 20 selected</span></div>
+                <p id={`${selection}-help`} className="form-help">Choose Advisers to review this submission version. Their recommendations stay private and support your official review.</p>
+                <div className={styles.adviserChoices} role="group" aria-label="Eligible Co-Advisers" aria-describedby={`${selection}-help`}>
+                    {choices.map(row => <label key={row.id} className={styles.adviserChoice}>
+                        <input type="checkbox" name="coAdviserIds" value={row.id} checked={selectedAdvisers.includes(row.id)} disabled={!selectedAdvisers.includes(row.id) && selectedAdvisers.length >= 20}
+                            onChange={event => setSelectedAdvisers(previous => event.target.checked ? previous.includes(row.id) || previous.length >= 20 ? previous : [...previous, row.id] : previous.filter(id => id !== row.id))} />
+                        <span><strong>{row.name}</strong><small>{row.email}</small></span>
+                    </label>)}
+                </div>
+                <p className="form-help">Select one or more Advisers, up to twenty. Each assignment covers only this version.</p>
+            </> : <>
                 <p>Cancel the open assignment for <strong>{dialog.name}</strong>?</p><p className="form-help">The Co-Adviser will no longer be able to submit a recommendation or request a new PDF link. A previously issued link may work until it expires.</p>
             </>}
             {requiresReload && <button type="button" onClick={() => void reload()}>Reload assignments before retrying</button>}

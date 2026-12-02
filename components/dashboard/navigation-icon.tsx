@@ -1,8 +1,9 @@
 import type { NavigationIcon } from "@/lib/constants/dashboard-navigation";
 
-type IconName = NavigationIcon | "feedback" | "checklist" | "workspace" | "history" | "mail";
+type IconName = NavigationIcon | "feedback" | "checklist" | "workspace" | "history" | "mail" | "announcement";
 
 const paths: Record<IconName, string> = {
+    announcement: "M3 10h4l13-6v16L7 14H3Z M7 10v4 m0 0 2 7h4l-2-5 M20 9l3-1 m-3 7 3 1",
     messages: "M3 3h13v10H8l-5 4Z M16 7h5v14l-5-4h-5v-4",
     home: "m3 10 9-7 9 7v11h-6v-7H9v7H3Z",
     document: "M6 3h8l4 4v14H6Z M14 3v5h4 M9 12h6 M9 16h6",

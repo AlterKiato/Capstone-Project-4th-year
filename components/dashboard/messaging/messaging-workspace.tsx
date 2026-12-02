@@ -41,7 +41,7 @@ function ConversationList() {
     const groups = view.conversations.filter(row => row.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
     return <><label className={styles.search}> <span className={styles.srOnly}>Search loaded research groups</span>
         <input name="conversation-search" autoComplete="off" type="search" placeholder="Search groups…" value={search} onChange={event => setSearch(event.target.value)} /></label>
-        <div className={styles.list}>
+        <div className={styles.list} role="region" aria-label="Loaded research group conversations" tabIndex={0}>
             {groups.map(row => <Link key={row.groupId} className={styles.row} data-unread={unread(row.groupId) > 0} href={`${base}?group=${row.groupId}`} prefetch={false} scroll={false}
                 onNavigate={() => client.select(row.groupId)} aria-label={unread(row.groupId) ? `${row.name}, ${unreadLabel(unread(row.groupId))}` : row.name} aria-current={view.selected === row.groupId ? "true" : undefined}>
                 <span className={styles.avatar} aria-hidden="true">{initials(row.name)}</span><span className={styles.rowText}><strong>{row.name}</strong>

@@ -93,7 +93,7 @@ export default function SubmissionEvaluation({ evaluation: state, disabled, hidd
                     <button type="button" disabled={state.busy} onClick={async () => { onChange(); if (await state.change(null)) { setClear(false); setOpen(false); } }}>Clear Assignment &amp; Ratings</button></div>
                 {state.error && <p role="alert">{state.error}</p>}
             </Dialog.Content></Dialog.Portal></Dialog.Root>}
-        {snapshot && open && !hidden && <EvaluationWindow key={state.assignment!.revision} title={snapshot.name} summary={summary} restoreFocus={() => entry.current?.focus()} onClose={() => { setOpen(false); entry.current?.focus(); }}>
+        {snapshot && open && !hidden && <EvaluationWindow appearance="academic" key={state.assignment!.revision} title={snapshot.name} summary={summary} restoreFocus={() => entry.current?.focus()} onClose={() => { setOpen(false); entry.current?.focus(); }}>
             <div className={css.scroll}>
                 <p className={css.warning}>Ratings stay in this page only. Reloading discards them. Finalize with Review &amp; Confirm Decision.</p>
                 <EvaluationFields snapshot={snapshot} assessments={state.assessments} disabled={blocked} onChange={update} />
@@ -101,7 +101,7 @@ export default function SubmissionEvaluation({ evaluation: state, disabled, hidd
             <footer className={css.footer}><span aria-live="polite">{summary}</span><div className={css.actions}>
                 <button type="button" disabled={blocked} onClick={() => { setOpen(false); void choose(); }}>Change Template</button>
                 <button type="button" disabled={blocked} onClick={() => { setOpen(false); setClear(true); }}>Clear</button>
-                <button type="button" onClick={() => { setOpen(false); entry.current?.focus(); }}>Done</button>
+                <button type="button" className={css.done} onClick={() => { setOpen(false); entry.current?.focus(); }}>Done</button>
             </div></footer>
         </EvaluationWindow>}
     </>;

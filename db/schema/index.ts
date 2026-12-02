@@ -1,4 +1,5 @@
 export * from "./role";
+export * from "./announcement";
 export * from "./users";
 export * from "./academic-section";
 export * from "./research-group";

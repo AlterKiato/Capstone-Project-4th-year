@@ -8,5 +8,5 @@ export default async function MainTrackerPage({ searchParams }: { searchParams: 
     if (!await getCurrentMainAdviser(actor.userId)) redirect("/dashboard/adviser");
     const query = await searchParams, paper = typeof query.paper === "string" && /^[1-9][0-9]*$/.test(query.paper) ? Number(query.paper) : undefined;
     return <main className="dashboard-page"><DashboardHeader title="Research Tracker" description="Institutional requirements, verification and template management." />
-        <ResearchTracker main initialPaperId={paper && paper <= 2147483647 ? paper : undefined} /></main>;
+        <ResearchTracker main initialView={query.view === "queue" ? "queue" : "overview"} initialPaperId={paper && paper <= 2147483647 ? paper : undefined} /></main>;
 }

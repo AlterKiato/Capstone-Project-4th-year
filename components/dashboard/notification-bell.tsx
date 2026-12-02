@@ -64,22 +64,27 @@ export default function NotificationBell() {
                 <button className={styles.markAll} type="button" disabled={loading || pending !== null || count === undefined || count === 0}
                     onClick={() => void markRead("all")}>{pending === "all" ? "Marking all as read…" : "Mark all as read"}</button>
             </div>
+            <div className={styles.previewBody} tabIndex={0} role="region" aria-label="Recent notifications">
             {loading && <p className={styles.status} role="status">Loading notifications…</p>}
             {error && <div className={styles.status}><p role="alert">{error}</p><button type="button" disabled={loading || pending !== null} onClick={() => void refresh()}>Retry</button></div>}
             {data && <>
                 {data.recent.length === 0 ? <p className={styles.status}>You&apos;re all caught up.</p> : <ul className={styles.list}>
                     {data.recent.map(item => <li key={item.id} className={item.isRead ? undefined : styles.unread}>
-                        <h3>{item.title}</h3><p className={styles.message}>{item.message}</p>
-                        <p className={styles.meta}>{item.isRead ? "Read" : "Unread"} · <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</time></p>
-                        {!item.isRead && <button type="button" disabled={pending !== null || loading} onClick={async event => {
+                        <div className={styles.itemHeading}><h3>{item.title}</h3><span className={styles.readState}>{item.isRead ? "Read" : "Unread"}</span></div><p className={styles.message}>{item.message}</p>
+                        {item.announcementId && <Link href={`/dashboard/announcements?id=${item.announcementId}`} onClick={() => setOpenPath(null)}>Open announcement</Link>}
+                        <div className={styles.itemFooter}>
+                        <p className={styles.meta}><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</time></p>
+                        {!item.isRead && <button type="button" aria-label={`Mark as read: ${item.title}`} disabled={pending !== null || loading} onClick={async event => {
                             const button = event.currentTarget;
                             await markRead(item.id);
                             if (!button.isConnected && container.current?.contains(document.activeElement) === false && document.activeElement === document.body) panel.current?.focus();
-                        }}>{pending === item.id ? "Marking as read…" : "Mark as Read"}</button>}
+                        }}>{pending === item.id ? "Marking as read…" : "Mark read"}</button>}
+                        </div>
                     </li>)}
                 </ul>}
             </>}
-            {historyHref && <Link className={styles.footer} href={historyHref} onClick={() => setOpenPath(null)}>View all notifications</Link>}
+            </div>
+            {historyHref && <Link className={styles.footer} href={historyHref} onClick={() => setOpenPath(null)}>View all notifications<NavigationIcon name="arrow-right" size={16} /></Link>}
         </div>}
     </div>;
 }

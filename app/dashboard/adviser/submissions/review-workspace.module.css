@@ -103,6 +103,11 @@
         :global([data-display-mode="standalone"]) .workspace { grid-template-columns: minmax(30rem, 58fr) minmax(22rem, 42fr); }
         :global([data-display-mode="standalone"]) .frame { height: clamp(36rem, 82dvh, 80rem); }
         :global([data-display-mode="standalone"]) .reviewBody { max-height: calc(100dvh - 10rem); overflow-y: auto; scrollbar-gutter: stable; }
+        /* Hide desktop PWA scrollbar chrome while retaining the native scroll region. */
+        @media (forced-colors: none) and (prefers-contrast: no-preference) {
+            :global([data-display-mode="standalone"]) .reviewBody { scrollbar-width: none; scrollbar-gutter: auto; }
+            :global([data-display-mode="standalone"]) .reviewBody::-webkit-scrollbar { display: none; width: 0; height: 0; }
+        }
         @supports (grid-template-rows: subgrid) {
             /* Shared content rows align the reading surface and review body without offsets. */
             :global([data-display-mode="standalone"]) .workspace { grid-template-rows: auto auto 1fr; row-gap: .75rem; }
@@ -111,4 +116,75 @@
             :global([data-display-mode="standalone"]) .pdfPreview { grid-row: 2 / span 2; grid-template-rows: subgrid; }
         }
     }
+}
+
+/* UI-06D owner review refinement. Main-only; shared Student/Co-Adviser surfaces stay intact. */
+:global([data-shell-variant="main-inset"]) .page { gap: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .information { padding: 1.25rem; }
+:global([data-shell-variant="main-inset"]) :is(.information, .workspace) h2 { font-family: var(--font-editorial); font-weight: 600; font-size: 1.25rem; line-height: 1.4; }
+:global([data-shell-variant="main-inset"]) :is(.document, .review) { padding: 1.25rem; border-radius: var(--radius-card); }
+:global([data-shell-variant="main-inset"]) .review { gap: 1rem; }
+:global([data-shell-variant="main-inset"]) .reviewTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .375rem; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+:global([data-shell-variant="main-inset"]) .reviewTabs button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 0; min-height: 44px; padding: .5rem .875rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); font: 650 .875rem/1.4 var(--font-app); white-space: normal; }
+:global([data-shell-variant="main-inset"]) .reviewTabs button svg { flex: 0 0 16px; }
+:global([data-shell-variant="main-inset"]) .reviewTabs button[aria-selected="true"] { border-bottom-color: var(--action); background: transparent; color: var(--heading); box-shadow: none; }
+:global([data-shell-variant="main-inset"]) .reviewTabs button:hover { background: var(--surface-hover); color: var(--heading); }
+:global([data-shell-variant="main-inset"]) :is(.reviewTabs button, .tabPanel, .primaryButton, .secondaryButton):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:global([data-shell-variant="main-inset"]) .tabPanel { min-width: 0; padding-top: .25rem; }
+:global([data-shell-variant="main-inset"]) .tabPanel[hidden] { display: none; }
+:global([data-shell-variant="main-inset"]) .reviewStatus { margin-bottom: 1rem; padding-bottom: .875rem; border-bottom: 1px solid var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .reviewForm { gap: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .editorField > label { display: block; margin-bottom: .625rem; font-size: .875rem; font-weight: 650; }
+:global([data-shell-variant="main-inset"]) .formatToolbar { gap: .25rem; padding: 0; margin-bottom: .625rem; border: 0; border-radius: 0; background: transparent; }
+:global([data-shell-variant="main-inset"]) .formatToolbar button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border: 0; }
+:global([data-shell-variant="main-inset"]) .feedbackEditor { min-height: 12rem; padding: 1rem; border-radius: var(--radius-control); line-height: 1.7; }
+:global([data-shell-variant="main-inset"]) .reviewDecision { display: grid; gap: .625rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-secondary); }
+:global([data-shell-variant="main-inset"]) .reviewDecision label { margin: 0; font-size: .875rem; font-weight: 650; }
+:global([data-shell-variant="main-inset"]) :is(.reviewDecision select, .versions select) { width: fit-content; min-height: 44px; max-width: 100%; border-radius: var(--radius-control); padding: .5rem .75rem; font-size: .875rem; }
+:global([data-shell-variant="main-inset"]) .confirmation { padding: 1.25rem; border-radius: var(--radius-card); }
+:global([data-shell-variant="main-inset"]) .confirmation h3 { font-family: var(--font-editorial); font-size: 1.25rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .confirmationActions { gap: .75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+:global([data-shell-variant="main-inset"]) :is(.primaryButton, .secondaryButton, .pdfActions button) { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: fit-content; max-width: 100%; min-height: 44px; padding: .5rem .875rem; border: 1px solid var(--action); border-radius: var(--radius-control); background: var(--action); color: var(--on-action); font: 650 .875rem/1.4 var(--font-app); white-space: normal; }
+:global([data-shell-variant="main-inset"]) .primaryButton:hover:not(:disabled) { border-color: var(--action-hover); background: var(--action-hover); }
+:global([data-shell-variant="main-inset"]) :is(.secondaryButton, .pdfActions button) { border-color: var(--border-strong); background: transparent; color: var(--foreground); }
+:global([data-shell-variant="main-inset"]) :is(.secondaryButton, .pdfActions button):hover:not(:disabled) { border-color: var(--action); background: var(--surface-hover); }
+:global([data-shell-variant="main-inset"]) :is(.primaryButton, .secondaryButton):disabled { opacity: .6; cursor: not-allowed; }
+:global([data-shell-variant="main-inset"]) :is(.primaryButton, .secondaryButton) svg { flex-shrink: 0; }
+:global([data-shell-variant="main-inset"]) .corrections > p { margin: .625rem 0; }
+:global([data-shell-variant="main-inset"]) .corrections h3 { font-family: var(--font-editorial); font-size: 1.25rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .correctionItem { display: grid; gap: .75rem; padding: .875rem 0; border: 0; border-bottom: 1px solid var(--border-subtle); border-radius: 0; background: transparent; }
+:global([data-shell-variant="main-inset"]) .correctionItem label { margin: .25rem 0 0; font-size: .875rem; }
+:global([data-shell-variant="main-inset"]) .correctionItem :is(input, textarea) { margin: 0; padding: .625rem .75rem; min-width: 0; min-height: 44px; border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font-size: .875rem; }
+:global([data-shell-variant="main-inset"]) .correctionItem input { max-width: 100%; }
+:global([data-shell-variant="main-inset"]) .correctionItem .removeCorrection { justify-self: end; margin: 0; border-color: transparent; background: transparent; color: var(--muted); }
+:global([data-shell-variant="main-inset"]) .tabPanel[data-review-view="delegation"] > section { padding: 1.25rem; border-radius: var(--radius-card); background: var(--surface-secondary); }
+:global([data-shell-variant="main-inset"]) .tabPanel[data-review-view="delegation"] h2 { font-size: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .tabPanel[data-review-view="delegation"] button { min-height: 44px; max-width: 100%; padding: .5rem .875rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
+:global([data-shell-variant="main-inset"]) .tabPanel[data-review-view="delegation"] > section > ul > li { margin-top: .75rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+@media (max-width: 640px) {
+    :global([data-shell-variant="main-inset"]) :is(.information, .document, .review, .confirmation) { padding: 1rem; }
+    :global([data-shell-variant="main-inset"]) .reviewTabs { gap: .125rem; padding: 0; }
+    :global([data-shell-variant="main-inset"]) .reviewTabs button { flex-wrap: wrap; gap: .25rem; padding-inline: .375rem; }
+    :global([data-shell-variant="main-inset"]) :is(.correctionItem input, .correctionItem textarea, .reviewDecision select) { font-size: 1rem; }
+    :global([data-shell-variant="main-inset"]) .confirmationActions { flex-direction: column; align-items: flex-start; }
+}
+
+:global([data-shell-variant="main-inset"]) .reviewBody > button { width: fit-content; min-height: 44px; max-width: 100%; padding: .5rem .875rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
+
+/* Keep recommendation utilities together without a separate help row. */
+:global([data-shell-variant="main-inset"]) .tabPanel[data-review-view="delegation"] [data-delegation-controls] button { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: .5rem; border: 0; background: transparent; color: var(--muted); }
+:global([data-shell-variant="main-inset"]) .tabPanel[data-review-view="delegation"] [data-delegation-controls] button:hover:not(:disabled) { background: var(--surface-hover); color: var(--heading); }
+:global([data-shell-variant="main-inset"]) .tabPanel[data-review-view="delegation"] [data-delegation-controls] button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:global([data-shell-variant="main-inset"]) .tabPanel[data-review-view="delegation"] > section > button { width: fit-content; justify-self: start; }
+
+/* Compact repeated correction rows; adapt to the actual review-panel width. */
+:global([data-shell-variant="main-inset"]) .corrections { container-type: inline-size; }
+:global([data-shell-variant="main-inset"]) .correctionField { display: grid; align-content: start; gap: .375rem; min-width: 0; }
+:global([data-shell-variant="main-inset"]) .correctionField label { margin: 0; }
+:global([data-shell-variant="main-inset"]) .correctionField textarea { min-height: 4.5rem; resize: vertical; line-height: 1.5; }
+:global([data-shell-variant="main-inset"]) .corrections > ol { gap: 0; margin-block: .5rem .875rem; }
+:global([data-shell-variant="main-inset"]) .correctionItem .removeCorrection:hover:not(:disabled) { border-color: transparent; background: var(--surface-hover); color: var(--foreground); }
+@container (min-width: 640px) {
+    :global([data-shell-variant="main-inset"]) .correctionItem { grid-template-columns: minmax(0, 1fr) minmax(12rem, .4fr) auto; align-items: start; }
+    :global([data-shell-variant="main-inset"]) .correctionItem .removeCorrection { margin-top: 1.625rem; }
 }

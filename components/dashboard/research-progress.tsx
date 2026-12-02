@@ -6,13 +6,15 @@ import type { ProgressMutation } from "@/lib/validations/research-progress";
 import { taskDueDate } from "@/lib/workspace/task-board-view";
 import ResearchDialog from "./research-dialog";
 import ReloadControl from "./reload-control";
+import VerifiedMilestoneRing from "./verified-milestone-ring";
+import studentStyles from "./student-research-tracker.module.css";
 import styles from "./research-tracker.module.css";
 
 type Operation = ProgressMutation["operation"];
-export default function ResearchProgress({ paperId, onChanged }: { paperId: number; onChanged?: () => void }) {
-    return <ProgressPanel key={paperId} paperId={paperId} onChanged={onChanged} />;
+export default function ResearchProgress({ paperId, onChanged, presentation = "default" }: { paperId: number; onChanged?: () => void; presentation?: "default" | "student" }) {
+    return <ProgressPanel key={paperId} paperId={paperId} onChanged={onChanged} student={presentation === "student"} />;
 }
-function ProgressPanel({ paperId, onChanged }: { paperId: number; onChanged?: () => void }) {
+function ProgressPanel({ paperId, onChanged, student }: { paperId: number; onChanged?: () => void; student: boolean }) {
     const id = useId();
     const [progress, setProgress] = useState<Progress | null>(null), [loading, setLoading] = useState(true);
     const [message, setMessage] = useState("");
@@ -30,21 +32,28 @@ function ProgressPanel({ paperId, onChanged }: { paperId: number; onChanged?: ()
     function saved() { refresh(); onChanged?.(); }
     const summary = progress ? researchProgressSummary(progress) : null;
     const approved = progress?.submissions.filter(row => row.status === "Approved") ?? [];
+    const Requirements = student ? "ol" : "ul";
     const titles: Record<Operation, string> = { create: "Create requirement", edit: "Edit requirement", extend: "Extend deadline", link: "Link Approved evidence",
         verify: "Verify manuscript requirement", request: "Request completion verification", "verify-manual": "Verify manual requirement", return: "Return verification request" };
-    return <section className={`dashboard-panel ${styles.panel}`} aria-labelledby={id} aria-busy={loading}>
+    return <section className={`dashboard-panel ${styles.panel} ${student ? studentStyles.progress : ""}`} aria-labelledby={id} aria-busy={loading}>
         <div className={styles.toolbar}><h2 id={id}>Research Progress</h2><ReloadControl label="Reload progress" loading={loading} onClick={refresh} /></div>
-        <p role="status" aria-live="polite">{loading ? "Loading research progress…" : message}</p>
+        <p role={student && message && !loading ? "alert" : "status"} aria-live="polite">{loading ? "Loading research progress…" : message}</p>
         {progress && summary && <>
-            <p className={styles.summary}>{summary.total ? `${summary.completed} / ${summary.total} verified · ${Math.round(summary.percent ?? 0)}%` : "Not configured"}</p>
+            {student ? summary.total ? <div className={studentStyles.progressSummary}>
+                <div><p className={studentStyles.count}>{summary.completed} / {summary.total} verified</p><p className="form-help">Configured milestones verified by your Main Adviser.</p>
+                    <dl className={studentStyles.counts}><div><dt>Awaiting verification</dt><dd>{progress.milestones.filter(row => milestoneStatus(row) === "Awaiting verification").length}</dd></div>
+                        <div><dt>Overdue requirements</dt><dd>{summary.overdue}</dd></div></dl>
+                </div><VerifiedMilestoneRing completed={summary.completed} total={summary.total} />
+            </div> : <p>Milestones are not configured. Your Main Adviser will configure requirements for this project.</p>
+                : <p className={styles.summary}>{summary.total ? `${summary.completed} / ${summary.total} verified · ${Math.round(summary.percent ?? 0)}%` : "Not configured"}</p>}
             <p className="form-help">{summary.overdue} overdue. Overdue dates and verified completion are separate states. Deadlines use Asia/Manila dates.</p>
             {progress.readOnly && <p role="status">Archived research progress is read-only.</p>}
             {progress.canCreate && <button type="button" onClick={() => setModal({ operation: "create" })}>Create requirement</button>}
-            <ul className={styles.requirements}>{progress.milestones.map(row => <li key={row.id}>
+            {student && summary.total > 0 && <h3 className={studentStyles.requirementsTitle}>Milestone requirements</h3>}
+            <Requirements className={`${styles.requirements} ${student ? studentStyles.requirements : ""}`}>{progress.milestones.map(row => <li key={row.id}>
                 <div className={styles.toolbar}><h3>{row.title}</h3><span className={styles.badge}>{row.verificationType === "manual" ? "Manual verification" : "Approved manuscript"}</span></div>
-                {row.description && <p className={styles.prose}>{row.description}</p>}
-                {row.completionCriteria && <p className={styles.prose}><strong>Completion criteria: </strong>{row.completionCriteria}</p>}
-                <p><strong>{milestoneStatus(row)}</strong>{milestoneOverdue(row, progress.today) && <span> · Overdue</span>}</p>
+                {student ? (row.description || row.completionCriteria) && <details><summary>Requirement details</summary><RequirementDescription row={row} /></details> : <RequirementDescription row={row} />}
+                <p><strong>{milestoneStatus(row)}</strong>{milestoneOverdue(row, progress.today) && <span className={student ? studentStyles.overdue : undefined}> · Overdue</span>}</p>
                 <p>Effective deadline: <time dateTime={row.effectiveDueDate ?? row.dueDate}>{taskDueDate(row.effectiveDueDate ?? row.dueDate)}</time>
                     {row.baselineDueDate && <> · Baseline: <time dateTime={row.baselineDueDate}>{taskDueDate(row.baselineDueDate)}</time></>}</p>
                 {row.extensionReason && <p className={styles.prose}>Extension reason: {row.extensionReason}</p>}
@@ -65,7 +74,7 @@ function ProgressPanel({ paperId, onChanged }: { paperId: number; onChanged?: ()
                     <p className={styles.prose}>Notes: {attempt.notes}</p>{attempt.returnReason && <p className={styles.prose}>Returned: {attempt.returnReason}</p>}
                     {attempt.verificationNotes && <p className={styles.prose}>Main verification notes: {attempt.verificationNotes}</p>}
                 </li>)}</ol></details>}
-            </li>)}</ul>
+            </li>)}</Requirements>
             {progress.historyLimited && <p className="form-help">Showing the latest 100 historical attempts for this paper, plus current and pending references. Earlier records remain preserved.</p>}
         </>}
         {modal && progress && <ResearchDialog title={titles[modal.operation]} submitLabel={modal.operation === "verify" || modal.operation === "verify-manual" ? "Confirm verification" : "Save"}
@@ -100,4 +109,9 @@ function ProgressPanel({ paperId, onChanged }: { paperId: number; onChanged?: ()
             {modal.operation === "verify" && <p>Confirm completion using the linked Approved submission {modal.row?.evidence?.version}. This does not change the official manuscript decision.</p>}
         </ResearchDialog>}
     </section>;
+}
+
+function RequirementDescription({ row }: { row: ProgressMilestone }) {
+    return <>{row.description && <p className={styles.prose}>{row.description}</p>}
+        {row.completionCriteria && <p className={styles.prose}><strong>Completion criteria: </strong>{row.completionCriteria}</p>}</>;
 }

@@ -1,0 +1,89 @@
+.bar { display: none; }
+@media (min-width: 1024px) {
+    :global([data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) > .bar {
+        display: flex; align-items: center; gap: 1rem; position: sticky; top: var(--navigation-safe-top, 0px); z-index: 35;
+        min-height: 64px; padding: .5rem 1rem; margin-bottom: 16px; border: 1px solid transparent; border-radius: 16px;
+        background: var(--workspace); color: var(--foreground); box-shadow: var(--workspace-shadow);
+    }
+}
+.brand { flex: 0 0 auto; --brand-mark-size: 30px; --brand-wordmark-size: 1rem; --brand-description-size: .625rem; --brand-identity-gap: 8px; }
+.navigation, .controls { display: flex; align-items: center; gap: .25rem; min-width: 0; }
+.navigation { flex: 1; }
+.controls { flex: 0 0 auto; gap: .5rem; margin-left: auto; }
+.primary, .trigger, .panel a, .logout { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem .75rem; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font: 650 .875rem/1.4 var(--font-app); text-decoration: none; white-space: nowrap; }
+.primary > svg { display: none; }
+.primary { flex-shrink: 0; }
+.trigger > svg, .panel a > svg, .logout > svg { flex-shrink: 0; width: 18px; height: 18px; }
+.primary:hover, .trigger:hover, .trigger[aria-expanded="true"], .panel a:hover, .logout:hover:not(:disabled) { background: var(--surface-hover); color: var(--heading); }
+.more:hover, .more:focus-visible { background: var(--notice); color: var(--action); border-color: var(--border-strong); box-shadow: inset 0 -2px var(--action); }
+.primary[aria-current="page"], .panel a[aria-current="page"], .trigger[data-active-priority="0"] { background: var(--notice); color: var(--action); box-shadow: inset 0 -2px var(--action); }
+.disclosure { position: relative; }
+.panel { position: absolute; top: calc(100% + .5rem); left: 0; z-index: 40; width: max-content; min-width: 240px; max-width: min(320px, calc(100vw - 3rem)); max-height: calc(100dvh - 96px - var(--navigation-safe-top, 0px)); overflow-y: auto; padding: .375rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--workspace-shadow); }
+.panel[hidden] { display: none; }
+.panel a, .logout { display: flex; justify-content: flex-start; width: 100%; text-align: left; white-space: normal; }
+.panel a > span { min-width: 0; overflow-wrap: anywhere; }
+.panel a > small { margin-left: auto; }
+.bar .navigation :global(small[data-unread-badge="navigation"]) { position: static; inset: auto; width: auto; min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; box-shadow: none; }
+.accountPanel { left: auto; right: 0; }
+.identity { display: grid; gap: .25rem; padding: .75rem; border-bottom: 1px solid var(--border-subtle); margin-bottom: .25rem; overflow-wrap: anywhere; }
+.identity strong { font-size: .875rem; }
+.identity > span { font-size: .75rem; color: var(--muted); }
+.accountTrigger { padding: .25rem .375rem; }
+.avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--notice); color: var(--action); font-size: .75rem; }
+.panel .overflowLink, .moreUnread:not([data-priority="0"]) { display: none; }
+/* Use wider screens for more destinations; each hidden link remains in More. */
+@media (max-width: 1799px) {
+    .primary[data-priority="7"] { display: none; }
+    .panel .overflowLink[data-priority="7"] { display: flex; }
+    .moreUnread[data-priority="7"] { display: inline-flex; }
+    .trigger[data-active-priority="7"] { background: var(--notice); color: var(--action); box-shadow: inset 0 -2px var(--action); }
+}
+@media (max-width: 1599px) {
+    .primary:is([data-priority="5"], [data-priority="6"]) { display: none; }
+    .panel .overflowLink:is([data-priority="5"], [data-priority="6"]) { display: flex; }
+    .moreUnread:is([data-priority="5"], [data-priority="6"]) { display: inline-flex; }
+    .trigger:is([data-active-priority="5"], [data-active-priority="6"]) { background: var(--notice); color: var(--action); box-shadow: inset 0 -2px var(--action); }
+}
+/* Keep overflow markers in step with the primary-link breakpoints. */
+@media (max-width: 1399px) {
+    .primary[data-priority="4"] { display: none; }
+    .panel .overflowLink[data-priority="4"] { display: flex; }
+    .moreUnread[data-priority="4"] { display: inline-flex; }
+    .trigger[data-active-priority="4"] { background: var(--notice); color: var(--action); box-shadow: inset 0 -2px var(--action); }
+}
+@media (max-width: 1199px) {
+    .primary[data-priority="3"] { display: none; }
+    .panel .overflowLink[data-priority="3"] { display: flex; }
+    .trigger[data-active-priority="3"] { background: var(--notice); color: var(--action); box-shadow: inset 0 -2px var(--action); }
+}
+/* Keep the existing quiet theme treatment when controls move out of the page header. */
+.controls :global(button[aria-label="Change theme"]) { border: 0; background: transparent; }
+.controls :global([role="menu"]) { border: 0; box-shadow: var(--workspace-shadow); }
+
+/* Compact destinations, then persistent communication and account tools. */
+.bar[data-compact] { gap: .75rem; }
+.bar[data-compact] .navigation { gap: .125rem; }
+.bar[data-compact] .primary { display: inline-flex; padding-inline: .625rem; }
+.bar[data-compact] .controls { gap: .25rem; }
+.communication { display: flex; gap: .25rem; padding-left: .625rem; margin-right: .25rem; border-left: 1px solid var(--border); }
+.iconLink { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; border: 1px solid transparent; border-radius: var(--radius-control); color: var(--action); text-decoration: none; }
+.iconLink > svg { width: 21px; height: 21px; }
+.iconLink:hover { background: var(--surface-hover); color: var(--heading); }
+.iconLink[aria-current="page"] { background: var(--notice); box-shadow: inset 0 -2px var(--action); }
+.bar .communication .iconLink :global(small[data-unread-badge="navigation"]) { position: absolute; top: -3px; right: -2px; width: auto; min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; box-shadow: 0 0 0 2px var(--workspace); }
+.bar[data-compact] .panel .overflowLink { display: none; }
+.bar[data-compact] .moreDisclosure:not([data-overflow="always"]) { display: none; }
+.bar[data-compact] .more[data-active-priority] { background: transparent; color: var(--foreground); box-shadow: none; }
+.bar[data-compact] .more:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--notice); color: var(--action); border-color: var(--border-strong); box-shadow: inset 0 -2px var(--action); }
+@media (max-width: 1399px) {
+    .bar[data-compact] .primary:is([data-priority="6"], [data-priority="7"]) { display: none; }
+    .bar[data-compact] .panel .overflowLink:is([data-priority="6"], [data-priority="7"]) { display: flex; }
+    .bar[data-compact] .moreDisclosure:is([data-overflow="6"], [data-overflow="7"]) { display: block; }
+    .bar[data-compact] .more:is([data-active-priority="6"], [data-active-priority="7"]) { background: var(--notice); color: var(--action); box-shadow: inset 0 -2px var(--action); }
+}
+@media (max-width: 1199px) {
+    .bar[data-compact] .primary:is([data-priority="4"], [data-priority="5"]) { display: none; }
+    .bar[data-compact] .panel .overflowLink:is([data-priority="4"], [data-priority="5"]) { display: flex; }
+    .bar[data-compact] .moreDisclosure:is([data-overflow="4"], [data-overflow="5"]) { display: block; }
+    .bar[data-compact] .more:is([data-active-priority="4"], [data-active-priority="5"]) { background: var(--notice); color: var(--action); box-shadow: inset 0 -2px var(--action); }
+}

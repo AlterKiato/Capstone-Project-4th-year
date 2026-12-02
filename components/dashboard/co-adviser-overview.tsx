@@ -1,3 +1,4 @@
+import LatestAnnouncement from "@/components/dashboard/latest-announcement";
 import Link from "next/link";
 import DashboardHeader from "./dashboard-header";
 import NavigationIcon from "./navigation-icon";
@@ -30,5 +31,6 @@ export default function CoAdviserOverview({ workspace, error }: { workspace: CoW
                 <Link href="/dashboard/adviser/submissions" className="context-row">Choose a submission</Link>
             </section>
         </>}
+        <LatestAnnouncement />
     </main>;
 }

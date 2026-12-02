@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { mobileNavigation, withAdviserReports, type DashboardLink } from "@/lib/constants/dashboard-navigation";
 import DashboardNavigation from "./dashboard-navigation";
 import DashboardBottomNavigation from "./dashboard-bottom-navigation";
+import DashboardDesktopNavbar from "./dashboard-desktop-navbar";
 import NavigationIcon from "./navigation-icon";
 import LogoutButton from "@/components/auth/logout-button";
 import Sheet from "@/components/ui/sheet";
@@ -33,15 +34,18 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
     const { roleId } = useDashboardIdentity();
     const student = roleId === ROLE_IDS.STUDENT;
     const admin = roleId === ROLE_IDS.ADMIN;
-    const inset = student || admin;
+    const mainAdviser = roleId === ROLE_IDS.ADVISER && canViewAdviserReports;
+    const inset = student || admin || mainAdviser;
     const links = withAdviserReports(initialLinks, roleId, canViewAdviserReports);
     const displayMode = useDisplayMode();
     const platform = usePwaPlatform();
     const { primary, secondary } = mobileNavigation(links);
     const profile = navigationProfile(displayMode, platform, primary.length > 0);
+    const navbar = admin || roleId === ROLE_IDS.ADVISER;
     const preferenceProfile = profile === "desktop" ? "desktop" : "browser";
     const savedMode = useSidebarPreference(preferenceProfile, student ? "compact" : "expanded");
     const pathname = usePathname(), messagesRoute = /^\/dashboard\/(student|adviser)\/messages$/.test(pathname);
+    const wideContent = /^\/dashboard\/(?:admin\/(?:users|groups|repository|reports|activity-logs)|adviser\/(?:groups|tracker|submissions|evaluation-criteria|reports|messages))(?:\/|$)/.test(pathname);
     const portalLabel = `${getRoleName(roleId) ?? "Research"} portal`;
     const [temporary, setTemporary] = useState({ path: pathname, expanded: false });
     // Reset the route-only override on navigation, including browser Back/Forward.
@@ -125,7 +129,8 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
         };
     }, []);
 
-    return <div className={styles.shell} data-shell-variant={student ? "student-inset" : admin ? "admin-inset" : undefined} data-overview={student && pathname === "/dashboard/student" || undefined} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode} data-messaging-route={messagesRoute}>
+    return <div className={styles.shell} data-shell-variant={student ? "student-inset" : admin ? "admin-inset" : mainAdviser ? "main-inset" : undefined} data-desktop-navigation={navbar ? "navbar" : undefined} data-wide-content={wideContent || undefined} data-overview={student && pathname === "/dashboard/student" || undefined} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode} data-messaging-route={messagesRoute}>
+        {navbar && profile !== "mobile" ? <DashboardDesktopNavbar links={links} mainAdviser={mainAdviser} /> : null}
         <aside ref={sidebar} className={styles.sidebar} aria-label="Workspace sidebar" onMouseOver={event => showRailLabel(event.target)} onFocus={event => showRailLabel(event.target)}>
             <div className={styles.sidebarHeader}>
                 <span className={styles.brand} aria-label={`ThesiSHS AI, ${portalLabel}`}><BrandIdentity subtitle={portalLabel} /></span>

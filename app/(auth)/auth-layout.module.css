@@ -50,6 +50,14 @@
 .shell :global(.auth-switch) { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .35rem; margin-top: .5rem; padding-top: .5rem; }
 .shell :global(.auth-switch) a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 
+/* Desktop editorial: compact utility row, steady content alignment on login/register. */
+@media (min-width: 851px) {
+    .branding { padding-block: clamp(1.25rem, 2vw, 2rem) clamp(2.5rem, 4vw, 4rem); }
+    .panelContent { gap: 2.5rem; }
+    .identity { margin-block: 0; padding-block: 0; }
+    .panelFooter { margin-top: auto; padding-top: .5rem; }
+}
+
 @media (max-width: 850px) {
     .frame { grid-template-columns: minmax(0, 1fr); max-width: 40rem; min-height: 0; }
     .branding { padding: 1rem 1.5rem; border-right: 0; border-bottom: 1px solid var(--border); border-radius: var(--radius-card) var(--radius-card) 0 0; }

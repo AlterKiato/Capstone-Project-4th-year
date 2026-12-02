@@ -1,0 +1,31 @@
+/* Student project creation only; the shared dialog lifecycle stays unchanged. */
+.dialog.dialog { width: min(54rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; overflow: hidden; }
+.dialog[open] { display: flex; flex-direction: column; }
+.dialog > div:first-child { flex-shrink: 0; margin-bottom: 1rem; padding-bottom: 1rem; }
+.dialog h2 { font-family: var(--font-editorial); font-weight: 600; }
+.dialog form { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.dialog form > fieldset { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: minmax(0, 1fr) auto; gap: .875rem .625rem; min-height: 0; height: min(34rem, calc(100dvh - 11rem)); overflow: hidden; }
+.body { grid-column: 1 / -1; display: grid; gap: 1.125rem; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .375rem .625rem 1.25rem .375rem; border-bottom: 1px solid var(--border); scrollbar-gutter: stable; }
+.intro { max-width: 75ch; margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.6; }
+.primaryFields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
+.optionalFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.body > div, .primaryFields > div, .optionalFields > div { min-width: 0; }
+.dialog .body label { font-size: .875rem; font-weight: 650; }
+.body label > span { color: var(--muted); font-weight: 400; }
+.fieldHeading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem; margin-bottom: .35rem; }
+.dialog .fieldHeading label { margin: 0; }
+.fieldHeading > span { color: var(--muted); font-size: .8125rem; }
+.dialog .body :is(input, select, textarea) { min-width: 0; min-height: 44px; padding: .625rem .75rem; border-radius: var(--radius-control); font-size: .9375rem; line-height: 1.5; }
+.dialog .body textarea { min-height: 10rem; resize: vertical; }
+.dialog button { min-height: 44px; padding: .5rem .875rem; font-size: .875rem; font-weight: 650; line-height: 1.4; border-radius: var(--radius-control); }
+.body ~ button[data-safe-cancel] { grid-column: 2; }
+.dialog fieldset > button { width: fit-content; justify-self: end; }
+.dialog form > p { flex-shrink: 0; margin: .75rem 0 0; font-size: .875rem; }
+.dialog form > p:empty { margin: 0; }
+@media (max-width: 640px) {
+    .dialog.dialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); padding: 1rem; }
+    .primaryFields, .optionalFields { grid-template-columns: minmax(0, 1fr); }
+    .dialog .body :is(input, select, textarea) { font-size: 1rem; }
+    .fieldHeading > span { flex-basis: 100%; }
+    .dialog .body textarea { min-height: 8rem; }
+}

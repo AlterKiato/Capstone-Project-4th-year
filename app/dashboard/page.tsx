@@ -1,3 +1,4 @@
+import LatestAnnouncement from "@/components/dashboard/latest-announcement";
 import { redirect } from "next/navigation";
 
 import { getDashboardAccount } from "@/lib/services/dashboard-account.service";
@@ -25,6 +26,7 @@ export default async function DashboardPage() {
                 <h2>{getRoleName(session.roleId) ?? "Account"} Workspace</h2>
 
             </section>
+            <LatestAnnouncement />
         </main>
     );
 }

@@ -37,8 +37,8 @@
     .header[data-variant="standard"] { padding: .75rem .875rem; align-items: start; }
 }
 
-/* Keep shared header semantics and controls; Student and Admin inset workspace presentation changes. */
-:global(:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"])) .header {
+/* Keep shared header semantics and controls; Student, Admin and current Main inset workspace presentation changes. */
+:global(:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .header {
     min-height: 64px;
     padding-inline: 0;
     border: 0;
@@ -47,8 +47,13 @@
     box-shadow: none;
 }
 
-/* Admin headings use the existing editorial face without changing other roles. */
-:global([data-shell-variant="admin-inset"]) .header h1 { font-family: var(--font-editorial); font-weight: 600; }
-:global([data-shell-variant="admin-inset"]) .header[data-variant="hero"] { padding-block: .75rem; }
-:global([data-shell-variant="admin-inset"]) .header[data-variant="hero"] h1.greeting { font-size: clamp(1.375rem, 2.5vw, 1.75rem); }
-:global([data-shell-variant="admin-inset"]) .header[data-variant="hero"] .description { margin-top: .375rem; }
+/* Admin and current Main headings reuse the existing editorial face. */
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .header h1 { font-family: var(--font-editorial); font-weight: 600; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .header[data-variant="hero"] { padding-block: .75rem; }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .header[data-variant="hero"] h1.greeting { font-size: clamp(1.375rem, 2.5vw, 1.75rem); }
+:global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .header[data-variant="hero"] .description { margin-top: .375rem; }
+
+@media (min-width: 1024px) {
+    :global([data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .header { grid-template-columns: minmax(0, 1fr); }
+    :global([data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .controls { display: none; }
+}

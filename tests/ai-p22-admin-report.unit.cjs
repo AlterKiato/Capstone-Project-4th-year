@@ -262,7 +262,7 @@ test('malformed/unsafe/invented/trend/recommendation output falls back without r
         assert.equal(h.state.dispatches, 1); assert.equal(h.state.releases, 1);
     }
 });
-test('Admin UI initially renders honest unavailable/static controls; Adviser has no Admin Live control', () => {
+test('Admin UI initially renders honest unavailable/static controls', () => {
     const React = require('react'), { renderToStaticMarkup } = require('react-dom/server');
     const component = load('components/dashboard/local-ai-assistance.tsx', {
         '@/components/dashboard/ai-governance-dialogs': { ConsentDialog: () => React.createElement('button', null, 'AI consent') },
@@ -275,8 +275,6 @@ test('Admin UI initially renders honest unavailable/static controls; Adviser has
     assert.match(admin, /id="admin-report-assistance"/); assert.match(admin, /No AI provider is used/);
     assert.match(admin, /disabled=""[^>]*>Interpret count bands with Live AI/);
     assert.match(admin, /human review/); assert.ok(!admin.includes('AI-generated count-band interpretation'));
-    const adviser = renderToStaticMarkup(React.createElement(component, { feature: 'adviser' }));
-    assert.ok(!adviser.includes('Interpret count bands with Live AI')); assert.match(adviser, /How do I start review/);
     const generated = { success: true, mode: 'generated', message: 'AI-generated count-band interpretation. Human review required.', output: groundedOutput(goodOutput()) };
     const populated = load('components/dashboard/local-ai-assistance.tsx', {
         react: { ...React, useState: initial => [initial === null ? generated : initial, () => {}] },

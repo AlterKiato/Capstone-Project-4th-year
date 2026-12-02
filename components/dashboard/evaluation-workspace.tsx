@@ -36,7 +36,7 @@ export function EvaluationFields({ snapshot, assessments, disabled, onChange }: 
     </>;
 }
 
-export function EvaluationWindow({ title, summary, onClose, restoreFocus, children }: { title: string; summary: string; onClose: () => void; restoreFocus: () => void; children: React.ReactNode }) {
+export function EvaluationWindow({ title, summary, onClose, restoreFocus, children, appearance }: { appearance?: "academic"; title: string; summary: string; onClose: () => void; restoreFocus: () => void; children: React.ReactNode }) {
     const mobile = useSyncExternalStore(subscribe, mobileSnapshot, () => false);
     const panel = useRef<HTMLDivElement>(null), handle = useRef<HTMLDivElement>(null);
     const drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
@@ -49,8 +49,12 @@ export function EvaluationWindow({ title, summary, onClose, restoreFocus, childr
     }
     useEffect(() => {
         const resize = () => { const rect = panel.current?.getBoundingClientRect(); if (rect && !matchMedia(mobileQuery).matches) move(rect.left, rect.top); drag.current = null; };
-        window.addEventListener("resize", resize); return () => window.removeEventListener("resize", resize);
-    }, []);
+        window.addEventListener("resize", resize);
+        // Content-sized Main windows remain inside the viewport after opening guides/comments.
+        const observer = appearance === "academic" ? new ResizeObserver(() => { if (panel.current?.style.top) resize(); }) : null;
+        if (panel.current) observer?.observe(panel.current);
+        return () => { window.removeEventListener("resize", resize); observer?.disconnect(); };
+    }, [appearance]);
     function start(event: PointerEvent<HTMLDivElement>) {
         if (mobile || !event.isPrimary || event.button !== 0 || (event.target as Element).closest("button")) return;
         const rect = panel.current!.getBoundingClientRect(); event.preventDefault(); handle.current?.focus(); event.currentTarget.setPointerCapture(event.pointerId);
@@ -69,9 +73,9 @@ export function EvaluationWindow({ title, summary, onClose, restoreFocus, childr
         </header>{children}
     </>;
     if (mobile) return <Dialog.Root open onOpenChange={value => { if (!value) onClose(); }}><Dialog.Portal><Dialog.Overlay className={css.overlay} />
-        <Dialog.Content ref={panel} className={css.window} aria-modal="true" data-mobile="true" onCloseAutoFocus={event => { event.preventDefault(); restoreFocus(); }}>{contents}</Dialog.Content>
+        <Dialog.Content ref={panel} className={css.window} data-appearance={appearance} aria-modal="true" data-mobile="true" onCloseAutoFocus={event => { event.preventDefault(); restoreFocus(); }}>{contents}</Dialog.Content>
     </Dialog.Portal></Dialog.Root>;
-    return createPortal(<div ref={panel} className={css.window} style={position ?? undefined} role="dialog" aria-modal="false" aria-labelledby={titleId} aria-describedby={descriptionId} data-mobile="false"
+    return createPortal(<div ref={panel} className={css.window} data-appearance={appearance} style={position ?? undefined} role="dialog" aria-modal="false" aria-labelledby={titleId} aria-describedby={descriptionId} data-mobile="false"
         onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); onClose(); } }}>{contents}</div>, document.body);
 }
 

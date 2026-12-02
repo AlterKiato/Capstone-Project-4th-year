@@ -33,6 +33,7 @@ export function dashboardDestination(roleId: number): string | null {
 }
 
 export function dashboardLinks(roleId: number): DashboardLink[] {
+    const announcements: DashboardLink = { href: "/dashboard/announcements", label: "Announcements", icon: "bell", exact: true };
     const repository: DashboardLink = { href: "/dashboard/repository", label: "Browse Repository", icon: "book" };
     const guide: DashboardLink = { href: "/dashboard/guide", label: "System Guide", icon: "guide" };
     const settings: DashboardLink = { href: "/dashboard/settings", label: "Settings", icon: "settings", exact: true };
@@ -46,21 +47,21 @@ export function dashboardLinks(roleId: number): DashboardLink[] {
             { href: "/dashboard/student/workspace", label: "Group Workspace", icon: "group", bottomLabel: "Workspace", bottomOrder: 2 },
             { href: "/dashboard/student/group", label: "My Group", icon: "users", exact: true },
             { href: "/dashboard/student/messages", label: "Messages", icon: "messages", exact: true },
-            repository, guide, settings];
+            announcements, repository, guide, settings];
         case ROLE_IDS.ADVISER: return [home,
             { href: "/dashboard/adviser/groups", label: "Research Groups", icon: "group", bottomLabel: "Groups", bottomOrder: 2 },
             { href: "/dashboard/adviser/submissions", label: "Review Submissions", icon: "document", bottomLabel: "Submissions", bottomOrder: 1 },
             { href: EVALUATION_CRITERIA_HREF, label: "Evaluation Criteria", icon: "checklist", exact: true },
             { href: "/dashboard/adviser/messages", label: "Messages", icon: "messages", exact: true },
-            repository, guide, settings];
+            announcements, repository, guide, settings];
         case ROLE_IDS.ADMIN: return [home,
             { href: "/dashboard/admin/users", label: "Manage Users", icon: "users", bottomLabel: "Users", bottomOrder: 1 },
             { href: "/dashboard/admin/groups", label: "Manage Groups", icon: "group", bottomLabel: "Groups", bottomOrder: 2 },
             { href: "/dashboard/admin/repository", label: "Repository Management", icon: "document", bottomLabel: "Repository", bottomOrder: 3 },
             { href: "/dashboard/admin/reports", label: "Reports", icon: "report" },
             { href: "/dashboard/admin/activity-logs", label: "Activity Logs", icon: "history" }, repository,
-            guide, settings];
-        case ROLE_IDS.PANEL: return [home, repository, settings];
+            announcements, guide, settings];
+        case ROLE_IDS.PANEL: return [home, announcements, repository, settings];
         default: return [];
     }
 }

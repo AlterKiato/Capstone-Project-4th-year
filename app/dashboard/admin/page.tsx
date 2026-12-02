@@ -1,3 +1,4 @@
+import LatestAnnouncement from "@/components/dashboard/latest-announcement";
 import { requireRole } from "@/lib/auth/authorization";
 import { ROLE_IDS } from "@/lib/auth/roles";
 import DashboardHeader from "@/components/dashboard/dashboard-header";
@@ -19,19 +20,22 @@ async function AdminOverview({ email }: { email: string }) {
     ]);
     const statistics = statisticsResult.success ? statisticsResult.data : undefined;
     return <main className={`dashboard-page ${styles.overview}`}>
-        <DashboardHeader title="Admin Dashboard" email={email} description="Oversee users, research groups, repository publication, and reports." />
-        {statistics ? <>
-            <AdminMetrics stats={statistics} />
-            <AdminUserDistribution stats={statistics} />
-            <AdminAccountSummary stats={statistics} />
-        </> : <p className="form-message" role="alert">{statisticsResult.message}</p>}
-        <AdminActivity title="Recent Activity" result={activitiesResult} />
-        <section className={`dashboard-panel ${styles.assistanceEntry}`} aria-labelledby="admin-assistance-entry">
-            <div>
-                <h2 id="admin-assistance-entry">Admin Report Assistance</h2>
-                <p>Reviewed guidance to help you understand report metrics.</p>
-            </div>
-            <Link className="context-detail" href="/dashboard/admin/reports#admin-report-assistance" prefetch={false}>Open report assistance <span aria-hidden="true">→</span></Link>
-        </section>
+        <div className={styles.headingRow}>
+            <DashboardHeader title="Admin Dashboard" email={email} description="Oversee users, research groups, repository publication, and reports." />
+            <LatestAnnouncement variant="admin" />
+        </div>
+        {statistics ? <AdminMetrics stats={statistics} /> : <p className="form-message" role="alert">{statisticsResult.message}</p>}
+        <div className={styles.workspace}>
+            {statistics ? <AdminUserDistribution stats={statistics} /> : null}
+            <div className={styles.activity}><AdminActivity title="Recent Activity" result={activitiesResult} /></div>
+            {statistics ? <AdminAccountSummary stats={statistics} /> : null}
+            <section className={`dashboard-panel ${styles.assistanceEntry}`} aria-labelledby="admin-assistance-entry">
+                <div>
+                    <h2 id="admin-assistance-entry">Admin Report Assistance</h2>
+                    <p>Reviewed guidance to help you understand report metrics.</p>
+                </div>
+                <Link className="context-detail" href="/dashboard/admin/reports#admin-report-assistance" prefetch={false}>Open report assistance <span aria-hidden="true">→</span></Link>
+            </section>
+        </div>
     </main>;
 }

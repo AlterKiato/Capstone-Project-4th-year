@@ -10,7 +10,7 @@ import styles from "./student-progress-widgets.module.css";
 
 type DashboardProject = { id: number; title: string; status: string; submissionCount: number; latestVersion: string | null; groupContext?: string };
 
-export default function StudentProgressWidgets({ projects, initialProjectId, groupOverview, children }: { projects: DashboardProject[]; initialProjectId?: number; groupOverview: ReactNode; children: ReactNode }) {
+export default function StudentProgressWidgets({ projects, initialProjectId, groupOverview, announcement, children }: { projects: DashboardProject[]; initialProjectId?: number; groupOverview: ReactNode; announcement?: ReactNode; children: ReactNode }) {
     const [selected, setSelected] = useState(initialProjectId ?? projects[0]?.id);
     const project = projects.find(row => row.id === selected) ?? projects[0];
     return <div className={styles.widgets}>
@@ -37,6 +37,7 @@ export default function StudentProgressWidgets({ projects, initialProjectId, gro
                 <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}`}>View submissions <span aria-hidden="true">→</span></Link>
             </div>
         </section> : <section className={styles.projectCard}><h2>No research projects yet</h2><p>Your research project summary will appear here once a project is available.</p><Link className="context-detail" href="/dashboard/student/submissions">View submissions <span aria-hidden="true">→</span></Link></section>}
+        {announcement}
         <ResearchProgressWidget key={`progress:${project?.id ?? "none"}`} project={project} />
         {children}
         <div className={styles.secondary}>

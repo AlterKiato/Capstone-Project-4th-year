@@ -1,0 +1,55 @@
+.list { display: grid; gap: 16px; padding: 0; list-style: none; }
+.record { padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow-wrap: anywhere; }
+.record h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.message { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; margin-block: 16px; }
+.meta { color: var(--muted); font-size: .8125rem; }
+.toolbar, .actions, .tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.toolbar { justify-content: space-between; margin-block: 16px; }
+.toolbar form { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.toolbar label { display: grid; gap: 4px; }
+.actions button, .toolbar button, .tabs a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: .8125rem; font-weight: 600; color: var(--foreground); background: var(--background); text-decoration: none; }
+.actions button { cursor: pointer; }
+.tabs a[aria-current=page] { color: var(--on-action); background: var(--action); border-color: var(--action); }
+.editor .choices { display: grid; gap: 8px; max-height: 240px; overflow: auto; padding: 12px; border: 1px solid var(--border); }
+.editor .choices label, .editor .confirm { display: flex; align-items: start; gap: 8px; }
+.editor .choices input, .editor .confirm input { width: auto; margin-top: 4px; flex: 0 0 auto; }
+.actions button:hover:not(:disabled), .toolbar button:hover:not(:disabled), .tabs a:hover { background: var(--surface-hover); color: var(--foreground); }
+.widget h3 { margin-block: 8px; font-size: 1rem; }
+.widget p { overflow-wrap: anywhere; }
+.editorBody, .contentFields, .audienceFields { display: contents; }
+.adviserToolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.25rem; }
+.adviserToolbar .tabs { gap: .375rem; }
+.adviserToolbar .tabs a, .adviserActions button { min-height: 44px; }
+.adviserToolbar > .adviserActions > button { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.adviserEditor { width: min(56rem, calc(100% - 2rem)); overflow: hidden; padding: 1.25rem; }
+.adviserEditor > div:first-child { margin-bottom: 1rem; }
+.adviserEditor form > fieldset { grid-template-columns: 1fr auto auto; gap: .75rem; }
+.adviserEditor .editorBody { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.5rem; max-height: calc(100dvh - 16rem); overflow-y: auto; overscroll-behavior: contain; padding: .25rem .25rem 1rem; scrollbar-width: thin; }
+.adviserEditor .contentFields, .adviserEditor .audienceFields { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.adviserEditor .audienceFields { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-secondary); align-self: start; }
+.adviserEditor .contentFields label, .adviserEditor .audienceFields > label { display: grid; gap: .5rem; margin: 0; font-size: .8125rem; font-weight: 600; }
+.adviserEditor .contentFields textarea { min-height: 13rem; resize: vertical; line-height: 1.65; }
+.adviserEditor .sectionIntro { font-size: .9375rem; font-weight: 650; }
+.adviserEditor .sectionIntro span { display: block; margin-top: .375rem; color: var(--muted); font-size: .8125rem; line-height: 1.6; font-weight: 400; }
+.adviserEditor .audienceSummary { padding-top: .75rem; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.adviserEditor .audienceSummary > span { color: var(--muted); font-size: .6875rem; text-transform: uppercase; letter-spacing: .04em; }
+.adviserEditor .audienceSummary > p { margin-top: .375rem; font-size: .8125rem; line-height: 1.6; }
+.adviserEditor .audienceFields .confirm { display: flex; gap: .625rem; font-size: .75rem; font-weight: 400; line-height: 1.6; }
+.adviserEditor .choices { max-height: 12rem; border-radius: var(--radius-control); background: var(--surface); }
+.adviserEditor .choices label { font-size: .8125rem; line-height: 1.6; }
+.adviserEditor form > fieldset > button { width: auto; min-height: 44px; padding: .625rem 1rem; margin: 0; font-size: .8125rem; }
+.adviserEditor form > fieldset > button[type="button"] { grid-column: 2; }
+.adviserEditor form > fieldset > button[type="submit"] { grid-column: 3; background: var(--action); border-color: var(--action); color: var(--on-action); }
+.adviserEditor form > fieldset > button[type="submit"]:hover:not(:disabled) { background: var(--action-hover); }
+.adviserEditor.archiveEditor { width: min(32rem, calc(100% - 2rem)); }
+.adviserEditor.archiveEditor .editorBody { grid-template-columns: minmax(0, 1fr); }
+.adviserEditor .archiveNotice { display: grid; gap: .75rem; line-height: 1.7; overflow-wrap: anywhere; }
+.adviserEditor .archiveNotice svg { color: var(--brand); }
+.adviserEditor form > p:empty { display: none; }
+@media (max-width: 760px) {
+    .adviserEditor { width: calc(100% - 1rem); padding: 1rem; }
+    .adviserEditor .editorBody { grid-template-columns: minmax(0, 1fr); gap: 1rem; max-height: calc(100dvh - 14rem); }
+    .adviserEditor .contentFields textarea { min-height: 9rem; }
+    .adviserToolbar { align-items: stretch; }
+}
+@media (max-width: 640px) { .record { padding: 16px; } .toolbar form, .toolbar label, .toolbar input { width: 100%; } }

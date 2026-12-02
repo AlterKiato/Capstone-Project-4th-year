@@ -19,7 +19,7 @@ import {
 import type { ServiceResult } from "@/types/auth";
 
 export type NotificationPreview = {
-    recent: { id: number; title: string; message: string; isRead: boolean; createdAt: string }[];
+    recent: { announcementId?: number | null; id: number; title: string; message: string; isRead: boolean; createdAt: string }[];
     unreadCount: number;
 };
 
@@ -72,6 +72,7 @@ export async function markCurrentNotificationAsRead(notificationId: number): Pro
  * to application features and pages.
  */
 export interface ManagedNotification {
+    announcementId?: number | null;
     id: number;
     userId: number;
     title: string;

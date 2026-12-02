@@ -30,24 +30,44 @@
 
 
 /* Student repository aligns with the refined academic workspace presentation. */
-.studentRepository .filters { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.studentRepository .form { gap: .75rem 1rem; }
-.studentRepository .form label { font-size: .8125rem; font-weight: 650; }
-.studentRepository .form :is(input, select) { min-height: 44px; border-radius: var(--radius-control); font-size: .875rem; font-weight: 400; }
+:is(.studentRepository, .adviserRepository) .filters { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+:is(.studentRepository, .adviserRepository) .form { gap: .75rem 1rem; }
+:is(.studentRepository, .adviserRepository) .form label { font-size: .8125rem; font-weight: 650; }
+:is(.studentRepository, .adviserRepository) .form :is(input, select) { min-height: 44px; border-radius: var(--radius-control); font-size: .875rem; font-weight: 400; }
 .studentRepository .active button { border: 0; border-radius: var(--radius-control); font-weight: 600; line-height: 1.4; }
 .studentRepository .active .reset { text-decoration: none; }
-.studentRepository .record { gap: .75rem; padding: 1.25rem; }
-.studentRepository .record > div { min-width: 0; }
-.studentRepository .record h2, .studentRepository .empty h2 { font-family: var(--font-editorial); font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.studentRepository .record h2 { margin-bottom: .5rem; font-size: 1.125rem; }
-.studentRepository .abstract { max-width: 75ch; font-size: .875rem; }
-.studentRepository .metadata { gap: .25rem 1rem; line-height: 1.5; }
-.studentRepository .record :global(a.context-detail) { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .375rem .5rem; border: 0; border-radius: var(--radius-control); background: transparent; font-size: .875rem; font-weight: 600; line-height: 1.4; }
-.studentRepository .record :global(a.context-detail:hover) { background: var(--surface-hover); color: var(--action-hover); }
+.studentRepository .empty h2 { font-family: var(--font-editorial); font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .studentRepository .pagination a { justify-content: center; padding: .375rem .75rem; border-radius: var(--radius-control); font-weight: 600; text-decoration: none; }
 .studentRepository .pagination a:hover { background: var(--surface-hover); color: var(--action-hover); }
 .studentRepository :is(a, button, input, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 @media (max-width: 640px) {
-    .studentRepository .record { padding: 1rem; }
-    .studentRepository .form :is(input, select) { font-size: 1rem; }
+    :is(.studentRepository, .adviserRepository) .form :is(input, select) { font-size: 1rem; }
 }
+
+/* Adviser repository search matches the existing Admin filter presentation. */
+.adviserRepository > p > :global(a.context-back) { border: 0; background: transparent; }
+.adviserRepository > p > :global(a.context-back:hover) { background: var(--notice); }
+.adviserRepository :is(a, button, input, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+/* Published-paper cards share one presentation across all repository roles. */
+.results { container-type: inline-size; }
+.list { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.record { display: flex; flex-direction: column; gap: .75rem; min-width: 0; padding: 1.25rem; border-color: var(--border-subtle); border-radius: var(--radius-card); }
+.recordHeader { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: start; gap: .75rem; }
+.recordHeader > svg { margin-top: .65rem; color: var(--brand); }
+.record h2 { margin: 0; font-family: var(--font-editorial); font-size: 1.1875rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.recordTitle { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; color: var(--heading); text-decoration: none; }
+.recordTitle:hover { color: var(--action-hover); text-decoration: underline; text-underline-offset: .2em; }
+.record .metadata { align-items: center; gap: .375rem .75rem; margin: 0; font-size: .8125rem; line-height: 1.6; overflow-wrap: anywhere; }
+.category { max-width: 100%; padding: .125rem .5rem; border-radius: var(--radius-control); background: var(--surface-secondary); color: var(--foreground); font-size: .75rem; }
+.recordBody { display: grid; gap: .625rem; min-width: 0; }
+.record .abstract { max-width: 75ch; margin: 0; font-size: .875rem; line-height: 1.7; overflow-wrap: anywhere; }
+.record .keywords { margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.6; }
+.recordFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; margin-top: auto; padding-top: .75rem; border-top: 1px solid var(--border-subtle); }
+.recordFooter p { margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.6; }
+.recordLink { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; margin-left: auto; padding: .5rem .625rem; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--action); font-size: .875rem; font-weight: 650; line-height: 1.4; text-decoration: none; }
+.recordLink svg { flex-shrink: 0; }
+.recordLink:hover { background: var(--surface-hover); color: var(--action-hover); }
+.record :is(a, button):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@container (min-width: 64rem) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .record { padding: 1rem; } }

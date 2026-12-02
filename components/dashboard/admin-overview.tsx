@@ -14,9 +14,9 @@ export function AdminUserDistribution({ stats }: { stats: Pick<AdminDashboardSta
             <div className={chartStyles.heading}><h2>Registered Students by Strand</h2>
                 <ContextHelp label="About Student strand counts">Current registered Student affiliations across all school years, including inactive accounts, inactive sections and Unassigned Students. Affiliation is not verified institutional enrollment and is independent of research groups.</ContextHelp></div>
             <p className="form-help">Current Student affiliations by strand.</p>
-            <CompactBarChart label="Registered Students by Strand" rows={stats.studentAffiliation.strands} vertical emptyMessage="No registered Students." />
+            <CompactBarChart label="Registered Students by Strand" rows={stats.studentAffiliation.strands} emptyMessage="No registered Students." />
         </section>
-        <section className={`dashboard-panel ${styles.section}`} aria-label="Research Paper Status">
+        <section className={`dashboard-panel ${styles.section} ${styles.statusChart}`} aria-label="Research Paper Status">
             <div className={chartStyles.heading}><h2>Research Paper Status</h2>
                 <ContextHelp label="About research paper status counts">Current paper statuses include papers in archived groups. Each project is one research paper; submission versions are not additional papers. These are current statuses, not historical period-end statuses.</ContextHelp></div>
             <p className="form-help">Current status of research papers.</p>

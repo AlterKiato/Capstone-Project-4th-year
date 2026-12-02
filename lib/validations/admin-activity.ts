@@ -63,6 +63,7 @@ export function activityHistoryHref(query: AdminActivityQuery, page = 1) {
 // Only reviewed, anchored metadata formats may leave the database as descriptions.
 // Free-form historical names, comments and unknown event payloads are deliberately withheld.
 export const ACTIVITY_DESCRIPTION_RULES = [
+    { actions: ["Announcement Published", "Announcement Edited", "Announcement Archived"], pattern: "^Announcement [0-9]+; (published|edited|archived)[.]$" },
     { actions: ["Academic Section Created"], pattern: "^Academic section [0-9]+; created[.]$" },
     { actions: ["Academic Section Labels Corrected"], pattern: "^Academic section [0-9]+; labels corrected[.]$" },
     { actions: ["Academic Section Deactivated", "Academic Section Reactivated"], pattern: "^Academic section [0-9]+; active (true|false) -> (true|false)[.]$" },

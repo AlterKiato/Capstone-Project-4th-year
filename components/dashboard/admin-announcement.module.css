@@ -1,0 +1,75 @@
+.card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    margin-top: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-inline-start: 3px solid var(--brand);
+    background: var(--notice);
+}
+.icon {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--brand);
+}
+.content { min-width: 0; }
+.card .label {
+    margin: 0 0 .5rem;
+    color: var(--brand);
+    font-family: var(--font-app);
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.card[data-announcement-variant="adviser"] .label {
+    font-family: var(--font-app);
+    font-weight: 700;
+}
+.title {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-editorial);
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.preview { margin: .375rem 0 0; color: var(--foreground); font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.meta { margin: .625rem 0 0; color: var(--muted); font-size: .75rem; line-height: 1.5; overflow-wrap: anywhere; }
+.action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding: .5rem .875rem;
+    border-radius: var(--radius-control);
+    background: var(--action);
+    color: var(--on-action);
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+}
+.action svg { flex-shrink: 0; }
+.action:hover { background: var(--action-hover); color: var(--on-action); }
+.action:active { background: var(--action-active); }
+@media (max-width: 900px) {
+    .card { grid-template-columns: auto minmax(0, 1fr); }
+    .action { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 480px) {
+    .card { gap: .875rem; padding: 1rem; }
+    .icon { width: 36px; height: 36px; }
+    .action { grid-column: 1 / -1; }
+}

@@ -1,5 +1,10 @@
 .page :global(.dashboard-welcome) { display: none; }
-.managementTabs[role="tablist"] { margin-bottom: 1.25rem; }
+.managementTabs[role="tablist"] { display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; max-width: 100%; margin-bottom: 1.25rem; padding: .25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface-secondary); }
+.managementTabs > button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 0; min-height: 44px; padding: .5rem .875rem; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--muted); font: 650 .875rem/1.4 var(--font-app); }
+.managementTabs > button > svg { flex-shrink: 0; }
+.managementTabs > button:hover { background: var(--surface-hover); color: var(--heading); }
+.managementTabs > button[aria-selected="true"] { border-color: var(--border-strong); background: var(--surface); color: var(--action); }
+.managementTabs > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1rem; margin-bottom: 1.25rem; }
 .toolbar p { margin: 0; }
 .toolbar button { flex-shrink: 0; }
@@ -36,9 +41,27 @@
 .checkbox { display: flex !important; align-items: start; gap: .65rem; }
 .checkbox input { width: 1.25rem !important; height: 1.25rem; flex-shrink: 0; margin-top: .2rem; }
 .designation { margin-bottom: 1.5rem; }
-.designationControls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 1rem 0; }
-.designationControls label { display: grid; gap: .35rem; min-width: 0; flex: 1 1 18rem; }
+.designationHeader { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.25rem; margin-bottom: 1.25rem; }
+.designationHeader > div { min-width: 0; }
+.designationHeader p { margin: .375rem 0 0; color: var(--muted); font-size: .875rem; }
+.designationState { flex-shrink: 0; padding: .25rem .625rem; border: 1px solid var(--border); border-radius: var(--radius-control); color: var(--muted); font-size: .75rem; font-weight: 650; }
+.designationState[data-warning] { color: var(--revision); }
+.designationContent { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.5rem; align-items: center; }
+.designationIdentity { display: flex; align-items: center; gap: .875rem; min-width: 0; }
+.designationAvatar { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: var(--radius-control); background: var(--notice); color: var(--action); }
+.designationPerson { display: grid; gap: .2rem; min-width: 0; overflow-wrap: anywhere; }
+.designationPerson > span { color: var(--muted); font-size: .8125rem; }
+.designationPerson strong { font-size: 1rem; line-height: 1.4; }
+.designationPerson p { font-size: .875rem; }
+.designationControls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem; padding-left: 1.5rem; border-left: 1px solid var(--border-subtle); }
+.designationControls label { display: grid; gap: .35rem; min-width: 0; }
 .designationControls select { width: 100%; min-width: 0; }
+.designationControls button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; }
+.designationControls button svg { flex-shrink: 0; }
+@media (max-width: 1100px) {
+    .designationContent { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .designationControls { padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--border-subtle); }
+}
 .filterToolbar { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(10rem, 13rem) auto auto; align-items: end; gap: .75rem; margin-top: 1rem; }
 .filterToolbar label { display: grid; gap: .35rem; min-width: 0; }
 .filterToolbar input, .filterToolbar select { width: 100%; min-width: 0; }
@@ -115,6 +138,10 @@
 }
 @media (max-width: 640px) {
     .managementTabs[role="tablist"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .managementTabs[role="tablist"] { display: grid; width: 100%; }
+    .managementTabs > button { padding-inline: .5rem; }
+    .designationControls { grid-template-columns: minmax(0, 1fr); }
+    .designationControls button { justify-self: start; }
     .toolbar { align-items: start; flex-direction: column; }
     .toolbar button { width: 100%; }
     .sectionActions { width: 100%; }

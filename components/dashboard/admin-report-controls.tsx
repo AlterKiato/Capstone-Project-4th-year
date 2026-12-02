@@ -82,11 +82,11 @@ export default function AdminReportControls({ initialReport, initialError, kind 
                     : error && report ? <p className="form-help">Report request failed. This chart still shows the last successful snapshot.</p> : null}
             </div>
         </section>
-        <section aria-labelledby="report-export-heading" className={`dashboard-panel ${styles.panel} ${chartStyles.snapshotWorkflow}`}>
+        <section aria-labelledby="report-export-heading" className={`dashboard-panel ${styles.panel} ${kind === "main" ? styles.mainReportCard : ""} ${chartStyles.snapshotWorkflow}`}>
         <h2 id="report-export-heading">{title}</h2>
         <p className="form-help">{kind === "main" ? "Export supervised groups, current paper statuses and submission-version workload." : "Export current user, group, research status and repository statistics."} Each update or download reads a fresh current snapshot.</p>
         <form onSubmit={event => { event.preventDefault(); void generate("download"); }}>
-            <fieldset disabled={busy !== null} className={styles.fields} data-report-options={kind === "admin" ? "snapshot" : undefined}>
+            <fieldset disabled={busy !== null} className={styles.fields} data-report-options="snapshot">
                 <legend className="sr-only">Report options</legend>
                 <label>Data selection<select value={selection} onChange={event => { changed(); setSelection(event.target.value as "all" | "custom"); }}>
                     <option value="all">Export All</option><option value="custom">Custom Selection</option>
@@ -99,8 +99,8 @@ export default function AdminReportControls({ initialReport, initialError, kind 
                         onChange={event => { changed(); setSections(current => event.target.checked ? [...current, section.id] : current.filter(id => id !== section.id)); }} />{section.label}</label>)}
                 </fieldset> : null}
                 <div className={styles.actions}>
-                    <button type="button" data-report-action={kind === "admin" ? "refresh" : undefined} className={`${styles.secondary} action-with-icon`} onClick={event => { if (event.currentTarget.form?.reportValidity()) void generate("preview"); }}><NavigationIcon name="refresh" size={18} />{busy === "preview" ? "Updating tables…" : "Update tables"}</button>
-                    <button type="submit" data-report-action={kind === "admin" ? "download" : undefined} className="action-with-icon"><NavigationIcon name="download" size={18} />{busy === "download" ? "Generating report..." : "Download Report"}</button>
+                    <button type="button" data-report-action="refresh" className={`${styles.secondary} action-with-icon`} onClick={event => { if (event.currentTarget.form?.reportValidity()) void generate("preview"); }}><NavigationIcon name="refresh" size={18} />{busy === "preview" ? "Updating tables…" : "Update tables"}</button>
+                    <button type="submit" data-report-action="download" className="action-with-icon"><NavigationIcon name="download" size={18} />{busy === "download" ? "Generating report..." : "Download Report"}</button>
                 </div>
             </fieldset>
         </form>

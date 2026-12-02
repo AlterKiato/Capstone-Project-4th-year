@@ -64,11 +64,11 @@
 
 .navigation nav a { position: relative; }
 
-/* UI-06B/UI-06F: shared inset presentation for verified Students and Admins. */
+/* UI-06B/UI-06F: shared inset presentation for verified Students, Admins and current Main Adviser. */
 .shell[data-shell-variant="student-inset"][data-overview="true"] { --dashboard-content-max-width: 1280px; }
 .railLabel { position: fixed; inset: auto; margin: 0; max-width: min(224px, calc(100vw - 112px)); padding: .5rem .75rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--foreground); font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
 @media (min-width: 1024px) {
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]):not([data-navigation-profile="mobile"]) {
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]):not([data-navigation-profile="mobile"]) {
         --sidebar-gap: 16px;
         --dashboard-content-padding: 24px;
         padding-left: calc(var(--sidebar-width) + 16px + var(--navigation-safe-left));
@@ -76,18 +76,18 @@
         padding-right: calc(16px + env(safe-area-inset-right, 0px));
         padding-bottom: calc(16px + var(--navigation-safe-bottom));
     }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]):not([data-navigation-profile="mobile"]):not([data-sidebar-mode="hidden"]) { --sidebar-width: 224px; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]):not([data-navigation-profile="mobile"])[data-sidebar-mode="compact"] { --sidebar-width: 72px; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]):not([data-navigation-profile="mobile"])[data-sidebar-mode="hidden"] { padding-left: calc(16px + var(--navigation-safe-left)); }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]):not([data-navigation-profile="mobile"]) .content {
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]):not([data-navigation-profile="mobile"]):not([data-sidebar-mode="hidden"]) { --sidebar-width: 224px; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]):not([data-navigation-profile="mobile"])[data-sidebar-mode="compact"] { --sidebar-width: 72px; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]):not([data-navigation-profile="mobile"])[data-sidebar-mode="hidden"] { padding-left: calc(16px + var(--navigation-safe-left)); }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]):not([data-navigation-profile="mobile"]) .content {
         min-height: calc(100dvh - 32px - var(--navigation-safe-top) - var(--navigation-safe-bottom));
         border: 1px solid transparent;
         border-radius: 16px;
         background: var(--workspace);
         /* No overflow clipping: theme/notification popovers and focus stay visible. */
     }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]):not([data-navigation-profile="mobile"]) .content > main { padding: var(--dashboard-content-padding); }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]):not([data-navigation-profile="mobile"]) .sidebar {
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]):not([data-navigation-profile="mobile"]) .content > main { padding: var(--dashboard-content-padding); }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]):not([data-navigation-profile="mobile"]) .sidebar {
         --surface: var(--background);
         inset: var(--navigation-safe-top) auto var(--navigation-safe-bottom) var(--navigation-safe-left);
         margin: 0;
@@ -96,33 +96,33 @@
         box-shadow: none;
         background: var(--background);
     }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]):not([data-navigation-profile="mobile"]) .sidebar .footer { border-top: 0; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]):not([data-navigation-profile="mobile"]) .sidebar .navigation a[aria-current="page"] { border-left: 1px solid transparent; padding-left: 10px; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]) .sidebarHeader { flex-direction: row; align-items: center; gap: 8px; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]) .brand { --brand-identity-gap: 6px; --brand-wordmark-wrap: normal; --brand-mark-size: 28px; --brand-wordmark-size: 1rem; --brand-description-size: .625rem; flex: 1; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]) .desktopToggle { align-self: center; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]) .sidebar .navigation a { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: center; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]) .sidebar .navigation a > svg { width: 22px; height: 22px; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]) .sidebar .navigation a > span { min-width: 0; overflow-wrap: anywhere; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"])[data-sidebar-mode="compact"] .sidebarHeader { flex-direction: column; align-items: center; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"])[data-sidebar-mode="compact"] .sidebar .brand { display: flex; justify-content: center; --brand-text-display: none; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"])[data-sidebar-mode="compact"] .desktopToggle { align-self: center; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"])[data-sidebar-mode="compact"] .sidebar .navigation a,
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"])[data-sidebar-mode="compact"] .sidebar .logout { display: flex; justify-content: center; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]) .sidebar .accountDetails strong,
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]) .sidebar .accountDetails span { white-space: normal; overflow-wrap: anywhere; }
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]) .menuRow { border-radius: 16px 16px 0 0; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]):not([data-navigation-profile="mobile"]) .sidebar .footer { border-top: 0; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]):not([data-navigation-profile="mobile"]) .sidebar .navigation a[aria-current="page"] { border-left: 1px solid transparent; padding-left: 10px; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]) .sidebarHeader { flex-direction: row; align-items: center; gap: 8px; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]) .brand { --brand-identity-gap: 6px; --brand-wordmark-wrap: normal; --brand-mark-size: 28px; --brand-wordmark-size: 1rem; --brand-description-size: .625rem; flex: 1; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]) .desktopToggle { align-self: center; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]) .sidebar .navigation a { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]) .sidebar .navigation a > svg { width: 22px; height: 22px; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]) .sidebar .navigation a > span { min-width: 0; overflow-wrap: anywhere; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])[data-sidebar-mode="compact"] .sidebarHeader { flex-direction: column; align-items: center; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])[data-sidebar-mode="compact"] .sidebar .brand { display: flex; justify-content: center; --brand-text-display: none; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])[data-sidebar-mode="compact"] .desktopToggle { align-self: center; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])[data-sidebar-mode="compact"] .sidebar .navigation a,
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])[data-sidebar-mode="compact"] .sidebar .logout { display: flex; justify-content: center; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]) .sidebar .accountDetails strong,
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]) .sidebar .accountDetails span { white-space: normal; overflow-wrap: anywhere; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]) .menuRow { border-radius: 16px 16px 0 0; }
     /* Messaging keeps its local flex/scroll regions; account for inset and borders. */
-    .shell[data-shell-variant="student-inset"][data-messaging-route="true"]:not([data-navigation-profile="mobile"]) .content > main {
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="main-inset"])[data-messaging-route="true"]:not([data-navigation-profile="mobile"]) .content > main {
         height: calc(var(--messaging-visible-height, 100dvh) - 34px - var(--navigation-safe-top) - var(--navigation-safe-bottom));
         padding: .85rem;
     }
-    .shell[data-shell-variant="student-inset"][data-messaging-route="true"]:not([data-navigation-profile="mobile"])[data-sidebar-mode="hidden"] .content > main {
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="main-inset"])[data-messaging-route="true"]:not([data-navigation-profile="mobile"])[data-sidebar-mode="hidden"] .content > main {
         height: calc(var(--messaging-visible-height, 100dvh) - 98px - var(--navigation-safe-top) - var(--navigation-safe-bottom));
     }
 }
 @media (min-width: 1440px) {
-    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"]):not([data-navigation-profile="mobile"]) { --dashboard-content-padding: 32px; }
+    .shell:is([data-shell-variant="student-inset"], [data-shell-variant="admin-inset"], [data-shell-variant="main-inset"]):not([data-navigation-profile="mobile"]) { --dashboard-content-padding: 32px; }
 }
 
 /* Admin-only shared destinations and dialogs; no provider or workflow variants. */
@@ -148,4 +148,30 @@
     .shell[data-shell-variant="admin-inset"] :global(.notification-page > .dashboard-panel) { padding: 1rem; }
     .shell[data-shell-variant="admin-inset"] :global(dialog input:not([type="checkbox"]):not([type="radio"]):not([type="file"])),
     .shell[data-shell-variant="admin-inset"] :global(dialog select) { font-size: 1rem; }
+}
+
+/* Adviser/Admin desktop navigation is independent of saved sidebar preferences.
+   Preserve the inset role hooks used by existing page refinements. */
+@media (min-width: 1024px) {
+    .shell[data-desktop-navigation="navbar"][data-sidebar-mode]:not([data-navigation-profile="mobile"]) {
+        --sidebar-width: 0px;
+        --sidebar-gap: 0px;
+        --dashboard-content-padding: 24px;
+        padding: var(--navigation-safe-top) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + var(--navigation-safe-bottom)) calc(16px + var(--navigation-safe-left));
+    }
+    .shell[data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"]) .sidebar,
+    .shell[data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"]) .menuRow { display: none; }
+    .shell[data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"]) .content {
+        min-height: calc(100dvh - 96px - var(--navigation-safe-top) - var(--navigation-safe-bottom));
+        border: 1px solid transparent; border-radius: 16px; background: var(--workspace);
+    }
+    .shell[data-desktop-navigation="navbar"][data-wide-content="true"]:not([data-navigation-profile="mobile"]) { --dashboard-content-max-width: none; }
+    .shell[data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"]) :global(.guide-topic-nav) { top: calc(80px + var(--navigation-safe-top)); }
+    /* Flex allocates the real navbar height once, including natural expansion. */
+    .shell[data-desktop-navigation="navbar"][data-messaging-route="true"]:not([data-navigation-profile="mobile"]) {
+        display: flex; flex-direction: column; height: var(--messaging-visible-height, 100dvh); min-height: 0;
+    }
+    .shell[data-desktop-navigation="navbar"][data-messaging-route="true"]:not([data-navigation-profile="mobile"]) > header { flex-shrink: 0; }
+    .shell[data-desktop-navigation="navbar"][data-messaging-route="true"]:not([data-navigation-profile="mobile"]) .content { flex: 1; min-height: 0; }
+    .shell[data-desktop-navigation="navbar"][data-messaging-route="true"][data-sidebar-mode]:not([data-navigation-profile="mobile"]) .content > main { height: 100%; padding: .85rem; }
 }

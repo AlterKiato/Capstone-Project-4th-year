@@ -35,3 +35,81 @@
     .rowText { flex-basis: 100%; }
     .rowActions { gap: .4rem; }
 }
+
+/* Main template library: compact controls and a responsive academic card grid. */
+:global([data-shell-variant="main-inset"]) .manager { display: grid; gap: 1.25rem; min-width: 0; }
+:global([data-shell-variant="main-inset"]) .back { display: inline-flex; align-items: center; gap: .5rem; width: fit-content; min-height: 44px; color: var(--action); font-size: .875rem; font-weight: 600; text-decoration: none; }
+:global([data-shell-variant="main-inset"]) .back:hover { text-decoration: underline; }
+:global([data-shell-variant="main-inset"]) .manager > .panel { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+:global([data-shell-variant="main-inset"]) .libraryHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+:global([data-shell-variant="main-inset"]) .libraryHeader h2 { margin: 0; font-family: var(--font-editorial); font-size: 1.5rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .libraryHeader p { margin: .375rem 0 0; }
+:global([data-shell-variant="main-inset"]) .libraryActions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+:global([data-shell-variant="main-inset"]) .libraryControls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; margin: .75rem 0 1rem; padding-block: .5rem; border-bottom: 1px solid var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .libraryControls .checkbox { margin: 0; font-size: .875rem; font-weight: 500; }
+:global([data-shell-variant="main-inset"]) .panel button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: fit-content; max-width: 100%; min-height: 44px; padding: .5rem .875rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; white-space: normal; }
+:global([data-shell-variant="main-inset"]) .panel button > svg { flex-shrink: 0; }
+:global([data-shell-variant="main-inset"]) .panel .createButton { border: 1px solid var(--action); background: var(--action); color: var(--on-action); }
+:global([data-shell-variant="main-inset"]) .panel .createButton:hover:not(:disabled) { background: var(--action-hover); border-color: var(--action-hover); }
+:global([data-shell-variant="main-inset"]) .panel .reloadButton { width: 44px; padding: .5rem; border: 0; background: transparent; color: var(--muted); }
+:global([data-shell-variant="main-inset"]) .panel .reloadButton:hover:not(:disabled) { background: var(--surface-hover); color: var(--heading); }
+:global([data-shell-variant="main-inset"]) :is(.panel button, .back):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:global([data-shell-variant="main-inset"]) .panel button:disabled { opacity: .6; cursor: not-allowed; }
+:global([data-shell-variant="main-inset"]) .templateGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+:global([data-shell-variant="main-inset"]) .templateGrid > li { display: flex; flex-direction: column; align-items: stretch; gap: 1.25rem; min-width: 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+:global([data-shell-variant="main-inset"]) .templateGrid .rowText { flex: 1 1 auto; }
+:global([data-shell-variant="main-inset"]) .cardHeading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; color: var(--action); }
+:global([data-shell-variant="main-inset"]) .templateState { border-radius: var(--radius-control); padding: .2rem .5rem; background: var(--notice); color: var(--foreground); font-size: .75rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .templateGrid > li[data-archived="true"] .templateState { background: var(--surface-secondary); color: var(--muted); }
+:global([data-shell-variant="main-inset"]) .templateGrid h3 { font-family: var(--font-editorial); font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+:global([data-shell-variant="main-inset"]) .templateGrid p { margin-top: .5rem; font-size: .875rem; }
+:global([data-shell-variant="main-inset"]) .templateGrid .rowActions { gap: .5rem; padding-top: .875rem; border-top: 1px solid var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .templateGrid .rowActions button:first-child { margin-right: auto; }
+:global([data-shell-variant="main-inset"]) .templateGrid .rowActions button:not(:first-child) { width: 44px; padding: .5rem; border-color: transparent; background: transparent; color: var(--muted); }
+:global([data-shell-variant="main-inset"]) .templateGrid .rowActions button:hover:not(:disabled) { background: var(--surface-hover); color: var(--heading); }
+:global([data-shell-variant="main-inset"]) .panel > [role="status"]:empty { margin: 0; }
+:global([data-shell-variant="main-inset"]) .editor { max-width: 60rem; }
+:global([data-shell-variant="main-inset"]) .editor h2 { font-family: var(--font-editorial); font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .editor :is(input:not([type="checkbox"]), select, textarea) { min-height: 44px; padding: .625rem .75rem; border-radius: var(--radius-control); font-size: .875rem; }
+@media (max-width: 640px) {
+    :global([data-shell-variant="main-inset"]) .templateGrid > li { padding: 1rem; }
+    :global([data-shell-variant="main-inset"]) .editor :is(input:not([type="checkbox"]), select, textarea) { font-size: 1rem; }
+}
+
+/* Main create/edit template workspace: use the canvas instead of a narrow form in a large card. */
+:global([data-shell-variant="main-inset"]) .panel:has(> .editor) { padding: 0; border: 0; background: transparent; box-shadow: none; }
+:global([data-shell-variant="main-inset"]) .editor { width: 100%; max-width: none; }
+:global([data-shell-variant="main-inset"]) .editor > .toolbar { align-items: center; margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .editor > .toolbar h2 { font-size: 1.5rem; }
+:global([data-shell-variant="main-inset"]) .editorLayout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr); align-items: start; gap: 1.5rem; }
+:global([data-shell-variant="main-inset"]) .templateIdentity { grid-column: 1 / -1; display: grid; gap: .375rem; max-width: 40rem; }
+:global([data-shell-variant="main-inset"]) .templateIdentity label { margin: 0; font-size: .875rem; font-weight: 650; }
+:global([data-shell-variant="main-inset"]) :is(.criteriaSection, .editorLayout > .scale) { min-width: 0; margin: 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+:global([data-shell-variant="main-inset"]) .editorLayout h3 { font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .criteriaSection > .toolbar { gap: .5rem; }
+:global([data-shell-variant="main-inset"]) .criteria > li { padding: 1rem 0; border-color: var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .criteria > li:last-child { padding-bottom: 0; }
+:global([data-shell-variant="main-inset"]) .criterionRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: end; }
+:global([data-shell-variant="main-inset"]) .criterionRow .nameField { min-width: 0; }
+:global([data-shell-variant="main-inset"]) .editor label:not(.checkbox) { font-size: .875rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .criterionActions { gap: .125rem; }
+:global([data-shell-variant="main-inset"]) .criterionActions .secondary { width: 44px; height: 44px; padding: .5rem; border: 0; background: transparent; color: var(--muted); }
+:global([data-shell-variant="main-inset"]) .criterionActions .secondary:hover:not(:disabled) { background: var(--surface-hover); color: var(--heading); }
+:global([data-shell-variant="main-inset"]) .editor .options { margin-top: .5rem; }
+:global([data-shell-variant="main-inset"]) .editor .options summary { padding-block: .625rem; font-size: .8125rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .criteria .options > textarea { min-height: 4.5rem; }
+:global([data-shell-variant="main-inset"]) .editor .checkbox { margin-top: .5rem; font-size: .8125rem; font-weight: 500; }
+:global([data-shell-variant="main-inset"]) .editorLayout > .scale { background: var(--surface-secondary); }
+:global([data-shell-variant="main-inset"]) .scaleSummary { line-height: 1.7; font-size: .8125rem; }
+:global([data-shell-variant="main-inset"]) .scaleLevels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+:global([data-shell-variant="main-inset"]) .scaleLevels > li { min-width: 0; margin: 0; padding-top: .875rem; border-top: 1px solid var(--border); }
+:global([data-shell-variant="main-inset"]) .scaleLevels input { background: var(--surface); }
+:global([data-shell-variant="main-inset"]) .editorActions { gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .editorActions button[type="submit"] { background: var(--action); color: var(--on-action); border-color: var(--action); }
+:global([data-shell-variant="main-inset"]) .editorActions button[type="submit"]:hover:not(:disabled) { background: var(--action-hover); }
+@media (max-width: 1000px) { :global([data-shell-variant="main-inset"]) .editorLayout { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+@media (max-width: 640px) {
+    :global([data-shell-variant="main-inset"]) :is(.criteriaSection, .editorLayout > .scale) { padding: 1rem; }
+    :global([data-shell-variant="main-inset"]) .criterionRow { grid-template-columns: minmax(0, 1fr); gap: .375rem; }
+    :global([data-shell-variant="main-inset"]) .criterionActions { justify-content: flex-end; }
+}

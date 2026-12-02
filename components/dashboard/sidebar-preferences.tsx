@@ -15,6 +15,11 @@ export default function SidebarPreferences() {
     // Unknown SSR/installed hints wait for detection. Mobile apps have no desktop preference UI.
     if (displayMode === "unknown" || displayMode === "standalone" && platform !== "desktop") return null;
 
+    if (roleId === ROLE_IDS.ADVISER || roleId === ROLE_IDS.ADMIN) return <section className="dashboard-panel" aria-labelledby="sidebar-preferences-heading">
+        <h2 id="sidebar-preferences-heading">Navigation</h2>
+        <p className="form-help">Desktop windows (1024px and wider) use a persistent top navigation bar. Narrow windows use the navigation menu.</p>
+    </section>;
+
     return <section className="dashboard-panel" aria-labelledby="sidebar-preferences-heading">
         <h2 id="sidebar-preferences-heading">Navigation</h2>
         <p id="sidebar-preferences-help" className="form-help">Applies to wide windows (1024px and wider). Narrow windows use the navigation menu.</p>

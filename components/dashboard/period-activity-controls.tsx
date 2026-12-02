@@ -103,12 +103,12 @@ export default function PeriodActivityControls({ kind, availability, defaults, i
             <a className={chartStyles.periodLink} href={`#${heading}`}>Change Period <span aria-hidden="true">→</span></a>
             </div>
         </section>
-        <section className={`dashboard-panel ${styles.panel} ${chartStyles.activityWorkflow}`} aria-labelledby={heading}>
+        <section className={`dashboard-panel ${styles.panel} ${kind === "main" ? styles.mainReportCard : ""} ${chartStyles.activityWorkflow}`} aria-labelledby={heading}>
         <h2 id={heading} tabIndex={-1} className={chartStyles.periodTarget}>Period Activity</h2>
         <p className="form-help">Research activity within the selected period.</p>
         {!configured ? <p className={styles.notice}>{availability === "invalid" ? "Activity reporting is unavailable pending reporting-start review. Current snapshot reports remain available." : ACTIVITY_UNAVAILABLE}</p> : null}
         <form onSubmit={event => { event.preventDefault(); void generate("preview"); }}>
-            <fieldset disabled={busy} className={styles.fields} data-report-options={kind === "admin" ? "activity" : undefined}>
+            <fieldset disabled={busy} className={styles.fields} data-report-options="activity">
                 <legend className="sr-only">Activity report options</legend>
                 <label>Period type<select value={period.kind} onChange={event => change(defaults[event.target.value as keyof typeof defaults])}>
                     <option value="monthly">Monthly</option><option value="yearly">Yearly</option>
@@ -123,8 +123,8 @@ export default function PeriodActivityControls({ kind, availability, defaults, i
                     <option value="xlsx">Excel (.xlsx)</option><option value="pdf">PDF (.pdf)</option>
                 </select></label>
                 <div className={styles.actions}>
-                    <button type="submit" data-report-action={kind === "admin" ? "refresh" : undefined} className="action-with-icon" disabled={!configured}><NavigationIcon name="refresh" size={18} />{busy ? "Updating..." : "Update activity tables"}</button>
-                    <button type="button" data-report-action={kind === "admin" ? "download" : undefined} className={`${styles.secondary} action-with-icon`} disabled={!configured || !report} onClick={() => void generate("download")}><NavigationIcon name="download" size={18} />Download activity report</button>
+                    <button type="submit" data-report-action="refresh" className="action-with-icon" disabled={!configured}><NavigationIcon name="refresh" size={18} />{busy ? "Updating..." : "Update activity tables"}</button>
+                    <button type="button" data-report-action="download" className={`${styles.secondary} action-with-icon`} disabled={!configured || !report} onClick={() => void generate("download")}><NavigationIcon name="download" size={18} />Download activity report</button>
                 </div>
             </fieldset>
         </form>

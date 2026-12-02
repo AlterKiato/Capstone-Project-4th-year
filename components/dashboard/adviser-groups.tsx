@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import ResearchDialog from "./research-dialog";
-import { createResearchGroupAction } from "@/lib/actions/research-group.action";
+import CreateResearchGroupDialog from "./create-research-group-dialog";
 import { addGroupMemberAction, eligibleGroupStudentsAction, removeGroupMemberAction } from "@/lib/actions/group-member.action";
 import { appointGroupLeaderAction, convertGroupPermissionsAction, delegateGroupPermissionAction, readGroupPermissionsAction, revokeGroupLeaderAction } from "@/lib/actions/group-leadership.action";
 import type { readAdviserGroups, readEligibleGroupStudents } from "@/lib/repositories/adviser-groups.repository";
@@ -16,7 +15,7 @@ import NavigationIcon from "./navigation-icon";
 type Group = Awaited<ReturnType<typeof readAdviserGroups>>[number];
 type Student = Awaited<ReturnType<typeof readEligibleGroupStudents>>[number];
 type Tab = "leadership" | "members" | "permissions";
-const TABS: readonly Tab[] = ["leadership", "members", "permissions"];
+const TABS: readonly Tab[] = ["members", "leadership", "permissions"];
 
 const name = (student: { firstName: string; lastName: string }) => `${student.firstName} ${student.lastName}`.trim() || "Unnamed student";
 const value = (text: string) => text.trim() || "Not provided";
@@ -103,20 +102,17 @@ export default function AdviserGroups({ groups }: { groups: Group[] }) {
                                     <div><dt>Leadership</dt><dd>{group.leaderName || "Not appointed"} · {group.permissionMode === "legacy" ? "Legacy" : "Leader-managed"}</dd></div>
                                 </dl>
                                 <div className={styles.compactActions}>
-                                    <button type="button" className={styles.iconAction} aria-label={`${expanded === group.id ? "Hide" : "View"} details for ${group.groupName}`} title={`${expanded === group.id ? "Hide" : "View"} details`} aria-expanded={expanded === group.id} aria-controls={`compact-details-${group.id}`} onClick={() => setExpanded(expanded === group.id ? null : group.id)}><NavigationIcon name="workspace" size={18} /></button>
+                                    <button type="button" className={styles.iconAction} aria-label={`${expanded === group.id ? "Hide" : "View"} details for ${group.groupName}`} title={`${expanded === group.id ? "Hide" : "View"} details`} aria-expanded={expanded === group.id} aria-controls={`compact-details-${group.id}`} onClick={() => setExpanded(expanded === group.id ? null : group.id)}><NavigationIcon name={expanded === group.id ? "chevron-up" : "chevron-down"} size={18} /></button>
                                     <button type="button" className={styles.iconAction} aria-label={`Members for ${group.groupName}`} title="Members" aria-haspopup="dialog" onClick={() => setManaging(group.id)}><NavigationIcon name="users" size={18} /></button>
                                 </div>
                                 <div id={`compact-details-${group.id}`} className={styles.compactProjectDetails} hidden={expanded !== group.id}>
-                                    <h3>Research Projects ({group.projects.length})</h3>
-                                    {!group.projects.length ? <p>This group has no research projects yet.</p> : <ul>{group.projects.map(project => <li key={project.id}><strong>{value(project.title)}</strong><span className="form-help">{value(project.status)}</span><Link className={shared.toggle} href={`/dashboard/adviser/tracker?paper=${project.id}`}>Research progress</Link></li>)}</ul>}
+                                    <GroupProjects group={group} />
                                 </div>
                             </li>;
                         })}</ul>
                     </>}
         </section>
-        {creating && <ResearchDialog title="Create Research Group" submitLabel="Create Research Group" showCancel action={createResearchGroupAction} onClose={() => setCreating(false)} onSuccess={() => { setCreating(false); setNotice("Research group created successfully."); refresh(); }}>
-            {([{ key: "groupName", label: "Group Name", max: 100 }, { key: "strand", label: "Strand", max: 50 }, { key: "section", label: "Section", max: 50 }, { key: "schoolYear", label: "School Year", max: 20 }]).map(field => <div key={field.key}><label htmlFor={`new-${field.key}`}>{field.label}</label><input id={`new-${field.key}`} name={field.key} required maxLength={field.max} /></div>)}
-        </ResearchDialog>}
+        {creating && <CreateResearchGroupDialog onClose={() => setCreating(false)} onCreated={() => { setCreating(false); setNotice("Research group created successfully."); refresh(); }} />}
         {selected && <AdviserManagementSurface key={selected.id} group={selected} refreshing={refreshing} refresh={refresh} onClose={() => setManaging(null)} />}
     </>;
 }
@@ -131,19 +127,32 @@ function GroupTableRows({ group, expanded, statusClass, onToggle, onManage }: {
             <td data-label="Academic Information"><div className={styles.academicSummary}><span>{value(group.strand)}</span><span>{value(group.section)} · {value(group.schoolYear)}</span></div></td>
             <td data-label="Members / Projects"><div className={styles.countSummary}><span>{group.members.length} {group.members.length === 1 ? "member" : "members"}</span><span>{group.projects.length} {group.projects.length === 1 ? "project" : "projects"}</span></div></td>
             <td data-label="Leadership"><div className={styles.leadershipSummary}><strong>{group.leaderName || "Not appointed"}</strong><span>{group.permissionMode === "legacy" ? "Legacy" : "Leader-managed"}</span></div></td>
-            <td data-label="Actions"><div className={styles.tableActions}><button type="button" className={styles.iconAction} aria-label={`${expanded ? "Hide" : "View"} details for ${group.groupName}`} title={`${expanded ? "Hide" : "View"} details`} aria-expanded={expanded} aria-controls={`group-details-${group.id}`} onClick={onToggle}><NavigationIcon name="workspace" size={18} /></button><button type="button" className={styles.iconAction} aria-label={`Members for ${group.groupName}`} title="Members" aria-haspopup="dialog" onClick={onManage}><NavigationIcon name="users" size={18} /></button></div></td>
+            <td data-label="Actions"><div className={styles.tableActions}><button type="button" className={styles.iconAction} aria-label={`${expanded ? "Hide" : "View"} details for ${group.groupName}`} title={`${expanded ? "Hide" : "View"} details`} aria-expanded={expanded} aria-controls={`group-details-${group.id}`} onClick={onToggle}><NavigationIcon name={expanded ? "chevron-up" : "chevron-down"} size={18} /></button><button type="button" className={styles.iconAction} aria-label={`Members for ${group.groupName}`} title="Members" aria-haspopup="dialog" onClick={onManage}><NavigationIcon name="users" size={18} /></button></div></td>
         </tr>
         <tr className={styles.groupDetailsRow} id={`group-details-${group.id}`} hidden={!expanded}>
-            <td colSpan={5}><h3>Research Projects ({group.projects.length})</h3>{!group.projects.length ? <p>This group has no research projects yet.</p> : <ul className={styles.projects}>{group.projects.map(project => <li key={project.id}><strong>{value(project.title)}</strong><span className="form-help">{value(project.status)}</span><Link className={shared.toggle} href={`/dashboard/adviser/tracker?paper=${project.id}`}>Research progress</Link></li>)}</ul>}</td>
+            <td colSpan={5}><GroupProjects group={group} /></td>
         </tr>
     </>;
+}
+
+function GroupProjects({ group }: { group: Group }) {
+    return <section className={styles.projectPanel} aria-label={`Research projects for ${group.groupName}`}>
+        <div className={styles.projectPanelHeading}><h3>Research projects</h3><span>{group.projects.length} {group.projects.length === 1 ? "project" : "projects"}</span></div>
+        {!group.projects.length ? <p className={styles.projectEmpty}>This group has no research projects yet.</p>
+            : <ul className={styles.projectList}>{group.projects.map(project => <li key={project.id}>
+                <NavigationIcon name="document" size={20} />
+                <div className={styles.projectIdentity}><strong>{value(project.title)}</strong><span className={styles.projectStatus}>{value(project.status)}</span></div>
+                <Link className={styles.projectProgress} href={`/dashboard/adviser/tracker?paper=${project.id}`} aria-label={`View research progress for ${project.title}`}>View progress <NavigationIcon name="arrow-right" size={16} /></Link>
+            </li>)}</ul>}
+    </section>;
 }
 
 function AdviserManagementSurface({ group, refreshing, refresh, onClose }: { group: Group; refreshing: boolean; refresh: () => void; onClose: () => void }) {
     const ref = useRef<HTMLDialogElement>(null);
     const heading = useId();
+    const bodyRef = useRef<HTMLDivElement>(null);
     const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-    const [tab, setTab] = useState<Tab>("leadership");
+    const [tab, setTab] = useState<Tab>("members");
     const [busy, setBusy] = useState(false);
     const [data, setData] = useState<GroupPermissionView | null>(null);
     const [loadError, setLoadError] = useState("");
@@ -176,13 +185,18 @@ function AdviserManagementSurface({ group, refreshing, refresh, onClose }: { gro
         const dialog = ref.current!, previous = document.activeElement as HTMLElement | null;
         const overflow = document.body.style.overflow;
         dialog.showModal(); document.body.style.overflow = "hidden";
-        requestAnimationFrame(() => tabRefs.current[0]?.focus());
-        return () => { dialog.close(); document.body.style.overflow = overflow; previous?.focus(); };
+        const frame = requestAnimationFrame(() => tabRefs.current[0]?.focus());
+        return () => {
+            cancelAnimationFrame(frame); dialog.close(); document.body.style.overflow = overflow;
+            if (previous?.isConnected && previous.getClientRects().length) previous.focus();
+            else [...document.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]')]
+                .find(button => button.getAttribute("aria-label") === previous?.getAttribute("aria-label") && button.getClientRects().length)?.focus();
+        };
     }, []);
     useEffect(() => {
         if (!busy && ref.current?.open && !ref.current.contains(document.activeElement)) tabRefs.current[TABS.indexOf(tab)]?.focus();
     }, [busy, tab]);
-    function switchTab(next: Tab) { setTab(next); }
+    function switchTab(next: Tab) { setTab(next); bodyRef.current?.scrollTo({ top: 0 }); }
     function moveTab(direction: "previous" | "next" | "first" | "last") {
         const current = TABS.indexOf(tab);
         const next = direction === "first" ? 0 : direction === "last" ? TABS.length - 1 : direction === "next" ? (current + 1) % TABS.length : (current - 1 + TABS.length) % TABS.length;
@@ -198,7 +212,7 @@ function AdviserManagementSurface({ group, refreshing, refresh, onClose }: { gro
             if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
             else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
         }}>
-        <div className={shared.dialogHeader}><div className={styles.managementIdentity}><h2 id={heading}>Manage Group</h2><strong>{value(group.groupName)}</strong><span>{value(group.strand)} · {value(group.section)} · {value(group.schoolYear)}</span></div><button type="button" className={shared.toggle} disabled={busy} onClick={onClose} aria-label={`Close group management for ${group.groupName}`}>Close</button></div>
+        <div className={`${shared.dialogHeader} ${styles.managementHeader}`}><div className={styles.managementIdentity}><p className={styles.managementEyebrow}>Manage research group</p><h2 id={heading}>{value(group.groupName)}</h2><span>{value(group.strand)} &middot; {value(group.section)} &middot; {value(group.schoolYear)} &middot; {group.members.length} {group.members.length === 1 ? "member" : "members"}</span></div><button type="button" className={styles.dialogClose} disabled={busy} onClick={onClose} aria-label={`Close group management for ${group.groupName}`} title="Close"><NavigationIcon name="close" size={18} /></button></div>
         <div role="tablist" aria-label="Group management sections" className={`${shared.researchTabs} ${styles.managementTabs}`}>
             {TABS.map((choice, index) => <button key={choice} ref={element => { tabRefs.current[index] = element; }} type="button" role="tab"
                 id={`group-${group.id}-${choice}-tab`} aria-controls={`group-${group.id}-${choice}-panel`} aria-selected={tab === choice}
@@ -210,18 +224,21 @@ function AdviserManagementSurface({ group, refreshing, refresh, onClose }: { gro
                     else if (event.key === "End") { event.preventDefault(); moveTab("last"); }
                 }}>{choice === "leadership" ? "Leadership" : choice === "members" ? "Members" : "Permissions"}</button>)}
         </div>
+        <div ref={bodyRef} className={styles.managementBody} tabIndex={0} role="region" aria-label="Group management content">
         {loading ? <p role="status">Loading group management…</p> : loadError ? <div role="alert" className={styles.inlineError}><p>{loadError}</p><button type="button" className={shared.toggle} onClick={() => { setLoading(true); void load(); }}>Retry</button></div>
             : data ? <>
                 <div role="tabpanel" id={`group-${group.id}-leadership-panel`} aria-labelledby={`group-${group.id}-leadership-tab`} hidden={tab !== "leadership"} className={styles.tabPanel}>
                     {tab === "leadership" && <LeadershipTab data={data} group={group} busy={busy} setBusy={setBusy} reload={load} refresh={refresh} switchTab={switchTab} />}
                 </div>
                 <div role="tabpanel" id={`group-${group.id}-members-panel`} aria-labelledby={`group-${group.id}-members-tab`} hidden={tab !== "members"} className={styles.tabPanel}>
-                    {tab === "members" && <ManageMembers group={group} leaderName={data.members.find(member => member.isLeader)?.name ?? null} refreshing={refreshing} refresh={refresh} onBusyChange={setBusy} />}
+                    {tab === "members" && <ManageMembers group={group} leaderMemberId={data.members.find(member => member.isLeader)?.memberId} refreshing={refreshing} refresh={refresh} onBusyChange={setBusy} onMembershipChanged={load} />}
                 </div>
                 <div role="tabpanel" id={`group-${group.id}-permissions-panel`} aria-labelledby={`group-${group.id}-permissions-tab`} hidden={tab !== "permissions"} className={styles.tabPanel}>
                     {tab === "permissions" && <PermissionsTab data={data} groupId={group.id} busy={busy} setBusy={setBusy} reload={load} />}
                 </div>
             </> : null}
+        </div>
+        <footer className={styles.managementFooter}><p role="status">{busy ? "Saving changes..." : "Changes save with each completed action."}</p><button type="button" className={shared.toggle} disabled={busy} onClick={onClose}>Done</button></footer>
     </dialog>;
 }
 
@@ -335,12 +352,12 @@ function PermissionsTab({ data, groupId, busy, setBusy, reload }: {
     </div>;
 }
 
-function ManageMembers({ group, leaderName, refreshing, refresh, onBusyChange }: {
-    group: Group; leaderName: string | null; refreshing: boolean; refresh: () => void; onBusyChange: (busy: boolean) => void;
+function ManageMembers({ group, leaderMemberId, refreshing, refresh, onBusyChange, onMembershipChanged }: {
+    group: Group; leaderMemberId?: number; refreshing: boolean; refresh: () => void; onBusyChange: (busy: boolean) => void; onMembershipChanged: () => Promise<void>;
 }) {
     const [students, setStudents] = useState<Student[] | null>(null);
     const [loadError, setLoadError] = useState("");
-    const [studentId, setStudentId] = useState("");
+    const [addingId, setAddingId] = useState<number | null>(null);
     const [studentSearch, setStudentSearch] = useState("");
     const [schoolYearFilter, setSchoolYearFilter] = useState("");
     const [strandFilter, setStrandFilter] = useState("");
@@ -352,7 +369,6 @@ function ManageMembers({ group, leaderName, refreshing, refresh, onBusyChange }:
     const [revision, setRevision] = useState(0);
     const confirmation = useRef<HTMLParagraphElement>(null);
     const lock = useRef(false);
-    useEffect(() => { onBusyChange(mutationBusy); }, [mutationBusy, onBusyChange]);
     useEffect(() => { if (removing) confirmation.current?.focus(); }, [removing]);
     useEffect(() => {
         let current = true;
@@ -389,22 +405,20 @@ function ManageMembers({ group, leaderName, refreshing, refresh, onBusyChange }:
             return true;
         });
     }, [students, studentSearch, schoolYearFilter, strandFilter, sectionFilter]);
-    const selectedStudent = (students ?? []).find(student => String(student.id) === studentId);
-    const selectedIsFiltered = Boolean(selectedStudent && filteredStudents.some(student => student.id === selectedStudent.id));
     const advancedCount = [schoolYearFilter, strandFilter, sectionFilter].filter(Boolean).length;
     function clearFilters() { setStudentSearch(""); setSchoolYearFilter(""); setStrandFilter(""); setSectionFilter(""); }
     async function mutate(operation: () => Promise<{ success: boolean; message: string }>) {
         if (lock.current) return;
-        lock.current = true; setMutationBusy(true); setNotice("");
+        lock.current = true; setMutationBusy(true); onBusyChange(true); setNotice("");
         try {
             const result = await operation();
             setNotice(result.message);
             if (result.success) {
-                setRemoving(null); setStudentId(""); setStudents(null); setLoadError(""); setRevision(current => current + 1); refresh();
+                setRemoving(null); setStudents(null); setLoadError(""); setRevision(current => current + 1); refresh(); await onMembershipChanged();
             }
         } catch {
             setNotice("The membership change could not be confirmed. Refresh and verify the members before retrying.");
-        } finally { lock.current = false; setMutationBusy(false); }
+        } finally { lock.current = false; setMutationBusy(false); onBusyChange(false); setAddingId(null); }
     }
     return <div className={styles.membersPanel}>
         <p role="status" className={notice || refreshing ? "research-notice" : undefined}>{refreshing ? "Updating members…" : notice}</p>
@@ -414,14 +428,18 @@ function ManageMembers({ group, leaderName, refreshing, refresh, onBusyChange }:
             <div className={styles.inlineActions}><button type="button" className={styles.destructive} disabled={mutationBusy} onClick={() => void mutate(() => removeGroupMemberAction(group.id, removing.userId))}>Confirm removal</button><button type="button" className={shared.toggle} disabled={mutationBusy} onClick={() => setRemoving(null)}>Cancel</button></div>
         </div> : <>
             <h3>Current Members ({group.members.length})</h3>
-            {!group.members.length ? <p>No students are currently assigned to this group.</p> : <ul className={styles.membersDirectory}>{group.members.map(member => <li key={member.id}><div><strong>{name(member)}</strong>{name(member) === leaderName && <span className={styles.leaderBadge}>Group Leader</span>}<span className="form-help">{member.email}</span></div><button type="button" className={styles.removeIconAction} disabled={mutationBusy} aria-label={`Remove ${name(member)} from ${group.groupName}`} title={`Remove ${name(member)}`} onClick={() => setRemoving(member)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18 M8 6V3h8v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7" /></svg></button></li>)}</ul>}
+            {!group.members.length ? <p className="form-help">No students are currently assigned to this group.</p> : <ul className={styles.membersDirectory}>{group.members.map(member => <li key={member.id}>
+                <span className={styles.memberAvatar} aria-hidden="true">{`${member.firstName.charAt(0)}${member.lastName.charAt(0)}`.toUpperCase() || "?"}</span>
+                <div className={styles.memberIdentity}><strong>{name(member)} {member.id === leaderMemberId && <span className={styles.leaderBadge}>Group Leader</span>}</strong><span>{member.email}</span></div>
+                <button type="button" className={styles.removeMemberAction} disabled={mutationBusy || refreshing} aria-label={`Remove ${name(member)} from ${group.groupName}`} title={`Remove ${name(member)}`} onClick={() => setRemoving(member)}>Remove</button>
+            </li>)}</ul>}
             <div className={styles.addMemberSection}>
                 <h3>Add Student</h3>
                 {group.status !== "active" ? <p>Students can only be added to active research groups.</p> : loadError ? <p role="alert">{loadError}</p> : students === null ? <p role="status">Loading eligible students…</p> : !students.length ? <p>No eligible students are available to assign.</p> : <>
                     <div className={styles.studentToolbar}>
                         <label>Search Students<input type="search" value={studentSearch} onChange={event => setStudentSearch(event.target.value)} placeholder="Name, email or academic information" /></label>
                         <button type="button" className={shared.toggle} aria-expanded={filtersOpen} aria-controls="eligible-student-academic-filters" onClick={() => setFiltersOpen(open => !open)}>Academic filters{advancedCount ? ` (${advancedCount})` : ""}</button>
-                        {(studentSearch || advancedCount) && <button type="button" className={shared.toggle} onClick={clearFilters}>Clear filters</button>}
+                        {(studentSearch || advancedCount > 0) && <button type="button" className={shared.toggle} onClick={clearFilters}>Clear filters</button>}
                     </div>
                     <div id="eligible-student-academic-filters" className={styles.studentFilters} hidden={!filtersOpen}>
                         <label>School Year<select value={schoolYearFilter} onChange={event => setSchoolYearFilter(event.target.value)}><option value="">All school years</option>{academicOptions.missing && <option value="__missing__">Not provided</option>}{academicOptions.schoolYears.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
@@ -429,18 +447,19 @@ function ManageMembers({ group, leaderName, refreshing, refresh, onBusyChange }:
                         <label>Section<select value={sectionFilter} onChange={event => setSectionFilter(event.target.value)}><option value="">All sections</option>{academicOptions.missing && <option value="__missing__">Not provided</option>}{academicOptions.sections.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
                     </div>
                     {!filtersOpen && advancedCount > 0 && <p className={styles.activeFilterSummary} role="status">{advancedCount} academic {advancedCount === 1 ? "filter" : "filters"} active</p>}
-                    <p className="form-help" role="status">{filteredStudents.length} of {students.length} eligible students{selectedStudent ? ` · Selected: ${name(selectedStudent)}${selectedIsFiltered ? "" : " (hidden by filters)"}` : ""}</p>
-                    {!filteredStudents.length && !selectedStudent ? <p role="status" className={styles.empty}>No eligible students match these filters. Clear or change the filters to see more choices.</p>
-                        : <label htmlFor="assign-student">Student<select id="assign-student" value={studentId} disabled={mutationBusy} onChange={event => setStudentId(event.target.value)} required>
-                            <option value="">Select a student</option>
-                            {filteredStudents.map(student => {
-                                const affiliation = student.academicAffiliation;
-                                const academic = affiliation ? `${affiliation.schoolYear} · ${affiliation.strand} · ${affiliation.section}${affiliation.isActive ? "" : " · Inactive section"}` : "Academic affiliation: Not provided";
-                                return <option key={student.id} value={student.id}>{name(student)} — {academic} ({student.email})</option>;
-                            })}
-                            {selectedStudent && !selectedIsFiltered && <option value={selectedStudent.id}>{name(selectedStudent)} (selected; hidden by filters)</option>}
-                        </select></label>}
-                    <button type="button" className={shared.primary} disabled={mutationBusy || !studentId} onClick={() => void mutate(() => addGroupMemberAction(group.id, Number(studentId)))}>Add Student</button>
+                    <p className={styles.eligibleCount} role="status">{filteredStudents.length} of {students.length} eligible students</p>
+                    {!filteredStudents.length ? <p role="status" className={styles.empty}>No eligible students match these filters. Clear or change the filters to see more choices.</p>
+                        : <ul className={styles.eligibleStudents} aria-label="Eligible students">{filteredStudents.map(student => {
+                            const affiliation = student.academicAffiliation;
+                            return <li key={student.id}>
+                                <div className={styles.studentIdentity}><strong>{name(student)}</strong><span>{student.email}</span><small>{affiliation ? `${affiliation.schoolYear} \u00b7 ${affiliation.strand} \u00b7 ${affiliation.section}${affiliation.isActive ? "" : " \u00b7 Inactive section"}` : "Academic affiliation: Not provided"}</small></div>
+                                <button type="button" className={shared.toggle} disabled={mutationBusy || refreshing} aria-label={`Add ${name(student)} to ${group.groupName}`} onClick={() => {
+                                    if (lock.current) return;
+                                    setAddingId(student.id);
+                                    void mutate(() => addGroupMemberAction(group.id, student.id));
+                                }}>{addingId === student.id ? "Adding..." : "Add"}</button>
+                            </li>;
+                        })}</ul>}
                 </>}
             </div>
         </>}

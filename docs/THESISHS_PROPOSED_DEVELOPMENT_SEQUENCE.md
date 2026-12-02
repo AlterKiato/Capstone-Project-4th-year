@@ -1,6 +1,6 @@
 # ThesiSHS AI — Approved Development Direction
 
-Updated owner direction: 2026-12-01 (Asia/Manila).
+Updated owner direction: 2026-12-03 (Asia/Manila).
 
 ## Responsibility and completed baseline
 
@@ -9,18 +9,31 @@ WP1–WP3/M01 remain closed for their recorded scope. WP4 protected Preview acce
 WP5-A implementation/publication are owner-reported complete at entry HEAD 7c54684c5a49bae813eeee65362295243a138e48.
 [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md#wp4-pac-consolidated-preview-acceptance-2026-11-30) retains completed evidence and limitations.
 
+## Immediate owner priorities (2026-12-02)
+
+Revised 2026-12-03: the current owner assignment moves consolidated local finalization before Tracker manual acceptance. This order supersedes earlier immediate next-action statements; it does not renumber historical checkpoints or close UI-06D as accepted.
+
+1. **ANN-02 implementation.** Local source implemented; [specification/handoff](ANNOUNCEMENT_SYSTEM_HANDOFF.md) owns scope, verification and limits. UI-06D remains OPEN.
+2. **ANN-03 essential PostgreSQL verification and local migration.** PASS for 6/6 essential isolated PostgreSQL groups, private backup/preservation and actual regular-local 0031 installation/query checks (ledger 31→32). [Actual evidence](ANNOUNCEMENT_SYSTEM_HANDOFF.md#ann-03-actual-postgresql-and-regular-local-migration-2026-12-02) preserves the existing local postgres exception and separate hosted limits. RT-C exact-source protections remain unchanged; consolidated Preview 0029→0030→0031 operator preparation/execution still requires separate authorization.
+3. **ANN-04 owner manual Announcement acceptance.** OWNER-REPORTED local result: 18 PASS, 0 FAIL, 0 NOT TESTED; the [handoff](ANNOUNCEMENT_SYSTEM_HANDOFF.md#ann-04-owner-reported-local-acceptance-2026-12-03) owns provenance and limits. No hosted acceptance is inferred.
+4. **Consolidated local finalization before Tracker acceptance.** Current owner assignment authorizes inspection, documentation consolidation, exact reviewed staging and one local commit; stop after the commit/report.
+5. **Local Research Tracker manual acceptance.** Pending; next checkpoint after local finalization. Reuse accepted evidence and preserve activation/operational gates. No automatic start.
+6. **Major protected Preview release.** Separately authorize operations, publication and owner-led acceptance; preserve target, backup, privilege and incompatible-writer safeguards.
+
+[CURRENT](CURRENT.md#exact-next-action) owns the exact next task. Ordinary/Co-Adviser follow-ups, remaining UI-07/UI-08, Student acceptance obligations and Panel deferral remain on the longer-term sequence below; they do not displace this immediate order.
+
 ## Revised execution order - Option C, Admin only (2026-12-01)
 
-The owner-approved dependency order below supersedes the previous immediate UI-06D priority. Historical checkpoint identifiers remain stable; numbering here is execution order, not checkpoint renumbering. Existing UI-04/UI-05 and earlier work remain accepted for their recorded scope.
+The following records the earlier dependency sequence; the immediate owner priorities above supersede its next-action timing. Historical checkpoint identifiers remain stable; numbering here is execution order, not checkpoint renumbering. Existing UI-04/UI-05 and earlier work remain accepted for their recorded scope.
 
 1. **Close Student UI acceptance for the tested scope - recorded.** UI-06B/C is owner-accepted: 24 checks, 20 PASS, 0 FAIL, 4 NOT TESTED. [The existing closure](UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md) owns deployment readiness, Copilot CONDITIONAL PASS and evidence limits.
 2. **UI-06F - Admin dashboard and dedicated-page visual refinement only.** CLOSED / PASS for the planned scope: owner-confirmed Preview Ready and 22/22 hosted PASS on December 1, 2026. The [Admin closure](UI_06F_HOSTED_ACCEPTANCE_CLOSURE.md) owns provenance and limits. No Panel redesign or Tracker implementation is implied.
-3. **RT-01 through RT-06 - Research Tracker functional overhaul and Preview acceptance.** RT-A foundation is committed locally at `1702f5a541c628aa1452cb17e163ca6a4f846c8b`; RT-B RT-04/RT-05 is locally COMPLETE on 2026-12-01, unstaged and uncommitted. The [RT-B handoff](RT_B_IMPLEMENTATION_HANDOFF.md) records verification/evidence/extension workflows, shared reporting, bounded cohort queries, role-specific interfaces and passing focused validation. The [RT-A handoff](RT_A_FOUNDATION_HANDOFF.md) retains all six corrections and original evidence. Next is integrated independent review of RT-A plus RT-B, followed only by separately authorized RT-C real PostgreSQL verification and Preview rollout/acceptance. Migration 0030 remains unexecuted; activation stays blocked until runtime validation, compatible release acceptance and exclusion of older writable deployments. Preserve the [approved specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md#accepted-implementation-sequence-and-exclusions). No automatic operational execution follows this local checkpoint.
-4. **UI-06D - Main Research Adviser dashboard refinement**, using implemented Tracker capabilities instead of speculative interfaces.
+3. **Research Tracker local implementation and operational preparation.** RT-A and RT-B/B.1/B.2 are finalized locally at `3e62ecb691e85af3fa5842ca790c15a619fc1ab4`. Integrated review correction is accepted for local finalization; no subsequent Copilot PASS is claimed. RT-C.1 tooling is prepared and RT-C.2A essential disposable PostgreSQL verification passed 10/10 scoped groups, with focused preservation/rollback deltas recorded separately. Actual Preview migration/runtime, backup/restore and hosted acceptance remain outstanding. The [operational runbook](RT_C_OPERATIONAL_READINESS.md) owns separately authorized isolated verification and later operational gates; [RT-A](RT_A_FOUNDATION_HANDOFF.md) and [RT-B](RT_B_IMPLEMENTATION_HANDOFF.md) retain original evidence. Preview migration 0030 remains unexecuted and activation stays guarded.
+4. **UI-06D - Main Research Adviser workspace refinement: locally implemented/refined and documentation consolidated, 2026-12-02; acceptance OPEN.** The [handoff](UI_06D_MAIN_ADVISER_HANDOFF.md) covers Main and explicitly shared owner-directed adjustments, recorded checks and untested limits. Follow the immediate order above: completed local Announcement work/ANN-04, consolidated local finalization, local manual Tracker acceptance, then the separately authorized major protected Preview release. Preserve RT-C operational safeguards, the [approved specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md), local migration evidence and Preview/activation gates. No database or hosted execution starts from this roadmap.
 5. **UI-06E - Ordinary Adviser and Co-Adviser dashboards.**
 6. **UI-06G / UI-07 - Integrated dashboards and remaining workspace refinements.** Account for Student dedicated-page work already implemented and accepted within the tested scope; do not duplicate it.
 7. **UI-08 - System-wide UI acceptance**, including all four outstanding UI-06B/C checks below.
-8. **Remaining approved improvements, reliability and Production preparation.** Preserve existing announcement, failure-recovery, demonstration and release prerequisites; no provider or Production activation is automatic.
+8. **Remaining approved improvements, reliability and Production preparation.** Announcement System work is prioritized above. Preserve other failure-recovery, demonstration and release prerequisites; no provider or Production activation is automatic.
 
 Panel-specific visual refinement is deferred because no current Panel user is available for owner acceptance. Keep existing Panel routes, functionality, permissions and shared presentation compatibility; do not remove/disable the role. Resume its dedicated visual scope only with a separately approved acceptance path.
 
@@ -34,7 +47,7 @@ This closure records Admin acceptance and advances the next checkpoint within th
 - DEMO-01/DEMO-02 retain separately approved synthetic setup and repeatable walkthrough objectives. Do not create/reset data automatically or assume a Production target.
 - DEPLOY-01/DEPLOY-02 retain the need for a separately selected, secure demonstration environment and focused acceptance; earlier primary/fallback hosting choices are historical proposals.
 - Existing research tracker/revision, group permission, messaging and academic-import implementations remain unchanged. The [tracker specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md) owns approved future changes; UI-03D is accepted in principle, with implementation-stage validation outstanding and no RT-02 start.
-- Announcement audience, authorship/permissions, lifecycle and delivery requirements remain to be scoped; no implementation is inferred.
+- ANN-02 implementation and ANN-03 isolated/local PostgreSQL evidence are recorded in the [Announcement handoff](ANNOUNCEMENT_SYSTEM_HANDOFF.md); ANN-04 local manual acceptance is owner-reported 18/18 PASS; consolidated Preview operational/hosted acceptance remains outstanding.
 - The proposed noncanonical OAuth callback configuration guard remains deferred/unimplemented; canonical callback requirements and sanitized diagnostics remain.
 - WP4 H.5 remains cancelled. Accepted evidence is not converted into an inferred automated PASS.
 
@@ -64,4 +77,4 @@ No roadmap entry authorizes commits, pushes, migrations, hosted/configuration/pr
 
 The [original Production-first sequence](archive/roadmaps/PRODUCTION_FIRST_SEQUENCE_2026-11-30.original.txt) is preserved byte-for-byte as inactive historical text.
 Its completed package descriptions, security/permission requirements and earlier demonstration alternatives remain inspectable; old commands/next actions grant no authority.
-Next: integrated independent review of locally implemented RT-A/RT-B using the RT-B handoff, then separately authorize RT-C database and Preview acceptance. UI-06F is closed for its planned 22/22 hosted acceptance scope. Tracker acceptance precedes UI-06D in the order above; this checkpoint starts no RT-C operations. Preserve Panel deferral, completed Student work, remaining UI-07 scope and the four UI-08 obligations.
+Next after this authorized consolidated local finalization: owner-led local Research Tracker manual acceptance. ANN-02/ANN-03 local work and ANN-04 owner-reported 18/18 local acceptance are recorded; the major protected Preview release follows only under separate authorization as ordered above. Existing RT-C evidence/runbook retain capstone-level safety and remaining Preview gates. UI-06F remains closed for its recorded 22/22 scope; preserve Panel deferral, completed Student work, remaining UI-07 scope and four UI-08 obligations. No automatic manual acceptance, database or hosted execution follows.

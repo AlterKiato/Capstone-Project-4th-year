@@ -1,6 +1,6 @@
 ﻿# RT-B Integrated Research Tracker Implementation Handoff
 
-Updated: 2026-12-01 (Asia/Manila).
+Updated: 2026-12-02 (Asia/Manila).
 
 ## Baseline and status
 
@@ -210,3 +210,49 @@ Retain the separate evidence records above: RT-A's six corrected findings and or
 The specification differs from the local RT-A baseline only by the owner-approved Excel Draft import subsection; other functional policies are preserved. Migration 0030 remains prepared but unexecuted. `activationReady=false` remains enforced. Runtime privileges, PostgreSQL constraints/history/ACL preservation, actual rollback and independent-connection races, signed-in/hosted/device/owner acceptance remain operationally unverified. Older incompatible writable releases must be excluded before activation. The existing guarded 30-entry operators are not automatically authorized for the pending 0030/31-entry source. No database connection, migration/grant, provider/Storage, remote fetch/push, deployment or Production operation occurred in this finalization.
 
 **Next separately authorized checkpoint: RT-C.1 operational readiness.** Use the preserved minimum-privilege lists, migration/source compatibility limits and real-PostgreSQL cases in both RT-A/RT-B handoffs. Readiness and any later execution require their own scope; no RT-C implementation or operation starts from this local commit. The owner-accepted correction has no remaining local-finalization blocker; database and hosted acceptance remain outstanding.
+
+## Student role-specific presentation — Option B (2026-12-02)
+
+Locally implemented under the owner’s scoped UI assignment. **UI-06D remains OPEN; Tracker manual acceptance remains pending.** Earlier implementation/operational evidence above retains its date and provenance; this refinement performs no database, hosted or publication operation.
+
+The Student route now mounts `StudentResearchTracker` instead of the institutional directory. Its hierarchy is heading, existing-style research project selector, selected paper’s progress ring/counts, then numbered milestone requirements. Cohort inputs/Apply, aggregate paper metrics, unconfigured-paper count and institutional list pagination are absent. The Main Adviser route, institutional component, cohort filters, queue and template-management files were not edited in this task; their pending owner refinements remain intact.
+
+Reuse: `readResearchTrackerAction` supplies only currently authorized project choices in existing 25-paper batches. An explicit **Load more projects** control adds one bounded batch per request, deduplicating choices; no eager full-directory scan or new query is introduced. The existing 10,000-page validation ceiling remains. `?paper=` selection uses supplied authorized choices and canonical router navigation, including Back/Forward prop updates. A linked ID beyond the loaded batch waits for Load more; an ID absent after the final batch falls back to the first available project with an explanation. No ID grants authority. `ResearchProgress` remains the single paper-progress reader/action owner and gains an opt-in Student presentation; its default presentation remains unchanged. The exact accepted dashboard SVG/styles are extracted into `VerifiedMilestoneRing`, used by both the existing dashboard widget and Tracker, with no extra progress read.
+
+Student progress uses unchanged `researchProgressSummary`, `milestoneCompleted`, `milestoneStatus` and `milestoneOverdue` against the service-supplied Manila date. It shows verified/configured counts, percentage, awaiting verification and independently overdue requirements. No projects, unconfigured milestones, configured zero verification and actual query failures have separate states; an unconfigured project renders no percentage ring. Repository ordering by display sequence then ID is preserved. Description/completion criteria use native expandable details; effective/baseline deadline, extension reason, verification type/status, independent overdue, evidence, pending notes and verification history/return feedback remain available. Shared dialogs, manual requests/resubmission, Approved evidence linking/replacement, verification-reset warning, captured revisions and existing mutation/service authorization are unchanged. Themes and installed-PWA shell behavior are preserved in source; visible/device acceptance is NOT TESTED.
+
+### Zero-paper investigation and limits
+
+Source-confirmed: the previous Student route mounted `ResearchTracker main={false}`, which exposed institutional filters and summary. The directory repository requires a current active Student, membership in the paper’s group, active group status and matching supplied cohort filters. Papers are counted independently of milestone configuration through a left join; missing milestones or blocked template activation alone do **not** explain a zero authorized-paper count. The existing Student workspace uses the same active-group membership boundary. A successful zero result means no matching authorized active-group papers for that read. The precise earlier live-account cause (membership, group/paper state, filters or another runtime condition) is **NOT ESTABLISHED** without current account/data evidence. No database was accessed, records fabricated, permissions broadened or activation guard changed.
+
+### GitHub reference comparison
+
+- [Mantine Timeline styles](https://github.com/mantinedev/mantine/blob/master/packages/@mantine/core/src/components/Timeline/Timeline.module.css) informed ordered requirement markers, compact vertical spacing and responsive item bodies. Retain the local semantic ordered list instead of installing a timeline library. Latest inspected file activity: [d43c757, 2026-03-31](https://github.com/mantinedev/mantine/commit/d43c757d99a5fc85d651a80804517739ede4f591).
+- [Radix Accordion source](https://github.com/radix-ui/primitives/blob/main/packages/react/accordion/src/accordion.tsx) informed collapsed detail/trigger separation and explicit accessible disclosure. Local native `details`/`summary` is sufficient; no custom accordion keyboard engine is needed. File maintenance was inspected in the preceding owner accordion research: [6d5838b, 2026-10-12](https://github.com/radix-ui/primitives/commit/6d5838b754ced22597b874aea58e4c28592abbeb).
+
+Both repositories have MIT licenses verified in the session’s GitHub research. No external source was copied or dependency added; references inform presentation only. Local Student dashboard/submission patterns remain the direct selector/ring implementation reference.
+
+### Focused verification and exact task inventory
+
+- TypeScript `tsc --noEmit --incremental false`: PASS.
+- Focused ESLint on the changed TS/TSX and new test: PASS.
+- `node --test tests/student-tracker-presentation.unit.cjs`: **6/6 PASS**. Pure selection/merge and actual-component SSR with seeded hook state cover authorized choices/continuation, role-specific omissions, empty/error states, unconfigured versus configured zero, verified/effective-deadline counts, existing returned/evidence controls and the default progress presentation. Hooks/actions are stubbed; this does not establish effects, interactive browser navigation, live permissions or mutation execution. The sandbox initially blocked esbuild ancestor-path resolution; the same bounded offline test ran successfully outside that filesystem restriction. One assertion was corrected for SSR’s `dateTime` attribute capitalization.
+- Documentation references/whitespace: PASS. No browser automation, database verification, comprehensive regression suite or full application build was run. Owner/manual and hosted/device acceptance remain NOT TESTED.
+
+Exact task-changed files:
+
+```text
+M app/dashboard/student/tracker/page.tsx
+M components/dashboard/research-progress.tsx
+M components/dashboard/research-progress-widget.tsx
+N components/dashboard/student-research-tracker.tsx
+N components/dashboard/student-research-tracker.module.css
+N components/dashboard/verified-milestone-ring.tsx
+N lib/student-tracker-view.ts
+N tests/student-tracker-presentation.unit.cjs
+M docs/RT_B_IMPLEMENTATION_HANDOFF.md
+M docs/CURRENT.md
+M docs/UI_06D_MAIN_ADVISER_HANDOFF.md (already untracked at entry)
+```
+
+Final Git checkpoint: `feature/development`, HEAD `3e62ecb691e85af3fa5842ca790c15a619fc1ab4`, empty index; entire worktree **76 modified tracked files / 42 untracked entries**, including all pre-existing pending work. No staging, commit, push, deployment or hosted operation. Stop after this report; UI-06D and Tracker manual acceptance remain open.

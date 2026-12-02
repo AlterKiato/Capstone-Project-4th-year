@@ -38,7 +38,7 @@ export default async function ResearchRepositoryPage({
     const returnQuery = repositoryHref(criteria, results.page).split("?")[1];
 
     return (
-        <main className={`dashboard-page discovery-page ${session.roleId === ROLE_IDS.STUDENT || session.roleId === ROLE_IDS.ADMIN ? styles.studentRepository : ""}`}>
+        <main className={`dashboard-page discovery-page ${session.roleId === ROLE_IDS.STUDENT || session.roleId === ROLE_IDS.ADMIN ? styles.studentRepository : session.roleId === ROLE_IDS.ADVISER ? styles.adviserRepository : ""}`}>
             <DashboardHeader title="Research Repository" email={session.email} description="Browse research approved by an Adviser and published by an Admin." />
             <p><Link className="context-back" href="/dashboard"><span aria-hidden="true">←</span>Back to Dashboard</Link></p>
 
@@ -55,19 +55,24 @@ export default async function ResearchRepositoryPage({
                 <ul className={styles.list}>
                     {results.items.map((entry) => (
                         <li key={entry.paperId} className={styles.record}>
-                            <NavigationIcon name="document" size={26} />
-                            <div>
-                            <h2>
-                                <Link className="context-title" prefetch={false} href={`/dashboard/repository/${entry.paperId}${returnQuery ? `?from=${encodeURIComponent(returnQuery)}` : ""}`}>
+                            <header className={styles.recordHeader}>
+                                <NavigationIcon name="document" size={22} />
+                                <h2><Link className={styles.recordTitle} prefetch={false} href={`/dashboard/repository/${entry.paperId}${returnQuery ? `?from=${encodeURIComponent(returnQuery)}` : ""}`}>
                                     {entry.title}
-                                </Link>
-                            </h2>
-                            <div className={styles.metadata}><span>{entry.groupName}</span><span>{entry.strand} · {entry.section} · {entry.schoolYear}</span>{entry.category && <span>{entry.category}</span>}</div>
-                            <p className={styles.abstract}>{entry.abstract}</p>
-                            {entry.keywords && <p className={styles.keywords}>Keywords: {entry.keywords}</p>}
-                            {entry.publishedAt && <p className={styles.metadata}>Published {entry.publishedAt.toLocaleDateString("en-PH", { timeZone: "Asia/Manila" })}</p>}
-                            <Link className="context-detail" prefetch={false} href={`/dashboard/repository/${entry.paperId}${returnQuery ? `?from=${encodeURIComponent(returnQuery)}` : ""}`} title={`View research ${entry.title}`}>View Research <span aria-hidden="true">→</span></Link>
+                                </Link></h2>
+                            </header>
+                            <div className={styles.metadata}>
+                                {entry.category && <span className={styles.category}>{entry.category}</span>}
+                                <span>{entry.groupName}</span><span>{entry.strand} &middot; {entry.section} &middot; {entry.schoolYear}</span>
                             </div>
+                            <div className={styles.recordBody}>
+                                <p className={styles.abstract}>{entry.abstract}</p>
+                                {entry.keywords && <p className={styles.keywords}>Keywords: {entry.keywords}</p>}
+                            </div>
+                            <footer className={styles.recordFooter}>
+                                {entry.publishedAt && <p>Published <time dateTime={entry.publishedAt.toISOString()}>{entry.publishedAt.toLocaleDateString("en-PH", { timeZone: "Asia/Manila" })}</time></p>}
+                                <Link className={styles.recordLink} prefetch={false} href={`/dashboard/repository/${entry.paperId}${returnQuery ? `?from=${encodeURIComponent(returnQuery)}` : ""}`} aria-label={`View research: ${entry.title}`}>View research <NavigationIcon name="arrow-right" size={18} /></Link>
+                            </footer>
                         </li>
                     ))}
                 </ul>

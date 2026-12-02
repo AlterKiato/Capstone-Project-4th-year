@@ -285,7 +285,7 @@ export default function AcademicSectionBulkImport({ onClose, onRefresh }: { onCl
             : stage === "confirm" ? "Confirm the proposed additions. Existing sections will remain unchanged."
                 : "Review the confirmed import result.";
 
-    return <ResearchDialog title="Import Academic Sections" submitLabel={submitLabel} action={submitImport}
+    return <ResearchDialog title="Import Academic Sections" className={styles.dialog} submitLabel={submitLabel} action={submitImport}
         onSuccess={() => {}} onClose={onClose} initialFocus="first" submitDisabled={submitDisabled}
         transferControls={stage !== "result" ? <div className={styles.footerActions}>
             <button type="button" className={styles.secondary} disabled={requestPending !== null || templatePending} onClick={onClose}>Cancel</button>
@@ -315,6 +315,39 @@ export default function AcademicSectionBulkImport({ onClose, onRefresh }: { onCl
                 </div>
                 {templateMessage && <p role="status" aria-live="polite" className={templateMessage === "Template download started." ? "form-help" : "form-message"}>{templateMessage}</p>}
                 {requestPending === "preview" && <p role="status" aria-live="polite" className="form-help">Checking the workbook...</p>}
+
+                <div className={styles.fileField}>
+                    <label className={styles.fileLabel} htmlFor={fileInputId}>XLSX workbook</label>
+                    <div className={styles.filePicker}>
+                        <input ref={fileInputRef} id={fileInputId} className={styles.fileInput} type="file"
+                            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                            aria-invalid={Boolean(fileError)}
+                            aria-required="true"
+                            aria-describedby={`academic-section-import-limits academic-section-import-help${fileError ? " academic-section-import-file-error" : ""}`}
+                            onClick={event => { event.currentTarget.value = ""; }}
+                            onChange={event => {
+                                event.stopPropagation();
+                                chooseFile(event.currentTarget.files?.[0]);
+                            }} />
+                        {selectedFile ? <div className={styles.selectedFile}>
+                            <div className={styles.selectedFileInfo}>
+                                <SpreadsheetIcon />
+                                <div><strong>{selectedFile.name}</strong><span>{formatFileSize(selectedFile.size)}</span></div>
+                            </div>
+                            <div className={styles.fileActions}>
+                                <label className={styles.fileAction} htmlFor={fileInputId}>Replace file</label>
+                                <button type="button" className={styles.removeFile} onClick={clearSelectedFile}>Remove file</button>
+                            </div>
+                        </div> : <label className={styles.uploadArea} htmlFor={fileInputId}>
+                            <UploadIcon />
+                            <span className={styles.uploadCopy}><strong>Choose your completed workbook</strong><span>Select the Academic Sections template from your device.</span></span>
+                            <span className={styles.browseAction}>Browse files</span>
+                        </label>}
+                    </div>
+                    <p id="academic-section-import-limits" className={styles.fileLimits}>XLSX only &middot; Up to 1 MiB &middot; 200 nonblank data rows maximum</p>
+                    <p id="academic-section-import-help" className="form-help">The selected workbook stays in browser memory only. Selecting another file clears the previous preview.</p>
+                    {fileError && <p id="academic-section-import-file-error" role="alert" className="form-message">{fileError}</p>}
+                </div>
                 <details className={styles.requirements}>
                     <summary>Template requirements</summary>
                     <div className={styles.requirementsContent}>
@@ -333,39 +366,6 @@ export default function AcademicSectionBulkImport({ onClose, onRefresh }: { onCl
                         </div>
                     </div>
                 </details>
-                <div className={styles.fileField}>
-                    <label className={styles.fileLabel} htmlFor={fileInputId}>XLSX workbook</label>
-                    <div className={styles.filePicker}>
-                        <input ref={fileInputRef} id={fileInputId} className={styles.fileInput} type="file"
-                            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                            aria-invalid={Boolean(fileError)}
-                            aria-required="true"
-                            aria-describedby={`academic-section-import-help${fileError ? " academic-section-import-file-error" : ""}`}
-                            onClick={event => { event.currentTarget.value = ""; }}
-                            onChange={event => {
-                                event.stopPropagation();
-                                chooseFile(event.currentTarget.files?.[0]);
-                            }} />
-                        {selectedFile ? <div className={styles.selectedFile}>
-                            <div className={styles.selectedFileInfo}>
-                                <SpreadsheetIcon />
-                                <div><strong>{selectedFile.name}</strong><span>{formatFileSize(selectedFile.size)}</span></div>
-                            </div>
-                            <div className={styles.fileActions}>
-                                <label className={styles.fileAction} htmlFor={fileInputId}>Replace file</label>
-                                <button type="button" className={styles.removeFile} onClick={clearSelectedFile}>Remove file</button>
-                            </div>
-                        </div> : <label className={styles.uploadArea} htmlFor={fileInputId}>
-                            <UploadIcon />
-                            <strong>Choose an XLSX workbook</strong>
-                            <span>Select the completed template from your device.</span>
-                            <span className={styles.browseAction}>Browse Files</span>
-                            <span className={styles.fileLimits}>XLSX only. Maximum 1 MiB and 200 nonblank data rows.</span>
-                        </label>}
-                    </div>
-                    <p id="academic-section-import-help" className="form-help">The selected workbook stays in browser memory only. Selecting another file clears the previous preview.</p>
-                    {fileError && <p id="academic-section-import-file-error" role="alert" className="form-message">{fileError}</p>}
-                </div>
             </>}
 
             {stage === "preview" && preview && <>

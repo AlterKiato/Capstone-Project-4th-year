@@ -21,3 +21,93 @@
 .summary, .stats dd { font-variant-numeric: tabular-nums; }
 @media (max-width: 700px) { .filters { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .panel button { min-height: 44px; max-width: 100%; padding: .5rem .875rem; font-size: .875rem; white-space: normal; }
+
+/* UI-06D: scope presentation to the current Main workspace; Student Tracker stays intact. */
+.progressSummary { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr); align-items: center; gap: 1.5rem; margin-block: 1rem; }
+:global([data-shell-variant="main-inset"]) .panel :is(h2, h3) { font-family: var(--font-editorial); font-weight: 600; overflow-wrap: anywhere; }
+:global([data-shell-variant="main-inset"]) .tabs { gap: .375rem; margin: 0 0 .25rem; padding: .375rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+:global([data-shell-variant="main-inset"]) .tabs button { flex: 1 1 10rem; border-color: transparent; background: transparent; color: var(--foreground); font-weight: 650; }
+:global([data-shell-variant="main-inset"]) .tabs button[aria-pressed="true"] { background: var(--notice); color: var(--action); border-color: var(--action); }
+:global([data-shell-variant="main-inset"]) .filters { margin-top: .5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); gap: 1rem; }
+:global([data-shell-variant="main-inset"]) .filters label { color: var(--muted); font-size: .8125rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .filters .checkbox { display: flex; align-items: center; min-height: 44px; gap: .625rem; }
+:global([data-shell-variant="main-inset"]) .filters .checkbox input { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+:global([data-shell-variant="main-inset"]) .panel :is(input:not([type="checkbox"]), select, textarea) { min-height: 44px; min-width: 0; max-width: 100%; border-radius: var(--radius-control); font-size: .875rem; }
+:global([data-shell-variant="main-inset"]) .panel button { width: fit-content; border-radius: var(--radius-control); font-weight: 650; line-height: 1.4; }
+:global([data-shell-variant="main-inset"]) .panel button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:global([data-shell-variant="main-inset"]) .panel button:hover:not(:disabled) { filter: brightness(.96); }
+:global([data-shell-variant="main-inset"]) .panel:global(.dashboard-panel) { margin-top: 0; padding: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:global([data-shell-variant="main-inset"]) .directory > li { display: grid; align-content: start; gap: .625rem; background: var(--surface); }
+:global([data-shell-variant="main-inset"]) .directory p { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+:global([data-shell-variant="main-inset"]) .directory button { align-self: end; text-align: left; }
+:global([data-shell-variant="main-inset"]) .stats { margin: 0; }
+:global([data-shell-variant="main-inset"]) .stats > div { background: var(--surface-secondary); border-color: var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .stats dt { color: var(--muted); }
+:global([data-shell-variant="main-inset"]) .selectedTemplate { display: grid; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+:global([data-shell-variant="main-inset"]) .selectedTemplate > ol { display: grid; gap: 1rem; padding-left: 1.5rem; }
+:global([data-shell-variant="main-inset"]) .guard { padding: .875rem 1rem; border-left: 3px solid var(--brand-gold); background: var(--surface-secondary); font-size: .875rem; }
+:global([data-shell-variant="main-inset"]) .panel :global(dialog) { padding: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .panel :global(dialog fieldset) { gap: .875rem; }
+:global([data-shell-variant="main-inset"]) .panel :global(dialog label) { font-size: .875rem; }
+:global([data-shell-variant="main-inset"]) .panel :global(dialog) .requirements > li { display: grid; gap: .75rem; background: var(--surface-secondary); }
+:global([data-shell-variant="main-inset"]) .requirements dl > div { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr); gap: .75rem; padding-block: .375rem; }
+:global([data-shell-variant="main-inset"]) .requirements dd { margin: 0; }
+@media (max-width: 1000px) { .progressSummary { grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr); } .progressSummary .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+    .progressSummary { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    :global([data-shell-variant="main-inset"]) .directory { grid-template-columns: minmax(0, 1fr); }
+    :global([data-shell-variant="main-inset"]) .filters, :global([data-shell-variant="main-inset"]) .panel:global(.dashboard-panel) { padding: 1rem; }
+    :global([data-shell-variant="main-inset"]) .requirements dl > div { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+    :global([data-shell-variant="main-inset"]) .panel :is(input:not([type="checkbox"]), select, textarea) { font-size: 1rem; }
+}
+
+/* Tracker action alignment; wrappers are layout-neutral outside the Main workspace. */
+.filterFooter, .filterActions { display: contents; }
+:global([data-shell-variant="main-inset"]) .tabs { gap: .25rem; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+:global([data-shell-variant="main-inset"]) .tabs button { flex: 1 1 10rem; width: auto; padding: .75rem 1rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); }
+:global([data-shell-variant="main-inset"]) .tabs button[aria-pressed="true"] { border-color: var(--action); background: transparent; color: var(--heading); }
+:global([data-shell-variant="main-inset"]) .filters { margin: 0; background: var(--surface-secondary); }
+:global([data-shell-variant="main-inset"]) .filters .filterFooter { display: flex; grid-column: 1 / -1; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; }
+:global([data-shell-variant="main-inset"]) .filterFooter .checkbox { margin: 0; }
+:global([data-shell-variant="main-inset"]) .filters .filterActions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+:global([data-shell-variant="main-inset"]) .filterActions button[aria-label],
+:global([data-shell-variant="main-inset"]) .toolbar > button[aria-label] { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: .5rem; border: 0; background: transparent; color: var(--action); }
+:global([data-shell-variant="main-inset"]) .panel:global(.dashboard-panel) > :is(h2, p),
+:global([data-shell-variant="main-inset"]) .toolbar h2 { margin: 0; }
+:global([data-shell-variant="main-inset"]) .panel > p[role="status"]:empty { display: none; }
+:global([data-shell-variant="main-inset"]) .paperDirectory { gap: 1rem; }
+:global([data-shell-variant="main-inset"]) .paperDirectory > li { grid-template-rows: auto auto 1fr auto; align-content: stretch; gap: .5rem; }
+:global([data-shell-variant="main-inset"]) .paperDirectory :is(h3, p) { margin: 0; }
+:global([data-shell-variant="main-inset"]) .paperDirectory h3 { font-size: 1.0625rem; line-height: 1.45; }
+:global([data-shell-variant="main-inset"]) .paperDirectory p { font-size: .8125rem; line-height: 1.6; }
+:global([data-shell-variant="main-inset"]) .paperDirectory button { display: inline-flex; align-items: center; justify-content: flex-start; gap: .75rem; justify-self: start; margin-top: .25rem; padding: .5rem 0; border: 0; background: transparent; color: var(--action); }
+:global([data-shell-variant="main-inset"]) .paperDirectory button:hover:not(:disabled) { color: var(--action-hover); text-decoration: underline; text-underline-offset: .2em; filter: none; }
+:global([data-shell-variant="main-inset"]) .pagination { justify-content: flex-end; gap: .5rem; margin-top: .25rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .pagination button { border: 1px solid var(--border); background: transparent; color: var(--foreground); }
+:global([data-shell-variant="main-inset"]) .pagination button:hover:not(:disabled) { background: var(--surface-hover); }
+:global([data-shell-variant="main-inset"]) .pagination button:disabled { opacity: .5; cursor: not-allowed; }
+:global([data-shell-variant="main-inset"]) .pagination span { padding: .5rem; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+:global([data-shell-variant="main-inset"]) .templateEntryActions { align-items: flex-start; gap: .625rem; }
+:global([data-shell-variant="main-inset"]) .templateEntryActions > div { display: grid; gap: .375rem; min-width: 0; }
+:global([data-shell-variant="main-inset"]) .templateEntryActions > div button { border: 1px solid var(--border-strong); background: transparent; color: var(--foreground); }
+:global([data-shell-variant="main-inset"]) .templateEntryActions p { margin: 0; max-width: 45ch; font-size: .8125rem; }
+@media (max-width: 700px) {
+    :global([data-shell-variant="main-inset"]) .tabs { flex-wrap: nowrap; overflow-x: auto; }
+    :global([data-shell-variant="main-inset"]) .tabs button { flex: 1 0 auto; padding-inline: .75rem; }
+    :global([data-shell-variant="main-inset"]) .filters .filterActions { margin-left: 0; }
+    :global([data-shell-variant="main-inset"]) .pagination { justify-content: center; }
+    :global([data-shell-variant="main-inset"]) .pagination button { flex: 1 1 auto; }
+}
+
+/* Main Tracker pagination and paper-progress modal. */
+:global([data-shell-variant="main-inset"]) .pagination[data-icon-pagination] button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; padding: .5rem; }
+:global([data-shell-variant="main-inset"]) .progressDialog { margin: auto; width: min(64rem, calc(100% - 2rem)); max-width: calc(100% - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border-strong); border-radius: var(--radius-dialog); background: var(--surface); color: var(--foreground); }
+.progressDialog::backdrop { background: rgb(0 0 0 / 55%); }
+.progressDialogHeader { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border); }
+.progressDialogHeader h2 { margin: 0; font-size: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .progressDialogHeader button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; padding: .5rem; border: 0; background: transparent; color: var(--action); }
+:global([data-shell-variant="main-inset"]) .progressDialog > .panel:global(.dashboard-panel) { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+@media (max-width: 700px) {
+    :global([data-shell-variant="main-inset"]) .progressDialog { width: calc(100% - 1rem); max-width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
+}

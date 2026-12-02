@@ -58,3 +58,46 @@
     .roleCounts { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1rem; }
 }
 @media (max-width: 380px) { .metrics { grid-template-columns: minmax(0, 1fr); } }
+
+/* The overview uses the released navbar width; dedicated reports retain theirs. */
+.overview { display: grid; gap: 1rem; }
+.headingRow, .workspace { display: grid; gap: 1rem; min-width: 0; }
+.headingRow > *, .workspace > *, .workspace .charts > * { min-width: 0; }
+.overview .headingRow > *, .overview .metrics, .overview .workspace > *, .overview .activity > section { margin-top: 0; margin-bottom: 0; }
+.overview .metrics > div { padding: 1rem 1.125rem; }
+.overview .activity > section { height: 100%; }
+.overview .activities li { flex-direction: column; align-items: start; gap: .125rem; padding-block: .625rem; }
+.overview .activities time { flex-shrink: 1; }
+.overview .statusChart figure { gap: 1rem; }
+.overview .statusChart figure > div:first-child { width: 160px; flex-basis: 160px; }
+.overview .statusChart figure > dl { flex-basis: 180px; font-size: .875rem; }
+@media (min-width: 1024px) {
+    :global([data-shell-variant="admin-inset"][data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .overview { max-width: none; }
+}
+@media (min-width: 1280px) {
+    .headingRow { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+    .headingRow:not(:has(> :global([data-announcement-variant="admin"]))) { grid-template-columns: minmax(0, 1fr); }
+    .overview .headingRow > :global([data-announcement-variant="admin"]) { grid-template-columns: 44px minmax(0, 1fr); padding: 1rem 1.25rem; gap: .75rem 1rem; }
+    .headingRow > :global([data-announcement-variant="admin"]) > a { grid-column: 2; justify-self: start; }
+    .workspace { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: "charts charts" "activity accounts" "activity assistance"; align-items: start; }
+    .workspace .charts { grid-area: charts; }
+    .workspace .accountSummary { grid-area: accounts; }
+    .workspace .activity { grid-area: activity; align-self: stretch; }
+    .workspace .assistanceEntry { grid-area: assistance; flex-direction: column; align-items: start; }
+    .workspace:not(:has(> .charts)) { grid-template-areas: "activity assistance"; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+    .overview .accountSummaryBody { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .overview .accountTotals { border-right: 0; border-bottom: 1px solid var(--border-subtle); padding: 0 0 1rem; }
+    .overview .roleCounts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1440px) {
+    .overview .activities li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: .125rem .75rem; }
+    .overview .activities time { font-size: .75rem; }
+    .workspace { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "strands status activity" "accounts accounts assistance"; align-items: stretch; }
+    .workspace .charts { display: contents; }
+    .workspace .charts > section:first-child { grid-area: strands; }
+    .workspace .charts > section:last-child { grid-area: status; }
+    .workspace .assistanceEntry { justify-content: center; }
+    .workspace:not(:has(> .charts)) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-areas: "activity assistance"; }
+}

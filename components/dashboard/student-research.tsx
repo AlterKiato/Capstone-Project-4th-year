@@ -8,6 +8,7 @@ import SubmissionUploadDialog from "./submission-upload-dialog";
 import DownloadSubmissionButton from "@/app/dashboard/student/submissions/DownloadSubmissionButton";
 import ResearchDialog from "./research-dialog";
 import styles from "./student-ui.module.css";
+import createStyles from "./student-research-create.module.css";
 import { feedbackPlainText } from "@/lib/utils/feedback-content";
 import { researchTabFromHash, type ResearchTab } from "@/lib/student-experience-view";
 import StudentFeedbackDialog from "./student-feedback-dialog";
@@ -130,20 +131,38 @@ function StudentResearchContent({ workspace, target, notice, setNotice, capabili
                     </div>
                 </li>)}</ol>}
             </div>
-            <div id="research-progress" role="tabpanel" aria-labelledby="research-progress-tab" tabIndex={-1} hidden={tab !== "progress"} className={styles.tabPanel}>{project && visited.progress && <ResearchProgress paperId={project.id} />}</div>
-            <div id="research-revisions-panel" role="tabpanel" aria-labelledby="research-revisions-tab" tabIndex={-1} hidden={tab !== "revisions"} className={styles.tabPanel}>{project && visited.revisions && <RevisionChecklist key={project.id} paperId={project.id} />}</div>
+            <div id="research-progress" role="tabpanel" aria-labelledby="research-progress-tab" tabIndex={-1} hidden={tab !== "progress"} className={styles.tabPanel}>
+                {project ? visited.progress && <ResearchProgress paperId={project.id} /> : <>
+                    <h3>Research Progress</h3><p>{selectedId ? "Loading the created research project…" : workspace.groups.length
+                        ? "Create a research project first. Its milestone requirements and verified progress will appear here once configured by your Main Adviser."
+                        : "Your Adviser must assign you to a research group before research project progress is available."}</p>
+                </>}
+            </div>
+            <div id="research-revisions-panel" role="tabpanel" aria-labelledby="research-revisions-tab" tabIndex={-1} hidden={tab !== "revisions"} className={styles.tabPanel}>
+                {project ? visited.revisions && <RevisionChecklist key={project.id} paperId={project.id} /> : <>
+                    <h3>Revision Checklist</h3><p>{selectedId ? "Loading the created research project…" : workspace.groups.length
+                        ? "Create a research project first. Finalized revision items will appear here when your Adviser returns a manuscript with corrections."
+                        : "Your Adviser must assign you to a research group before a project’s revision checklist is available."}</p>
+                </>}
+            </div>
         </section>
         {evaluation && <StudentEvaluationDialog request={evaluation} onClose={() => setEvaluation(null)} />}
         {viewedSubmission && viewedFeedback && <StudentFeedbackDialog version={viewedSubmission.version} decision={viewedFeedback.decision} reviewedAt={viewedFeedback.createdAt} comments={viewedFeedback.comments} onClose={() => {
             setFeedback(null); requestAnimationFrame(() => document.getElementById(`feedback-${viewedFeedback.id}`)?.focus());
         }} />}
-        {modal === "create" && <ResearchDialog title="Create Research Project" submitLabel="Create Research Project" initialFocus="first" action={createStudentResearchAction} onSuccess={success} onClose={() => setModal(null)}>
-            <p className="form-help">Create a project after your title proposal has been accepted. Group, title and abstract are required.</p>
-            <div><label htmlFor="groupId">Research Group</label><select id="groupId" name="groupId" required defaultValue={workspace.groups[0]?.id}>{workspace.groups.map(group => <option key={group.id} value={group.id}>{group.groupName}</option>)}</select></div>
-            <div><label htmlFor="title">Research Title</label><input id="title" name="title" required maxLength={200} /></div>
-            <div><label htmlFor="abstract">Abstract</label><textarea id="abstract" name="abstract" rows={6} required /></div>
-            <div><label htmlFor="category">Category (optional)</label><input id="category" name="category" maxLength={100} /></div>
-            <div><label htmlFor="keywords">Keywords (optional)</label><input id="keywords" name="keywords" maxLength={500} /></div>
+        {modal === "create" && <ResearchDialog title="Create Research Project" submitLabel="Create project" className={createStyles.dialog} showCancel cancelFirst initialFocus="first" action={createStudentResearchAction} onSuccess={success} onClose={() => setModal(null)}>
+            <div className={createStyles.body}>
+                <p className={createStyles.intro}>Create a project after your title proposal has been accepted. Research group, title and abstract are required.</p>
+                <div className={createStyles.primaryFields}>
+                    <div><label htmlFor="groupId">Research Group</label><select id="groupId" name="groupId" required defaultValue={workspace.groups[0]?.id}>{workspace.groups.map(group => <option key={group.id} value={group.id}>{group.groupName}</option>)}</select></div>
+                    <div><label htmlFor="title">Research Title</label><input id="title" name="title" required maxLength={200} placeholder="Enter your accepted research title" /></div>
+                </div>
+                <div><div className={createStyles.fieldHeading}><label htmlFor="abstract">Abstract</label><span id="abstract-help">Summarize your project’s purpose and approach.</span></div><textarea id="abstract" name="abstract" rows={6} required aria-describedby="abstract-help" /></div>
+                <div className={createStyles.optionalFields}>
+                    <div><label htmlFor="category">Category <span>(optional)</span></label><input id="category" name="category" maxLength={100} /></div>
+                    <div><label htmlFor="keywords">Keywords <span>(optional)</span></label><input id="keywords" name="keywords" maxLength={500} /></div>
+                </div>
+            </div>
         </ResearchDialog>}
         {modal === "upload" && project && <SubmissionUploadDialog project={project} onSuccess={() => success()} onClose={() => setModal(null)} />}
     </>;

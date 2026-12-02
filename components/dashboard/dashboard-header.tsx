@@ -24,7 +24,7 @@ export default function DashboardHeader({ title, description, portalLabel }: {
     const { displayName, roleId } = useDashboardIdentity();
     const pathname = usePathname();
     const hero = ["/dashboard/student", "/dashboard/adviser", "/dashboard/admin"].includes(pathname);
-    const greeting = `${displayName ? `Welcome, ${displayName}` : "Welcome to your workspace"}${roleId === 3 ? "" : "."}`;
+    const greeting = `${displayName ? `Welcome, ${displayName}` : "Welcome to your workspace"}${roleId === 3 || roleId === 1 || portalLabel?.toLowerCase().includes("main adviser") ? "" : "."}`;
     const heroLabel = portalLabel?.toLowerCase().includes("co-adviser")
         ? "Co-Adviser Dashboard"
         : portalLabel?.toLowerCase().includes("main adviser")

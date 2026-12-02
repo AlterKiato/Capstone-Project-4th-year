@@ -1,0 +1,33 @@
+.summary { margin: 0 0 1rem; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
+.summary span { padding-inline: .375rem; }
+.records { list-style: none; padding: 0; margin: 0; display: grid; gap: .625rem; }
+.records > li { min-width: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); }
+.records > li[data-unread] { border-left: 3px solid var(--action); background: var(--notice); }
+.entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .75rem 1.5rem; padding: 1rem 1.125rem; }
+.content { min-width: 0; }
+.heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .375rem .75rem; }
+.title { margin: 0; color: var(--heading); font-family: var(--font-app); font-size: .9375rem; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.state { flex-shrink: 0; color: var(--muted); font-size: .6875rem; font-weight: 600; }
+[data-unread] .state { color: var(--action); }
+.message { max-width: 85ch; margin: .375rem 0 0; font-size: .875rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.meta { margin: .5rem 0 0; color: var(--muted); font-size: .75rem; line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.actions form { margin: 0; }
+.actions button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: fit-content; min-height: 44px; padding: .5rem .75rem; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--action); font-size: .8125rem; font-weight: 650; line-height: 1.4; }
+.actions svg { flex-shrink: 0; }
+.actions button:hover { background: var(--surface-hover); }
+.actions .delete { color: var(--muted); }
+.actions .delete:hover { background: var(--error-surface); color: var(--danger); }
+.actions button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.empty { display: grid; justify-items: center; gap: .75rem; padding: 2rem 1rem; text-align: center; }
+.empty > svg { color: var(--muted); }
+.empty h2 { margin: 0; font-family: var(--font-editorial); font-size: 1.25rem; }
+.empty p { margin: 0; color: var(--muted); font-size: .875rem; }
+@media (max-width: 1000px) {
+    .entry { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+    .actions { justify-content: flex-end; }
+}
+@media (max-width: 640px) {
+    .entry { padding: .875rem; }
+    .actions { justify-content: flex-start; }
+}

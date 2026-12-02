@@ -94,6 +94,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## Focused verification and collaboration
 
 - Select checks for the changed behavior, authority boundary, integrity/failure risks and applicable framework constraints.
+- Owner direction (2026-12-02): ThesiSHS AI is a college-level capstone. Keep automated verification proportional: essential migration safety, authorization, data preservation, representative rollback and critical concurrency cases. Defer exhaustive race matrices, excessive automation and unnecessary infrastructure; reuse accepted evidence. Preserve backup, privilege, target identity and incompatible-writer exclusion safeguards.
 - Keep source/offline/mock, isolated runtime, owner-reported, hosted and physical-device evidence distinct.
 - Mark unexecuted checks NOT TESTED; static/mock success does not prove PostgreSQL, hosted or device behavior.
 - Owner-led hosted acceptance is the default: one action, then wait for PASS/FAIL/BLOCKED.

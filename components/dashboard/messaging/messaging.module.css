@@ -108,3 +108,55 @@
     .workspace[data-adviser="false"] .history { padding: .75rem; }
     .workspace[data-adviser="false"] .composer { padding: .75rem; }
 }
+
+/* Main Adviser full-page messaging; shared quick chat and other roles retain their styles. */
+:global([data-shell-variant="main-inset"]) .page { gap: 1rem; }
+:global([data-shell-variant="main-inset"]) .page .workspace { border-radius: var(--radius-card); background: var(--workspace); }
+:global([data-shell-variant="main-inset"]) .page .workspace[data-adviser="true"] { grid-template-columns: clamp(16rem, 23vw, 20rem) minmax(0, 1fr); }
+:global([data-shell-variant="main-inset"]) .page .conversations { background: var(--surface); }
+:global([data-shell-variant="main-inset"]) .page .conversations h2 { padding: 1.125rem 1rem .875rem; font-family: var(--font-editorial); font-size: 1.25rem; font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .page .search { padding: 0 .875rem .875rem; }
+:global([data-shell-variant="main-inset"]) .page .search input { min-height: 44px; border-radius: var(--radius-control); font-size: .875rem; background: var(--workspace); }
+:global([data-shell-variant="main-inset"]) .page .list { flex: 1; padding: .375rem .5rem; }
+:global([data-shell-variant="main-inset"]) .page .row { gap: .625rem; min-height: 76px; margin-bottom: .25rem; padding: .75rem .625rem; border: 0; border-radius: var(--radius-control); }
+:global([data-shell-variant="main-inset"]) .page .row[aria-current="true"] { background: var(--notice); box-shadow: inset 2px 0 var(--action); }
+:global([data-shell-variant="main-inset"]) .page .row time { font-size: .6875rem; }
+:global([data-shell-variant="main-inset"]) .page .rowText { gap: .375rem; }
+:global([data-shell-variant="main-inset"]) .page .avatar { flex-basis: 36px; width: 36px; height: 36px; color: var(--action); }
+:global([data-shell-variant="main-inset"]) .page .chatHeader { gap: .75rem; min-height: 72px; padding: .875rem 1.25rem; background: var(--surface); }
+:global([data-shell-variant="main-inset"]) .page .chatHeader h2 { font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+:global([data-shell-variant="main-inset"]) .page .help summary { border-radius: var(--radius-control); }
+:global([data-shell-variant="main-inset"]) .page .help summary:hover { background: var(--surface-hover); }
+:global([data-shell-variant="main-inset"]) .page .history { padding: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .page .messages { max-width: 56rem; margin-inline: auto; }
+:global([data-shell-variant="main-inset"]) .page .date { width: fit-content; margin: .75rem auto 1rem; padding: .25rem .625rem; border-radius: var(--radius-control); background: var(--surface); font-size: .75rem; }
+:global([data-shell-variant="main-inset"]) .page .bubble { max-width: min(80%, 36rem); padding: .625rem .875rem; border-radius: .875rem; font-size: .875rem; line-height: 1.65; }
+:global([data-shell-variant="main-inset"]) .page .message:not([data-own="true"]) .bubble { background: var(--surface); border: 1px solid var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .page .message time { font-size: .6875rem; margin-top: .125rem; }
+:global([data-shell-variant="main-inset"]) .page .sender { font-size: .75rem; margin-bottom: .125rem; }
+:global([data-shell-variant="main-inset"]) .page .composer { gap: .625rem; padding: .875rem 1.25rem; background: var(--surface); }
+:global([data-shell-variant="main-inset"]) .page .composer textarea { min-height: 44px; border-radius: var(--radius-control); background: var(--workspace); }
+:global([data-shell-variant="main-inset"]) .page .composer button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: .5rem; border: 0; border-radius: var(--radius-control); }
+:global([data-shell-variant="main-inset"]) .page :is(.jump, .earlier, .textButton) { min-height: 44px; max-width: 100%; border-radius: var(--radius-control); font-size: .875rem; }
+/* Hide scrollbar chrome only, preserving native overflow and scrolling behavior. */
+:global([data-shell-variant="main-inset"]) .page :is(.list, .history, .composer textarea) { scrollbar-width: none; -ms-overflow-style: none; }
+:global([data-shell-variant="main-inset"]) .page :is(.list, .history, .composer textarea)::-webkit-scrollbar { display: none; width: 0; height: 0; }
+:global([data-shell-variant="main-inset"]) .page .list:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+@media (max-width: 767px) {
+    :global([data-shell-variant="main-inset"]) .page :is(.chatHeader, .composer) { padding: .75rem; }
+    :global([data-shell-variant="main-inset"]) .page .history { padding: .875rem .75rem; }
+    :global([data-shell-variant="main-inset"]) .page .bubble { max-width: 90%; }
+}
+
+/* Keep the desktop conversation aligned with its header and composer. Bubble
+   line length stays bounded independently of the available conversation width. */
+@media (min-width: 768px) {
+    :global([data-shell-variant="main-inset"]) .page { gap: .75rem; }
+    :global([data-shell-variant="main-inset"]) .page .workspace[data-adviser="true"] { grid-template-columns: clamp(15rem, 20vw, 19rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+    :global([data-shell-variant="main-inset"]) .page .row { min-height: 68px; padding: .625rem .5rem; }
+    :global([data-shell-variant="main-inset"]) .page .chatHeader { flex-shrink: 0; min-height: 64px; padding: .75rem 1rem; }
+    :global([data-shell-variant="main-inset"]) .page .history { padding: 1rem; }
+    :global([data-shell-variant="main-inset"]) .page .messages { max-width: none; margin-inline: 0; }
+    :global([data-shell-variant="main-inset"]) .page .bubble { max-width: min(75%, 36rem); }
+    :global([data-shell-variant="main-inset"]) .page .composer { padding: .75rem 1rem; }
+}

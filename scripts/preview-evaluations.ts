@@ -22,7 +22,7 @@ export function isEvaluationAddedConstraint(table: string, name: string) {
 }
 
 /** SELECT-only contract for the function/triggers not represented in Drizzle snapshots. */
-export async function verifyEvaluationRoutines(sql: postgres.Sql) {
+export async function verifyEvaluationRoutines(sql: postgres.Sql, pinnedStatement?: string) {
     const functions = await sql`select p.oid::text as oid,p.proname,p.prokind::text,p.pronargs,p.prorettype='trigger'::regtype as trigger_return,
         p.proretset,p.prosecdef,p.proleakproof,p.proisstrict,p.provolatile::text,p.proparallel::text,p.proconfig,p.prosrc,
         l.lanname,p.proowner=(select oid from pg_roles where rolname=current_user) as owned
@@ -30,7 +30,7 @@ export async function verifyEvaluationRoutines(sql: postgres.Sql) {
         where n.nspname='public' and not exists(select 1 from pg_depend d where d.classid='pg_proc'::regclass and d.objid=p.oid and d.deptype='e') order by p.proname`;
     assert.equal(functions.length, 1);
     const f = functions[0];
-    const statement = coEvaluationMigrationSource().migrations[22].sql.find(s => s.includes("CREATE FUNCTION public.prevent_submission_evaluation_mutation()"));
+    const statement = pinnedStatement ?? coEvaluationMigrationSource().migrations[22].sql.find(s => s.includes("CREATE FUNCTION public.prevent_submission_evaluation_mutation()"));
     assert.ok(statement);
     const body = statement.split("$$")[1].replaceAll("\r\n", "\n");
     assert.deepEqual({ ...f, oid: undefined, prosrc: undefined }, {

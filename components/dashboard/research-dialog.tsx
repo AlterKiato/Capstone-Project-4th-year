@@ -2,11 +2,11 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import styles from "./student-ui.module.css";
 
-export default function ResearchDialog({ title, children, submitLabel, action, onSuccess, onClose, showCancel = false, submitDisabled = false, busy = false, transferControls, initialFocus = "none" }: {
-    title: string; children: ReactNode; submitLabel: string;
+export default function ResearchDialog({ title, children, submitLabel, action, onSuccess, onClose, showCancel = false, submitDisabled = false, busy = false, transferControls, initialFocus = "none", className, cancelFirst = false }: {
+    title: string; children: ReactNode; submitLabel: string; className?: string;
     action: (data: FormData) => Promise<{ success: boolean; message: string; projectId?: number; keepOpen?: boolean }>;
     onSuccess: (projectId?: number) => void; onClose: () => void;
-    showCancel?: boolean; submitDisabled?: boolean; busy?: boolean;
+    showCancel?: boolean; submitDisabled?: boolean; busy?: boolean; cancelFirst?: boolean;
     transferControls?: ReactNode;
     initialFocus?: "first" | "cancel" | "none";
 }) {
@@ -67,7 +67,8 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
         } catch { setMessage("The request could not be confirmed. Check your connection and reload before retrying."); }
         finally { locked.current = false; setPending(false); }
     }
-    return <dialog ref={ref} className={styles.dialog} aria-labelledby={id} onKeyDown={event => {
+    const cancelButton = showCancel ? <button type="button" data-safe-cancel className={`${styles.toggle} ${styles.cancel}`} onClick={dismiss}>Cancel</button> : null;
+    return <dialog ref={ref} className={`${styles.dialog} ${className ?? ""}`} aria-labelledby={id} onKeyDown={event => {
         if (event.key !== "Tab") return;
         const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]')].filter(element => element.getClientRects().length > 0);
         const first = controls[0], last = controls[controls.length - 1];
@@ -81,8 +82,8 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
     }}>
         <div className={styles.dialogHeader}><h2 id={id} tabIndex={-1}>{title}</h2><button type="button" className={styles.toggle} onClick={dismiss} disabled={pending || busy} aria-label={`Close ${title}`}>Close</button></div>
         <form onSubmit={submit} onChange={() => { dirty.current = true; }} aria-busy={pending || busy}>
-            <fieldset disabled={pending || busy}>{children}<button type="submit" disabled={submitDisabled}>{pending ? "Saving…" : submitLabel}</button>
-                {showCancel && <button type="button" data-safe-cancel className={`${styles.toggle} ${styles.cancel}`} onClick={dismiss}>Cancel</button>}
+            <fieldset disabled={pending || busy}>{children}{cancelFirst && cancelButton}<button type="submit" disabled={submitDisabled}>{pending ? "Saving…" : submitLabel}</button>
+                {!cancelFirst && cancelButton}
             </fieldset>
             {transferControls}
             <p role="status" className={message ? positive ? "form-help" : "form-message" : undefined}>{message}</p>

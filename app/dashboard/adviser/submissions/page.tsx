@@ -1,5 +1,4 @@
-﻿import LocalAIAssistance from "@/components/dashboard/local-ai-assistance";
-import DashboardHeader from "@/components/dashboard/dashboard-header";
+﻿import DashboardHeader from "@/components/dashboard/dashboard-header";
 import AdviserSubmissions from "@/components/dashboard/adviser-submissions";
 import styles from "@/components/dashboard/adviser-submissions.module.css";
 import { getAdviserSubmissionsDirectory } from "@/lib/services/adviser-submissions-ui.service";
@@ -18,6 +17,5 @@ export default async function AdviserSubmissionsPage({ searchParams }: { searchP
             description={directory ? "The current Main Research Adviser reviews institutional research submissions." : "Review delegated submission versions and provide private recommendations."} />
         {directory ? <AdviserSubmissions submissions={directory.submissions} /> :
             <CoAdviserWorkspace initial={delegated?.data ?? null} error={delegated?.success ? "" : delegated?.message} />}
-        {directory && <LocalAIAssistance feature="adviser" />}
     </main>;
 }

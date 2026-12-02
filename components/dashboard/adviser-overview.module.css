@@ -21,9 +21,101 @@
 .badge { padding: .2rem .5rem; border: 1px solid var(--border-strong); border-radius: .3rem; background: var(--surface-secondary); font-size: .875rem; font-weight: 600; }
 .action { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0; font-weight: 600; }
 .empty { margin-top: 1rem; }
+/* UI-06D: this module is also used by Co-Adviser; scope all additions to Main. */
+:global([data-shell-variant="main-inset"]) .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:global([data-shell-variant="main-inset"]) .overviewTitle { margin: .5rem 0 1rem; font-family: var(--font-editorial); font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .overview h2 { font-family: var(--font-editorial); font-weight: 600; }
+:global([data-shell-variant="main-inset"]) .overview .section { margin-top: 1.25rem; background: var(--surface); border-radius: var(--radius-card); }
+:global([data-shell-variant="main-inset"]) .priorities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+:global([data-shell-variant="main-inset"]) .priorities > section { min-width: 0; }
+:global([data-shell-variant="main-inset"]) .details h3 { overflow-wrap: anywhere; font-size: 1rem; line-height: 1.5; }
+:global([data-shell-variant="main-inset"]) .action { gap: .5rem; max-width: 100%; font-size: .875rem; }
+:global([data-shell-variant="main-inset"]) .metrics dt { color: var(--muted); font-size: .8125rem; }
+:global([data-shell-variant="main-inset"]) .metrics dd:first-of-type { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; font-size: clamp(1.25rem, 2vw, 2rem); }
+@media (max-width: 1000px) {
+    :global([data-shell-variant="main-inset"]) .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :global([data-shell-variant="main-inset"]) .priorities { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
 @media (max-width: 640px) {
     .metrics { grid-template-columns: 1fr; gap: .75rem; }
     .metrics > div { padding: 1rem; }
     .section { padding: 1rem; }
     .row { flex-direction: column; align-items: flex-start; gap: .25rem; }
+}
+
+@media (max-width: 640px) { :global([data-shell-variant="main-inset"]) .metrics { grid-template-columns: minmax(0, 1fr); } }
+
+/* Owner screenshot refinement: DESIGN.md Create Project control proportions. */
+:global([data-shell-variant="main-inset"]) .overview .action { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; width: fit-content; max-width: 100%; min-height: 44px; padding: .5rem .875rem; border: 1px solid transparent; border-radius: var(--radius-control); font-family: var(--font-app); font-size: .875rem; font-weight: 650; line-height: 1.4; text-align: center; text-decoration: none; white-space: normal; }
+:global([data-shell-variant="main-inset"]) .overview .action > svg { flex: 0 0 16px; width: 16px; height: 16px; }
+:global([data-shell-variant="main-inset"]) .overview .primaryAction { border-color: var(--action); background: var(--action); color: var(--on-action); }
+:global([data-shell-variant="main-inset"]) .overview .primaryAction:hover { border-color: var(--action-hover); background: var(--action-hover); color: var(--on-action); }
+:global([data-shell-variant="main-inset"]) .overview .secondaryAction { border-color: var(--border-strong); background: transparent; color: var(--foreground); }
+:global([data-shell-variant="main-inset"]) .overview .secondaryAction:hover { border-color: var(--action); background: var(--surface-hover); color: var(--heading); }
+:global([data-shell-variant="main-inset"]) .overview .action:active { box-shadow: inset 0 0 0 1px currentColor; }
+:global([data-shell-variant="main-inset"]) .overview .action:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:global([data-shell-variant="main-inset"]) .overview .iconAction { width: 44px; padding: .5rem; }
+:global([data-shell-variant="main-inset"]) .overview .row { align-items: flex-start; }
+:global([data-shell-variant="main-inset"]) .overview .row > .action { margin-block: .125rem; }
+:global([data-shell-variant="main-inset"]) .overview .sectionHeader { align-items: center; gap: .75rem 1rem; }
+:global([data-shell-variant="main-inset"]) .overview .sectionHeader h2 { flex: 1 1 15rem; }
+:global([data-shell-variant="main-inset"]) .overview .sectionHeader + :global(.form-help) { margin-top: .625rem; max-width: 85ch; }
+:global([data-shell-variant="main-inset"]) .overview .workspaceLinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .overview .workspaceEntry { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; min-width: 0; margin: 0; padding: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .overview .workspaceEntry > div { min-width: 0; }
+:global([data-shell-variant="main-inset"]) .overview .workspaceEntry h2 { margin: 0; font-size: 1.125rem; line-height: 1.4; }
+:global([data-shell-variant="main-inset"]) .overview .workspaceEntry p { margin: .5rem 0 0; }
+:global([data-shell-variant="main-inset"]) .overview .workspaceEntry > .action { margin-top: auto; }
+@media (max-width: 1000px) { :global([data-shell-variant="main-inset"]) .overview .workspaceLinks { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+    :global([data-shell-variant="main-inset"]) .overview .sectionHeader { align-items: flex-start; flex-direction: column; }
+    :global([data-shell-variant="main-inset"]) .overview .sectionHeader h2 { flex: none; }
+    :global([data-shell-variant="main-inset"]) .overview .workspaceEntry { padding: 1rem; }
+    :global([data-shell-variant="main-inset"]) .overview .row { gap: .75rem; }
+}
+
+/* Main Adviser overview only: use the space released by desktop navigation. */
+:global([data-shell-variant="main-inset"]) .overview { display: grid; gap: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .overview > header,
+:global([data-shell-variant="main-inset"]) .overview .overviewTitle,
+:global([data-shell-variant="main-inset"]) .overview .metrics,
+:global([data-shell-variant="main-inset"]) .overview .section,
+:global([data-shell-variant="main-inset"]) .overview .workspaceLinks { margin: 0; }
+:global([data-shell-variant="main-inset"]) .overview .overviewTitle { font-size: clamp(1.375rem, 2vw, 1.75rem); }
+:global([data-shell-variant="main-inset"]) .overview .featured { display: grid; gap: 1.25rem; min-width: 0; }
+:global([data-shell-variant="main-inset"]) .overview .featured > section { min-width: 0; margin: 0; }
+:global([data-shell-variant="main-inset"]) .overview .priorities { gap: 1.25rem; }
+:global([data-shell-variant="main-inset"]) .overview .groupSection { grid-column: 1 / -1; }
+@media (min-width: 1024px) {
+    :global([data-shell-variant="main-inset"][data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .overview { max-width: none; }
+    :global([data-shell-variant="main-inset"]) .overview .metrics > div { padding: 1rem 1.125rem; }
+    :global([data-shell-variant="main-inset"]) .overview .groupSection .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0 1.25rem; }
+    :global([data-shell-variant="main-inset"]) .overview .groupSection .row { padding-block: .875rem; border-top: 1px solid var(--border-subtle); }
+    :global([data-shell-variant="main-inset"]) .overview .workspaceEntry { flex-direction: row; align-items: center; justify-content: space-between; }
+    :global([data-shell-variant="main-inset"]) .overview .workspaceEntry > .action { margin-top: 0; }
+}
+@media (min-width: 1280px) {
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview .featured { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
+    :global([data-shell-variant="main-inset"]) .overview .featured > :global([data-announcement-variant="adviser"]) { grid-template-columns: 44px minmax(0, 1fr); align-content: start; padding: 1.25rem; }
+    :global([data-shell-variant="main-inset"]) .overview .featured > :global([data-announcement-variant="adviser"]) > a { grid-column: 2; justify-self: start; }
+    :global([data-shell-variant="main-inset"]) .overview .featured:not(:has(> :global([data-announcement-variant="adviser"]))) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1440px) {
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-areas: "heading heading heading" "title title title" "metrics metrics metrics" "progress progress announcement" "reviews verification groups" "links links groups";
+        align-items: start;
+    }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview > header { grid-area: heading; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview .overviewTitle { grid-area: title; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview .metrics { grid-area: metrics; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview :is(.featured, .priorities) { display: contents; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview .featured > .section { grid-area: progress; align-self: stretch; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview :global([data-announcement-variant="adviser"]) { grid-area: announcement; align-self: stretch; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview:not(:has(:global([data-announcement-variant="adviser"]))) { grid-template-areas: "heading heading heading" "title title title" "metrics metrics metrics" "progress progress progress" "reviews verification groups" "links links groups"; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview [aria-labelledby="attention-heading"] { grid-area: reviews; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview [aria-labelledby="verification-heading"] { grid-area: verification; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview .groupSection { grid-area: groups; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview .workspaceLinks { grid-area: links; }
+    :global([data-shell-variant="main-inset"]:not([data-navigation-profile="mobile"])) .overview .workspaceEntry { flex-direction: column; align-items: flex-start; }
 }

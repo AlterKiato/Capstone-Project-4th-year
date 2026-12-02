@@ -2,13 +2,15 @@
 // One synthetic Chromium component run; no Next server, database or hosted requests.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
 const { build } = require('esbuild');
 const { chromium, expect } = require('@playwright/test');
 
 async function main() {
     const bundle = await build({ write: false, outfile: 'ui.js', bundle: true, platform: 'browser', format: 'iife', jsx: 'automatic',
         define: { 'process.env.NODE_ENV': '"production"' },
-        stdin: { resolveDir: process.cwd(), loader: 'tsx', contents: `import React from 'react';import{createRoot}from'react-dom/client';import Panel from './components/dashboard/admin-main-adviser';const root=createRoot(document.getElementById('root'));window.renderPanel=(configuration,key=0)=>root.render(<main className="dashboard-page admin-surface"><Panel key={key} configuration={configuration}/></main>);` },
+        stdin: { resolveDir: process.cwd(), loader: 'tsx', contents: `import React from 'react';import{createRoot}from'react-dom/client';import Panel from './components/dashboard/admin-main-adviser';import Management from './components/dashboard/admin-user-management';const root=createRoot(document.getElementById('root'));window.renderPanel=(configuration,key=0)=>root.render(<div data-shell-variant="admin-inset"><main className="dashboard-page admin-surface"><Management accounts={<Panel key={key} configuration={configuration}/>} sections={<p>Academic sections content boundary</p>}/></main></div>);` },
         plugins: [{ name: 'synthetic-boundaries', setup(builder) {
             builder.onResolve({ filter: /^@\/lib\/actions\// }, () => ({ path: 'actions', namespace: 'mock' }));
             builder.onResolve({ filter: /^next\/navigation$/ }, () => ({ path: 'navigation', namespace: 'mock' }));
@@ -18,6 +20,7 @@ async function main() {
         } }],
     });
     const browser = await chromium.launch({ headless: true });
+    const evidence = fs.mkdtempSync(path.join(os.tmpdir(), 'thesishs-admin-designation-'));
     try {
         const page = await browser.newPage({ viewport: { width: 360, height: 720 } });
         const errors = [], requests = [];
@@ -30,6 +33,13 @@ async function main() {
         const second = { id: 30, firstName: 'Synthetic', lastName: 'Second', email: 'second@example.invalid' };
         const empty = { revision: 0, current: null, eligibleAdvisers: [] };
         await page.evaluate(configuration => window.renderPanel(configuration), empty);
+        const accounts = page.getByRole('tab', { name: 'User Accounts', exact: true }), sections = page.getByRole('tab', { name: 'Academic Sections', exact: true });
+        await expect(accounts).toHaveAttribute('aria-selected', 'true');
+        await sections.click(); await expect(page.getByText('Academic sections content boundary')).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Main Research Adviser', exact: true })).toBeHidden();
+        await page.keyboard.press('ArrowLeft'); await expect(accounts).toBeFocused();
+        await page.keyboard.press('End'); await expect(sections).toBeFocused();
+        await page.keyboard.press('Home'); await expect(accounts).toBeFocused();
         await expect(page.getByText('No Main Research Adviser has been designated.')).toBeVisible();
         await expect(page.getByLabel('Eligible Adviser')).toBeDisabled();
         await page.evaluate(configuration => window.renderPanel(configuration, 1), { ...empty, eligibleAdvisers: [first, second] });
@@ -48,6 +58,7 @@ async function main() {
         await page.getByLabel('Eligible Adviser').selectOption('20');
         await expect(page.getByRole('button', { name: 'Review designation' })).toBeDisabled();
         await page.getByLabel('Eligible Adviser').selectOption('30');
+        await sections.click(); await accounts.click(); await expect(page.getByLabel('Eligible Adviser')).toHaveValue('30');
         await page.getByRole('button', { name: 'Review designation' }).click();
         dialog = page.getByRole('dialog', { name: 'Replace Main Research Adviser', exact: true });
         await expect(dialog).toContainText('Current: Synthetic First');
@@ -59,14 +70,15 @@ async function main() {
         await dialog.getByRole('button', { name: 'Refresh designation', exact: true }).click();
         await expect(dialog).toHaveCount(0);
         await expect(page.getByLabel('Eligible Adviser')).toHaveValue('');
-        for (const [width, theme] of [[360, 'light'], [1280, 'dark']]) {
+        for (const [width, theme] of [[360, 'light'], [390, 'dark'], [768, 'light'], [1280, 'dark'], [1920, 'dark']]) {
             await page.setViewportSize({ width, height: 800 });
             await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
             await expect(page.getByRole('heading', { name: 'Main Research Adviser', exact: true })).toBeVisible();
             const overflow = await page.evaluate(() => [...document.querySelectorAll('main,section,select,label,button')].map(element => ({ tag: element.tagName, width: element.getBoundingClientRect().width, right: element.getBoundingClientRect().right })).filter(box => box.right > window.innerWidth));
-            if (overflow.length) await page.screenshot({ path: 'test-results/s31/ui-overflow.png' });
+            if (overflow.length) await page.screenshot({ path: path.join(evidence, 'ui-overflow.png') });
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no horizontal page overflow: ' + JSON.stringify(overflow));
-            await page.screenshot({ path: `test-results/s31/panel-${width}-${theme}.png` });
+            for (const tab of [accounts, sections]) assert.ok((await tab.boundingBox()).height >= 44);
+            await page.screenshot({ path: path.join(evidence, `panel-${width}-${theme}.png`) });
         }
         await page.evaluate(() => { window.__state.delay = 150; window.__state.result = { success: false, uncertain: true, kind: 'uncertain', message: 'Refresh and verify before retrying.' }; });
         await page.getByLabel('Eligible Adviser').selectOption('30');
@@ -76,8 +88,11 @@ async function main() {
         await expect(page.getByRole('dialog').getByRole('status')).toContainText('Refresh and verify');
         assert.equal(await page.evaluate(() => window.__state.calls.length), before + 1);
         await expect(page.getByRole('button', { name: 'Confirm designation', exact: true })).toBeDisabled();
+        await page.evaluate(configuration => window.renderPanel(configuration, 3), { ...configured, current: { ...first, eligible: false } });
+        await expect(page.getByText('Needs replacement', { exact: true })).toBeVisible();
+        await expect(page.getByRole('alert').filter({ hasText: 'no longer an active Adviser' })).toBeVisible();
         assert.deepEqual(errors, []); assert.deepEqual(requests, []);
-        console.log('PASS synthetic Chromium: empty/current state, eligible choices, explicit confirmation/cancel/focus, same-target denial, captured revision, stale refresh, uncertain replay prevention, duplicate submit guard and 360-Light/1280-Dark overflow. No runtime acceptance.');
+        console.log(JSON.stringify({ status: 'PASS', evidence, checks: 'Tabs, keyboard/panel state, empty/current/ineligible designation, explicit confirmation/cancel/focus, same-target denial, captured revision, stale refresh, uncertain replay prevention, duplicate submit guard, 360/390/768/1280/1920 layout and Light/Dark. Synthetic data only.' }));
     } finally { await browser.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
