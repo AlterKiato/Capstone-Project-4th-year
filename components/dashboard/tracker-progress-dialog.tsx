@@ -4,12 +4,14 @@ import { useEffect, useId, useRef } from "react";
 import NavigationIcon from "./navigation-icon";
 import ResearchProgress from "./research-progress";
 import styles from "./research-tracker.module.css";
+import { confirmResearchNavigation } from "@/lib/utils/research-navigation";
 
-export default function TrackerProgressDialog({ paperId, onClose, onChanged }: {
-    paperId: number; onClose: () => void; onChanged: () => void;
+export default function TrackerProgressDialog({ paperId, milestoneId, returnHref, onClose, onChanged }: {
+    paperId: number; milestoneId?: number; returnHref?: string; onClose: () => void; onChanged: () => void;
 }) {
     const ref = useRef<HTMLDialogElement>(null);
     const heading = useId();
+    function dismiss() { if (!ref.current || confirmResearchNavigation(ref.current)) onClose(); }
     useEffect(() => {
         const dialog = ref.current!;
         const previous = document.activeElement as HTMLElement | null;
@@ -28,14 +30,14 @@ export default function TrackerProgressDialog({ paperId, onClose, onChanged }: {
         onCancel={event => {
             // Nested requirement forms own their own Escape/dirty/pending protections.
             if (event.target !== event.currentTarget) return;
-            event.preventDefault(); onClose();
+            event.preventDefault(); dismiss();
         }}>
         <header className={styles.progressDialogHeader}>
-            <h2 id={heading}>Paper progress</h2>
-            <button type="button" aria-label="Close paper progress" title="Close paper progress" onClick={onClose}>
+            <h2 id={heading}>{milestoneId ? "Milestone verification" : "Paper progress"}</h2>
+            <button type="button" aria-label="Close paper progress" title="Close paper progress" onClick={dismiss}>
                 <NavigationIcon name="close" size={18} />
             </button>
         </header>
-        <ResearchProgress paperId={paperId} onChanged={onChanged} />
+        <ResearchProgress paperId={paperId} targetMilestoneId={milestoneId} embedded returnHref={returnHref} onChanged={onChanged} />
     </dialog>;
 }

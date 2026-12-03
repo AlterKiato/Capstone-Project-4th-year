@@ -13,7 +13,9 @@ import { feedbackPlainText } from "@/lib/utils/feedback-content";
 import { researchTabFromHash, type ResearchTab } from "@/lib/student-experience-view";
 import StudentFeedbackDialog from "./student-feedback-dialog";
 import NavigationIcon from "./navigation-icon";
-import ResearchProgress from "./research-progress";
+import QuickMilestonePanel from "./quick-milestone-panel";
+import ResearchNavigationGuard from "./research-navigation-guard";
+import { confirmResearchNavigation } from "@/lib/utils/research-navigation";
 import RevisionChecklist from "./revision-checklist";
 import StudentEvaluationDialog from "./student-evaluation-dialog";
 import type { StudentEvaluationRequest } from "@/lib/student-evaluation";
@@ -36,23 +38,28 @@ function StudentResearchContent({ workspace, target, notice, setNotice, capabili
     const [details, setDetails] = useState(false);
     const [evaluation, setEvaluation] = useState<StudentEvaluationRequest | null>(null);
     const [modal, setModal] = useState<"create" | "upload" | null>(null);
+    const [milestonesOpener, setMilestonesOpener] = useState<HTMLButtonElement | null>(null), [submittedPaper, setSubmittedPaper] = useState<number>();
     const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-    const [tab, setTab] = useState<ResearchTab>("history");
-    const [visited, setVisited] = useState({ history: true, progress: false, revisions: false });
+    const [tab, setTab] = useState<Exclude<ResearchTab, "progress">>("history");
+    const [visited, setVisited] = useState({ history: true, revisions: false });
     const [feedback, setFeedback] = useState<{ submissionId: number; feedbackId: number } | null>(initial.feedbackId && initial.expandedId ? { submissionId: initial.expandedId, feedbackId: initial.feedbackId } : null);
     const project = workspace.projects.find(item => item.id === selectedId);
     const history = resolveResearchTarget(workspace, { project: String(selectedId), submission: undefined, feedback: undefined }).submissions;
     const capability = project ? capabilities[project.groupId] : null;
     const canSubmit = Boolean(capability && (capability.legacy || capability.canSubmit));
     const lifecycleAllows = !history.length || history[0].status === "Revision Required";
-    const choices = ["history", "progress", "revisions"] as const;
-    const panels = { history: "research-history", progress: "research-progress", revisions: "research-revisions-panel" };
+    const choices = ["history", "revisions"] as const;
+    const panels = { history: "research-history", revisions: "research-revisions-panel" };
     const viewedSubmission = history.find(row => row.id === feedback?.submissionId);
     const viewedFeedback = viewedSubmission?.feedback.find(row => row.id === feedback?.feedbackId);
     useEffect(() => {
         let scrollFrame = 0;
         function reveal() {
             const next = researchTabFromHash(window.location.hash);
+            if (next === "progress") {
+                if (project && confirmResearchNavigation()) router.replace(`/dashboard/student/tracker?paper=${project.id}`);
+                return;
+            }
             setTab(next); setVisited(value => ({ ...value, [next]: true }));
             scrollFrame = requestAnimationFrame(() => {
                 document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
@@ -61,29 +68,36 @@ function StudentResearchContent({ workspace, target, notice, setNotice, capabili
         const frame = requestAnimationFrame(reveal);
         window.addEventListener("hashchange", reveal);
         return () => { cancelAnimationFrame(frame); cancelAnimationFrame(scrollFrame); window.removeEventListener("hashchange", reveal); };
-    }, []);
+    }, [project, router]);
     function success(projectId?: number) {
         const creating = modal === "create";
+        if (!creating && project) setSubmittedPaper(project.id);
         setModal(null); setNotice(creating ? "Research project created successfully." : "Research submitted successfully.");
         if (creating && projectId) router.replace(`/dashboard/student/submissions?project=${projectId}`);
         else router.refresh();
     }
     return <>
+        <ResearchNavigationGuard />
         <div className={styles.researchProjectToolbar}>
             {workspace.projects.length > 0 && <div className={`${styles.selector} ${styles.researchProjectSelector}`}><label htmlFor="research-project">Research project</label>
                 <select id="research-project" value={selectedId} disabled={modal !== null} onChange={event => {
                     const id = Number(event.target.value);
-                    setSelectedId(id); setDetails(false); setNotice(""); setFeedback(null); setEvaluation(null); setTab("history"); setVisited({ history: true, progress: false, revisions: false });
+                    if (!workspace.projects.some(item => item.id === id)) return;
+                    if (!confirmResearchNavigation()) return;
+                    setSelectedId(id); setDetails(false); setNotice(""); setFeedback(null); setEvaluation(null); setTab("history"); setVisited({ history: true, revisions: false });
                     setExpanded(resolveResearchTarget(workspace, { project: String(id), submission: undefined, feedback: undefined }).expandedId);
+                    router.push(`/dashboard/student/submissions?project=${id}`, { scroll: false });
                 }}>{workspace.projects.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></div>}
             {workspace.groups.length > 0 && <button type="button" className={`${styles.primary} ${styles.createProjectButton}`} onClick={() => setModal("create")}><span aria-hidden="true">+</span>Create Project</button>}
         </div>
         <p role="status" className={styles.notice}>{notice}</p>
+        {target.project && String(project?.id) !== String(target.project) && <p role="status">The linked project is unavailable. Showing your first available authorized project.</p>}
+        {submittedPaper === project?.id && submittedPaper && <button type="button" className={styles.toggle} data-milestones-opener onClick={event => { setMilestonesOpener(event.currentTarget); }}>View milestones</button>}
         <section className={`dashboard-panel ${styles.compactProject}`} aria-labelledby="project-heading">
             {project ? <><div className={styles.projectSummary}>
                     <div className={styles.projectIdentity}>
                         <p className={styles.projectEyebrow}>Project control</p>
-                        <h2 id="project-heading" className={styles.controlTitle}>{project.title}</h2>
+                        <h2 id="project-heading" tabIndex={-1} className={styles.controlTitle}>{project.title}</h2>
                         {project.category && <p className="form-help">{project.category}</p>}
                     </div>
                     <span className={`${styles.badge} academic-status`} data-status={project.status}>{project.status}</span>
@@ -97,16 +111,17 @@ function StudentResearchContent({ workspace, target, notice, setNotice, capabili
                         <div><dt>Keywords</dt><dd>{project.keywords || "Not specified"}</dd></div>
                     </dl>
                 </div>
-            </> : <><h2 id="project-heading">Research Project</h2><p>{selectedId ? "Loading the created research project…" : workspace.groups.length ? "No research projects yet." : "Your Adviser must assign you to a research group before you can create a project."}</p></>}
+            </> : <><h2 id="project-heading" tabIndex={-1}>Research Project</h2><p>{selectedId ? "Loading the created research project…" : workspace.groups.length ? "No research projects yet." : "Your Adviser must assign you to a research group before you can create a project."}</p></>}
         </section>
         <section className={`dashboard-panel ${styles.submissionsPanel}`} aria-label="Research submissions">
             <div className={styles.toolbar}><div role="tablist" aria-label="Research submissions" className={styles.researchTabs}>
                 {choices.map((choice, index) => <button key={choice} ref={element => { tabs.current[index] = element; }} id={`research-${choice}-tab`} type="button" role="tab" aria-controls={panels[choice]} aria-selected={tab === choice} tabIndex={tab === choice ? 0 : -1}
-                    onClick={() => { setTab(choice); setVisited(value => ({ ...value, [choice]: true })); }} onKeyDown={event => {
-                        const next = event.key === "ArrowRight" ? (index + 1) % 3 : event.key === "ArrowLeft" ? (index + 2) % 3 : event.key === "Home" ? 0 : event.key === "End" ? 2 : null;
+                    onClick={() => { setTab(choice); setVisited(value => ({ ...value, [choice]: true })); const url = new URL(window.location.href); url.searchParams.set("project", String(project?.id ?? "")); url.hash = choice === "revisions" ? "revision-checklist" : "research-history"; window.history.replaceState(window.history.state, "", url); }} onKeyDown={event => {
+                        const next = event.key === "ArrowRight" ? (index + 1) % 2 : event.key === "ArrowLeft" ? (index + 1) % 2 : event.key === "Home" ? 0 : event.key === "End" ? 1 : null;
                         if (next !== null) { event.preventDefault(); tabs.current[next]?.focus(); }
-                    }}>{choice === "history" ? "History" : choice === "progress" ? "Progress" : "Revisions"}</button>)}
-            </div>{project && canSubmit && lifecycleAllows && <button type="button" className={styles.primary} onClick={() => setModal("upload")}>Submit PDF</button>}</div>
+                    }}>{choice === "history" ? "History" : "Revisions"}</button>)}
+            </div><div className={styles.feedbackActions}>{project && <button type="button" className={styles.toggle} data-milestones-opener onClick={event => { setMilestonesOpener(event.currentTarget); }}>Milestones</button>}
+            {project && canSubmit && lifecycleAllows && <button type="button" className={styles.primary} onClick={() => { if (confirmResearchNavigation()) setModal("upload"); }}>Submit PDF</button>}</div></div>
             {project && (!canSubmit || !lifecycleAllows) && <p className="research-notice">{!capability ? "Submission permission could not be verified. Reload to try again." : !canSubmit ? !capability.leaderPresent ? "Awaiting Group Leader. PDF submission permissions are suspended." : "Submit PDFs permission is required to upload." : "A new version can be submitted after the latest version is marked Revision Required."} <Link href="/dashboard/student/group">View My Group <span aria-hidden="true">→</span></Link></p>}
             <div id="research-history" role="tabpanel" aria-labelledby="research-history-tab" hidden={tab !== "history"} className={styles.tabPanel}>
             <h2 id="history-heading" className={`${styles.historyHeading} dashboard-label`}><NavigationIcon name="history" size={18} />Submission History</h2>
@@ -131,13 +146,6 @@ function StudentResearchContent({ workspace, target, notice, setNotice, capabili
                     </div>
                 </li>)}</ol>}
             </div>
-            <div id="research-progress" role="tabpanel" aria-labelledby="research-progress-tab" tabIndex={-1} hidden={tab !== "progress"} className={styles.tabPanel}>
-                {project ? visited.progress && <ResearchProgress paperId={project.id} /> : <>
-                    <h3>Research Progress</h3><p>{selectedId ? "Loading the created research project…" : workspace.groups.length
-                        ? "Create a research project first. Its milestone requirements and verified progress will appear here once configured by your Main Adviser."
-                        : "Your Adviser must assign you to a research group before research project progress is available."}</p>
-                </>}
-            </div>
             <div id="research-revisions-panel" role="tabpanel" aria-labelledby="research-revisions-tab" tabIndex={-1} hidden={tab !== "revisions"} className={styles.tabPanel}>
                 {project ? visited.revisions && <RevisionChecklist key={project.id} paperId={project.id} /> : <>
                     <h3>Revision Checklist</h3><p>{selectedId ? "Loading the created research project…" : workspace.groups.length
@@ -146,6 +154,7 @@ function StudentResearchContent({ workspace, target, notice, setNotice, capabili
                 </>}
             </div>
         </section>
+        {milestonesOpener && project && !modal && !evaluation && !feedback && <QuickMilestonePanel key={project.id} paper={project} opener={milestonesOpener} onClose={() => setMilestonesOpener(null)} />}
         {evaluation && <StudentEvaluationDialog request={evaluation} onClose={() => setEvaluation(null)} />}
         {viewedSubmission && viewedFeedback && <StudentFeedbackDialog version={viewedSubmission.version} decision={viewedFeedback.decision} reviewedAt={viewedFeedback.createdAt} comments={viewedFeedback.comments} onClose={() => {
             setFeedback(null); requestAnimationFrame(() => document.getElementById(`feedback-${viewedFeedback.id}`)?.focus());

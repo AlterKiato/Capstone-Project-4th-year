@@ -1,6 +1,7 @@
 import "server-only";
 import ExcelJS from "exceljs";
-import { AcademicWorkbookError, inspectXlsxArchive } from "@/lib/academic-section-import/workbook";
+import { AcademicWorkbookError } from "@/lib/academic-section-import/workbook";
+import { normalizeTrackerWorkbook } from "./normalize";
 import { milestoneTemplateRequirementSchema } from "@/lib/validations/research-milestone-template";
 import { TRACKER_IMPORT_MAX_BYTES, TRACKER_IMPORT_MAX_ROWS, type ParsedTrackerRow } from "./types";
 
@@ -30,9 +31,9 @@ function deadline(value: ExcelJS.CellValue) {
 export async function parseTrackerWorkbook(bytes: Buffer): Promise<ParsedTrackerRow[]> {
     requireWorkbook(bytes.length > 0 && bytes.length <= TRACKER_IMPORT_MAX_BYTES, "Choose a nonempty .xlsx workbook no larger than 1 MiB.");
     try {
-        inspectXlsxArchive(bytes, structure);
+        const normalized = await normalizeTrackerWorkbook(bytes, structure);
         const book = new ExcelJS.Workbook();
-        await book.xlsx.load(bytes as unknown as ExcelJS.Buffer);
+        await book.xlsx.load(normalized as unknown as ExcelJS.Buffer);
         requireWorkbook(book.worksheets.length === 1 && book.worksheets[0].name === "Research Tracker", structure);
         const sheet = book.worksheets[0], rows: ParsedTrackerRow[] = [], sequences = new Map<number, number>();
         TRACKER_IMPORT_HEADERS.forEach((header, index) => requireWorkbook(sheet.getCell(1, index + 1).value === header, structure));

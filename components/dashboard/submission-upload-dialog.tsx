@@ -6,6 +6,8 @@ import { initiateSubmissionUploadAction, renewSubmissionUploadAction, getSubmiss
 import { UPLOAD_MAX_BYTES, safeUploadFileName, uploadIdSchema } from "@/lib/uploads/contract";
 import type { UploadResult } from "@/lib/uploads/contract";
 import { uploadPdfDirect } from "@/lib/uploads/browser-upload";
+import NavigationIcon from "./navigation-icon";
+import styles from "./submission-upload-dialog.module.css";
 
 type Phase = "choose" | "uploading" | "retry" | "ready" | "finalizing" | "unknown";
 export default function SubmissionUploadDialog({ project, onSuccess, onClose }: {
@@ -91,27 +93,39 @@ export default function SubmissionUploadDialog({ project, onSuccess, onClose }: 
         } finally { setCancelPending(false); }
     }
     const label = phase === "ready" ? "Submit research" : phase === "unknown" ? "Check upload status" : phase === "retry" ? "Retry PDF upload" : "Upload PDF";
-    return <ResearchDialog title="Submit Research PDF" submitLabel={label} action={submit} onSuccess={onSuccess} onClose={onClose} initialFocus="first"
-        busy={busy} transferControls={intentId && phase !== "finalizing" ? <>
+    const fileLocked = !!intentId && (hasFile || phase === "unknown" || phase === "ready");
+    return <ResearchDialog title="Submit Research PDF" className={styles.dialog} submitLabel={label} action={submit} onSuccess={onSuccess} onClose={onClose} initialFocus="first"
+        busy={busy} transferControls={intentId && phase !== "finalizing" ? <div className={styles.transferActions}>
+            {phase !== "unknown" && phase !== "uploading" && <button type="button" onClick={cancel} disabled={busy}>Change PDF or remarks</button>}
             <button type="button" onClick={cancel} disabled={cancelPending || phase === "uploading" && !canStop}>Cancel upload</button>
             {phase === "unknown" && (confirmNew ? <div aria-label="Confirm new upload"><p role="alert">Check Submission History first if the previous result was uncertain.</p>
                 <p>Starting a new upload discards access to the unfinished upload. The unfinished upload will expire separately.</p>
                 <button type="button" disabled={busy} onClick={() => { forget(); setConfirmNew(false); setPhase("choose"); setMessage("Choose a PDF for the new upload."); }}>Start new upload</button>
                 <button type="button" disabled={busy} onClick={() => setConfirmNew(false)}>Keep unfinished upload</button>
             </div> : <button type="button" disabled={busy} onClick={() => setConfirmNew(true)}>Start new upload</button>)}
-        </> : undefined}>
-        <p><strong>Research project:</strong> {project.title}</p>
-        <p className="form-help">Submit a revised version only after the latest version is marked Revision Required.</p>
-        <div><label htmlFor="direct-research-pdf">Research PDF</label><input id="direct-research-pdf" name="file" type="file" accept="application/pdf,.pdf"
-            disabled={!!intentId && (hasFile || phase === "unknown" || phase === "ready")} required={!intentId} aria-describedby="direct-pdf-help" onChange={event => {
+        </div> : undefined}>
+        <div className={styles.project}><p>Research project</p><h3>{project.title}</h3>
+            <p>Revised versions can be submitted after the latest version is marked Revision Required.</p></div>
+        <ol className={styles.steps} aria-label="Submission steps">
+            <li aria-current={phase === "choose" || phase === "uploading" || phase === "retry" ? "step" : undefined}><span aria-hidden="true">1</span> Upload PDF</li>
+            <li aria-current={phase === "ready" || phase === "finalizing" ? "step" : undefined}><span aria-hidden="true">2</span> Submit research</li>
+        </ol>
+        <div className={styles.fileSection}><div className={styles.fileHeading}><NavigationIcon name="document" size={20} />{fileLocked ? <span>Research PDF</span> : <label htmlFor="direct-research-pdf">Research PDF</label>}</div>
+            <p id="direct-pdf-help" className={styles.help}>PDF only · Up to 10 MiB. Upload, then submit to finish.</p>
+            {!fileLocked && <input id="direct-research-pdf" name="file" type="file" accept="application/pdf,.pdf"
+            required={!intentId} aria-describedby="direct-pdf-help" onChange={event => {
                 const selected = event.target.files?.[0] ?? null; file.current = selected; setHasFile(!!selected);
                 if (!intentId) requestKey.current = null;
                 setMessage(selected && (selected.type !== "application/pdf" || selected.size < 1 || selected.size > UPLOAD_MAX_BYTES)
                     ? "Choose a nonempty PDF no larger than 10 MiB." : "");
-            }} /><p id="direct-pdf-help" className="form-help">PDF files only. Maximum size: 10 MiB. Upload first, then explicitly submit.</p></div>
-        {intentId && fileLabel && <p className="form-help">PDF: {fileLabel}</p>}
-        <div><label htmlFor="direct-research-remarks">Remarks (optional)</label><textarea id="direct-research-remarks" name="remarks" maxLength={500} rows={4} disabled={!!intentId} /></div>
+            }} />}
+            {fileLocked && <p className={styles.fileName}><NavigationIcon name="document" size={16} /><span>{fileLabel || "Recovering saved PDF details…"}</span></p>}
+        </div>
+        <div className={styles.remarks}><label htmlFor="direct-research-remarks">Remarks <span>(optional)</span></label><textarea id="direct-research-remarks" name="remarks" maxLength={500} rows={3} disabled={!!intentId} aria-describedby={intentId ? "direct-upload-edit-help" : undefined} /></div>
+        {intentId && <p id="direct-upload-edit-help" className={styles.help}>{phase === "unknown"
+            ? "Check upload status to recover this unfinished upload before changing the PDF or remarks."
+            : "The PDF and remarks were saved when this upload started. Choose Change PDF or remarks to cancel this unfinished upload and edit them, then upload again. No research submission has been created yet."}</p>}
         {phase === "uploading" && <p><label htmlFor="direct-upload-progress">{percent === undefined ? canStop ? "Uploading PDF…" : "Preparing PDF upload…" : `Uploading PDF: ${percent}%`}</label><progress id="direct-upload-progress" max={100} value={percent} /></p>}
-        <p role="status" aria-live="polite">{phase === "finalizing" ? "Validating and finalizing your PDF. This may take up to a minute." : message}</p>
+        <p className={styles.status} role="status" aria-live="polite">{phase === "finalizing" ? "Validating and finalizing your PDF. This may take up to a minute." : phase === "ready" ? "" : message}</p>
     </ResearchDialog>;
 }

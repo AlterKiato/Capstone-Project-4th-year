@@ -7,12 +7,14 @@ import ResearchProgressWidget from "./research-progress-widget";
 import RevisionWidget from "./revision-widget";
 import GroupWorkspaceWidget from "./group-workspace-widget";
 import styles from "./student-progress-widgets.module.css";
+import { useRouter } from "next/navigation";
 
 type DashboardProject = { id: number; title: string; status: string; submissionCount: number; latestVersion: string | null; groupContext?: string };
 
 export default function StudentProgressWidgets({ projects, initialProjectId, groupOverview, announcement, children }: { projects: DashboardProject[]; initialProjectId?: number; groupOverview: ReactNode; announcement?: ReactNode; children: ReactNode }) {
     const [selected, setSelected] = useState(initialProjectId ?? projects[0]?.id);
-    const project = projects.find(row => row.id === selected) ?? projects[0];
+    const router = useRouter();
+    const project = projects.find(row => row.id === (initialProjectId ?? selected)) ?? projects[0];
     return <div className={styles.widgets}>
         {project ? <section className={styles.projectCard} aria-label="Current project summary">
             <div className={styles.projectHeading}>
@@ -25,7 +27,7 @@ export default function StudentProgressWidgets({ projects, initialProjectId, gro
             </div>
             {projects.length > 1 && <div className={styles.selector}>
                 <label htmlFor="dashboard-progress-project">Switch project</label>
-                <select id="dashboard-progress-project" value={project.id} onChange={event => setSelected(Number(event.target.value))}>
+                <select id="dashboard-progress-project" value={project.id} onChange={event => { const next = Number(event.target.value); setSelected(next); router.push(`/dashboard/student?project=${next}`, { scroll: false }); }}>
                     {projects.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}
                 </select>
             </div>}

@@ -8,9 +8,9 @@ export type ImportedRequirement = z.infer<typeof milestoneTemplateRequirementSch
 export type TrackerImportRow = { rowNumber: number; values: string[]; errors: string[] };
 export type ParsedTrackerRow = TrackerImportRow & { requirement?: ImportedRequirement };
 export type TrackerImportPreview = {
-    templateId: number; name: string; schoolYear: string; revision: number;
+    mode: "create" | "replace"; templateId?: number; name: string; schoolYear: string; revision?: number;
     existingCount: number; importedCount: number; replacement: boolean;
     rows: TrackerImportRow[]; confirmationToken: string | null;
 };
-export type TrackerImportResult = { success: true; message: string } | { success: false; message: string; uncertain?: boolean };
+export type TrackerImportResult = { success: true; message: string; templateId?: number } | { success: false; message: string; uncertain?: boolean };
 export type TrackerPreviewResult = { success: true; preview: TrackerImportPreview } | { success: false; message: string };

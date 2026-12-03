@@ -1,8 +1,42 @@
 # RT-C Research Tracker operational readiness
 
-Updated: 2026-12-02 (Asia/Manila). Local preparation only; no operational execution authorized by this document.
+Local acceptance update (2026-12-03): [Tracker/RT-OPT local acceptance is complete](RT_B_IMPLEMENTATION_HANDOFF.md#local-acceptance-closure-2026-12-03), owner-reported, superseding earlier owner-local-testing-pending statements only. Preview operational preparation is next under separate authorization. Local 0031 evidence and the identity/ledger-bound local-only activation exception do not establish Preview migration 0031 readiness or hosted acceptance; exact-source tools and all operational gates remain unchanged.
+
+Updated: 2026-12-03 (Asia/Manila). The RT-C.3B local-only activation exception below supersedes earlier fixed-guard statements only for the verified regular development target. Historical evidence and hosted operational gates remain unchanged; this document grants no execution authority.
+
+## RT-C.3B local-only activation readiness (2026-12-03)
+
+Owner-authorized source/configuration work starts from clean `feature/development`, HEAD `a60f7e0a79860c6ebc9a643b7484aa75934498cb`, empty index, three ahead of recorded origin. No template activation or academic workflow test was performed.
+
+### Private configuration and enforcement
+
+The existing ignored `.env.development.local` now contains `THESISHS_LOCAL_TRACKER_ACTIVATION=true`. All prior bytes/settings were preserved; `.env` is unchanged. No environment file is tracked or staged. Do not use a `NEXT_PUBLIC_` name or copy this setting into hosted configuration.
+
+The application singleton opts in only when the value is exactly `true`, `NODE_ENV` is exactly `development`, no `VERCEL`/`VERCEL_*` indicator is present, and the existing runtime database validator selects development/direct with the exact database/user/port and an allowed literal loopback/localhost endpoint. Missing, malformed, remote, session-mode, hosted or otherwise unexpected configuration stays guarded. Production-mode local builds are also guarded.
+
+Configuration alone is insufficient. The repository reads the live server identity and complete ordered migration ledger: database `thesishs_ai`, address `::1`, port `5432`, cluster `7652422818440234372`, OID `16387`, login/current user/owner `postgres`, existing local superuser exception, and exactly 32 entries through 0031. The immutable hash/timestamp manifest SHA-256 is `2241a98cf2689ca5417175c1c5952e4272d68792fdc3139f2d53f869285ce052`; ledger IDs must remain positive and increasing. Errors or mismatches return false. This reuses accepted installed-schema evidence; it is not a new exhaustive catalog/privilege/concurrency certification. Later migrations intentionally require a separately reviewed compatibility update, not a relaxed pin.
+
+Template reads expose only a server-derived `activationReady` boolean after existing Main authorization. The dialog uses it for guarded/available text and explicit activation confirmation. The service independently repeats configuration and live identity/ledger checks within the existing `withOwner` transaction before `scope.activate`; a stale/manipulated client cannot grant readiness. Strict mutation schemas continue to reject caller-supplied readiness. Current Main designation, Draft/nonempty validation, expected revision, locks, single-active transition, immutable history and atomic audit remain unchanged. The factory still defaults off; explicit boolean injection remains an internal synthetic-test seam, not an action parameter.
+
+### Focused evidence and limits
+
+- New offline guard/service/SSR checks: **7/7 PASS**, `node --import tsx --test tests/rt-c3-local-activation.unit.cjs`. Covers valid configuration/pinned observation, default/malformed/hosted/remote refusal, identity/ledger drift, server-only display projection, stale client readiness, injected readiness/authority denial and enabled/guarded dialog confirmation. These checks use transaction/account doubles and synthetic records; they never call academic activation.
+- Existing targeted guard compatibility check: **1/1 PASS**, `node --import tsx --test --test-name-pattern="production service/action keep activation closed" tests/rt-a-foundation.unit.cjs`. Historical foundation/import test loaders gained only inert local-gate mocks (and an empty environment for the foundation loader); their broader suites were not replayed.
+- TypeScript `tsc --noEmit --incremental false` and focused ESLint on the seven changed TS/TSX/CJS source/test files: **PASS**. Documentation references and changed-line whitespace are checked in the final inventory; no full build was run.
+- Actual new repository readiness method: **PASS** on the pinned regular-local target, with one bounded maximum-one-connection client forced read-only and a read-only transaction. Next environment loading selected `.env.development.local` then `.env`; private configuration and live readiness were true. Counts remained **0 templates / 0 milestones / 0 verification attempts**. No template was created or activated, no migration/grant/credential/academic write occurred, and no hosted database was contacted.
+- No broad suite, full build, browser/HTTP session run, provider operation, publication or activation acceptance. Existing RT-C.2A and regular-local 0030/0031 evidence are reused. Actual owner-visible Tracker acceptance, hosted safeguards in a running deployment and physical-device behavior remain **NOT TESTED**; UI-06D stays OPEN. Hosted blocking here is source/offline evidence, not a hosted execution claim.
+
+### Owner restart and manual entry
+
+Stop the existing development server with Ctrl+C, then restart from this checkout using its usual command (`npm.cmd run dev`). Keep local environment selection and the verified database unchanged; do not run a Production build/start command for this local exception. Restarting reloads the private setting and application singleton. To disable the exception later, remove the setting or set it to `false`, then restart; this does not undo any previously authorized academic records.
+
+After restart, sign in with the owner's existing Main Adviser account **#5** and open `/dashboard/adviser/tracker`, then Institutional templates. Expect **Local activation available**, not an automatically created template. The owner must supply genuine requirements, inspect the nonempty Draft and deliberately confirm activation during separately led manual acceptance. Student **#9 / group #9 / existing paper #3** and Student **#3 / group #136 / existing paper #166** are eligible current-leader combinations observed read-only in RT-C.3A; both groups use `2026-2027`. Login success was not tested and credentials are not recorded here.
+
+Activation affects only future matching-year papers; existing papers are not backfilled. Test automatic assignment only through a legitimate owner-created new project in the matching active group. No record creation, seeding or acceptance starts automatically. Preview remains at owner-reported 0029, Production remains outside scope, and their migration/backup/privilege/writer-exclusion/publication/activation gates are preserved. The historical exact-source RT-C tools are unchanged and must not be used as a 0031 upgrade path.
 
 ## Status and evidence boundary
+
+The following dated RT-C.1/RT-C.2A records retain their original scope and results; RT-C.3B above is the explicit regular-local configuration exception only.
 
 RT-A and RT-B/B.1/B.2 implementation is preserved at local HEAD `3e62ecb691e85af3fa5842ca790c15a619fc1ab4`, on `feature/development`, two ahead of recorded origin (no fetch). The resumed tree contained two modified helpers, five new operator modules and one prepared PostgreSQL harness. No database connection, backup, migration, grants, credential rotation, provider/Storage changes or deployment occurred in RT-C.1. Preview migration 0030 remains unexecuted and the application factory default `activationReady=false` remains unchanged.
 

@@ -30,8 +30,8 @@ async function main(){
  await page.getByRole('button',{name:'Verification queue',exact:true}).click();await expect(page.getByRole('button',{name:'Review Manuscript requirement'})).toBeVisible();
  await page.getByRole('button',{name:'Template management',exact:true}).click();await expect(page.getByRole('button',{name:'Review activation'})).toBeVisible();
  await page.getByRole('button',{name:'Review activation'}).click();dialog=page.getByRole('dialog');await expect(dialog.getByRole('button',{name:'Activation guarded'})).toBeDisabled();await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
- await page.getByRole('button',{name:'Create draft template',exact:true}).click();dialog=page.getByRole('dialog');await expect(dialog.getByText('No requirements yet.',{exact:false})).toBeVisible();
- await dialog.getByRole('button',{name:'Add requirement'}).click();await expect(dialog.getByLabel('Fixed institutional deadline')).toBeVisible();await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'Edit draft requirements',exact:true}).click();dialog=page.getByRole('dialog');await expect(dialog.getByRole('button',{name:'Add requirement',exact:true})).toHaveCount(0);
+ await expect(dialog.getByLabel('Fixed institutional deadline')).toBeVisible();await page.keyboard.press('Escape');
  await page.evaluate(()=>{window.reset();window.render(false);});await expect(page.getByRole('button',{name:'Open progress for Synthetic Paper'})).toBeVisible();
  await page.getByRole('button',{name:'Open progress for Synthetic Paper'}).click();await manual.getByRole('button',{name:'Request verification'}).click();dialog=page.getByRole('dialog');
  await dialog.getByLabel('Request notes (required)').fill('Student request notes');await dialog.getByRole('button',{name:'Save',exact:true}).click();await expect(manual.getByRole('button',{name:'Request verification'})).toBeDisabled();

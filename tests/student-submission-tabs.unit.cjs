@@ -12,7 +12,7 @@ const compiled = build({ write: false, outfile: 'tabs.cjs', bundle: true, platfo
     stdin: { resolveDir: process.cwd(), loader: 'tsx', contents: `export{default}from'./components/dashboard/student-research';` }, plugins: [{ name: 'tab-boundaries', setup(b) {
         b.onLoad({ filter: /[\\/]student-research\.tsx$/ }, args => ({ contents: fs.readFileSync(args.path, 'utf8').replace('from "react"', 'from "fixture-hooks"'), loader: 'tsx', resolveDir: path.dirname(args.path) }));
         b.onResolve({ filter: /^fixture-hooks$|^next\/(navigation|link)$|^@\/lib\/actions\// }, args => ({ path: args.path, namespace: 'fixture' }));
-        b.onResolve({ filter: /^\.\/(research-progress|revision-checklist|submission-upload-dialog|student-feedback-dialog|student-evaluation-dialog|research-dialog)$|DownloadSubmissionButton$/ }, args => ({ path: args.path, namespace: 'fixture' }));
+        b.onResolve({ filter: /^\.\/(quick-milestone-panel|research-navigation-guard|revision-checklist|submission-upload-dialog|student-feedback-dialog|student-evaluation-dialog|research-dialog)$|DownloadSubmissionButton$/ }, args => ({ path: args.path, namespace: 'fixture' }));
         b.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ loader: 'tsx', resolveDir: process.cwd(), contents: args.path === 'fixture-hooks'
             ? `export function useState(){return [globalThis.__tabStates.shift(),()=>{}]}export function useRef(v){return {current:v}}export function useEffect(){}`
             : args.path === 'next/navigation' ? `export function useRouter(){return {}}`
@@ -23,7 +23,7 @@ const compiled = build({ write: false, outfile: 'tabs.cjs', bundle: true, platfo
 
 async function render(tab, { group = true, project = false, selected } = {}) {
     const Component = await compiled;
-    globalThis.__tabStates = ['', selected ?? (project ? 10 : undefined), null, false, null, null, tab, { history: true, progress: tab === 'progress', revisions: tab === 'revisions' }, null];
+    globalThis.__tabStates = ['', selected ?? (project ? 10 : undefined), null, false, null, null, false, undefined, tab, { history: true, revisions: tab === 'revisions' }, null];
     return renderToStaticMarkup(React.createElement(Component, { workspace: { groups: group ? [{ id: 1, groupName: 'Synthetic Group' }] : [],
         projects: project ? [{ id: 10, groupId: 1, title: 'Synthetic project', status: 'Draft', abstract: 'Synthetic abstract' }] : [], submissions: [] }, target: {} }));
 }
@@ -32,7 +32,7 @@ function activePanel(html, tab) {
     const match = html.match(new RegExp(`<div id="${id}"([^>]*)>([\\s\\S]*?)</div>`));
     assert.ok(match); assert.doesNotMatch(match[1], /hidden=/); return match[2];
 }
-for (const tab of ['progress', 'revisions']) {
+for (const tab of ['revisions']) {
     test(`${tab}: no project explains the missing content without mounting a paper reader`, async () => {
         const html = await render(tab); assert.match(activePanel(html, tab), /Create a research project first/);
         assert.match(html, /role="tab"[^>]*aria-selected="true"/); assert.doesNotMatch(html, /data-shared-boundary/);

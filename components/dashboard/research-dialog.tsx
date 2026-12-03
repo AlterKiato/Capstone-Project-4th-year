@@ -2,31 +2,42 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import styles from "./student-ui.module.css";
 
-export default function ResearchDialog({ title, children, submitLabel, action, onSuccess, onClose, showCancel = false, submitDisabled = false, busy = false, transferControls, initialFocus = "none", className, cancelFirst = false }: {
+export default function ResearchDialog({ title, children, submitLabel, action, onSuccess, onClose, showCancel = false, submitDisabled = false, busy = false, transferControls, initialFocus = "none", className, cancelFirst = false, embedded = false, focusError = false, scrollContent = false, footerControls }: {
     title: string; children: ReactNode; submitLabel: string; className?: string;
     action: (data: FormData) => Promise<{ success: boolean; message: string; projectId?: number; keepOpen?: boolean }>;
     onSuccess: (projectId?: number) => void; onClose: () => void;
     showCancel?: boolean; submitDisabled?: boolean; busy?: boolean; cancelFirst?: boolean;
     transferControls?: ReactNode;
     initialFocus?: "first" | "cancel" | "none";
+    embedded?: boolean;
+    focusError?: boolean;
+    scrollContent?: boolean;
+    footerControls?: ReactNode;
 }) {
     const ref = useRef<HTMLDialogElement>(null);
+    const formRef = useRef<HTMLFormElement>(null);
     const openingFocus = useRef(initialFocus);
     const locked = useRef(false);
     const dirty = useRef(false);
     const [pending, setPending] = useState(false);
     const [message, setMessage] = useState("");
     const [positive, setPositive] = useState(false);
+    const messageRef = useRef<HTMLParagraphElement>(null);
     const id = useId();
     useEffect(() => {
+        if (focusError && message && !positive) messageRef.current?.focus();
+    }, [focusError, message, positive]);
+    useEffect(() => {
+        if (embedded) return;
         const previous = document.activeElement as HTMLElement | null;
         const dialog = ref.current!;
         dialog.showModal();
         const overflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         return () => { dialog.close(); document.body.style.overflow = overflow; previous?.focus(); };
-    }, []);
+    }, [embedded]);
     useEffect(() => {
+        if (embedded) { formRef.current?.querySelector<HTMLElement>('textarea, input, select, button')?.focus(); return; }
         const dialog = ref.current!;
         const focusedAtOpen = document.activeElement;
         if (openingFocus.current !== "none" && matchMedia("(min-width: 768px) and (pointer: fine)").matches) {
@@ -39,7 +50,7 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
             });
             return () => cancelAnimationFrame(frame);
         }
-    }, []);
+    }, [embedded]);
     useEffect(() => {
         const protect = (event: BeforeUnloadEvent) => { if (dirty.current || locked.current) event.preventDefault(); };
         window.addEventListener("beforeunload", protect);
@@ -59,15 +70,25 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
         event.preventDefault();
         if (locked.current || busy) return;
         const data = new FormData(event.currentTarget);
+        const form = event.currentTarget;
+        form.dataset.researchPending = "true";
         locked.current = true; setPending(true); setMessage("");
         try {
             const result = await action(data);
-            if (result.success && !result.keepOpen) { dirty.current = false; onSuccess(result.projectId); }
+            if (result.success && !result.keepOpen) { dirty.current = false; form.dataset.researchDirty = "false"; onSuccess(result.projectId); }
             else { setMessage(result.message); setPositive(result.success); }
         } catch { setMessage("The request could not be confirmed. Check your connection and reload before retrying."); }
-        finally { locked.current = false; setPending(false); }
+        finally { locked.current = false; form.dataset.researchPending = "false"; setPending(false); }
     }
     const cancelButton = showCancel ? <button type="button" data-safe-cancel className={`${styles.toggle} ${styles.cancel}`} onClick={dismiss}>Cancel</button> : null;
+    const feedback = <p ref={messageRef} tabIndex={focusError ? -1 : undefined} role="status" className={message ? positive ? "form-help" : "form-message" : undefined}>{message}</p>;
+    const actions = <>{footerControls}{cancelFirst && cancelButton}<button type="submit" disabled={submitDisabled}>{pending ? "Saving…" : submitLabel}</button>{!cancelFirst && cancelButton}</>;
+    const content = <><div className={styles.dialogHeader}><h2 id={id} tabIndex={-1}>{title}</h2>{!embedded && <button type="button" className={styles.toggle} onClick={dismiss} disabled={pending || busy} aria-label={`Close ${title}`}>Close</button>}</div>
+        <form ref={formRef} onSubmit={submit} onChange={() => { dirty.current = true; if (formRef.current) formRef.current.dataset.researchDirty = "true"; }} aria-busy={pending || busy} data-research-pending={pending || busy}>
+            {scrollContent ? <><div data-dialog-body role="region" aria-label={`${title} content`} tabIndex={0}><fieldset disabled={pending || busy}>{children}</fieldset></div><div data-dialog-footer><fieldset disabled={pending || busy}><div data-dialog-actions>{actions}</div>{feedback}</fieldset></div></> : <fieldset disabled={pending || busy}>{children}{actions}</fieldset>}
+            {transferControls}{!scrollContent && feedback}
+        </form></>;
+    if (embedded) return <section className={`${styles.dialog} ${className ?? ""}`} aria-labelledby={id} style={{ width: "100%", maxHeight: "none", border: 0, padding: 0 }}>{content}</section>;
     return <dialog ref={ref} className={`${styles.dialog} ${className ?? ""}`} aria-labelledby={id} onKeyDown={event => {
         if (event.key !== "Tab") return;
         const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]')].filter(element => element.getClientRects().length > 0);
@@ -80,13 +101,6 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
         const bounds = ref.current.getBoundingClientRect();
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dismiss();
     }}>
-        <div className={styles.dialogHeader}><h2 id={id} tabIndex={-1}>{title}</h2><button type="button" className={styles.toggle} onClick={dismiss} disabled={pending || busy} aria-label={`Close ${title}`}>Close</button></div>
-        <form onSubmit={submit} onChange={() => { dirty.current = true; }} aria-busy={pending || busy}>
-            <fieldset disabled={pending || busy}>{children}{cancelFirst && cancelButton}<button type="submit" disabled={submitDisabled}>{pending ? "Saving…" : submitLabel}</button>
-                {!cancelFirst && cancelButton}
-            </fieldset>
-            {transferControls}
-            <p role="status" className={message ? positive ? "form-help" : "form-message" : undefined}>{message}</p>
-        </form>
+        {content}
     </dialog>;
 }

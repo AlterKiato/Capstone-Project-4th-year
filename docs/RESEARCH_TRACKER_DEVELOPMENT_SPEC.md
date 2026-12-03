@@ -1,6 +1,8 @@
 # Research Tracker — Approved Development Specification
 
-Updated: 2026-11-30 (Asia/Manila). Scope: UI-03 requirements and UI-03D technical planning.
+Local acceptance update (2026-12-03): Tracker Stage 1 10/10, RT-OPT corrective 6/6 and final Tracker 18/18 are OWNER-REPORTED PASS, with no outstanding owner-reported defects. This supersedes earlier restart/pending local acceptance statements; legacy-paper manual coverage remains waived/NOT TESTED. Hosted acceptance and UI-06D remain pending. See the [local closure](RT_B_IMPLEMENTATION_HANDOFF.md#local-acceptance-closure-2026-12-03); no academic policy changes are introduced by acceptance.
+
+Updated: 2026-12-03 (Asia/Manila). Scope: approved Tracker requirements, including the owner-directed Excel-first institutional template creation correction below. Historical planning/evidence retains its original scope.
 
 ## Status, provenance and current behavior
 
@@ -14,7 +16,7 @@ Those implementations and acceptance records remain unchanged. In particular, ex
 ## Institutional requirements and template assignment
 
 - Extend the existing `research_milestones` architecture; retain independent paper-level milestone records.
-- Standardize institutional requirements across all strands. The current Main Research Adviser configures templates from scratch; no predefined or automatically seeded academic milestones.
+- Standardize institutional requirements across all strands. The current Main Research Adviser authors requirements in Excel; no predefined or automatically seeded academic milestones. New institutional templates are created only through validated Excel import, except for the preserved Draft revision workflow.
 - Allow one active institutional template globally, with explicit activation. Empty templates cannot be activated.
 - Apply a template only to newly created papers matching its school year; automatically assign its eligible requirements during authorized paper creation.
 - Preserve template assignment provenance. Template revisions affect future papers only; preserve existing papers, milestones and verification history. No automatic backfill or bulk assignment.
@@ -26,11 +28,27 @@ Do not introduce an academic-year entity or infer academic years from dates or S
 
 ### Excel Draft import — owner-approved RT-B.1 enhancement (2026-12-01)
 
-The current active Main Research Adviser may import a blank-template Excel workbook into an empty Draft or explicitly replace all requirements in an existing Draft. School year is selected in the system. Requirements remain individually editable, removable and reorderable through existing Draft controls.
+This historical anchor is retained for existing handoffs. The original empty-Draft prerequisite is superseded by the revised Excel-first policy below.
 
-Require a read-only preview with row-level validation; any invalid populated row or empty workbook blocks the entire import. Confirmation must bind the actor, exact workbook content, target Draft/school year, current version, expiration and initial-import versus replacement intent. Revalidate on confirmation and replace requirements plus audit atomically; stale state or lost authority requires a fresh preview. Nonempty Draft replacement requires an explicit warning and confirmation.
+### Excel-first template creation — revised owner policy (2026-12-03)
+
+The current active Main Research Adviser enters a template name and school year, uploads the completed workbook, reviews a read-only row-level preview and explicitly saves. Create the Draft and every imported requirement plus audit in one transaction; failure must leave no empty or partially populated template. Remove the standalone manual creation UI and public manual-create operation. Retain internal creation primitives needed for atomic import and Draft revisions.
+
+Any invalid populated row or empty workbook blocks saving. A short-lived signed confirmation binds the authorized actor, exact workbook bytes, normalized name/year and creation intent; a unique signed request identity prevents duplicate saves under the existing actor lock and atomic audit record. Preview creates no Draft, requirements or audit rows. Recheck current authority and parse/validate again on confirmation; uncertain outcomes require inspection and are never automatically retried.
+
+Preserve explicit Excel replacement of existing Draft requirements, including legacy empty Drafts. Bind replacement to the exact workbook, actor, target Draft, school year, revision, existing count and replacement intent. Nonempty replacement requires an explicit warning and second confirmation. Stale state or authority loss requires a fresh preview.
+
+Imported requirement details remain individually editable, removable and reorderable in Drafts. Manual editing must reference existing requirement IDs only; individual manual addition is unavailable. Add requirements through complete Excel replacement. This does not change individual milestone management for legacy/unconfigured research papers.
+
+Support standard XLSX XML namespace representations without weakening ZIP/XML safety, formulas/rich-value restrictions, row/size/expansion bounds or unsupported-feature checks. Keep Download Template and Import Excel as the primary controls; concise instructions may link to optional help. The [RT-B handoff](RT_B_IMPLEMENTATION_HANDOFF.md#excel-first-creation-and-workbook-compatibility-correction-2026-12-03) owns implementation/failure evidence.
 
 Active/Historical requirements remain immutable. Import does not synchronize or selectively merge workbooks, store them permanently, activate templates, backfill papers or alter assigned milestones, deadlines or verification history. Existing activation safety and all other functional policies remain unchanged.
+
+Restart Stage 1 owner manual acceptance after this correction: direct Excel template creation replaces the former manual empty-Draft creation check. Research Tracker manual/hosted acceptance remains OPEN.
+
+### Delete Draft template (2026-12-03)
+
+Only the current active Main Research Adviser may explicitly delete an unreferenced Draft, including empty/populated Drafts and independent Draft revisions. A concise confirmation identifies its name and school year. Recheck authority, Draft state and expected revision under the existing transaction locks; reject paper references and milestone references to the template or any owned requirement. Delete only that Draft's requirements and template, with an attributable audit record in the same transaction; any failure rolls back all changes. Active/Historical templates, existing papers, milestones and earlier audit history remain unchanged. Refresh the directory and clear the deleted selection. Activation safeguards are unaffected. The [handoff](RT_B_IMPLEMENTATION_HANDOFF.md#draft-template-deletion-2026-12-03) records runtime privileges and focused evidence; Stage 1 and UI-06D remain OPEN.
 
 ## Verification and evidence
 
@@ -94,6 +112,16 @@ Provide direct research-progress access, milestone descriptions/deadlines, manus
 Use the shared progress calculation, manual refresh and post-mutation revalidation. Preserve existing Student submission destinations and navigation compatibility.
 Correct the duplicate desktop/compact tracker-rendering defect confirmed in the owner assignment during future implementation; this documentation checkpoint does not reproduce or fix it.
 Use the approved [design foundation](../DESIGN.md), preserving keyboard/focus behavior, responsive layouts and Light/Dark/System functionality.
+
+### RT-OPT practical workflow policy (owner-approved 2026-12-03)
+
+The dedicated Student Tracker is the primary milestone workspace. Use compact, ordered, expandable rows with status, effective deadline, independent overdue state and eligible explicit action; keep returned feedback visible, and disclose criteria/history/extensions. Show baseline only when different. Preserve the progress ring, equal-weight calculation, next applicable deadline and Not configured state without milestone dependencies.
+
+Submissions retains History/Revisions and PDF workflows, with no embedded full Progress tab. Project-aware links and legacy `#research-progress` navigation lead to the dedicated Tracker. A closed-by-default contextual Milestones sheet may reuse the same authorized read/controller and explicit request/resubmit/Approved-evidence actions, with detailed history reserved for Tracker. An optional post-submission shortcut opens that same sheet; PDF submission never initiates an academic milestone action. Preserve dirty/pending/uncertain protections and selected project across navigation.
+
+Main overview uses a responsive supervision table. Queue review retains paper and milestone IDs, reads current authorized detail and shows only the targeted requirement in the existing modal; its embedded mutation form must not create a nested dialog. Preserve mandatory notes, explicit confirmation, optimistic revisions and transactional audit. Filters/page context survive review; empty queue pages fall back safely. Manuscript links use paper-level context unless a specific milestone is known, and never infer evidence assignment.
+
+Templates retain Excel-only creation/replacement, existing-ID editing, independent Draft revisions, unreferenced Draft deletion and separate guarded activation. Compact counts/details and collapsed editors do not alter lifecycle rules. Successful import/revision selects the returned Draft identity. Student-only evidence linking, explicit Main verification, immutable Active/Historical templates and no retroactive assignment remain unchanged. No schema, dependency, caching or read-layer redesign is authorized by this policy. The [RT-OPT handoff](RT_B_IMPLEMENTATION_HANDOFF.md#rt-opt-practical-workflow-optimization-2026-12-03) owns implementation evidence and remaining acceptance.
 
 ## UI-03D technical architecture — accepted in principle
 

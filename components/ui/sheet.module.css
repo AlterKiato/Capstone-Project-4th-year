@@ -7,3 +7,8 @@
 .heading button:hover { background: var(--sidebar-hover); }
 .heading button:focus-visible { outline-offset: -3px; }
 /* Deliberately static, including reduced motion: navigation has no decorative travel. */
+.context { --surface: var(--background); --heading: var(--foreground); --focus: var(--action); --border: var(--border-subtle); --border-strong: var(--input-border); inset: 1rem 1rem 1rem auto; width: min(36rem, calc(100dvw - 2rem)); padding: 1rem; color: var(--foreground); overflow-y: auto; overscroll-behavior: contain; }
+.context .heading { padding: 0; gap: 1rem; margin-bottom: 1rem; }
+.context .heading button { color: var(--foreground); background: transparent; border-color: var(--border-strong); }
+.context .heading button:hover { background: var(--surface-hover); }
+@media (max-width: 640px) { .context { inset: auto 0 0; width: 100%; max-height: calc(100dvh - 1rem - env(safe-area-inset-top, 0px)); padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; } }

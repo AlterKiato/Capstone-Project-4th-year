@@ -1,21 +1,44 @@
 import "server-only";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, inArray, or, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import { currentMainAdviserPredicate, lockCurrentMainAdviser } from "./research-supervision.repository";
+import { localTrackerActivationIdentityMatches } from "@/lib/research-tracker-activation";
 
 const { researchMilestoneTemplates: templates, researchMilestoneTemplateRequirements: requirements,
     researchPapers, researchMilestones, researchGroups, groupMembers, users, activityLogs } = schema;
 type Database = PostgresJsDatabase<typeof schema>;
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 type Draft = { name: string; schoolYear: string; requirements: Array<{ title: string; description: string; completionCriteria: string; verificationType: "manual" | "manuscript"; displaySequence: number; baselineDueDate: string }> };
 
 export function createResearchMilestoneTemplateRepository(database: Database) {
+    async function localActivationReady(tx: Transaction) {
+        try {
+            const identities = await tx.execute(sql`select current_database() as database, current_user as username, session_user as login,
+                host(inet_server_addr()) as address, inet_server_port() as port,
+                (select oid::text from pg_database where datname=current_database()) as oid,
+                (select system_identifier::text from pg_control_system()) as cluster,
+                (select pg_get_userbyid(datdba) from pg_database where datname=current_database()) as owner,
+                (select rolsuper from pg_roles where rolname=current_user) as superuser`);
+            const ledger = await tx.execute(sql`select id, hash, created_at::text as created_at
+                from drizzle.__drizzle_migrations order by created_at, id`);
+            return localTrackerActivationIdentityMatches(identities[0], Array.from(ledger));
+        } catch { return false; }
+    }
     return {
+        // Display readiness is read-only; activation rechecks in its own locked transaction.
+        async localActivationReady() {
+            try {
+                return await database.transaction(localActivationReady, { isolationLevel: "repeatable read", accessMode: "read only" });
+            } catch { return false; }
+        },
         async list(actorId: number, page: number, templateId?: number) {
             return database.transaction(async tx => {
                 const [actor] = await tx.select({ id: users.id }).from(users).where(and(eq(users.id, actorId), currentMainAdviserPredicate(actorId)));
                 if (!actor) return null;
-                const rows = await tx.select().from(templates).where(currentMainAdviserPredicate(actorId)).orderBy(asc(templates.id)).limit(21).offset((page - 1) * 20);
+                // Nest the correlation so Drizzle's single-table projection keeps both table qualifiers.
+                const rows = await tx.select({ ...getTableColumns(templates), requirementCount: sql<number>`(select count(*) from ${requirements} where ${sql`${requirements.templateId} = ${templates.id}`})`.mapWith(Number) })
+                    .from(templates).where(currentMainAdviserPredicate(actorId)).orderBy(asc(templates.id)).limit(21).offset((page - 1) * 20);
                 const selectedId = templateId ?? rows[0]?.id;
                 const [selected] = selectedId ? await tx.select().from(templates).where(and(eq(templates.id, selectedId), currentMainAdviserPredicate(actorId))) : [];
                 const items = selected ? await tx.select().from(requirements).where(and(eq(requirements.templateId, selected.id), currentMainAdviserPredicate(actorId)))
@@ -24,9 +47,12 @@ export function createResearchMilestoneTemplateRepository(database: Database) {
             }, { isolationLevel: "repeatable read", accessMode: "read only" });
         },
         async withOwner<T>(actorId: number, operation: (scope: {
+            localActivationReady(): Promise<boolean>;
+            importAlreadyProcessed(requestId: string): Promise<boolean>;
             create(draft: Draft): Promise<typeof templates.$inferSelect>;
             read(templateId: number): Promise<(typeof templates.$inferSelect & { requirements: Array<typeof requirements.$inferSelect> }) | undefined>;
             update(row: typeof templates.$inferSelect, draft: Draft): Promise<typeof templates.$inferSelect>;
+            deleteDraft(row: typeof templates.$inferSelect): Promise<void>;
             activate(row: typeof templates.$inferSelect): Promise<typeof templates.$inferSelect>;
             revise(row: typeof templates.$inferSelect): Promise<typeof templates.$inferSelect>;
             log(action: string, templateId: number, description: string): Promise<void>;
@@ -40,6 +66,15 @@ export function createResearchMilestoneTemplateRepository(database: Database) {
                     return { ...row, requirements: rows };
                 }
                 return operation({
+                    localActivationReady: () => localActivationReady(tx),
+                    async importAlreadyProcessed(requestId) {
+                        // The existing actor row lock serializes same-actor saves.
+                        // The audit marker commits atomically with the new Draft.
+                        const [row] = await tx.select({ id: activityLogs.id }).from(activityLogs).where(and(
+                            eq(activityLogs.userId, actorId), eq(activityLogs.action, "Research Milestone Template Created"),
+                            sql`${activityLogs.description} like ${`%; import request ${requestId};%`}`)).limit(1);
+                        return Boolean(row);
+                    },
                     async create(draft) {
                         const [row] = await tx.insert(templates).values({ name: draft.name, schoolYear: draft.schoolYear }).returning();
                         if (!row) throw new Error("Template write unconfirmed.");
@@ -58,6 +93,21 @@ export function createResearchMilestoneTemplateRepository(database: Database) {
                         await tx.delete(requirements).where(eq(requirements.templateId, row.id));
                         await insertRequirements(row.id, draft.requirements);
                         return saved;
+                    },
+                    async deleteDraft(row) {
+                        if (row.lifecycleState !== "Draft") throw new Error("Only Draft templates can be deleted.");
+                        const [paper] = await tx.select({ id: researchPapers.id }).from(researchPapers)
+                            .where(eq(researchPapers.milestoneTemplateId, row.id)).limit(1);
+                        const ownedIds = tx.select({ id: requirements.id }).from(requirements).where(eq(requirements.templateId, row.id));
+                        const [milestone] = await tx.select({ id: researchMilestones.id }).from(researchMilestones)
+                            .where(or(eq(researchMilestones.templateId, row.id), inArray(researchMilestones.templateRequirementId, ownedIds))).limit(1);
+                        if (paper || milestone) throw new Error("This template is referenced by research records and cannot be deleted.");
+                        // read() holds the template row lock. RESTRICT foreign keys also
+                        // reject racing references; any failure rolls back children and audit.
+                        await tx.delete(requirements).where(eq(requirements.templateId, row.id));
+                        const [deleted] = await tx.delete(templates).where(and(eq(templates.id, row.id),
+                            eq(templates.revision, row.revision), eq(templates.lifecycleState, "Draft"))).returning({ id: templates.id });
+                        if (!deleted) throw new Error("Template deletion unconfirmed.");
                     },
                     async activate(row) {
                         await tx.execute(sql`select pg_advisory_xact_lock(84386, 0)`);
@@ -93,7 +143,9 @@ export function createResearchMilestoneTemplateRepository(database: Database) {
                 });
                 async function insertRequirements(templateId: number, rows: Draft["requirements"]) {
                     if (new Set(rows.map(row => row.displaySequence)).size !== rows.length) throw new Error("Template display sequences must be unique.");
-                    if (rows.length) await tx.insert(requirements).values(rows.map(row => ({ ...row, templateId })));
+                    if (rows.length) await tx.insert(requirements).values(rows.map(row => ({ templateId, title: row.title, description: row.description,
+                        completionCriteria: row.completionCriteria, verificationType: row.verificationType,
+                        displaySequence: row.displaySequence, baselineDueDate: row.baselineDueDate })));
                 }
             });
         },

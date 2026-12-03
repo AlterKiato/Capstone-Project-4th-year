@@ -22,6 +22,7 @@ export function createResearchProgressService(repository: ReturnType<typeof crea
                         resolvedAt: row.resolvedAt?.toISOString() ?? null, resolvedBy: row.resolvedBy, revision: row.revision }));
                     return { success: true, message: "Research progress loaded.", data: {
                         canManage: scope.canManage, canCreate: scope.canManage && !scope.templateAssigned, readOnly: scope.readOnly,
+                        paper: scope.paper,
                         historyLimited: rows.historyLimited, today: manilaToday(), submissions: rows.submissions,
                         milestones: rows.milestones.map(row => ({ id: row.id, paperId: row.paperId, title: row.title, dueDate: row.dueDate, revision: row.revision,
                             description: row.description, completionCriteria: row.completionCriteria, verificationType: row.verificationType,

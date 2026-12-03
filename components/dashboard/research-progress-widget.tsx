@@ -48,7 +48,7 @@ export default function ResearchProgressWidget({ project }: { project?: { id: nu
                     <VerifiedMilestoneRing completed={summary.completed} total={summary.total} />
                 </div>
             </> : <p>Not configured. Milestones will appear here when configured by your Main Adviser.</p>)}
-            <Link className={`context-detail ${styles.progressLink}`} href={`/dashboard/student/submissions?project=${project.id}#research-progress`}>View progress <span aria-hidden="true">→</span></Link>
+            <Link className={`context-detail ${styles.progressLink}`} href={`/dashboard/student/tracker?paper=${project.id}`}>View progress <span aria-hidden="true">→</span></Link>
         </div>}
     </section>;
 }

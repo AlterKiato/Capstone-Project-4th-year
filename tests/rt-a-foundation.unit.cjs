@@ -12,8 +12,10 @@ function load(file, mocks) {
     const exports = {};
     vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-    }).outputText, { exports, Date, Error, require(id) {
+    }).outputText, { exports, Date, Error, process: { env: {} }, require(id) {
         if (id === 'server-only') return {};
+        // Existing foundation fixtures never opt into the regular-local gate.
+        if (id === '@/lib/research-tracker-activation') return { localTrackerActivationConfigured: () => false, localTrackerActivationIdentityMatches: () => false };
         if (Object.hasOwn(mocks, id)) return mocks[id];
         if (/lib\/db|postgres|dotenv/.test(id)) throw Error('Live adapter forbidden');
         return require(id.startsWith('@/') ? path.resolve(id.slice(2)) : id);
@@ -101,8 +103,24 @@ function fixture() {
         '@/lib/db': { db: database }, '@/lib/auth/current-account': { getCurrentAccount: async () => state.actor },
         '@/lib/repositories/research-progress.repository': progressModule,
     }).createResearchProgressService(progress, async () => state.actor);
-    const create = (input = draft()) => service.mutate({ operation: 'create', draft: input });
-    const mutate = (operation, row, extra = {}) => service.mutate({ operation, templateId: row.id, expectedRevision: row.revision, ...extra });
+    // Fixture setup uses the retained internal primitive; creation policy has
+    // dedicated Excel-first tests and no public manual-creation operation.
+    const create = async (input = draft()) => {
+        try {
+            return await repository.withOwner(state.actor?.userId, async scope => {
+                const data = await scope.create(input);
+                await scope.log('Research Milestone Template Created', data.id, 'synthetic foundation fixture');
+                return { success: true, data };
+            }) ?? { success: false };
+        } catch { return { success: false, message: 'The template change could not be confirmed.' }; }
+    };
+    const mutate = (operation, row, extra = {}) => {
+        if (operation === 'update' && extra.draft) {
+            const existing = state.rows.research_milestone_template_requirements.filter(item => item.template_id === row.id);
+            extra = { ...extra, draft: { ...extra.draft, requirements: extra.draft.requirements.map((item, index) => ({ ...item, id: existing[index]?.id })) } };
+        }
+        return service.mutate({ operation, templateId: row.id, expectedRevision: row.revision, ...extra });
+    };
     const paper = () => repository.createAssignedPaper(3, 10, { groupId: 999, title: 'Paper', abstract: 'Synthetic' });
     return { state, repository, service, serviceModule, progress, progressService, create, mutate, paper };
 }

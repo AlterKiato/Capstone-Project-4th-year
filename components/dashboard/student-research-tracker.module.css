@@ -1,11 +1,14 @@
 .tracker { display: grid; gap: 1.25rem; min-width: 0; }
-.tracker > .project { margin: 0; padding: 1.25rem; }
-.heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
-.heading h2 { font-size: 1.125rem; font-weight: 650; }
-.identity { margin-top: 1rem; min-width: 0; overflow-wrap: anywhere; }
-.identity h3 { font-family: var(--font-editorial); font-size: 1.25rem; font-weight: 600; }
-.identity p { margin-top: .25rem; color: var(--muted); font-size: .875rem; }
-.project > button { margin-top: .75rem; }
+.progressSummary.quickSummary { grid-template-columns: 1fr; padding-block: 0; }
+.quickSummary .count { font-size: 1.125rem; }
+.quickSummary .counts { margin-top: .5rem; gap: .5rem 1.5rem; }
+.quickSummary .counts dd { font-size: 1rem; }
+.returned { color: var(--revision); overflow-wrap: anywhere; }
+.projectContext { min-width: 0; }
+.projectToolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem .75rem; }
+.projectToolbar > div { flex: 1 1 16rem; min-width: 0; max-width: 36rem; }
+.projectToolbar > a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; font-weight: 650; }
+.projectContext > p, .projectContext > button { margin-top: .75rem; }
 .progress { min-width: 0; }
 .progressSummary { display: grid; grid-template-columns: minmax(0, 1fr) 10rem; align-items: center; gap: 1.5rem; padding-block: .75rem 1.25rem; }
 .count { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -14,10 +17,11 @@
 .counts dd { margin: .25rem 0 0; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .requirementsTitle { margin-block: 1rem; font-size: 1.125rem; font-weight: 650; }
 .progress ol.requirements { counter-reset: requirement; gap: .75rem; }
-.progress ol.requirements > li { position: relative; counter-increment: requirement; padding: 1.125rem 1.125rem 1.125rem 3.75rem; content-visibility: visible; }
+.progress ol.requirements > li { position: relative; counter-increment: requirement; padding: .75rem .875rem .75rem 3.5rem; border: 0; border-bottom: 1px solid var(--border-subtle); border-radius: 0; content-visibility: visible; }
 .progress ol.requirements > li::before { content: counter(requirement); position: absolute; left: 1rem; top: 1.125rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--action); font-size: .8125rem; font-weight: 650; }
 .progress ol.requirements h3 { font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; }
 .progress ol.requirements > li > p { margin-top: .5rem; font-size: .875rem; }
+.progress .rowOverview > p { margin-top: .5rem; font-size: .875rem; }
 .progress details { margin-top: .75rem; min-width: 0; }
 .progress summary { min-height: 44px; padding-block: .625rem; cursor: pointer; color: var(--action); font-size: .875rem; font-weight: 650; }
 .progress summary:hover { color: var(--action-hover); }
@@ -25,10 +29,54 @@
 .progress details p { margin-top: .5rem; font-size: .875rem; }
 .progress details ol { padding-left: 1.25rem; }
 .overdue { display: inline-block; margin-left: .625rem; color: var(--revision); font-weight: 650; }
+.fullProgress { gap: .75rem; }
+.tracker > .fullProgress { margin-top: 0; }
+.fullProgress > p[role="status"]:empty { display: none; }
+.fullProgress .progressSummary { grid-template-columns: 7rem minmax(0, 1fr); gap: 1.25rem; padding-block: .25rem .5rem; }
+.fullProgress .progressSummary > .progressRing { grid-column: 1; grid-row: 1; width: 7rem; }
+.fullProgress .progressRing > div > p { display: none; }
+.fullProgress .summaryContent { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem 1.5rem; }
+.fullProgress .summaryContent > p { margin: 0; }
+.fullProgress .summaryContent > p:last-child { grid-column: 1 / -1; margin-top: .375rem; }
+.fullProgress .count { font-size: clamp(1.25rem, 2vw, 1.75rem); }
+.fullProgress .counts { grid-column: 2; grid-row: 1 / 3; margin: 0; gap: 1rem; }
+.fullProgress .counts dd { font-size: 1.125rem; }
+.fullProgress ol.requirements { gap: 0; }
+.fullProgress ol.requirements > li { padding: .875rem 0 .875rem 2.75rem; }
+.fullProgress ol.requirements > li::before { left: 0; top: .875rem; }
+.fullProgress .rowOverview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, auto); align-items: center; gap: .375rem 1.25rem; }
+.fullProgress .rowOverview > div:first-child { grid-column: 1; grid-row: 1; }
+.fullProgress .rowOverview p { margin: 0; font-size: .875rem; overflow-wrap: anywhere; }
+.fullProgress .rowStatus { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; }
+.fullProgress .rowDeadline { grid-column: 1; grid-row: 2; color: var(--muted); }
+.fullProgress .rowActions { grid-column: 2; grid-row: 2 / 4; justify-self: end; justify-content: end; max-width: 22rem; }
+.fullProgress a.rowActions { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
+.fullProgress .rowActions:empty { display: none; }
+.fullProgress .returned { grid-column: 1 / -1; }
+.fullProgress .disclosures { display: flex; flex-wrap: wrap; align-items: start; gap: 0 1.25rem; margin-top: .25rem; }
+.fullProgress .disclosures > details { flex: 1 1 20rem; margin: 0; }
+.fullProgress .disclosures > details:only-child { flex-basis: 100%; }
+.fullProgress .disclosures summary { width: fit-content; }
+.fullProgress .detailBody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .5rem 1.25rem; padding: .75rem; background: var(--surface-secondary); border-radius: var(--radius-control, 8px); }
+.fullProgress .detailBody p { margin: 0; overflow-wrap: anywhere; }
+.fullProgress .detailBody button { justify-self: start; }
+.fullProgress .disclosures details > ol { display: grid; gap: .75rem; margin: 0; padding: .75rem .75rem .75rem 1.75rem; background: var(--surface-secondary); border-radius: var(--radius-control, 8px); }
+.fullProgress .disclosures details > ol p { margin: 0 0 .25rem; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
     .progressSummary { grid-template-columns: minmax(0, 1fr); }
-    .progressSummary > div:last-child { justify-self: center; width: 10rem; }
-    .tracker > .project { padding: 1rem; }
+    .progressSummary > .progressRing { justify-self: center; width: 10rem; }
     .progress ol.requirements > li { padding: 1rem; padding-top: 3.5rem; }
     .progress ol.requirements > li::before { top: 1rem; }
+    .fullProgress .progressSummary { grid-template-columns: 5rem minmax(0, 1fr); gap: .875rem; }
+    .fullProgress .progressSummary > .progressRing { width: 5rem; justify-self: start; grid-row: 1 / 3; }
+    .fullProgress .summaryContent { display: contents; }
+    .fullProgress .summaryContent > p { grid-column: 2; }
+    .fullProgress .counts { grid-column: 1 / -1; grid-row: 3; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .375rem; }
+    .fullProgress .counts > div { flex: 1 1 7rem; }
+    .fullProgress .summaryContent > p:last-child { grid-column: 1 / -1; grid-row: 4; }
+    .fullProgress ol.requirements > li { padding: .875rem 0 .875rem 2.5rem; }
+    .fullProgress ol.requirements > li::before { top: .875rem; }
+    .fullProgress .rowOverview { grid-template-columns: minmax(0, 1fr); gap: .375rem; }
+    .fullProgress .rowOverview > div:first-child, .fullProgress .rowStatus, .fullProgress .rowDeadline, .fullProgress .rowActions { grid-column: 1; grid-row: auto; justify-self: start; text-align: left; justify-content: start; }
+    .fullProgress .detailBody { grid-template-columns: minmax(0, 1fr); }
 }

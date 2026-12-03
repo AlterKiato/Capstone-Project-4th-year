@@ -32,16 +32,18 @@ type SheetProps = {
     onOpenChange: (open: boolean) => void;
     onCloseAutoFocus?: ComponentProps<typeof Dialog.Content>["onCloseAutoFocus"];
     children: ReactNode;
+    title?: string;
+    variant?: "navigation" | "context";
 };
 
-export default function Sheet({ open, onOpenChange, onCloseAutoFocus, children }: SheetProps) {
+export default function Sheet({ open, onOpenChange, onCloseAutoFocus, children, title = "Navigation", variant = "navigation" }: SheetProps) {
     return <Dialog.Root open={open} onOpenChange={onOpenChange} modal>
         <Dialog.Portal>
-            <Dialog.Overlay className={styles.overlay} data-navigation-backdrop="" />
-            <Dialog.Content className={styles.content} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
+            <Dialog.Overlay className={styles.overlay} data-navigation-backdrop={variant === "navigation" ? "" : undefined} />
+            <Dialog.Content className={`${styles.content} ${variant === "context" ? styles.context : ""}`} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
                 <div className={styles.heading}>
-                    <Dialog.Title>Navigation</Dialog.Title>
-                    <Dialog.Close asChild><button type="button" aria-label="Close navigation menu" title="Close navigation menu"><NavigationIcon name="close" /></button></Dialog.Close>
+                    <Dialog.Title>{title}</Dialog.Title>
+                    <Dialog.Close asChild><button type="button" aria-label={variant === "navigation" ? "Close navigation menu" : `Close ${title}`} title={variant === "navigation" ? "Close navigation menu" : `Close ${title}`}><NavigationIcon name="close" /></button></Dialog.Close>
                 </div>
                 {children}
             </Dialog.Content>

@@ -14,6 +14,7 @@ type Changes = Partial<Pick<Milestone, "title" | "description" | "completionCrit
     "dueDate" | "baselineDueDate" | "effectiveDueDate" | "extensionReason" | "extendedBy" | "extendedAt" |
     "submissionId" | "verifiedBy" | "verifiedAt" | "currentManualAttemptId">>;
 export type ProgressScope = {
+    paper: { id: number; title: string; groupName: string };
     canManage: boolean; templateAssigned: boolean; readOnly: boolean;
     list(): Promise<{ milestones: Milestone[]; submissions: { id: number; paperId: number; version: string; status: string }[]; attempts: Attempt[]; historyLimited: boolean }>;
     milestone(id: number): Promise<Milestone | undefined>;
@@ -52,11 +53,12 @@ export function createResearchProgressRepository(database: Database) {
                 }
                 // Official decisions take submission locks before their paper lock.
                 await tx.select({ id: submissions.id }).from(submissions).where(eq(submissions.paperId, paperId)).orderBy(asc(submissions.id)).for("share");
-                const [paper] = await tx.select({ groupId: researchPapers.groupId, milestoneTemplateId: researchPapers.milestoneTemplateId })
+                const [paper] = await tx.select({ title: researchPapers.title, groupId: researchPapers.groupId, milestoneTemplateId: researchPapers.milestoneTemplateId })
                     .from(researchPapers).where(eq(researchPapers.id, paperId)).for("share");
                 if (paper?.groupId !== group.id) return null;
                 function writable() { if (readOnly) throw new Error("Archived progress is read-only."); }
                 return operation({
+                    paper: { id: paperId, title: paper.title, groupName: group.groupName },
                     canManage: roleId === ROLE_IDS.ADVISER && group.status === "active", templateAssigned: paper.milestoneTemplateId !== null,
                     readOnly,
                     async list() {

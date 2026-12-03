@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),{test,after}=require('node:test'),fs=
 const ts=require('typescript'),ExcelJS=require('exceljs'),JSZip=require('jszip'),{SignJWT}=require('jose'),{createHash}=require('node:crypto');
 const {drizzle}=require('drizzle-orm/pg-proxy');
 function load(file,mocks={}){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,
- {exports,Buffer,Date,Error,TextEncoder,FormData,File,Response,process,require(id){if(id==='server-only')return {};if(Object.hasOwn(mocks,id))return mocks[id];if(/lib\/db|postgres|dotenv/.test(id))throw Error('Live adapter forbidden');return require(id.startsWith('@/')?path.resolve(id.slice(2)):id);}});return exports;}
+ {exports,Buffer,Date,Error,TextEncoder,FormData,File,Response,process,require(id){if(id==='server-only')return {};if(id==='@/lib/research-tracker-activation')return {localTrackerActivationConfigured:()=>false,localTrackerActivationIdentityMatches:()=>false};if(Object.hasOwn(mocks,id))return mocks[id];if(/lib\/db|postgres|dotenv/.test(id))throw Error('Live adapter forbidden');return require(id.startsWith('@/')?path.resolve(id.slice(2)):id);}});return exports;}
 const Module=require('node:module'),originalLoad=Module._load;
 Module._load=function(id,...args){if(id==='server-only')return {};return originalLoad.call(this,id,...args);};
 const workbook=require('../lib/research-tracker-import/workbook.ts'),schema=require('../db/schema/index.ts');

@@ -80,7 +80,7 @@ async function AdviserOverview() {
                 <p className="form-help">Up to five awaiting requirements in active groups, ordered by paper and milestone.</p>
                 {!tracker.success ? <p role="alert" className="form-message">{tracker.message}</p> : tracker.data.queue.length ? <ul className={styles.list}>{tracker.data.queue.slice(0, 5).map(item => <li key={item.id} className={styles.row}>
                     <div className={styles.details}><h3>{item.title}</h3><p className="form-help">{item.paperTitle} · {item.groupName}</p><span className={styles.badge}>{item.verificationType === "manual" ? "Manual request" : "Approved manuscript evidence"}</span></div>
-                    <Link className={`${styles.action} ${styles.secondaryAction}`} href={`/dashboard/adviser/tracker?view=queue&paper=${item.paperId}`} aria-label={`Review milestone: ${item.title}, ${item.paperTitle}`}>Review <span aria-hidden="true">→</span></Link>
+                    <Link className={`${styles.action} ${styles.secondaryAction}`} href={`/dashboard/adviser/tracker?view=queue&paper=${item.paperId}&milestone=${item.id}`} aria-label={`Review milestone: ${item.title}, ${item.paperTitle}`}>Review <span aria-hidden="true">→</span></Link>
                 </li>)}</ul> : <p className={styles.empty}>No milestones currently await verification.</p>}
             </section>
             <section className={`dashboard-panel ${styles.section} ${styles.groupSection}`} aria-labelledby="groups-heading">

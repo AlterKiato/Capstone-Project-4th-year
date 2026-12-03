@@ -7,6 +7,9 @@ import ResearchProgress from "./research-progress";
 import ReloadControl from "./reload-control";
 import common from "./student-ui.module.css";
 import styles from "./student-research-tracker.module.css";
+import Link from "next/link";
+import ResearchNavigationGuard from "./research-navigation-guard";
+import { confirmResearchNavigation } from "@/lib/utils/research-navigation";
 
 type ProjectState = { projects: StudentTrackerProject[]; page: number; hasMore: boolean; loaded: boolean; error: string };
 const empty: ProjectState = { projects: [], page: 0, hasMore: false, loaded: false, error: "" };
@@ -15,6 +18,7 @@ export default function StudentResearchTracker({ initialPaperId }: { initialPape
     const router = useRouter(), id = useId();
     const [state, setState] = useState<ProjectState>(empty), [loading, setLoading] = useState(true);
     const [request, setRequest] = useState({ page: 1, attempt: 0 });
+    const [progressVersion, setProgressVersion] = useState(0);
     useEffect(() => {
         let active = true;
         // Same authorized source and 25-project server bound; no Student cohort filters.
@@ -30,14 +34,14 @@ export default function StudentResearchTracker({ initialPaperId }: { initialPape
     const project = selectedStudentTrackerProject(state.projects, initialPaperId, state.hasMore);
     const missingSelection = initialPaperId !== undefined && !state.projects.some(row => row.id === initialPaperId);
     function reload() { setLoading(true); setState(empty); setRequest(current => ({ page: 1, attempt: current.attempt + 1 })); }
-    return <div className={styles.tracker}>
-        <section className={`dashboard-panel ${styles.project}`} aria-labelledby={`${id}-heading`} aria-busy={loading}>
-            <div className={styles.heading}><h2 id={`${id}-heading`}>Your research project</h2><ReloadControl label="Reload projects" loading={loading} onClick={reload} /></div>
+    return <div className={styles.tracker}><ResearchNavigationGuard />
+        <section className={styles.projectContext} aria-label="Research project controls" aria-busy={loading}>
+            <div className={styles.projectToolbar}>
             {loading && <p role="status">Loading research projects…</p>}
-            {state.error && <p role="alert" className="form-message">{state.error}</p>}
             {state.projects.length > 0 && <div className={common.researchProjectSelector}>
                 <label htmlFor={`${id}-project`}>Research project</label>
                 <select id={`${id}-project`} value={project?.id ?? ""} onChange={event => {
+                    if (!confirmResearchNavigation()) return;
                     const next = state.projects.find(row => row.id === Number(event.target.value));
                     if (next) router.push(`/dashboard/student/tracker?paper=${next.id}`, { scroll: false });
                 }}>
@@ -45,13 +49,16 @@ export default function StudentResearchTracker({ initialPaperId }: { initialPape
                     {state.projects.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}
                 </select>
             </div>}
+            <ReloadControl label="Reload Tracker" loading={loading} onClick={() => { if (confirmResearchNavigation()) { reload(); setProgressVersion(value => value + 1); } }} />
+            {project && <Link href={`/dashboard/student/submissions?project=${project.id}`}>Submissions / feedback</Link>}
+            </div>
+            {state.error && <p role="alert" className="form-message">{state.error}</p>}
             {missingSelection && state.loaded && state.projects.length > 0 && <p className="form-help">{state.hasMore ? "The linked project is not among the loaded choices. Load more projects or select one above." : "The linked project is unavailable among your authorized projects. Showing the first available project."}</p>}
-            {project && <div className={styles.identity}><h3>{project.title}</h3><p>{project.groupName}</p></div>}
             {state.loaded && !state.projects.length && !state.error && <p>No authorized research projects. Projects appear here when your active research group has a research paper.</p>}
             {state.hasMore && <button className="button-secondary" type="button" disabled={loading || state.page >= 10000} onClick={() => {
                 setLoading(true); setRequest(current => ({ page: state.page + 1, attempt: current.attempt + 1 }));
             }}>Load more projects</button>}
         </section>
-        {project && <ResearchProgress key={project.id} paperId={project.id} presentation="student" />}
+        {project && <ResearchProgress key={project.id} paperId={project.id} presentation="student" refreshKey={progressVersion} showReload={false} />}
     </div>;
 }

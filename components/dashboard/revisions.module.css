@@ -25,4 +25,38 @@
 .popover { position: fixed; inset: auto; top: 0; left: 0; width: min(22rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow-y: auto; margin: 0; padding: .85rem; background: var(--surface); color: var(--foreground); border: 1px solid var(--border); border-radius: .5rem; box-shadow: 0 4px 20px #0002; }
 .helpButton:hover:not(:disabled) { background: var(--surface-hover); }
 .progress { width: 100%; height: .45rem; accent-color: var(--action); }
+.cycleVersion { margin-right: .75rem; }
+.cycleCounts { font-size: .875rem; font-weight: 500; }
+.guidance { max-width: 65ch; margin: .25rem 0 1rem; color: var(--muted); font-size: .875rem; line-height: 1.6; }
+.studentChecklist .heading h3 { font-family: inherit; font-size: 1.125rem; font-weight: 650; }
+.studentChecklist .cycle { border-top: 1px solid var(--border-subtle); margin-top: .5rem; }
+.studentChecklist .cycle > summary { min-height: 44px; padding: .75rem 0; color: var(--action); }
+.studentChecklist .cycle > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.studentChecklist .items { gap: 0; margin: 0; }
+.studentChecklist .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.5rem; padding-block: 1rem; }
+.studentChecklist .correction { min-width: 0; }
+.studentChecklist .correctionHeading { display: flex; align-items: center; gap: .75rem; margin-bottom: .625rem; }
+.studentChecklist .itemNumber { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--action); font-size: .8125rem; font-weight: 650; }
+.studentChecklist .responseStatus { padding: .2rem .5rem; border-radius: var(--radius-control, 8px); background: var(--surface-secondary); color: var(--muted); font-size: .8125rem; font-weight: 650; }
+.studentChecklist .addressed { color: var(--feedback); }
+.studentChecklist .correction > .text { margin: 0; line-height: 1.6; }
+.studentChecklist .reference { margin-top: .625rem; color: var(--muted); font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.studentChecklist .response { margin: 0; padding: .875rem; min-width: 0; border-radius: var(--radius-control, 8px); background: var(--surface-secondary); }
+.studentChecklist .response label, .studentChecklist .responseLabel { margin: 0; font-size: .875rem; font-weight: 650; }
+.studentChecklist .responseHelp { margin: .25rem 0 .625rem; font-size: .8125rem; color: var(--muted); }
+.studentChecklist .response textarea { min-height: 88px; margin: 0; padding: .625rem .75rem; resize: vertical; border: 1px solid var(--input-border); border-radius: var(--radius-control, 8px); background: var(--surface); color: var(--foreground); font: inherit; font-size: .875rem; line-height: 1.5; }
+.studentChecklist .response textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.studentChecklist .responseFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .625rem; }
+.studentChecklist .responseFooter span { color: var(--muted); font-size: .8125rem; }
+.studentChecklist .responseFooter button { min-height: 44px; padding: .5rem .875rem; width: fit-content; font-size: .875rem; font-weight: 650; border: 1px solid transparent; border-radius: var(--radius-control, 8px); background: var(--action); color: var(--on-action); }
+.studentChecklist .responseFooter button:disabled { opacity: .5; cursor: not-allowed; }
+.studentChecklist .responseFooter button:hover:not(:disabled) { background: var(--action-hover); }
+.studentChecklist .responseFooter button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.studentChecklist .response > p[role="status"] { margin: .625rem 0 0; font-size: .875rem; overflow-wrap: anywhere; }
+.studentChecklist .response > p[role="status"]:empty { display: none; }
+@media (max-width: 640px) {
+    .studentChecklist .item { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .studentChecklist .cycleCounts { display: inline; }
+    .studentChecklist .response textarea { font-size: 1rem; }
+}
 @media (max-width: 640px) { .tabs button { font-size: .875rem; } .heading { gap: .35rem; } }

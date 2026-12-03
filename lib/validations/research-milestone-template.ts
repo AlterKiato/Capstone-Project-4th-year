@@ -17,15 +17,20 @@ export const milestoneTemplateRequirementSchema = z.object({
     }, "Enter a valid deadline."),
 }).strict();
 
-export const milestoneTemplateDraftSchema = z.object({
+export const milestoneTemplateMetadataSchema = z.object({
     name: z.string().trim().min(1).max(200),
     schoolYear,
+}).strict();
+export const milestoneTemplateDraftSchema = milestoneTemplateMetadataSchema.extend({
     requirements: z.array(milestoneTemplateRequirementSchema).max(1000),
+}).strict();
+const milestoneTemplateEditSchema = milestoneTemplateMetadataSchema.extend({
+    requirements: z.array(milestoneTemplateRequirementSchema.extend({ id })).max(1000),
 }).strict();
 
 export const milestoneTemplateMutationSchema = z.discriminatedUnion("operation", [
-    z.object({ operation: z.literal("create"), draft: milestoneTemplateDraftSchema }).strict(),
-    z.object({ operation: z.literal("update"), templateId: id, expectedRevision: revision, draft: milestoneTemplateDraftSchema }).strict(),
+    z.object({ operation: z.literal("update"), templateId: id, expectedRevision: revision, draft: milestoneTemplateEditSchema }).strict(),
     z.object({ operation: z.literal("activate"), templateId: id, expectedRevision: revision }).strict(),
     z.object({ operation: z.literal("revise"), templateId: id, expectedRevision: revision }).strict(),
+    z.object({ operation: z.literal("delete"), templateId: id, expectedRevision: revision }).strict(),
 ]);

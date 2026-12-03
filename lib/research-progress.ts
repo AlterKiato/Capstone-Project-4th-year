@@ -12,6 +12,7 @@ export type ProgressMilestone = {
     attempts?: ProgressAttempt[]; canMutate?: boolean;
 };
 export type ResearchProgress = { milestones: ProgressMilestone[]; submissions: ProgressEvidence[]; canManage: boolean;
+    paper?: { id: number; title: string; groupName: string };
     canCreate?: boolean; readOnly?: boolean; historyLimited?: boolean; today: string };
 
 /** Kept for callers which explicitly need to identify an original R1 record. */
