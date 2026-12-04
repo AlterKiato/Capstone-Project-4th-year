@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useResearchLocation } from "@/lib/hooks/use-research-location";
+import { useStudentActiveProject } from "@/lib/hooks/use-student-active-project";
+import StudentActiveProjectMemory from "./student-active-project-memory";
 import Link from "next/link";
 import NavigationIcon from "./navigation-icon";
 import ResearchProgressWidget from "./research-progress-widget";
@@ -11,11 +14,16 @@ import { useRouter } from "next/navigation";
 
 type DashboardProject = { id: number; title: string; status: string; submissionCount: number; latestVersion: string | null; groupContext?: string };
 
-export default function StudentProgressWidgets({ projects, initialProjectId, groupOverview, announcement, children }: { projects: DashboardProject[]; initialProjectId?: number; groupOverview: ReactNode; announcement?: ReactNode; children: ReactNode }) {
-    const [selected, setSelected] = useState(initialProjectId ?? projects[0]?.id);
+export default function StudentProgressWidgets({ studentId, projects, initialProjectId, hasGroup, groupOverview, announcement, children }: { studentId: number; projects: DashboardProject[]; initialProjectId?: number; hasGroup: boolean; groupOverview: ReactNode; announcement?: ReactNode; children: ReactNode }) {
+    const { switching, switchProject } = useStudentActiveProject(studentId);
+    const location = useResearchLocation();
+    const requestedValues = location ? new URL(location).searchParams.getAll("project") : [];
+    const requested = requestedValues.length > 1 ? "invalid" : requestedValues[0] ?? (initialProjectId === undefined ? undefined : String(initialProjectId));
     const router = useRouter();
-    const project = projects.find(row => row.id === (initialProjectId ?? selected)) ?? projects[0];
+    const project = requested === undefined ? projects[0] : /^[1-9][0-9]*$/.test(requested) ? projects.find(row => String(row.id) === requested) : undefined;
     return <div className={styles.widgets}>
+        <StudentActiveProjectMemory studentId={studentId} projectId={project?.id} />
+        {requested !== undefined && !project && <p role="alert">The linked project is unavailable. <Link href="/dashboard/student">Choose from your available projects</Link>.</p>}
         {project ? <section className={styles.projectCard} aria-label="Current project summary">
             <div className={styles.projectHeading}>
                 <div>
@@ -27,7 +35,7 @@ export default function StudentProgressWidgets({ projects, initialProjectId, gro
             </div>
             {projects.length > 1 && <div className={styles.selector}>
                 <label htmlFor="dashboard-progress-project">Switch project</label>
-                <select id="dashboard-progress-project" value={project.id} onChange={event => { const next = Number(event.target.value); setSelected(next); router.push(`/dashboard/student?project=${next}`, { scroll: false }); }}>
+                <select id="dashboard-progress-project" value={project.id} disabled={switching} aria-busy={switching} onChange={event => { const next = Number(event.target.value); void switchProject(next, () => router.push(`/dashboard/student?project=${next}`, { scroll: false })); }}>
                     {projects.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}
                 </select>
             </div>}
@@ -38,13 +46,15 @@ export default function StudentProgressWidgets({ projects, initialProjectId, gro
                 </dl>
                 <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}`}>View submissions <span aria-hidden="true">→</span></Link>
             </div>
-        </section> : <section className={styles.projectCard}><h2>No research projects yet</h2><p>Your research project summary will appear here once a project is available.</p><Link className="context-detail" href="/dashboard/student/submissions">View submissions <span aria-hidden="true">→</span></Link></section>}
-        {announcement}
-        <ResearchProgressWidget key={`progress:${project?.id ?? "none"}`} project={project} />
-        {children}
-        <div className={styles.secondary}>
+        </section> : <section className={styles.projectCard}><h2>{hasGroup ? "No research projects yet" : "Awaiting group assignment"}</h2><p>{hasGroup ? "Create your group’s research project in Research Submissions to get started." : "Your Main Adviser must assign you to an active research group before you can create a project."}</p><Link className="context-detail" href={hasGroup ? "/dashboard/student/submissions" : "/dashboard/student/group"}>{hasGroup ? "Create a research project" : "View My Group"} <span aria-hidden="true">→</span></Link></section>}
+        <div className={styles.overview}>
+            <ResearchProgressWidget key={`progress:${project?.id ?? "none"}`} project={project} />
             <RevisionWidget project={project} />
             <GroupWorkspaceWidget key={`workspace:${project?.id ?? "none"}`} project={project} />
+        </div>
+        <div className={styles.supporting}>
+            {children}
+            {announcement}
         </div>
         {groupOverview}
     </div>;

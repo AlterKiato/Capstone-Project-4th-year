@@ -1,0 +1,43 @@
+.sheet { width: min(34rem, calc(100dvw - 2rem)); padding: 0; overflow: hidden; background: var(--surface); }
+.sheet > div:first-child { margin: 0; padding: .875rem 1.25rem; border-bottom: 1px solid var(--border); }
+.sheet > div:first-child button { flex-basis: 44px; width: 44px; min-height: 44px; border: 0; border-radius: .5rem; }
+.panel { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+.project { display: flex; flex: 0 0 auto; align-items: flex-start; gap: .625rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+.project svg { flex: 0 0 20px; margin-top: .15rem; color: var(--action); }
+.project h3 { margin: 0; font-family: var(--font-app); font-size: .9375rem; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.scrollBody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.25rem; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.scrollBody > section { margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
+.footer { flex: 0 0 auto; border-top: 1px solid var(--border); padding: .625rem 1.25rem calc(.625rem + env(safe-area-inset-bottom, 0px)); }
+.footer a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--action); font-size: .875rem; font-weight: 650; text-decoration: none; }
+.footer a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.footer a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.scrollBody [data-quick-progress] { gap: .75rem; }
+.scrollBody [data-quick-progress] > div:first-child h2 { font-size: .875rem; margin: 0; color: var(--muted); }
+.scrollBody [data-quick-progress] > p:empty { display: none; }
+.scrollBody [data-quick-summary] { padding: .875rem; border-radius: .625rem; background: var(--surface-secondary); }
+.scrollBody [data-quick-summary] p { margin: 0; }
+.scrollBody [data-quick-summary] p:first-child { font-size: 1.125rem; color: var(--heading); }
+.scrollBody [data-quick-summary] p + p { margin-top: .25rem; font-size: .8125rem; }
+.scrollBody progress { display: block; width: 100%; height: .375rem; margin: .875rem 0; border: 0; border-radius: 1rem; overflow: hidden; accent-color: var(--action); background: var(--border); }
+.scrollBody progress::-webkit-progress-bar { background: var(--border); }
+.scrollBody progress::-webkit-progress-value { background: var(--action); border-radius: 1rem; }
+.scrollBody progress::-moz-progress-bar { background: var(--action); border-radius: 1rem; }
+.scrollBody [data-quick-summary] dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; }
+.scrollBody [data-quick-summary] dt { font-size: .75rem; }
+.scrollBody [data-quick-summary] dd { margin-top: .125rem; font-size: 1rem; }
+.scrollBody [data-quick-progress] ol[class] { gap: 0; }
+.scrollBody [data-quick-progress] ol[class] > li { padding: 1rem 0 1rem 2.625rem; }
+.scrollBody [data-quick-progress] ol[class] > li::before { left: 0; top: 1rem; width: 1.75rem; height: 1.75rem; }
+.scrollBody [data-quick-progress] li[data-completed="true"]::before { background: var(--surface-secondary); border-color: var(--success); color: var(--success); }
+.scrollBody [data-milestone-overview] h3 { font-size: .9375rem; margin: 0; line-height: 1.5; }
+.scrollBody [data-milestone-overview] > p { margin: .375rem 0 0; font-size: .8125rem; }
+.scrollBody [data-milestone-overview] > p:first-of-type { color: var(--action); }
+.scrollBody [data-completed="true"] [data-milestone-overview] > p:first-of-type { color: var(--success); }
+.scrollBody [data-milestone-overview] > p:nth-of-type(2) { color: var(--muted); }
+.scrollBody [data-milestone-overview] > a { margin: .25rem 0 0; }
+.scrollBody [data-quick-progress] details { margin-top: .125rem; }
+.scrollBody [data-quick-progress] summary { font-size: .8125rem; }
+@media (max-width: 640px) {
+    .sheet { inset: .5rem .5rem .5rem auto; width: calc(100dvw - 1rem); max-height: calc(100dvh - 1rem); border-radius: .75rem; padding: 0; }
+    .sheet > div:first-child, .project, .scrollBody, .footer { padding-inline: 1rem; }
+}

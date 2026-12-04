@@ -37,16 +37,16 @@ export default function ResearchProgressWidget({ project }: { project?: { id: nu
                 <div className={styles.progressLayout}>
                     <div className={styles.progressDetails}>
                         <p className={styles.count}><strong>{summary.completed} / {summary.total} completed</strong><span className="form-help">Verified milestones</span></p>
-                        <dl className={styles.deadlines}>
-                            <div><dt>Next deadline</dt><dd>{summary.next ? <>
-                                <time dateTime={summary.next.dueDate}>{taskDueDate(summary.next.dueDate)}</time>
-                                <span className={styles.deadlineTitle}>{summary.next.title}</span>
-                            </> : "No upcoming deadline"}</dd></div>
-                            <div><dt>Overdue</dt><dd>{summary.overdue}</dd></div>
-                        </dl>
                     </div>
                     <VerifiedMilestoneRing completed={summary.completed} total={summary.total} />
                 </div>
+                <dl className={styles.deadlines}>
+                    <div><dt>Next deadline</dt><dd>{summary.next ? <>
+                        <time dateTime={summary.next.dueDate}>{taskDueDate(summary.next.dueDate)}</time>
+                        <span className={styles.deadlineTitle}>{summary.next.title}</span>
+                    </> : "No upcoming deadline"}</dd></div>
+                    <div><dt>Overdue</dt><dd>{summary.overdue}</dd></div>
+                </dl>
             </> : <p>Not configured. Milestones will appear here when configured by your Main Adviser.</p>)}
             <Link className={`context-detail ${styles.progressLink}`} href={`/dashboard/student/tracker?paper=${project.id}`}>View progress <span aria-hidden="true">→</span></Link>
         </div>}

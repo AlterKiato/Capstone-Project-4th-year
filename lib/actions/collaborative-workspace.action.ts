@@ -25,3 +25,5 @@ export async function editWorkspaceNoteAction(input: unknown) { return refreshed
 export async function linkWorkspaceNoteAction(input: unknown) { return refreshed(collaborativeWorkspace.linkNote(input)); }
 export async function deleteWorkspaceNoteAction(input: unknown) { return refreshed(collaborativeWorkspace.deleteNote(input)); }
 export async function restoreWorkspaceNoteAction(input: unknown) { return refreshed(collaborativeWorkspace.restoreNote(input)); }
+export async function markWorkspaceNoteRevisionAction(input: unknown) { return refreshed(collaborativeWorkspace.markNoteRevision(input)); }
+export async function readWorkspaceRevisionReferencesAction(input: unknown) { return collaborativeWorkspace.revisionReferences(input); }

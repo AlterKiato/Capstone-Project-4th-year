@@ -1,5 +1,9 @@
 # R2 Lean Revision Management
 
+## REV-A policy successor (2026-12-03)
+
+[REV-A](REV_A_OFFICIAL_REVISION_FOUNDATION.md) replaces new individual editing with one official group response per correction, current PDF-submitter editing authority, a transactional submission gate and additive Notes association foundation. Existing individual responses and the dated R2 acceptance below are preserved. Migration 0032 is generated, NOT APPLIED; source/offline results do not establish database/browser/hosted acceptance. [Source of Truth](SOURCE_OF_TRUTH_UPDATED.md#rev-a-official-group-revision-responses-owner-decision-2026-12-03) owns current durable policy.
+
 ## Current partial acceptance closure (2026-11-11)
 
 **R2 — PARTIAL PASS / CLOSED FOR CURRENT ACCEPTED SCOPE.** This closure supersedes pending migration/publication/acceptance wording in the historical implementation and preparation sections below. It does not establish full hosted validation of the revision workflow.

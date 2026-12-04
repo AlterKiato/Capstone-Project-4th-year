@@ -5,6 +5,11 @@
     box-shadow: var(--workspace-shadow);
 }
 .dialog > div:first-child { align-items: center; margin-bottom: 1.25rem; padding-bottom: 0; border-bottom: 0; }
+.dialog[open] { display: flex; flex-direction: column; max-height: calc(100dvh - 1rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow: hidden; }
+.dialog form { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.dialog [data-dialog-body] { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .25rem; }
+.dialog [data-dialog-footer] { flex-shrink: 0; padding: .5rem .25rem max(.5rem, env(safe-area-inset-bottom, 0px)); background: var(--surface); }
+.dialog [data-dialog-actions] { display: flex; flex-wrap: wrap; gap: .5rem; }
 .dialog > div:first-child h2 { font-size: 1.125rem; }
 .dialog button {
     display: inline-flex;
@@ -38,7 +43,7 @@
 .dialog .fileHeading label, .fileHeading > span { margin: 0; font-size: .875rem; font-weight: 650; }
 .help { margin: .375rem 0 .875rem; color: var(--muted); font-size: .8125rem; line-height: 1.5; }
 .dialog input[type="file"] { min-width: 0; max-width: 100%; padding: .5rem; font-size: .8125rem; background: var(--surface); }
-.dialog input[type="file"]::file-selector-button { min-height: 36px; margin-right: .625rem; padding: .375rem .625rem; border: 0; border-radius: var(--radius-control); background: var(--notice); color: var(--action); font: inherit; font-weight: 650; cursor: pointer; }
+.dialog input[type="file"]::file-selector-button { min-height: 44px; margin-right: .625rem; padding: .375rem .625rem; border: 0; border-radius: var(--radius-control); background: var(--notice); color: var(--action); font: inherit; font-weight: 650; cursor: pointer; }
 .dialog input[type="file"]:disabled::file-selector-button { cursor: not-allowed; }
 .fileName { display: flex; align-items: flex-start; gap: .5rem; margin: .75rem 0 0; color: var(--muted); font-size: .8125rem; }
 .fileName svg { flex-shrink: 0; margin-top: .125rem; }
@@ -58,4 +63,5 @@
     .dialog { width: calc(100% - 1rem); padding: 1rem; }
     .project h3 { font-size: 1.25rem; }
     .fileSection { padding: .875rem; }
+    .dialog textarea, .dialog input { font-size: 1rem; }
 }

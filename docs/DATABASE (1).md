@@ -1,5 +1,7 @@
 # ThesiSHS AI --- Database Reference
 
+> Consolidation routing (2026-12-04): [DATABASE.md](DATABASE.md) is the concise authoritative entry point. This file preserves detailed contracts and dated evidence at existing anchors. Read only the affected section; superseded statuses, next actions, versions and permissions below are historical. [CURRENT](CURRENT.md) and [DEPLOYMENT](DEPLOYMENT.md) own current readiness and execution boundaries.
+
 ## Current-state and operational routing — 2026-11-30
 
 [CURRENT](CURRENT.md) owns active status; [INDEX](INDEX.md) selects relevant database references. Dated ledger counts, pending upgrades and old next actions below are historical at their stated checkpoint, not permission to replay them.

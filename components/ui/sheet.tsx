@@ -34,13 +34,14 @@ type SheetProps = {
     children: ReactNode;
     title?: string;
     variant?: "navigation" | "context";
+    className?: string;
 };
 
-export default function Sheet({ open, onOpenChange, onCloseAutoFocus, children, title = "Navigation", variant = "navigation" }: SheetProps) {
+export default function Sheet({ open, onOpenChange, onCloseAutoFocus, children, title = "Navigation", variant = "navigation", className }: SheetProps) {
     return <Dialog.Root open={open} onOpenChange={onOpenChange} modal>
         <Dialog.Portal>
             <Dialog.Overlay className={styles.overlay} data-navigation-backdrop={variant === "navigation" ? "" : undefined} />
-            <Dialog.Content className={`${styles.content} ${variant === "context" ? styles.context : ""}`} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
+            <Dialog.Content className={`${styles.content} ${variant === "context" ? styles.context : ""} ${className ?? ""}`} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
                 <div className={styles.heading}>
                     <Dialog.Title>{title}</Dialog.Title>
                     <Dialog.Close asChild><button type="button" aria-label={variant === "navigation" ? "Close navigation menu" : `Close ${title}`} title={variant === "navigation" ? "Close navigation menu" : `Close ${title}`}><NavigationIcon name="close" /></button></Dialog.Close>

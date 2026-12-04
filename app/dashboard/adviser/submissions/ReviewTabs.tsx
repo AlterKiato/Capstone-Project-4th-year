@@ -1,13 +1,13 @@
 "use client";
 import { useId, useState } from "react";
 import MainDelegationPanel from "@/components/dashboard/main-delegation-panel";
-import RevisionChecklist from "@/components/dashboard/revision-checklist";
+import AdviserRevisionReview from "./AdviserRevisionReview";
 import { RevisionDraftEditor } from "./RevisionDraft";
 import styles from "./review-workspace.module.css";
 import NavigationIcon from "@/components/dashboard/navigation-icon";
 
 const labels = ["Review", "Revisions", "Co-Adviser"];
-export default function ReviewTabs({ submissionId, paperId, editable, children }: { submissionId: number; paperId: number; editable: boolean; children: React.ReactNode }) {
+export default function ReviewTabs({ submissionId, paperId, version, versions, editable, children }: { submissionId: number; paperId: number; version: string; versions: { id: number; version: string }[]; editable: boolean; children: React.ReactNode }) {
     const [selected, setSelected] = useState(0);
     const [visited, setVisited] = useState(labels.map((_, index) => index === 0));
     const id = useId();
@@ -23,7 +23,8 @@ export default function ReviewTabs({ submissionId, paperId, editable, children }
         </div>
         <div id={`${id}-panel-0`} className={styles.tabPanel} role="tabpanel" aria-labelledby={`${id}-tab-0`} hidden={selected !== 0} tabIndex={0}>{children}</div>
         <div id={`${id}-panel-1`} className={styles.tabPanel} role="tabpanel" aria-labelledby={`${id}-tab-1`} hidden={selected !== 1} tabIndex={0}>
-            {editable ? <RevisionDraftEditor /> : visited[1] && <RevisionChecklist paperId={paperId} submissionId={submissionId} />}
+            {visited[1] && <AdviserRevisionReview key={`${submissionId}:${editable}`} paperId={paperId} submissionId={submissionId} version={version} versions={versions} />}
+            {editable && <RevisionDraftEditor version={version} onReview={() => { select(0); document.getElementById(`${id}-tab-0`)?.focus(); }} />}
         </div>
         <div id={`${id}-panel-2`} data-review-view="delegation" className={styles.tabPanel} role="tabpanel" aria-labelledby={`${id}-tab-2`} hidden={selected !== 2} tabIndex={0}>
             {visited[2] && <MainDelegationPanel submissionId={submissionId} />}

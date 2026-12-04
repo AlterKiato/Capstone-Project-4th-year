@@ -1,5 +1,7 @@
 # ThesiSHS AI --- Architecture Reference
 
+> Consolidation routing (2026-12-04): [ARCHITECTURE.md](ARCHITECTURE.md) is the concise authoritative entry point. This file preserves detailed contracts and dated evidence at existing anchors. Read only the affected section; superseded statuses, next actions, versions and permissions below are historical. [CURRENT](CURRENT.md) and [DEPLOYMENT](DEPLOYMENT.md) own current readiness and execution boundaries.
+
 ## Reference routing and current compatibility ? 2026-11-30
 
 Use [CURRENT](CURRENT.md) for current status and [INDEX](INDEX.md) for affected-section reading. This reference owns architecture, not roadmap sequencing or historical operational permission.

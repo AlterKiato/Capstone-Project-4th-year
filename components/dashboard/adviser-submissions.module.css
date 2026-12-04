@@ -69,16 +69,26 @@
 :global([data-shell-variant="main-inset"]) .page:not(.detailPage) .metrics dt { color: var(--muted); font-size: .8125rem; }
 :global([data-shell-variant="main-inset"]) .directory { margin-top: 1.25rem; border-radius: var(--radius-card); }
 :global([data-shell-variant="main-inset"]) .toolbar { gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .directory .toolbar { padding-bottom: .5rem; border-bottom: 0; }
 :global([data-shell-variant="main-inset"]) .toolbar label { color: var(--muted); font-size: .8125rem; font-weight: 600; }
 :global([data-shell-variant="main-inset"]) .toolbar :is(input, select) { min-height: 44px; border-radius: var(--radius-control); }
-:global([data-shell-variant="main-inset"]) .project { margin-top: 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+:global([data-shell-variant="main-inset"]) .project { margin: 0; padding: 1.25rem .25rem; border: 0; border-radius: 0; background: transparent; }
+:global([data-shell-variant="main-inset"]) .project + .project { border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent); }
 :global([data-shell-variant="main-inset"]) .projectHeader h3 { font-size: 1.25rem; line-height: 1.4; }
-:global([data-shell-variant="main-inset"]) .versionRow { gap: .75rem 1rem; border-top: 1px solid var(--border-subtle); }
+:global([data-shell-variant="main-inset"]) .versionRow { gap: .75rem 1rem; border-top: 0; padding-block: .5rem; }
 :global([data-shell-variant="main-inset"]) .versionMeta { font-size: .875rem; }
 :global([data-shell-variant="main-inset"]) .badge { font-size: .8125rem; border-radius: var(--radius-control); }
 :global([data-shell-variant="main-inset"]) :is(.toolbar button, .project button, .project .link) { min-height: 44px; max-width: 100%; padding: .5rem .875rem; font-size: .875rem; font-weight: 650; line-height: 1.4; }
-@media (max-width: 640px) { :global([data-shell-variant="main-inset"]) .project { padding: 1rem; } }
-:global([data-shell-variant="main-inset"]) .project .historyToggle { padding: .75rem; }
+:global([data-shell-variant="main-inset"]) .directory .history { margin-top: .25rem; border: 0; }
+:global([data-shell-variant="main-inset"]) .directory .historyToggle { padding: .625rem .75rem; background: transparent; color: var(--action); }
+:global([data-shell-variant="main-inset"]) .directory .historyToggle:hover { background: var(--surface-hover); }
+:global([data-shell-variant="main-inset"]) .directory .historyToggle[aria-expanded="true"] { background: var(--surface-secondary); }
+:global([data-shell-variant="main-inset"]) .directory .historyCount { background: transparent; }
+:global([data-shell-variant="main-inset"]) .directory .historyPanel { border-top: 0; border-radius: 0 0 var(--radius-control) var(--radius-control); background: color-mix(in srgb, var(--surface-secondary) 45%, var(--surface)); }
+:global([data-shell-variant="main-inset"]) .directory .historyList > li + li { border-top-color: color-mix(in srgb, var(--border) 40%, transparent); }
+:global([data-shell-variant="main-inset"]) .directory .link { justify-content: center; width: 44px; padding: .5rem; border: 0; }
+:global([data-shell-variant="main-inset"]) .directory .link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 640px) { :global([data-shell-variant="main-inset"]) .project { padding: 1rem 0; } }
 :global([data-shell-variant="main-inset"]) .project .history .link { padding: .5rem; }
 .historyPanel .versionRow { border-top: 0; }
 @media (max-width: 800px) { .history .versionMeta { display: flex; } }

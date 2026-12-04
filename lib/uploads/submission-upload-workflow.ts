@@ -3,9 +3,12 @@ import { createHash, randomUUID } from "node:crypto";
 import { UploadFailure, UPLOAD_LIFETIME_MS, nextUploadVersion, safeUploadFileName, stagingPathFor,
     uploadIdSchema, uploadInputSchema, validIntentPaths, authorizeUploadContext as authorize } from "./contract";
 import type { UploadContext, UploadIntent, UploadRepository, UploadResult, UploadStorage, UploadTransaction } from "./contract";
+import { RevisionGateFailure } from "@/lib/revision-workflow";
+import { revisionPreconditionSchema } from "@/lib/validations/revision";
 
 const unavailable = (): UploadResult => ({ success: false, code: "unavailable", message: "The upload could not be confirmed. Check its status before retrying." });
 const failure = (error: unknown): UploadResult => {
+    if (error instanceof RevisionGateFailure) return { success: false, code: "conflict", message: error.message };
     const code = error instanceof UploadFailure ? error.kind : "unavailable";
     return code === "unavailable" ? unavailable() : { success: false, code, message: code === "invalid"
         ? "Check the PDF type, contents and 10 MiB size limit. Choose a new upload if the file was rejected."
@@ -127,7 +130,9 @@ export function createSubmissionUploadWorkflow(dependencies: {
             }, AbortSignal.timeout(10000));
         } catch (error) { return failure(error); }
     }
-    async function finalize(id: unknown, onCommitted?: (adviserId: number, version: string) => void): Promise<UploadResult> {
+    async function finalize(id: unknown, onCommitted?: (adviserId: number, version: string) => void, expectedRevision?: unknown): Promise<UploadResult> {
+        const revision = revisionPreconditionSchema.optional().safeParse(expectedRevision);
+        if (!revision.success) return { success: false, code: "invalid", message: "Reload and review the current revision responses before submitting." };
         if (finalizations >= 2) return unavailable();
         finalizations++;
         const signal = AbortSignal.timeout(55000);
@@ -156,7 +161,7 @@ export function createSubmissionUploadWorkflow(dependencies: {
                 pending(current, await tx.now());
                 const version = nextUploadVersion(tx.context.submissions);
                 if (version !== plan.version || current.finalPath !== plan.prepared!.finalPath || current.contentSha256 !== hash) throw new UploadFailure("conflict");
-                const submission = await tx.submit(current, version);
+                const submission = await tx.submit(current, version, revision.data);
                 const saved = await tx.patch(current.id, { state: "completed", submissionId: submission.id });
                 return { result: completed(saved, { ...tx.context, submissions: [...tx.context.submissions, submission] }), fresh: true,
                     title: tx.context.paper!.title };

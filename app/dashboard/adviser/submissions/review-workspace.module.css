@@ -178,6 +178,24 @@
 :global([data-shell-variant="main-inset"]) .tabPanel[data-review-view="delegation"] > section > button { width: fit-content; justify-self: start; }
 
 /* Compact repeated correction rows; adapt to the actual review-panel width. */
+.revisionReview { min-width: 0; margin-bottom: 1.25rem; }
+.revisionHeading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.revisionHeading h3 { margin-block: .5rem; font-size: 1.125rem; }
+.revisionFilters { display: grid; gap: .75rem; margin-block: .75rem; }
+.revisionFilters label { display: grid; gap: .375rem; min-width: 0; font-size: .875rem; }
+.revisionFilters :is(input, select) { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: .625rem; border: 1px solid var(--input-border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: 1rem; }
+.revisionReview :is(input, select, summary, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.revisionRows { display: grid; gap: .625rem; margin: .75rem 0; padding: 0; list-style: none; }
+.revisionRows > li { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); }
+.revisionRows summary { min-height: 44px; padding: .75rem; cursor: pointer; overflow-wrap: anywhere; }
+.revisionRows summary:hover { background: var(--surface-hover); }
+.revisionRows summary > :is(span, small) { display: block; margin-top: .375rem; }
+.revisionRows summary > small { color: var(--muted); }
+.revisionResponse { min-width: 0; padding: 0 .75rem .75rem; }
+.revisionResponse h4 { font-size: .875rem; margin-bottom: .5rem; }
+.revisionText { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+.revisionResponse article { padding-block: .375rem; border-top: 1px solid var(--border); }
+.corrections > button + button { margin: .5rem 0 .5rem .5rem; }
 :global([data-shell-variant="main-inset"]) .corrections { container-type: inline-size; }
 :global([data-shell-variant="main-inset"]) .correctionField { display: grid; align-content: start; gap: .375rem; min-width: 0; }
 :global([data-shell-variant="main-inset"]) .correctionField label { margin: 0; }

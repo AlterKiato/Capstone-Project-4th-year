@@ -17,7 +17,13 @@ export const TRACKER_RIGHTS = {
 } as const;
 export const TRACKER_SEQUENCES = Object.keys(TRACKER_RIGHTS).map(name => `${name}_id_seq`);
 export type TrackerLedger = { id: number; hash: string; created_at: string }[];
-export function trackerSource() {
+export type TrackerRange = "0030" | "0033";
+// Reviewed migration preparation, not a final application commit or permission to execute.
+const RELEASE_ARTIFACTS = "b63cd012f315640d0a39edbc5c9aeb9810ea040167258ed06302ee656eb3f709";
+const RELEASE_SOURCE = "67cbdf681e9e1d173cdf361c2289efc55295b0574d3fa65c315c14f405a30709";
+export function trackerSource(range: TrackerRange = "0030") {
+    assert(["0030", "0033"].includes(range));
+    if (range === "0033") return releaseSource();
     const journalBytes = readFileSync("db/migrations/meta/_journal.json"), journal = JSON.parse(journalBytes.toString("utf8"));
     assert.equal(trackerBytes(journalBytes), TRACKER_JOURNAL);
     assert.equal(journal.entries.length, 31);
@@ -33,10 +39,29 @@ export function trackerSource() {
     assert.equal(snapshot.prevId, before.id);
     assert.equal(createHash("sha256").update(JSON.stringify(migrations.map(m => ({ hash: m.hash, when: m.folderMillis })))).update(readFileSync("db/migrations/meta/0030_snapshot.json")).update(journalBytes).digest("hex"), TRACKER_SOURCE);
     assert.equal(Object.keys(before.tables).length, 33); assert.equal(Object.keys(snapshot.tables).length, 36);
-    return { migrations, before, snapshot, hash: TRACKER_SOURCE };
+    return { migrations, before, snapshot, hash: TRACKER_SOURCE, end: 31 as const };
 }
-export function verifyTrackerLedger(ledger: TrackerLedger, entries: 30 | 31) {
-    assert([30, 31].includes(entries)); const source = trackerSource(); assert.equal(ledger.length, entries);
+function releaseSource() {
+    const journalBytes = readFileSync("db/migrations/meta/_journal.json"), journal = JSON.parse(journalBytes.toString("utf8"));
+    assert.equal(journal.entries.length, 34, "Reconcile the future implementation delta before changing this contract");
+    const paths = journal.entries.flatMap((e: { tag: string }, i: number) => [`db/migrations/${e.tag}.sql`, `db/migrations/meta/${String(i).padStart(4, "0")}_snapshot.json`]).concat(["db/migrations/meta/_journal.json"]).sort();
+    assert.equal(trackerDigest(paths.map((path: string) => ({ path, sha256: trackerBytes(readFileSync(path)) }))), RELEASE_ARTIFACTS);
+    assert.deepEqual(readdirSync("db/migrations").filter(n => n.endsWith('.sql')).sort(), journal.entries.map((e: {tag: string}) => `${e.tag}.sql`).sort());
+    assert.equal(readdirSync("db/migrations/meta").filter(n => n.endsWith('_snapshot.json')).length, 34);
+    const migrations = readMigrationFiles({ migrationsFolder: "db/migrations" });
+    assert.equal(migrations.length, 34); assert.equal(migrations[30].hash, TRACKER_SQL);
+    const before = JSON.parse(readFileSync("db/migrations/meta/0029_snapshot.json", "utf8"));
+    let snapshot = before;
+    for (let i = 30; i <= 33; i++) {
+        const next = JSON.parse(readFileSync(`db/migrations/meta/${String(i).padStart(4, "0")}_snapshot.json`, "utf8"));
+        assert.equal(next.prevId, snapshot.id); assert.equal(journal.entries[i].idx, i);
+        assert(migrations[i].folderMillis > migrations[i - 1].folderMillis); snapshot = next;
+    }
+    assert.equal(createHash("sha256").update(JSON.stringify(migrations.map(m => ({hash: m.hash, when: m.folderMillis})))).update(readFileSync("db/migrations/meta/0033_snapshot.json")).update(journalBytes).digest("hex"), RELEASE_SOURCE);
+    return {migrations, before, snapshot, hash: RELEASE_SOURCE, end: 34 as const};
+}
+export function verifyTrackerLedger(ledger: TrackerLedger, entries: 30 | 31 | 34, range: TrackerRange = "0030") {
+    const source = trackerSource(range); assert([30, source.end].includes(entries)); assert.equal(ledger.length, entries);
     for (let i = 0; i < entries; i++) {
         assert(Number.isSafeInteger(ledger[i].id) && ledger[i].id > 0);
         assert(i === 0 || ledger[i].id > ledger[i - 1].id); // Gaps after rollback are legitimate.

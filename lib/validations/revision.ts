@@ -11,6 +11,11 @@ export const revisionResponseSchema = z.object({
     paperId: z.number().int().positive(), itemId: z.number().int().positive(),
     expectedRevision: z.number().int().nonnegative(), actionTaken: z.string().trim().max(2000),
 }).strict();
+export const revisionPreconditionSchema = z.object({
+    sourceSubmissionId: z.number().int().positive().nullable(),
+    feedbackId: z.number().int().positive().nullable(),
+    responses: z.array(z.object({ itemId: z.number().int().positive(), revision: z.number().int().nonnegative() }).strict()).max(30),
+}).strict();
 
 // Missing field is a legacy feedback caller. Invalid JSON must never silently become [].
 export function revisionDraftsFromForm(value: FormDataEntryValue | null): unknown {

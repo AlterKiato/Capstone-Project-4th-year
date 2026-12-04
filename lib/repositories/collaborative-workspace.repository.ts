@@ -4,6 +4,8 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import type { WorkspaceRepository, WorkspaceTransaction } from "@/lib/workspace/contract";
 import { ROLE_IDS } from "@/lib/auth/roles";
+import { SUBMISSION_LOCK_NAMESPACE } from "@/lib/constants/submission-lock";
+import { readRevisionRound } from "./revision-round.repository";
 
 type Database = PostgresJsDatabase<typeof schema>;
 const { users, researchPapers, researchGroups, groupMembers, groupTasks: tasks, taskNotes: notes } = schema;
@@ -14,6 +16,7 @@ export function createCollaborativeWorkspaceRepository(database: Database): Work
             return database.transaction(async tx => {
                 await tx.execute(sql`set local lock_timeout = '3s'`);
                 await tx.execute(sql`set local statement_timeout = '5s'`);
+                if (selection.revision) await tx.execute(sql`select pg_advisory_xact_lock(${SUBMISSION_LOCK_NAMESPACE}, ${paperId})`);
                 // These are hints only. Recheck the paper and immutable task creator after locking.
                 const [paperHint] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, paperId));
                 const [groupHint] = paperHint ? await tx.select({ leaderMemberId: researchGroups.leaderMemberId }).from(researchGroups)
@@ -36,7 +39,8 @@ export function createCollaborativeWorkspaceRepository(database: Database): Work
                     canManageTasks: groupMembers.canManageTasks, canSubmitPdfs: groupMembers.canSubmitPdfs, canSendMessages: groupMembers.canSendMessages }).from(groupMembers)
                     .where(and(eq(groupMembers.groupId, group.id), inArray(groupMembers.userId, accountIds)))
                     .orderBy(asc(groupMembers.id)).for("share") : [];
-                const [paper] = await tx.select({ id: researchPapers.id, groupId: researchPapers.groupId }).from(researchPapers)
+                if (selection.revision) await tx.select({ id: schema.submissions.id }).from(schema.submissions).where(eq(schema.submissions.paperId, paperId)).for("share");
+                const [paper] = await tx.select({ id: researchPapers.id, groupId: researchPapers.groupId, archivedAt: researchPapers.archivedAt }).from(researchPapers)
                     .where(eq(researchPapers.id, paperId)).for("share");
                 const [task] = selection.taskId === undefined ? [] : await tx.select().from(tasks)
                     .where(and(eq(tasks.id, selection.taskId), eq(tasks.paperId, paperId))).for(mode === "write" ? "update" : "share");
@@ -45,6 +49,7 @@ export function createCollaborativeWorkspaceRepository(database: Database): Work
                 const [linkedTask] = selection.linkTaskId == null ? [] : await tx.select().from(tasks)
                     .where(and(eq(tasks.id, selection.linkTaskId), eq(tasks.paperId, paperId))).for("share");
                 const operations: WorkspaceTransaction = {
+                    revisionRound: () => readRevisionRound(tx, paperId),
                     scope: { accounts, group, members, paper,
                         task: task && task.createdBy === taskHint?.createdBy ? task : undefined, linkedTask },
                     async listTasks() {

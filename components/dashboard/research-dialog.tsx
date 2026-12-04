@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import styles from "./student-ui.module.css";
+import NavigationIcon from "./navigation-icon";
 
-export default function ResearchDialog({ title, children, submitLabel, action, onSuccess, onClose, showCancel = false, submitDisabled = false, busy = false, transferControls, initialFocus = "none", className, cancelFirst = false, embedded = false, focusError = false, scrollContent = false, footerControls }: {
+export default function ResearchDialog({ title, children, submitLabel, action, onSuccess, onClose, showCancel = false, submitDisabled = false, busy = false, transferControls, initialFocus = "none", className, cancelFirst = false, embedded = false, focusError = false, scrollContent = false, footerControls, iconClose = false }: {
     title: string; children: ReactNode; submitLabel: string; className?: string;
-    action: (data: FormData) => Promise<{ success: boolean; message: string; projectId?: number; keepOpen?: boolean }>;
+    action: (data: FormData) => Promise<{ success: boolean; message: string; projectId?: number; keepOpen?: boolean; clearDirty?: boolean }>;
     onSuccess: (projectId?: number) => void; onClose: () => void;
     showCancel?: boolean; submitDisabled?: boolean; busy?: boolean; cancelFirst?: boolean;
     transferControls?: ReactNode;
@@ -13,6 +14,7 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
     focusError?: boolean;
     scrollContent?: boolean;
     footerControls?: ReactNode;
+    iconClose?: boolean;
 }) {
     const ref = useRef<HTMLDialogElement>(null);
     const formRef = useRef<HTMLFormElement>(null);
@@ -37,7 +39,12 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
         return () => { dialog.close(); document.body.style.overflow = overflow; previous?.focus(); };
     }, [embedded]);
     useEffect(() => {
-        if (embedded) { formRef.current?.querySelector<HTMLElement>('textarea, input, select, button')?.focus(); return; }
+        if (embedded) {
+            // In-place mobile forms must not summon the keyboard just by opening.
+            if (matchMedia("(min-width: 768px) and (pointer: fine)").matches)
+                formRef.current?.querySelector<HTMLElement>('textarea, input, select, button')?.focus({ preventScroll: true });
+            return;
+        }
         const dialog = ref.current!;
         const focusedAtOpen = document.activeElement;
         if (openingFocus.current !== "none" && matchMedia("(min-width: 768px) and (pointer: fine)").matches) {
@@ -52,7 +59,8 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
         }
     }, [embedded]);
     useEffect(() => {
-        const protect = (event: BeforeUnloadEvent) => { if (dirty.current || locked.current) event.preventDefault(); };
+        // Student layout owns this boundary once; retain standalone protection for other roles.
+        const protect = (event: BeforeUnloadEvent) => { if (!document.documentElement?.dataset.researchNavigationGuard && (dirty.current || locked.current)) event.preventDefault(); };
         window.addEventListener("beforeunload", protect);
         return () => window.removeEventListener("beforeunload", protect);
     }, []);
@@ -75,6 +83,7 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
         locked.current = true; setPending(true); setMessage("");
         try {
             const result = await action(data);
+            if (result.success && result.clearDirty) { dirty.current = false; form.dataset.researchDirty = "false"; }
             if (result.success && !result.keepOpen) { dirty.current = false; form.dataset.researchDirty = "false"; onSuccess(result.projectId); }
             else { setMessage(result.message); setPositive(result.success); }
         } catch { setMessage("The request could not be confirmed. Check your connection and reload before retrying."); }
@@ -83,7 +92,7 @@ export default function ResearchDialog({ title, children, submitLabel, action, o
     const cancelButton = showCancel ? <button type="button" data-safe-cancel className={`${styles.toggle} ${styles.cancel}`} onClick={dismiss}>Cancel</button> : null;
     const feedback = <p ref={messageRef} tabIndex={focusError ? -1 : undefined} role="status" className={message ? positive ? "form-help" : "form-message" : undefined}>{message}</p>;
     const actions = <>{footerControls}{cancelFirst && cancelButton}<button type="submit" disabled={submitDisabled}>{pending ? "Saving…" : submitLabel}</button>{!cancelFirst && cancelButton}</>;
-    const content = <><div className={styles.dialogHeader}><h2 id={id} tabIndex={-1}>{title}</h2>{!embedded && <button type="button" className={styles.toggle} onClick={dismiss} disabled={pending || busy} aria-label={`Close ${title}`}>Close</button>}</div>
+    const content = <><div className={styles.dialogHeader}><h2 id={id} tabIndex={-1}>{title}</h2>{!embedded && <button type="button" className={styles.toggle} onClick={dismiss} disabled={pending || busy} aria-label={`Close ${title}`} title={`Close ${title}`}>{iconClose ? <NavigationIcon name="close" size={20} /> : "Close"}</button>}</div>
         <form ref={formRef} onSubmit={submit} onChange={() => { dirty.current = true; if (formRef.current) formRef.current.dataset.researchDirty = "true"; }} aria-busy={pending || busy} data-research-pending={pending || busy}>
             {scrollContent ? <><div data-dialog-body role="region" aria-label={`${title} content`} tabIndex={0}><fieldset disabled={pending || busy}>{children}</fieldset></div><div data-dialog-footer><fieldset disabled={pending || busy}><div data-dialog-actions>{actions}</div>{feedback}</fieldset></div></> : <fieldset disabled={pending || busy}>{children}{actions}</fieldset>}
             {transferControls}{!scrollContent && feedback}

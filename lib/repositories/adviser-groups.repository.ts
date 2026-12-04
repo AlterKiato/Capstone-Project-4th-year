@@ -21,7 +21,7 @@ export async function readAdviserGroups(adviserId: number) {
             .innerJoin(users, eq(groupMembers.userId, users.id)).where(supervised)
             .orderBy(asc(users.lastName), asc(users.firstName), asc(groupMembers.id)),
         db.select({ id: researchPapers.id, groupId: researchPapers.groupId,
-            title: researchPapers.title, status: researchPapers.status,
+            title: researchPapers.title, status: researchPapers.status, archivedAt: researchPapers.archivedAt,
         }).from(researchPapers).innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
             .where(supervised).orderBy(desc(researchPapers.createdAt), desc(researchPapers.id)),
     ]);

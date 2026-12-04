@@ -3,10 +3,13 @@ import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import type { UploadContext, UploadIntent, UploadRepository, UploadTransaction } from "@/lib/uploads/contract";
-import { UploadFailure, authorizeUploadContext } from "@/lib/uploads/contract";
+import { UploadFailure, authorizeUploadContext, nextUploadVersion } from "@/lib/uploads/contract";
 import { managedGroupAuthority } from "@/lib/auth/group-permissions";
 import { SUBMISSION_LOCK_NAMESPACE } from "@/lib/constants/submission-lock";
 import { freezeRevisionResponses } from "./revision.repository";
+import { readRevisionRound, freezeOfficialRevisionResponses } from "./revision-round.repository";
+import { assertRevisionSubmission } from "@/lib/revision-workflow";
+import { revisionPreconditionSchema } from "@/lib/validations/revision";
 
 type Database = PostgresJsDatabase<typeof schema>;
 const intents = schema.submissionUploadIntents;
@@ -44,7 +47,7 @@ export function createSubmissionUploadRepository(database: Database): UploadRepo
                     .where(and(eq(schema.groupMembers.groupId, group.id), inArray(schema.groupMembers.userId, accountIds))).orderBy(asc(schema.groupMembers.id)).for("share") : [];
                 // Match Adviser decision ordering: submission rows before the paper row.
                 const existing = await tx.select().from(schema.submissions).where(eq(schema.submissions.paperId, paperId)).for("share");
-                const [paper] = await tx.select({ id: schema.researchPapers.id, groupId: schema.researchPapers.groupId, title: schema.researchPapers.title })
+                const [paper] = await tx.select({ id: schema.researchPapers.id, groupId: schema.researchPapers.groupId, title: schema.researchPapers.title, archivedAt: schema.researchPapers.archivedAt })
                     .from(schema.researchPapers).where(eq(schema.researchPapers.id, paperId)).for("share");
                 const context: UploadContext = { account, group, paper, member: members.some(m => m.userId === studentId) && paper?.groupId === group?.id,
                     authority: managedGroupAuthority(studentId, group, members, accounts), submissions: existing };
@@ -79,14 +82,18 @@ export function createSubmissionUploadRepository(database: Database): UploadRepo
                         const [row] = await tx.update(intents).set(data).where(and(eq(intents.id, id), eq(intents.studentId, studentId), eq(intents.paperId, paperId))).returning();
                         if (!row) throw new UploadFailure("unavailable"); return row;
                     },
-                    async submit(intent: UploadIntent, version) {
+                    async submit(intent: UploadIntent, version, revision) {
                         checkDeadline();
                         authorizeUploadContext(context);
+                        if (version !== nextUploadVersion(context.submissions)) throw new UploadFailure("conflict");
                         if (!intent.finalPath) throw new UploadFailure("unavailable");
+                        const round = await readRevisionRound(tx, paperId);
+                        assertRevisionSubmission(round, revisionPreconditionSchema.optional().parse(revision));
                         const [row] = await tx.insert(schema.submissions).values({ paperId, submittedBy: studentId, version, fileUrl: intent.finalPath,
                             // Stamp successful persistence, not upload initiation; the naive column stores UTC.
                             remarks: intent.remarks, status: "Submitted", submittedAt: sql<Date>`(clock_timestamp() at time zone 'UTC')` }).returning();
                         if (!row) throw new UploadFailure("unavailable");
+                        await freezeOfficialRevisionResponses(tx, round, row.id);
                         await freezeRevisionResponses(tx, paperId, row.id);
                         await tx.insert(schema.activityLogs).values({ userId: studentId, action: "Research Submission Created",
                             description: `Paper ${paperId}; submission ${row.id}; version ${row.version}.` });

@@ -1,8 +1,17 @@
 import type { NavigationIcon } from "@/lib/constants/dashboard-navigation";
 
-type IconName = NavigationIcon | "feedback" | "checklist" | "workspace" | "history" | "mail" | "announcement";
+type IconName = NavigationIcon | "feedback" | "checklist" | "workspace" | "history" | "mail" | "announcement" | "bookmark" | "bookmark-check" | "chevron-left" | "chevron-right" | "search" | "save" | "plus" | "link" | "trash";
 
 const paths: Record<IconName, string> = {
+    trash: "M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7",
+    link: "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2",
+    save: "M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M7 3v6h10V3 M7 21v-8h10v8",
+    plus: "M12 5v14 M5 12h14",
+    bookmark: "M6 3h12v18l-6-4-6 4Z",
+    "bookmark-check": "M6 3h12v18l-6-4-6 4Z m3-12 2 2 4-4",
+    "chevron-left": "m15 6-6 6 6 6",
+    "chevron-right": "m9 6 6 6-6 6",
+    search: "M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
     announcement: "M3 10h4l13-6v16L7 14H3Z M7 10v4 m0 0 2 7h4l-2-5 M20 9l3-1 m-3 7 3 1",
     messages: "M3 3h13v10H8l-5 4Z M16 7h5v14l-5-4h-5v-4",
     home: "m3 10 9-7 9 7v11h-6v-7H9v7H3Z",

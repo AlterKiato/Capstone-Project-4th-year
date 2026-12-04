@@ -225,6 +225,20 @@
       "when": 1796197347060,
       "tag": "0031_institutional_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796308689875,
+      "tag": "0032_official_revision_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796369946400,
+      "tag": "0033_group_project_archive",
+      "breakpoints": true
     }
   ]
 }

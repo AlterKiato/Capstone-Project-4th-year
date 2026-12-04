@@ -59,7 +59,7 @@ export default async function AdviserSubmissionDetailsPage({ params, searchParam
         {details.versionsUnavailable && <p role="status" className="form-help">Version history is unavailable. The selected submission remains open.</p>}
         </div>
         <ReviewWorkspace version={submission.version} document={<AuthorizedPdfPreview key={submission.id} submissionId={submission.id} version={submission.version} />}>
-            <ReviewTabs submissionId={submission.id} paperId={submission.paperId} editable={submission.status === STATUS.UNDER_REVIEW}>
+            <ReviewTabs submissionId={submission.id} paperId={submission.paperId} version={submission.version} versions={versions} editable={submission.status === STATUS.UNDER_REVIEW}>
             <div className={workspace.reviewStatus}><p className="form-help">Review status</p><SubmissionStatus status={submission.status} /></div>
             <div className={workspace.reviewBody} tabIndex={0} role="region" aria-label="Adviser review content">
             {submission.status === STATUS.SUBMITTED ? <><p className="dashboard-context">Start review before recording feedback. This changes the submission to Under Review; it does not issue a decision.</p><StartReviewButton submissionId={submission.id} /></> :

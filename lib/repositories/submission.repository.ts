@@ -2,22 +2,30 @@ import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 
-import { submissions, researchPapers, researchGroups, groupMembers } from "@/db/schema";
+import { submissions, researchPapers, researchGroups, groupMembers, users, activityLogs } from "@/db/schema";
 import { lockCurrentMainAdviser } from "./research-supervision.repository";
 import { SUBMISSION_LOCK_NAMESPACE } from "@/lib/constants/submission-lock";
 import { SUBMISSION_STATUS } from "@/lib/constants/submission-status";
 import { freezeRevisionResponses } from "./revision.repository";
+import { readRevisionRound, freezeOfficialRevisionResponses } from "./revision-round.repository";
+import { assertRevisionSubmission, type RevisionPrecondition } from "@/lib/revision-workflow";
+import { revisionPreconditionSchema } from "@/lib/validations/revision";
+import { eligibleGroupStudent } from "@/lib/auth/group-permissions";
 
 type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** Retained old service: recheck membership/mode after Storage I/O, holding locks to commit. */
 export async function lockLegacySubmissionScope(tx: DbTransaction, paperId: number, studentId: number) {
+    const [actor] = await tx.select({ roleId: users.roleId, isActive: users.isActive, emailVerificationRequired: users.emailVerificationRequired,
+        emailVerifiedAt: users.emailVerifiedAt }).from(users).where(eq(users.id, studentId)).for("update");
+    if (!eligibleGroupStudent(actor)) return false;
     const [hint] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, paperId));
     const [group] = hint ? await tx.select().from(researchGroups).where(eq(researchGroups.id, hint.groupId)).for("share") : [];
     const [member] = group ? await tx.select({ id: groupMembers.id }).from(groupMembers)
         .where(and(eq(groupMembers.groupId, group.id), eq(groupMembers.userId, studentId))).for("share") : [];
-    const [paper] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, paperId)).for("share");
-    return Boolean(group?.status === "active" && group.permissionMode === "legacy" && member && paper?.groupId === group.id);
+    await tx.select({ id: submissions.id }).from(submissions).where(eq(submissions.paperId, paperId)).for("share");
+    const [paper] = await tx.select({ groupId: researchPapers.groupId, archivedAt: researchPapers.archivedAt }).from(researchPapers).where(eq(researchPapers.id, paperId)).for("share");
+    return Boolean(group?.status === "active" && group.permissionMode === "legacy" && member && paper?.groupId === group.id && !paper.archivedAt);
 }
 
 /**
@@ -128,21 +136,31 @@ export async function findSubmissionById(
  */
 export async function createSubmission(
     data: typeof submissions.$inferInsert,
-    executor: typeof db | DbTransaction = db
+    executor: typeof db | DbTransaction = db,
+    revision?: RevisionPrecondition,
 ): Promise<typeof submissions.$inferSelect> {
-    if (executor === db) return withPaperSubmissionLock(data.paperId, tx => createSubmission(data, tx));
+    if (executor === db) return withPaperSubmissionLock(data.paperId, tx => createSubmission(data, tx, revision));
     // Retained legacy insert is deliberately unavailable to managed groups. Their only
     // writer is the permission-checked upload-intent workflow, including final persistence.
     if (!await lockLegacySubmissionScope(executor as DbTransaction, data.paperId, data.submittedBy)) {
         throw new Error("Legacy submission access unavailable. Use the direct PDF upload workflow.");
     }
+    const round = await readRevisionRound(executor as DbTransaction, data.paperId);
+    assertRevisionSubmission(round, revisionPreconditionSchema.optional().parse(revision));
+    const expectedVersion = round.version === null ? "v1" : `v${Number(round.version.slice(1)) + 1}`;
+    if (data.version !== expectedVersion || (data.status !== undefined && data.status !== "Submitted")) throw new Error("Submission version changed. Reload before submitting.");
     const [submission] = await executor
         .insert(submissions)
         // Naive timestamp column: store UTC wall time for Drizzle's UTC reader.
         .values({ ...data, submittedAt: sql<Date>`(clock_timestamp() at time zone 'UTC')` })
         .returning();
 
-    if (submission) await freezeRevisionResponses(executor as DbTransaction, submission.paperId, submission.id);
+    if (submission) {
+        await freezeOfficialRevisionResponses(executor as DbTransaction, round, submission.id);
+        await freezeRevisionResponses(executor as DbTransaction, submission.paperId, submission.id);
+        await executor.insert(activityLogs).values({ userId: data.submittedBy, action: "Research Submission Created",
+            description: `Paper ${data.paperId}; submission ${submission.id}; version ${submission.version}.` });
+    }
     return submission;
 }
 
@@ -199,7 +217,7 @@ export async function updateSubmissionStatusForAdviser(id: number, status: strin
     return db.transaction(async tx => {
         if (status !== SUBMISSION_STATUS.UNDER_REVIEW || !await lockCurrentMainAdviser(tx, adviserId)) return undefined;
         const [submission] = await tx.update(submissions).set({ status })
-            .where(and(eq(submissions.id, id), eq(submissions.status, SUBMISSION_STATUS.SUBMITTED))).returning();
+            .where(and(eq(submissions.id, id), eq(submissions.status, SUBMISSION_STATUS.SUBMITTED), sql`exists (select 1 from ${researchPapers} where ${researchPapers.id} = ${submissions.paperId} and ${researchPapers.archivedAt} is null)`)).returning();
         return submission;
     });
 }

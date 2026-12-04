@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { notificationTarget, notificationTime, notificationHistoryHref } from "@/lib/constants/notification";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import NavigationIcon from "./navigation-icon";
@@ -69,18 +70,18 @@ export default function NotificationBell() {
             {error && <div className={styles.status}><p role="alert">{error}</p><button type="button" disabled={loading || pending !== null} onClick={() => void refresh()}>Retry</button></div>}
             {data && <>
                 {data.recent.length === 0 ? <p className={styles.status}>You&apos;re all caught up.</p> : <ul className={styles.list}>
-                    {data.recent.map(item => <li key={item.id} className={item.isRead ? undefined : styles.unread}>
+                    {data.recent.map(item => { const target = notificationTarget(item, historyHref === notificationHistoryHref(3) ? 3 : undefined); return <li key={item.id} className={item.isRead ? undefined : styles.unread}>
                         <div className={styles.itemHeading}><h3>{item.title}</h3><span className={styles.readState}>{item.isRead ? "Read" : "Unread"}</span></div><p className={styles.message}>{item.message}</p>
-                        {item.announcementId && <Link href={`/dashboard/announcements?id=${item.announcementId}`} onClick={() => setOpenPath(null)}>Open announcement</Link>}
+                        {target && <Link href={target.href} onClick={() => setOpenPath(null)}>{target.label}</Link>}
                         <div className={styles.itemFooter}>
-                        <p className={styles.meta}><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</time></p>
+                        <p className={styles.meta}><time dateTime={item.createdAt}>{notificationTime(item.createdAt)}</time></p>
                         {!item.isRead && <button type="button" aria-label={`Mark as read: ${item.title}`} disabled={pending !== null || loading} onClick={async event => {
                             const button = event.currentTarget;
                             await markRead(item.id);
                             if (!button.isConnected && container.current?.contains(document.activeElement) === false && document.activeElement === document.body) panel.current?.focus();
                         }}>{pending === item.id ? "Marking as read…" : "Mark read"}</button>}
                         </div>
-                    </li>)}
+                    </li>; })}
                 </ul>}
             </>}
             </div>

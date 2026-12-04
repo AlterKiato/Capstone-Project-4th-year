@@ -1,5 +1,7 @@
 # ThesiSHS AI — Approved Development Direction
 
+> Current routing (2026-12-04): manual UI/UX polishing is owner-confirmed complete; repository/documentation consolidation is complete locally. [CURRENT](CURRENT.md) owns the checkpoint and [DEPLOYMENT](DEPLOYMENT.md#release-preparation-checklist) owns the upcoming separately authorized 0029-to-0033 Preview preparation. Old next actions, exact-source pins and local-only activation evidence below are dated; they do not authorize an expanded upgrade or hosted activation.
+
 Updated owner direction: 2026-12-03 (Asia/Manila).
 
 ## Responsibility and completed baseline
@@ -20,7 +22,7 @@ Revised 2026-12-03: local Tracker and RT-OPT acceptance are complete (owner-repo
 5. **Preview operational preparation ? next, separately authorized.** Prepare the consolidated 0029-to-0030-to-0031 plan/source pins, target identity/TLS, private backup/recovery, minimum privileges and incompatible-writer exclusion. Local 0031 evidence is not Preview readiness. Preserve exact-source guards and local-only activation; do not automatically execute migrations or publish.
 6. **Major protected Preview release.** Separately authorize operations, publication and owner-led acceptance; preserve target, backup, privilege and incompatible-writer safeguards.
 
-[CURRENT](CURRENT.md#exact-next-action) owns the exact next task. Ordinary/Co-Adviser follow-ups, remaining UI-07/UI-08, Student acceptance obligations and Panel deferral remain on the longer-term sequence below; they do not displace this immediate order.
+[CURRENT](archive/checkpoints/CURRENT_2026-12-04_PRE_CONSOLIDATION.md#exact-next-action) owns the exact next task. Ordinary/Co-Adviser follow-ups, remaining UI-07/UI-08, Student acceptance obligations and Panel deferral remain on the longer-term sequence below; they do not displace this immediate order.
 
 ## Revised execution order - Option C, Admin only (2026-12-01)
 
@@ -77,4 +79,4 @@ No roadmap entry authorizes commits, pushes, migrations, hosted/configuration/pr
 
 The [original Production-first sequence](archive/roadmaps/PRODUCTION_FIRST_SEQUENCE_2026-11-30.original.txt) is preserved byte-for-byte as inactive historical text.
 Its completed package descriptions, security/permission requirements and earlier demonstration alternatives remain inspectable; old commands/next actions grant no authority.
-Next after this authorized local acceptance closure/commit: separately authorized Preview operational preparation. ANN-02/ANN-03 local work and ANN-04 owner-reported 18/18 local acceptance are recorded; the major protected Preview release follows only under separate authorization as ordered above. Existing RT-C evidence/runbook retain capstone-level safety and remaining Preview gates. UI-06F remains closed for its recorded 22/22 scope; preserve Panel deferral, completed Student work, remaining UI-07 scope and four UI-08 obligations. No automatic manual acceptance, database or hosted execution follows.
+Next: separately assigned Preview operational preparation using [DEPLOYMENT](DEPLOYMENT.md#release-preparation-checklist), including the full 0030-0033 delta and remaining activation/privilege gates. Local consolidation is complete; no commit or publication was performed. Retain completed acceptance, Panel deferral and unresolved hosted/physical-device obligations from CURRENT.

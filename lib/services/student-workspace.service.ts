@@ -17,8 +17,7 @@ export async function getStudentWorkspace() {
         (async () => {
             const projects = await repository.projects(session.userId, groupIds);
             const history = await repository.submissions(session.userId, projects.map(project => project.id));
-            const ownIds = history.filter(submission => submission.submittedBy === session.userId).map(submission => submission.id);
-            const feedback = await repository.feedback(session.userId, ownIds);
+            const feedback = await repository.feedback(session.userId, history.map(submission => submission.id));
             return { projects, history, feedback };
         })(),
     ]);
@@ -32,21 +31,20 @@ export async function getStudentWorkspace() {
         membersByGroup.set(member.groupId, list);
     }
     const groups = ownedGroups.map(group => ({ ...group, members: membersByGroup.get(group.id) ?? [] }));
-    const feedbackBySubmission = new Map<number, { id: number; comments: string; decision: string; createdAt: string; evaluationState?: "available" | "none" | null }[]>();
+    const feedbackBySubmission = new Map<number, { id: number; teacherId: number | null; comments: string; decision: string; createdAt: string; evaluationState?: "available" | "none" | null }[]>();
     for (const item of research.feedback) {
         const list = feedbackBySubmission.get(item.submissionId) ?? [];
         if (item.id !== null && item.comments !== null && item.decision !== null && item.createdAt !== null)
-            list.push({ id: item.id, comments: item.comments, decision: item.decision, createdAt: item.createdAt.toISOString(), evaluationState: item.evaluationState });
+            list.push({ id: item.id, teacherId: item.teacherId, comments: item.comments, decision: item.decision, createdAt: item.createdAt.toISOString(), evaluationState: item.evaluationState });
         feedbackBySubmission.set(item.submissionId, list);
     }
     const projects = research.projects;
     const submissions = research.history.map(submission => ({
-        id: submission.id, paperId: submission.paperId, version: submission.version,
+        id: submission.id, paperId: submission.paperId, submittedBy: submission.submittedBy, version: submission.version,
         status: submission.status, remarks: submission.remarks, submittedAt: submission.submittedAt.toISOString(),
-        feedbackUnavailable: submission.submittedBy === session.userId && !feedbackBySubmission.has(submission.id),
-        feedbackRestricted: submission.submittedBy !== session.userId,
-        feedback: submission.submittedBy === session.userId ? feedbackBySubmission.get(submission.id) ?? [] : [],
+        feedbackUnavailable: !feedbackBySubmission.has(submission.id),
+        feedback: feedbackBySubmission.get(submission.id) ?? [],
     }));
-    return { email: account.email, groups, projects: projects.map(project => ({ ...project, createdAt: project.createdAt.toISOString(), updatedAt: project.updatedAt.toISOString() })), submissions };
+    return { email: account.email, groups, projects: projects.map(project => ({ ...project, archivedAt: project.archivedAt?.toISOString() ?? null, createdAt: project.createdAt.toISOString(), updatedAt: project.updatedAt.toISOString() })), submissions };
 }
 export type StudentWorkspace = NonNullable<Awaited<ReturnType<typeof getStudentWorkspace>>>;

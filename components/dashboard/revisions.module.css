@@ -18,6 +18,11 @@
 .cycle { margin-top: .75rem; }
 .cycle summary { padding: .6rem 0; cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
 .response { margin-top: .5rem; }
+.submissionPrompt button, .response [role="alert"] button { min-height: 44px; margin: .25rem .25rem .25rem 0; padding: .5rem .875rem; border: 1px solid var(--border-strong); border-radius: var(--radius-control, 8px); background: var(--surface); color: var(--foreground); font: inherit; }
+.submissionPrompt button:first-of-type { background: var(--action); color: var(--on-action); border-color: transparent; }
+.submissionPrompt button:hover:not(:disabled), .response [role="alert"] button:hover:not(:disabled) { background: var(--surface-hover); color: var(--foreground); }
+.submissionPrompt button:focus-visible, .response [role="alert"] button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.submissionPrompt button:disabled, .response [role="alert"] button:disabled { opacity: .5; cursor: not-allowed; }
 .help { display: inline-flex; margin-left: auto; }
 .heading > .help + button:last-child { margin-left: 0; }
 .helpButton { display: inline-grid; place-items: center; flex-shrink: 0; min-width: 2.75rem; min-height: 2.75rem; padding: .4rem; border: 0; border-radius: .4rem; background: transparent; color: var(--foreground); font-weight: 700; }
@@ -35,6 +40,7 @@
 .studentChecklist .items { gap: 0; margin: 0; }
 .studentChecklist .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.5rem; padding-block: 1rem; }
 .studentChecklist .correction { min-width: 0; }
+.studentChecklist .item > details, .studentChecklist .attribution { grid-column: 1 / -1; }
 .studentChecklist .correctionHeading { display: flex; align-items: center; gap: .75rem; margin-bottom: .625rem; }
 .studentChecklist .itemNumber { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--action); font-size: .8125rem; font-weight: 650; }
 .studentChecklist .responseStatus { padding: .2rem .5rem; border-radius: var(--radius-control, 8px); background: var(--surface-secondary); color: var(--muted); font-size: .8125rem; font-weight: 650; }

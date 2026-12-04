@@ -6,6 +6,7 @@ import type { ProgressMutation } from "@/lib/validations/research-progress";
 import { taskDueDate } from "@/lib/workspace/task-board-view";
 import ResearchDialog from "./research-dialog";
 import ReloadControl from "./reload-control";
+import NavigationIcon from "./navigation-icon";
 import VerifiedMilestoneRing from "./verified-milestone-ring";
 import studentStyles from "./student-research-tracker.module.css";
 import styles from "./research-tracker.module.css";
@@ -42,13 +43,14 @@ function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMil
     const Requirements = student ? "ol" : "ul";
     const titles: Record<Operation, string> = { create: "Create requirement", edit: "Edit requirement", extend: "Extend deadline", link: "Link Approved evidence",
         verify: "Verify manuscript requirement", request: "Request completion verification", "verify-manual": "Verify manual requirement", return: "Return verification request" };
-    return <section ref={panel} className={`dashboard-panel ${styles.panel} ${student ? `${studentStyles.progress} ${!quick ? studentStyles.fullProgress : ""}` : ""}`} aria-labelledby={id} aria-busy={loading}>
+    return <section ref={panel} data-quick-progress={student && quick ? "" : undefined} className={`dashboard-panel ${styles.panel} ${student ? `${studentStyles.progress} ${!quick ? studentStyles.fullProgress : ""}` : ""}`} aria-labelledby={id} aria-busy={loading}>
         <div className={styles.toolbar}><h2 id={id}>{targetMilestoneId ? "Review milestone" : "Research Progress"}</h2>{showReload && <ReloadControl label="Reload progress" loading={loading} onClick={() => { if (!panel.current || confirmResearchNavigation(panel.current)) refresh(); }} />}</div>
         <p role={student && message && !loading ? "alert" : "status"} aria-live="polite">{loading ? "Loading research progress…" : message}</p>
         {progress && summary && !modal && <>
             {progress.paper && targetMilestoneId && <p><strong>{progress.paper.title}</strong> · {progress.paper.groupName}</p>}
-            {!targetMilestoneId && (student ? summary.total ? <div className={`${studentStyles.progressSummary} ${quick ? studentStyles.quickSummary : ""}`}>
+            {!targetMilestoneId && (student ? summary.total ? <div data-quick-summary={quick ? "" : undefined} className={`${studentStyles.progressSummary} ${quick ? studentStyles.quickSummary : ""}`}>
                 <div className={studentStyles.summaryContent}><p className={studentStyles.count}>{summary.completed} / {summary.total} verified</p><p className="form-help">Configured milestones verified by your Main Adviser.</p>
+                    {quick && <progress aria-label="Verified milestones" value={summary.completed} max={summary.total} />}
                     <dl className={studentStyles.counts}><div><dt>Awaiting verification</dt><dd>{progress.milestones.filter(row => milestoneStatus(row) === "Awaiting verification").length}</dd></div>
                         <div><dt>Overdue requirements</dt><dd>{summary.overdue}</dd></div></dl>
                     {!quick && <p className="form-help">Next deadline: {summary.next ? <>{summary.next.title} · {taskDueDate(summary.next.effectiveDueDate ?? summary.next.dueDate)}</> : "No upcoming deadline"}</p>}
@@ -59,8 +61,8 @@ function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMil
             {progress.readOnly && <p role="status">Archived research progress is read-only.</p>}
             {progress.canCreate && !targetMilestoneId && <button type="button" onClick={() => setModal({ operation: "create" })}>Create requirement</button>}
             {targetMilestoneId && !progress.milestones.some(row => row.id === targetMilestoneId) && <p role="alert">This milestone is unavailable for the selected paper. Return to the queue and reload.</p>}
-            <Requirements className={`${styles.requirements} ${student ? studentStyles.requirements : ""}`}>{progress.milestones.filter(row => !targetMilestoneId || row.id === targetMilestoneId).map(row => <li key={row.id}>
-                <div className={student ? studentStyles.rowOverview : undefined}>
+            <Requirements className={`${styles.requirements} ${student ? studentStyles.requirements : ""}`}>{progress.milestones.filter(row => !targetMilestoneId || row.id === targetMilestoneId).map(row => <li key={row.id} data-completed={student && quick ? milestoneCompleted(row) : undefined}>
+                <div data-milestone-overview={student && quick ? "" : undefined} className={student ? studentStyles.rowOverview : undefined}>
                 <div className={styles.toolbar}><h3>{row.title}</h3>{!student && <span className={styles.badge}>{row.verificationType === "manual" ? "Manual verification" : "Approved manuscript"}</span>}</div>
                 {!student && <RequirementDescription row={row} />}
                 <p className={student ? studentStyles.rowStatus : undefined}><strong>{milestoneStatus(row)}</strong>{milestoneOverdue(row, progress.today) && <span className={student ? studentStyles.overdue : undefined}> · Overdue</span>}</p>
@@ -79,13 +81,17 @@ function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMil
                         onClick={() => setModal({ operation: row.verificationType === "manual" ? "verify-manual" : "verify", row })}>Verify completion</button>}
                     {row.pendingAttempt && <button type="button" onClick={() => setModal({ operation: "return", row })}>Return request</button>}
                 </> : !milestoneCompleted(row) && (row.verificationType === "manual" ? !row.pendingAttempt && <button type="button"
-                    onClick={() => setModal({ operation: "request", row })}>{row.attempts?.[0]?.state === "Returned" ? "Resubmit request" : "Request verification"}</button>
-                    : approved.length > 0 && <button type="button" onClick={() => setModal({ operation: "link", row })}>{row.submissionId ? "Replace linked evidence" : "Link Approved evidence"}</button>)}</div>}
-                {student && !milestoneCompleted(row) && row.verificationType !== "manual" && !approved.length && <Link className={studentStyles.rowActions} href={`/dashboard/student/submissions?project=${paperId}`}>View submissions / revision feedback</Link>}
+                    className={student ? studentStyles.milestoneAction : undefined}
+                    aria-label={`${row.attempts?.[0]?.state === "Returned" ? "Resubmit request" : "Request verification"} for ${row.title}`}
+                    onClick={() => setModal({ operation: "request", row })}>{student && <NavigationIcon name="send" size={18} />}{row.attempts?.[0]?.state === "Returned" ? "Resubmit request" : "Request verification"}</button>
+                    : approved.length > 0 && <button type="button" className={student ? studentStyles.milestoneAction : undefined}
+                        aria-label={`${row.submissionId ? "Replace evidence" : "Link evidence"} for ${row.title}`}
+                        onClick={() => setModal({ operation: "link", row })}>{student && <NavigationIcon name="link" size={18} />}{student ? row.submissionId ? "Replace evidence" : "Link evidence" : row.submissionId ? "Replace linked evidence" : "Link Approved evidence"}</button>)}</div>}
+                {student && !milestoneCompleted(row) && row.verificationType !== "manual" && !approved.length && <Link className={`${studentStyles.rowActions} ${studentStyles.milestoneAction}`} href={`/dashboard/student/submissions?project=${paperId}`} aria-label={`View submissions for ${row.title}`} title="View submissions / revision feedback"><NavigationIcon name="document" size={18} />View submissions</Link>}
                 </div>
                 <div className={student ? studentStyles.disclosures : undefined}>
                 {student && <details><summary>Requirement details</summary><div className={studentStyles.detailBody}><RequirementDescription row={row} />
-                    {row.canMutate && !progress.canManage && milestoneCompleted(row) && row.verificationType === "manuscript" && approved.some(evidence => evidence.id !== row.submissionId) && <button type="button" onClick={() => setModal({ operation: "link", row })}>Replace linked evidence</button>}
+                    {row.canMutate && !progress.canManage && milestoneCompleted(row) && row.verificationType === "manuscript" && approved.some(evidence => evidence.id !== row.submissionId) && <button type="button" className={studentStyles.milestoneAction} aria-label={`Replace evidence for ${row.title}`} onClick={() => setModal({ operation: "link", row })}><NavigationIcon name="link" size={18} />Replace evidence</button>}
                     {!quick && <><p>{row.verificationType === "manual" ? "Manual verification" : "Approved manuscript evidence"}</p>
                     {row.baselineDueDate && row.baselineDueDate !== (row.effectiveDueDate ?? row.dueDate) && <p>Original deadline: {taskDueDate(row.baselineDueDate)}</p>}
                     {row.extensionReason && <p className={styles.prose}>Extension: {row.extensionReason}</p>}

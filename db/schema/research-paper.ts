@@ -27,6 +27,7 @@ export const researchPapers = pgTable("research_papers", {
     keywords: text("keywords"),
 
     status: varchar("status", { length: 20 }).default("Draft").notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
 
     milestoneTemplateId: integer("milestone_template_id").references(() => researchMilestoneTemplates.id, { onDelete: "restrict" }),
     milestoneTemplateAssignedAt: timestamp("milestone_template_assigned_at", { withTimezone: true }),

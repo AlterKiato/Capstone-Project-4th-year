@@ -144,10 +144,17 @@
 }
 
 /* Match the submissions card to the refined project-control presentation. */
-.submissionsPanel > .toolbar { align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.submissionToolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.25rem; }
+.submissionActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .submissionsPanel .researchTabs { gap: .375rem; padding: 0; border: 0; }
 .submissionsPanel .researchTabs button { min-height: 44px; padding: .5rem .75rem; border: 0; border-radius: var(--radius-control); font-size: .875rem; font-weight: 600; line-height: 1.4; }
-.submissionsPanel > .toolbar > .primary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem .875rem; font-size: .875rem; font-weight: 650; line-height: 1.4; }
+.submissionActions > button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem .875rem; border: 1px solid var(--border-strong); border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
+.submissionActions > button > svg { flex: 0 0 18px; }
+.submissionActions > .toggle { color: var(--action); border-color: var(--action); background: var(--surface-secondary); }
+.submissionActions > .primary { background: var(--action); color: var(--on-action); border-color: var(--action); }
+.submissionActions > .primary:hover:not(:disabled) { background: var(--action-hover); }
+.submissionActions > button:disabled { opacity: .5; }
+@media (max-width: 640px) { .submissionActions { margin-left: auto; } }
 .submissionsPanel .historyHeading,
 .submissionsPanel .tabPanel > section > div:first-child > :is(h2, h3) { margin: 0 0 .75rem; font-family: var(--font-editorial); font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.3; }
 .submissionsPanel .tabPanel > p { margin: .75rem 0 0; color: var(--muted); }

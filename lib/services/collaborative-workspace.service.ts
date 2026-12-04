@@ -4,6 +4,7 @@ import { ROLE_IDS } from "@/lib/auth/roles";
 import { eligibleGroupStudent, managedGroupAuthority } from "@/lib/auth/group-permissions";
 import type { AuthTokenPayload } from "@/types/auth";
 import * as inputs from "@/lib/validations/collaborative-workspace";
+import { noteRevisionAssociation, RevisionGateFailure } from "@/lib/revision-workflow";
 import type { NoteData, NotePatch, NoteRow, TaskData, TaskRow, WorkspaceContext, WorkspaceRepository, WorkspaceResult,
     WorkspaceScope, WorkspaceSelection, WorkspaceTransaction, TaskBoard, NotesBoard } from "@/lib/workspace/contract";
 
@@ -39,9 +40,10 @@ export function createCollaborativeWorkspaceService(deps: { session(): Promise<A
             const selected = selection(parsed.data);
             return await deps.repository.withScope(session.userId, parsed.data.paperId, mode, selected, async tx => {
                 const context = authorizeStudentWorkspace(session, parsed.data.paperId, tx.scope);
-                return context ? operation(parsed.data, context, tx) : unavailable();
+                return context && !(mode === "write" && tx.scope.paper?.archivedAt) ? operation(parsed.data, context, tx) : unavailable();
             });
-        } catch {
+        } catch (error) {
+            if (error instanceof RevisionGateFailure) return { success: false, kind: "conflict", message: "The pending revision round changed. Reload its version and corrections before linking this note." };
             // Driver/commit failures can be uncertain. Do not expose SQL or encourage blind retries.
             return { success: false, kind: "infrastructure", message: "The workspace request could not be confirmed. Reload and verify before retrying." };
         }
@@ -66,16 +68,17 @@ export function createCollaborativeWorkspaceService(deps: { session(): Promise<A
                 const directory = await tx.taskDirectory(tasks.flatMap(task => [task.createdBy, ...(task.assignedStudentId === null ? [] : [task.assignedStudentId])]));
                 const eligible = new Set(directory.members.map(member => member.id));
                 const names = new Map([...directory.people, ...directory.members].map(member => [member.id, member.name]));
-                return success({ canCreate: tx.scope.group?.permissionMode === "legacy" || managedGroupAuthority(context.studentId, tx.scope.group, tx.scope.members, tx.scope.accounts).canManageTasks,
+                return success({ canCreate: !tx.scope.paper?.archivedAt && (tx.scope.group?.permissionMode === "legacy" || managedGroupAuthority(context.studentId, tx.scope.group, tx.scope.members, tx.scope.accounts).canManageTasks),
                     members: directory.members, tasks: tasks.map(task => {
                     const own = task.createdBy === context.studentId, creatorEligible = eligible.has(task.createdBy);
                     const legacy = tx.scope.group?.permissionMode === "legacy";
+                    const writable = !tx.scope.paper?.archivedAt;
                     const manager = managedGroupAuthority(context.studentId, tx.scope.group, tx.scope.members, tx.scope.accounts).canManageTasks;
                     return { ...taskData(task), creator: { name: names.get(task.createdBy) ?? "Former member", eligible: creatorEligible },
                         assignee: task.assignedStudentId === null ? null : { name: names.get(task.assignedStudentId) ?? "Former member", eligible: eligible.has(task.assignedStudentId) },
-                        permissions: { edit: legacy ? own : manager, assign: legacy ? own || !creatorEligible : manager,
-                            status: legacy ? own || task.assignedStudentId === context.studentId : manager || task.assignedStudentId === context.studentId,
-                            delete: legacy ? own : manager, recovery: !own && !creatorEligible && (legacy || manager) } };
+                        permissions: { edit: writable && (legacy ? own : manager), assign: writable && (legacy ? own || !creatorEligible : manager),
+                            status: writable && (legacy ? own || task.assignedStudentId === context.studentId : manager || task.assignedStudentId === context.studentId),
+                            delete: writable && (legacy ? own : manager), recovery: writable && !own && !creatorEligible && (legacy || manager) } };
                 }) });
             });
         },
@@ -132,8 +135,8 @@ export function createCollaborativeWorkspaceService(deps: { session(): Promise<A
                 const directory = await tx.taskDirectory(notes.map(note => note.createdBy));
                 const names = new Map([...directory.people, ...directory.members].map(person => [person.id, person.name]));
                 const linked = new Map(tasks.map(task => [task.id, task]));
-                return success({ tasks, notes: notes.map(note => {
-                    const own = note.createdBy === context.studentId, deleted = note.deletedAt !== null;
+                return success({ canCreate: !tx.scope.paper?.archivedAt, tasks, notes: notes.map(note => {
+                    const own = !tx.scope.paper?.archivedAt && note.createdBy === context.studentId, deleted = note.deletedAt !== null;
                     return { ...noteData(note), creatorName: names.get(note.createdBy) ?? "Former member",
                         linkedTask: note.taskId === null ? null : linked.get(note.taskId) ?? null,
                         permissions: { edit: own && !deleted, link: own && !deleted, delete: own && !deleted, restore: own && deleted } };
@@ -144,9 +147,33 @@ export function createCollaborativeWorkspaceService(deps: { session(): Promise<A
             return run(inputs.workspaceNotesSchema, raw, "read", () => ({}), async (input, context, tx) => success((await tx.listNotes(context.studentId, input.deletedOnly)).map(noteData)));
         },
         createNote(raw: unknown) {
-            return run(inputs.workspaceCreateNoteSchema, raw, "write", input => ({ linkTaskId: input.taskId }), async (input, context, tx) => {
+            return run(inputs.workspaceCreateNoteSchema, raw, "write", input => ({ linkTaskId: input.taskId, revision: input.revision !== undefined }), async (input, context, tx) => {
                 if (input.taskId !== null && tx.scope.linkedTask?.id !== input.taskId) return unavailable();
-                return success(noteData(await tx.createNote({ ...input, createdBy: context.studentId })));
+                const { revision, ...note } = input;
+                const association = revision ? noteRevisionAssociation(await tx.revisionRound(), revision.expectedSubmissionId, revision.itemId) : {};
+                return success(noteData(await tx.createNote({ ...note, ...association, createdBy: context.studentId })));
+            });
+        },
+        markNoteRevision(raw: unknown) {
+            return run(inputs.workspaceNoteRevisionSchema, raw, "write", () => ({ revision: true }), async (input, context, tx) => {
+                const note = await tx.note(input.noteId);
+                if (!note || note.createdBy !== context.studentId || note.deletedAt) return unavailable();
+                const association = input.revision ? noteRevisionAssociation(await tx.revisionRound(), input.revision.expectedSubmissionId, input.revision.itemId)
+                    : { revisionSubmissionId: null, revisionItemId: null };
+                // An existing historical link is never silently moved to a different round.
+                if (note.revisionSubmissionId && association.revisionSubmissionId && note.revisionSubmissionId !== association.revisionSubmissionId)
+                    return { success: false, kind: "conflict", message: "Unmark the historical association explicitly before marking this note for the current round." };
+                return changeNote(input, context, tx, false, association);
+            });
+        },
+        revisionReferences(raw: unknown) {
+            return run(inputs.workspaceRevisionReferencesSchema, raw, "read", () => ({ revision: true }), async (input, context, tx) => {
+                const round = await tx.revisionRound();
+                noteRevisionAssociation(round, input.expectedSubmissionId, input.itemId);
+                const priority = (note: NoteRow) => note.revisionSubmissionId === round.sourceSubmissionId
+                    ? input.itemId !== null && note.revisionItemId === input.itemId ? 0 : note.revisionItemId === null ? 1 : 2 : 2;
+                const notes = (await tx.listNotes(context.studentId, false)).sort((a, b) => priority(a) - priority(b));
+                return success({ submissionId: round.sourceSubmissionId, version: round.version, corrections: round.items, notes: notes.map(noteData) });
             });
         },
         getNote(raw: unknown) {

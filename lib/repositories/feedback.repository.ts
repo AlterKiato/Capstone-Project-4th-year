@@ -102,6 +102,8 @@ export async function persistAdviserDecision(data: {
         if (current.status !== SUBMISSION_STATUS.UNDER_REVIEW || data.expectedSubmissionStatus !== SUBMISSION_STATUS.UNDER_REVIEW)
             throw new Error("The submission status changed before the decision was saved.");
 
+        const [paper] = await tx.select({ archivedAt: researchPapers.archivedAt }).from(researchPapers).where(eq(researchPapers.id, data.paperId)).for("share");
+        if (!paper || paper.archivedAt) throw new Error("Archived projects are read-only.");
         const evaluation = await prepareOfficialEvaluation(tx, data.submissionId, data.evaluation);
         await closeOpenDelegationsForDecision(tx, data.submissionId, data.teacherId);
 

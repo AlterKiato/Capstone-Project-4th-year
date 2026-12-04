@@ -1,5 +1,5 @@
 ﻿import "server-only";
-import { and, asc, count, countDistinct, eq, sql } from "drizzle-orm";
+import { and, asc, count, countDistinct, eq, isNull, isNotNull, or, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import { currentMainAdviserPredicate } from "./research-supervision.repository";
@@ -23,7 +23,7 @@ export function createResearchTrackerRepository(database: Database) {
             if (!actor || (roleId === 3 && query.archived)) return null;
             const cohort = and(authority, query.schoolYear ? eq(g.schoolYear, query.schoolYear) : undefined,
                 query.strand ? eq(g.strand, query.strand) : undefined, query.section ? eq(g.section, query.section) : undefined);
-            const active = and(cohort, eq(g.status, "active"));
+            const active = and(cohort, eq(g.status, "active"), isNull(p.archivedAt));
             const completed = milestoneCompletionSql(), awaiting = milestoneAwaitingSql();
             const overdue = sql`${m.id} is not null and coalesce(${m.effectiveDueDate},${m.dueDate}) < (current_timestamp at time zone 'Asia/Manila')::date`;
             const verifiedCount = sql<number>`coalesce(sum(case when ${completed} then 1 else 0 end),0)`.mapWith(Number);
@@ -32,7 +32,8 @@ export function createResearchTrackerRepository(database: Database) {
             const [summary] = await tx.select({ papers: countDistinct(p.id), configuredPapers: sql<number>`count(distinct case when ${m.id} is not null then ${p.id} end)`.mapWith(Number),
                 configured: count(m.id), verified: verifiedCount, overdue: overdueCount, awaiting: awaitingCount })
                 .from(p).innerJoin(g, eq(g.id, p.groupId)).leftJoin(m, eq(m.paperId, p.id)).where(active);
-            const where = and(cohort, eq(g.status, roleId === 2 && query.archived && query.view === "overview" ? "archived" : "active"));
+            const where = roleId === 2 && query.archived && query.view === "overview"
+                ? and(cohort, or(eq(g.status, "archived"), and(eq(g.status, "active"), isNotNull(p.archivedAt)))) : active;
             const papers = query.view === "overview" ? await tx.select({ id: p.id, title: p.title, groupId: g.id, groupName: g.groupName,
                 schoolYear: g.schoolYear, strand: g.strand, section: g.section, groupStatus: g.status,
                 configured: count(m.id), verified: verifiedCount, overdue: overdueCount, awaiting: awaitingCount })

@@ -1,52 +1,37 @@
 # ThesiSHS AI
 
-Senior High School research management and repository system: groups, research projects, versioned private PDFs, Adviser review/feedback, approved publication and role-scoped administration/reporting.
+A Senior High School research-management and repository system, developed as an undergraduate capstone by a sole developer. It supports group projects, private versioned PDFs, Adviser review, revision responses, milestones, shared Tasks/Notes, protected project archival and approved repository publication.
 
-## Current checkpoint
+## Start here
 
-See [CURRENT](docs/CURRENT.md) for current status and [INDEX](docs/INDEX.md) for task-specific references.
-Entry baseline: feature/development at 7c54684c5a49bae813eeee65362295243a138e48; verify actual Git state before work.
-WP4 protected Preview acceptance is owner-reported 53/53 PASS. WP5-A implementation/publication are complete per owner direction; no fresh hosted verification is claimed.
-WP5-B implementation and Production R1 preparation are deferred; the [WP5-B.0 summary](docs/archive/design/WP5_B0_PRESERVED_SUMMARY.md) preserves the reviewed historical design.
+[CURRENT](docs/CURRENT.md) records the current checkpoint and unresolved limits; [INDEX](docs/INDEX.md) routes task-specific reading. Functional scope is frozen and manual UI/UX polishing is owner-confirmed complete. Local consolidation does not authorize Preview preparation/execution or publication automatically.
 
-The [revised roadmap](docs/THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md) places documentation, UI/UX foundations, tracker review and other improvements before Production readiness.
-Production is a stable release environment, not necessarily the capstone demonstration environment. That choice remains separate.
-Current authorization is documentation only; no implementation, tests/builds, database/hosted operation, commit, push or deployment.
+## Local development setup
 
-## Architecture and boundaries
+1. Use Node.js 24 (the recorded accepted development/deployment baseline) and npm with the checked-in lockfile. Inspect the installed Next.js version/docs before framework changes.
+2. Run `npm ci` when dependency installation is within the task scope.
+3. Configure private local environment files using [DATABASE](docs/DATABASE.md), [DEPLOYMENT](docs/DEPLOYMENT.md) and the affected authentication/Storage references in INDEX. Never copy hosted credentials into local commands or commit environment files. The existing regular local database is recorded at 0033; no reset, seed or migration is an onboarding default.
+4. Run `npm run dev` for authorized local development. `npm run build` / `npm start` are available for scoped production-mode verification; builds never apply migrations.
 
-Next.js App Router, React, TypeScript and Tailwind CSS provide an online-first responsive PWA.
-UI/pages → Server Actions → Zod → services → repositories → Drizzle → PostgreSQL.
-Custom bcrypt/JWT sessions and current account/role/ownership checks protect workflows. Research PDFs use private Supabase Storage with server-authorized signed access.
-Supabase Data API remains disabled. Preserve submission versions, feedback/audit history, group authority and private document access.
+`npm run lint` invokes ESLint; prefer exact affected paths for incremental work. Use `node node_modules/typescript/bin/tsc --noEmit` when source changes warrant it. There is no npm test script: choose existing focused tests for the changed risk. Do not run all historical suites by default.
 
-- Student: account verification, own-group research/workspace, versioned submissions, feedback and notifications.
-- Adviser: assigned-group management/review, supervision, feedback and reports within current authority.
-- Admin: accounts, groups, academic sections/import, publication and reporting.
-- Panel role exists; Panel Evaluation remains excluded unless reopened by the owner.
+## Architecture and roles
 
-Institutional Live AI/real manuscript processing remains disabled; restricted synthetic Preview evidence does not authorize institutional activation. Student guidance stays static; AI never makes academic decisions.
-PWA installation/standalone acceptance is historical owner-reported Windows 6/6 and Android Chrome 6/6. Private documents remain outside offline caching; native Expo/Electron remain deferred.
+Next.js App Router / React / TypeScript / Tailwind - Server Actions - Zod - services - repositories - Drizzle - PostgreSQL. Authentication uses custom bcrypt/JWT sessions. Supabase supplies private PDF Storage; its Data API stays disabled. This is an online-first responsive PWA, with private research documents excluded from offline caching.
 
-## Development and verification
+Students work within current group/project permissions. Main and assigned Co-Adviser authority, private recommendations and official academic decisions remain distinct. Admin manages institutional resources/publication under current authority. Panel Evaluation and deferred providers/native apps remain outside approved scope. Institutional Live AI/real manuscript processing stays disabled.
 
-Read [AGENTS](AGENTS.md), CURRENT, the current assignment and actual Git baseline; use INDEX to select relevant contracts/source.
-Use the checked-in npm lockfile and a Node.js version supported by the installed Next.js release. Read applicable installed Next.js guides before writing code.
-Installation/environment setup is separately scoped; never commit credentials or environment files. No setup command is executed by this documentation checkpoint.
+## Authoritative documentation
 
-Available commands for appropriately authorized work are listed in package.json: dev, lint, build, start and guarded operator tools.
-There is no npm test script; select existing focused tests for affected behavior. Do not run every historical suite automatically.
-Database seeds, initialization, migrations and cleanup tools require their exact documented target/identity and operational approval gates; they are not onboarding defaults.
-Local Mailpit is a guarded development capture option. HEAD source supports explicitly configured Google/Gmail OTP on Vercel Preview/Production; this is not evidence that Production is configured or accepted.
+| Owner | Purpose |
+| --- | --- |
+| [AGENTS](AGENTS.md) | Scope, efficiency, security and verification rules |
+| [DESIGN](DESIGN.md) | Approved visual/interaction standards |
+| [CURRENT](docs/CURRENT.md) | Current checkpoint, acceptance limits and next action |
+| [SOURCE_OF_TRUTH](docs/SOURCE_OF_TRUTH.md) | Product, permissions and academic contracts |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | Layer boundaries and reusable patterns |
+| [DATABASE](docs/DATABASE.md) | Schema source, installed-state evidence and migration safeguards |
+| [DEPLOYMENT](docs/DEPLOYMENT.md) | Local/Preview/Production procedures and release checklist |
+| [INDEX](docs/INDEX.md) | Specialized specifications, operational references and history |
 
-## Documentation and design
-
-- [INDEX](docs/INDEX.md): document responsibilities and task-specific reading routes.
-- [Source of Truth](docs/SOURCE_OF_TRUTH_UPDATED.md): durable requirements; [Architecture](docs/ARCHITECTURE_UPDATED.md) and [Database](docs/DATABASE%20%281%29.md): affected technical references.
-- [DESIGN](DESIGN.md) and [UI guidelines](docs/UI_UX_IMPLEMENTATION_GUIDELINES.md): current implementation context and independent quality requirements, subject to the upcoming overhaul.
-- [Preview playbook](docs/THESISHS_PREVIEW_DEPLOYMENT_PLAYBOOK.md) and [baseline](docs/VERCEL_PREVIEW_BASELINE.md): scoped operating procedure and environment/fixture facts.
-- [Master Context](docs/MASTER_CONTEXT_UPDATED.md) and [archive index](docs/archive/README.md): targeted historical evidence and relocation mapping.
-
-Anti-Slop is inactive historical guidance. Do not automatically load/apply it, including for UI tasks, unless the owner explicitly requests it.
-Accessibility, responsiveness, usability, functional correctness, security and maintainability remain requirements. No replacement aesthetic rules or new design system are introduced here.
-The original README and other archival records retain historical evidence without granting execution authority.
+Preserve dirty-tree work and migration history. Database operations, Git publication, deployments and hosted configuration require explicit applicable authorization. Production remains a separately approved stable release destination; Preview acceptance is not Production readiness.

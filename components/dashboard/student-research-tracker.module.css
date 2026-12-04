@@ -6,6 +6,7 @@
 .returned { color: var(--revision); overflow-wrap: anywhere; }
 .projectContext { min-width: 0; }
 .projectToolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem .75rem; }
+.projectToolbar > nav { margin: 0; }
 .projectToolbar > div { flex: 1 1 16rem; min-width: 0; max-width: 36rem; }
 .projectToolbar > a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; font-weight: 650; }
 .projectContext > p, .projectContext > button { margin-top: .75rem; }
@@ -51,6 +52,10 @@
 .fullProgress .rowDeadline { grid-column: 1; grid-row: 2; color: var(--muted); }
 .fullProgress .rowActions { grid-column: 2; grid-row: 2 / 4; justify-self: end; justify-content: end; max-width: 22rem; }
 .fullProgress a.rowActions { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
+.progress .milestoneAction { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: fit-content; max-width: 100%; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-control, 8px); background: transparent; color: var(--action); font-size: .875rem; font-weight: 650; line-height: 1.4; text-align: left; text-decoration: none; overflow-wrap: anywhere; }
+.progress .milestoneAction:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--action); }
+.progress .milestoneAction:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.milestoneAction svg { flex: 0 0 18px; }
 .fullProgress .rowActions:empty { display: none; }
 .fullProgress .returned { grid-column: 1 / -1; }
 .fullProgress .disclosures { display: flex; flex-wrap: wrap; align-items: start; gap: 0 1.25rem; margin-top: .25rem; }

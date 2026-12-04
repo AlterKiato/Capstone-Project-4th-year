@@ -6,7 +6,7 @@ Updated: 2026-12-03 (Asia/Manila). **ANN-04 local manual acceptance: OWNER-REPOR
 
 The owner supplied the completed Announcement local manual acceptance result in the consolidated local-finalization assignment: **18 PASS, 0 FAIL, 0 NOT TESTED**. This is owner-reported local workflow evidence, not a new Codex browser run, hosted acceptance or certification of every device/HTTP/session boundary. No per-check breakdown was supplied with this finalization assignment; none is inferred here. Earlier source, mock, isolated PostgreSQL and regular-local migration evidence retain their separate provenance.
 
-The revised owner order places consolidated local finalization before Research Tracker manual acceptance. [CURRENT](CURRENT.md#exact-next-action) owns the next checkpoint and the [development sequence](THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md#immediate-owner-priorities-2026-12-02) owns ordering. Tracker manual/hosted acceptance is pending, UI-06D stays OPEN, and Preview operations/publication retain separate authorization. No database connection or acceptance rerun was performed for this record.
+The revised owner order places consolidated local finalization before Research Tracker manual acceptance. [CURRENT](archive/checkpoints/CURRENT_2026-12-04_PRE_CONSOLIDATION.md#exact-next-action) owns the next checkpoint and the [development sequence](THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md#immediate-owner-priorities-2026-12-02) owns ordering. Tracker manual/hosted acceptance is pending, UI-06D stays OPEN, and Preview operations/publication retain separate authorization. No database connection or acceptance rerun was performed for this record.
 
 ## Approved contract and implementation
 

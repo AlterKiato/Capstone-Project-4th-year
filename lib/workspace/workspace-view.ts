@@ -1,6 +1,6 @@
-export type WorkspaceTab = "tasks" | "notes";
+export type WorkspaceTab = "tasks" | "notes" | "projects";
 export function workspaceView(tab: string | string[] | undefined, deleted: string | string[] | undefined) {
-    const selected: WorkspaceTab = tab === "notes" ? "notes" : "tasks";
+    const selected: WorkspaceTab = tab === "projects" ? "projects" : tab === "notes" ? "notes" : "tasks";
     return { tab: selected, deletedOnly: selected === "notes" && deleted === "1" };
 }
 export function workspaceHref(projectId: number | null, tab: WorkspaceTab, deletedOnly = false) {

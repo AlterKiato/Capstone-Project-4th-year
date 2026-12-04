@@ -18,6 +18,8 @@ test('URL view defaults safely and serializes project/tab/deleted state without 
     assert.equal(workspaceHref(22, 'notes', true), '/dashboard/student/workspace?project=22&tab=notes&deleted=1');
     assert.equal(workspaceHref(11, 'tasks', true), '/dashboard/student/workspace?project=11&tab=tasks');
     assert.equal(workspaceHref(null, 'notes'), '/dashboard/student/workspace?tab=notes');
+    assert.deepEqual(workspaceView('projects', '1'), { tab: 'projects', deletedOnly: false });
+    assert.equal(workspaceHref(null, 'projects', true), '/dashboard/student/workspace?tab=projects');
 });
 function fixture() {
     let session = { userId: 1, roleId: 3 };

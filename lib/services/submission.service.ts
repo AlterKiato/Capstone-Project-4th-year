@@ -35,6 +35,7 @@ import {
 } from "@/lib/constants/submission-status";
 
 import type { ServiceResult } from "@/types/auth";
+import { RevisionGateFailure, type RevisionPrecondition } from "@/lib/revision-workflow";
 
 import {
     notifyAdviserNewSubmission,
@@ -180,7 +181,8 @@ export async function submitResearch(
     paperId: number,
     studentId: number,
     file: File,
-    remarks?: string
+    remarks?: string,
+    revision?: RevisionPrecondition,
 ): Promise<
     ServiceResult<ManagedSubmission>
 > {
@@ -193,7 +195,7 @@ export async function submitResearch(
             paperId
         );
 
-    if (!paper) {
+    if (!paper || paper.archivedAt) {
         return {
             success: false,
             message:
@@ -253,6 +255,7 @@ export async function submitResearch(
     }
 
     let uploadedPath: string | undefined;
+    let persistenceAttempted = false;
     try {
         const submission = await withPaperSubmissionLock(
             paperId,
@@ -298,6 +301,7 @@ export async function submitResearch(
                 if (!await lockLegacySubmissionScope(tx, paperId, studentId)) {
                     throw new Error("Group submission access changed. Refresh before submitting.");
                 }
+                persistenceAttempted = true;
                 return createSubmission(
                     {
                         paperId,
@@ -307,7 +311,8 @@ export async function submitResearch(
                         remarks: remarks?.trim() || null,
                         status: SUBMISSION_STATUS.SUBMITTED,
                     },
-                    tx
+                    tx,
+                    revision,
                 );
             }
         );
@@ -337,7 +342,9 @@ export async function submitResearch(
             data: submission,
         };
     } catch (error) {
-        if (uploadedPath) {
+        // A lost commit acknowledgement is not proof of rollback. Retain the final
+        // object once persistence was attempted; never destroy a possibly committed PDF.
+        if (uploadedPath && !persistenceAttempted) {
             try {
                 await deleteResearchDocument(uploadedPath);
             } catch (cleanupError) {
@@ -356,7 +363,9 @@ export async function submitResearch(
         return {
             success: false,
             message:
-                error instanceof Error
+                persistenceAttempted && !(error instanceof RevisionGateFailure)
+                    ? "The submission result could not be confirmed. Check Submission History before attempting another submission."
+                    : error instanceof Error
                     ? error.message
                     : "The research submission could not be completed.",
         };

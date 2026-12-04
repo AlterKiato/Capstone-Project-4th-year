@@ -29,9 +29,15 @@ createRoot(document.getElementById('root')).render(<App/>);` }, plugins: [{ name
         await page.addStyleTag({ content: css }); await page.addScriptTag({ content: bundle.outputFiles.find(f => f.path.endsWith('.js')).text });
         const first = page.locator('#history-toggle-11'), second = page.locator('#history-toggle-12'), panel = page.locator('#submission-history-11');
         await expect(first).toHaveAttribute('aria-expanded', 'false'); await expect(panel).toBeHidden();
+        assert.equal(await first.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)', 'Collapsed history stays quiet');
+        const project = first.locator('xpath=ancestor::li[1]');
+        assert.equal(await project.evaluate(el => getComputedStyle(el).borderLeftWidth), '0px', 'Project has no enclosing outline');
+        assert.equal(await project.locator(':scope > div').nth(1).evaluate(el => getComputedStyle(el).borderTopWidth), '0px', 'Latest submission has no internal divider');
         assert.equal(await page.getByRole('button', { name: /^Version history/ }).count(), 2, 'Single-version project has no empty disclosure');
         await first.focus(); await page.keyboard.press('Enter'); await expect(panel).toBeVisible();
         await expect(panel.locator('li')).toHaveCount(2);
+        assert.equal(await panel.evaluate(el => getComputedStyle(el).borderTopWidth), '0px', 'Expanded history uses a surface instead of another divider');
+        assert.notEqual(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
         assert.deepEqual(await panel.locator('a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))), ['/dashboard/adviser/submissions/2', '/dashboard/adviser/submissions/1']);
         await page.keyboard.press('Space'); await expect(panel).toBeHidden();
         await first.click(); await second.click(); await expect(panel).toBeHidden();
@@ -43,6 +49,7 @@ createRoot(document.getElementById('root')).render(<App/>);` }, plugins: [{ name
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `No overflow at ${width}`);
             const widthCheck = await first.evaluate(el => ({ trigger: el.getBoundingClientRect().width, container: el.parentElement.parentElement.clientWidth }));
             assert.ok(Math.abs(widthCheck.trigger - widthCheck.container) < 2, 'Disclosure fills its container');
+            assert.ok(await first.evaluate(el => el.getBoundingClientRect().height >= 44), 'Disclosure retains its touch target');
             await page.screenshot({ path: path.join(evidence, `history-${width}-${theme}.png`), fullPage: true });
         }
         await page.getByLabel('Search submissions').fill('no-such-research'); await expect(page.getByText('No projects match your search and filters.')).toBeVisible();

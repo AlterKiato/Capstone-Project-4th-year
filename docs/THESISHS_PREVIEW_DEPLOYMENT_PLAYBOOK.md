@@ -1,5 +1,7 @@
 # ThesiSHS AI — Development and Protected Preview Playbook
 
+> Current routing (2026-12-04): manual UI/UX polishing is owner-confirmed complete; repository/documentation consolidation is complete locally. [CURRENT](CURRENT.md) owns the checkpoint and [DEPLOYMENT](DEPLOYMENT.md#release-preparation-checklist) owns the upcoming separately authorized 0029-to-0033 Preview preparation. Old next actions, exact-source pins and local-only activation evidence below are dated; they do not authorize an expanded upgrade or hosted activation.
+
 **Updated:** 2026-11-30 (Asia/Manila). Canonical operating procedure for small feature batches. This document grants no execution permission. Current progress belongs in [CURRENT](CURRENT.md); dated evidence belongs in [Master Context](MASTER_CONTEXT_UPDATED.md) and the affected feature handoff; configuration and synthetic fixtures belong in the [Preview baseline](VERCEL_PREVIEW_BASELINE.md); incident causes and established remedies belong in the [prevention register](PHASE10_S34B1_PREVIEW_OPERATOR.md#preview-prevention-register).
 
 ## WP4-PAC operating handoff (2026-11-30)

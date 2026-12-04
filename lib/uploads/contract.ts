@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { GroupPermissionAccount, managedGroupAuthority } from "@/lib/auth/group-permissions";
+import type { RevisionPrecondition } from "@/lib/revision-workflow";
 
 export const UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 export const UPLOAD_LIFETIME_MS = 15 * 60 * 1000;
@@ -25,7 +26,7 @@ export type UploadIntent = {
 export type UploadSubmission = { id: number; paperId: number; submittedBy: number; version: string; fileUrl: string; status: string };
 export type UploadContext = {
     account?: Omit<GroupPermissionAccount, "id">;
-    paper?: { id: number; groupId: number; title: string };
+    paper?: { id: number; groupId: number; title: string; archivedAt?: Date | null };
     group?: { id: number; status: string; adviserId: number; permissionMode: string };
     member: boolean; submissions: UploadSubmission[];
     authority?: ReturnType<typeof managedGroupAuthority>;
@@ -38,7 +39,7 @@ export interface UploadTransaction {
     recent(): Promise<UploadIntent[]>;
     insert(intent: UploadIntent): Promise<UploadIntent>;
     patch(id: string, data: Partial<Pick<UploadIntent, "state" | "capabilityExpiresAt" | "finalPath" | "contentSha256" | "submissionId">>): Promise<UploadIntent>;
-    submit(intent: UploadIntent, version: string): Promise<UploadSubmission>;
+    submit(intent: UploadIntent, version: string, revision?: RevisionPrecondition): Promise<UploadSubmission>;
 }
 export interface UploadRepository {
     owned(id: string, studentId: number): Promise<UploadIntent | undefined>;
@@ -75,7 +76,7 @@ export class UploadFailure extends Error {
 export function authorizeUploadContext(context: UploadContext) {
     if (!context.account?.isActive || context.account.roleId !== 3 ||
         (context.account.emailVerificationRequired && !context.account.emailVerifiedAt) || !context.paper || !context.group ||
-        context.group.status !== "active" || context.paper.groupId !== context.group.id || !context.member ||
+        context.group.status !== "active" || context.paper.archivedAt || context.paper.groupId !== context.group.id || !context.member ||
         !(context.group.permissionMode === "legacy" || (context.group.permissionMode === "leader_managed" && context.authority?.canSubmitPdfs === true)))
         throw new UploadFailure("unavailable");
 }

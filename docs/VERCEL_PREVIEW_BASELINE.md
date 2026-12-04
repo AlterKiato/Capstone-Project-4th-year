@@ -1,5 +1,7 @@
 # ThesiSHS AI — Vercel Preview Configuration Baseline
 
+> Current routing (2026-12-04): manual UI/UX polishing is owner-confirmed complete; repository/documentation consolidation is complete locally. [CURRENT](CURRENT.md) owns the checkpoint and [DEPLOYMENT](DEPLOYMENT.md#release-preparation-checklist) owns the upcoming separately authorized 0029-to-0033 Preview preparation. Old next actions, exact-source pins and local-only activation evidence below are dated; they do not authorize an expanded upgrade or hosted activation.
+
 ## Current progress overlay (2026-11-30)
 
 **WP4-PAC: OWNER-REPORTED 53/53 PASS across PA-01 through PA-08; agreed protected Preview scope CLOSED / PASS, no outstanding defects reported.** Owner-confirmed Preview migration installation/verification is complete through 0029 (30 entries), with runtime privilege verification complete. This supersedes the historical pending schema/grant and acceptance statements below; no hosted/database checks were repeated. [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md#wp4-pac-consolidated-preview-acceptance-2026-11-30) owns exact counts and limits.

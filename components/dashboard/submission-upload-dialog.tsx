@@ -5,13 +5,14 @@ import { initiateSubmissionUploadAction, renewSubmissionUploadAction, getSubmiss
     cancelSubmissionUploadAction, finalizeSubmissionUploadAction } from "@/lib/actions/submission-upload.action";
 import { UPLOAD_MAX_BYTES, safeUploadFileName, uploadIdSchema } from "@/lib/uploads/contract";
 import type { UploadResult } from "@/lib/uploads/contract";
+import type { RevisionPrecondition } from "@/lib/revision-workflow";
 import { uploadPdfDirect } from "@/lib/uploads/browser-upload";
 import NavigationIcon from "./navigation-icon";
 import styles from "./submission-upload-dialog.module.css";
 
 type Phase = "choose" | "uploading" | "retry" | "ready" | "finalizing" | "unknown";
-export default function SubmissionUploadDialog({ project, onSuccess, onClose }: {
-    project: { id: number; title: string }; onSuccess: () => void; onClose: () => void;
+export default function SubmissionUploadDialog({ project, revision, onSuccess, onClose }: {
+    project: { id: number; title: string }; revision?: RevisionPrecondition; onSuccess: () => void; onClose: () => void;
 }) {
     const storageKey = `thesishs.pending-upload.${project.id}`;
     const [intentId, setIntentId] = useState<string | undefined>(() => {
@@ -54,7 +55,7 @@ export default function SubmissionUploadDialog({ project, onSuccess, onClose }: 
         try {
             if (phase === "unknown" && currentId.current) return resultState(await getSubmissionUploadStatusAction(currentId.current));
             if (phase === "ready" && currentId.current) {
-                setPhase("finalizing"); return resultState(await finalizeSubmissionUploadAction(currentId.current));
+                setPhase("finalizing"); return resultState(await finalizeSubmissionUploadAction(currentId.current, revision));
             }
             const selected = file.current ?? data.get("file");
             if (!(selected instanceof File) || selected.type !== "application/pdf" || selected.size < 1 || selected.size > UPLOAD_MAX_BYTES) {
@@ -94,7 +95,7 @@ export default function SubmissionUploadDialog({ project, onSuccess, onClose }: 
     }
     const label = phase === "ready" ? "Submit research" : phase === "unknown" ? "Check upload status" : phase === "retry" ? "Retry PDF upload" : "Upload PDF";
     const fileLocked = !!intentId && (hasFile || phase === "unknown" || phase === "ready");
-    return <ResearchDialog title="Submit Research PDF" className={styles.dialog} submitLabel={label} action={submit} onSuccess={onSuccess} onClose={onClose} initialFocus="first"
+    return <ResearchDialog title="Submit Research PDF" className={styles.dialog} submitLabel={label} action={submit} onSuccess={onSuccess} onClose={onClose} initialFocus="first" scrollContent
         busy={busy} transferControls={intentId && phase !== "finalizing" ? <div className={styles.transferActions}>
             {phase !== "unknown" && phase !== "uploading" && <button type="button" onClick={cancel} disabled={busy}>Change PDF or remarks</button>}
             <button type="button" onClick={cancel} disabled={cancelPending || phase === "uploading" && !canStop}>Cancel upload</button>

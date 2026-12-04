@@ -12,7 +12,7 @@ export default async function NotificationsPage() {
             <DashboardHeader title="Notifications" description="View and manage notifications belonging to your account." />
             <section className="dashboard-panel">
                 {!result.success || !result.data ? <p role="alert" className="form-message">{result.message}</p> :
-                    <NotificationList notifications={result.data} />}
+                    <NotificationList notifications={result.data} roleId={session.roleId} />}
             </section>
         </main>
     );

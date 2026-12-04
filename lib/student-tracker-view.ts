@@ -4,7 +4,8 @@ export type StudentTrackerProject = TrackerDirectory["papers"][number];
 
 /** Wait for additional bounded choices before resolving a deep link to a fallback. */
 export function selectedStudentTrackerProject(projects: StudentTrackerProject[], requestedId: number | undefined, hasMore: boolean) {
-    return projects.find(project => project.id === requestedId) ?? (requestedId && hasMore ? undefined : projects[0]);
+    void hasMore;
+    return requestedId === undefined ? projects[0] : projects.find(project => project.id === requestedId);
 }
 
 export function appendStudentTrackerProjects(current: StudentTrackerProject[], incoming: StudentTrackerProject[]) {

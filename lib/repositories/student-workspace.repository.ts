@@ -3,6 +3,7 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { feedbacks, groupMembers, researchGroups, researchPapers, submissions, users,
     submissionEvaluations, submissionEvaluationAssignments } from "@/db/schema";
+import { studentFeedbackGroupIds } from "./student-feedback-access";
 
 /** Read-only batches. The service supplies the authenticated Student, never a client actor ID. */
 export function createStudentWorkspaceRepository(database: Pick<typeof db, "select">) {
@@ -27,7 +28,7 @@ export function createStudentWorkspaceRepository(database: Pick<typeof db, "sele
             if (!groupIds.length) return [];
             return database.select({ id: researchPapers.id, groupId: researchPapers.groupId,
                 title: researchPapers.title, abstract: researchPapers.abstract, category: researchPapers.category,
-                keywords: researchPapers.keywords, status: researchPapers.status,
+                keywords: researchPapers.keywords, status: researchPapers.status, archivedAt: researchPapers.archivedAt,
                 createdAt: researchPapers.createdAt, updatedAt: researchPapers.updatedAt,
             }).from(researchPapers)
                 .where(and(inArray(researchPapers.groupId, groupIds), inArray(researchPapers.groupId, activeGroups(studentId))))
@@ -43,11 +44,11 @@ export function createStudentWorkspaceRepository(database: Pick<typeof db, "sele
         },
         async feedback(studentId: number, submissionIds: number[]) {
             if (!submissionIds.length) return [];
-            // A row without feedback still confirms that the own submission exists.
+            // A row without feedback still confirms that the authorized submission exists.
             // Missing/reassigned submissions can retain the unavailable-feedback state.
-            return database.select({ submissionId: submissions.id, id: feedbacks.id, comments: feedbacks.comments,
+            return database.select({ submissionId: submissions.id, id: feedbacks.id, teacherId: feedbacks.teacherId, comments: feedbacks.comments,
                 decision: feedbacks.decision, createdAt: feedbacks.createdAt,
-                evaluationState: sql<"available" | "none" | null>`case when ${submissions.status} in ('Approved', 'Revision Required')
+                evaluationState: sql<"available" | "none" | null>`case when ${submissions.submittedBy} = ${studentId} and ${submissions.status} in ('Approved', 'Revision Required')
                     and ${feedbacks.decision} = ${submissions.status} then case when exists (
                         select 1 from ${submissionEvaluations} inner join ${submissionEvaluationAssignments}
                         on ${submissionEvaluationAssignments.id} = ${submissionEvaluations.assignmentId}
@@ -56,8 +57,8 @@ export function createStudentWorkspaceRepository(database: Pick<typeof db, "sele
                     ) then 'available' else 'none' end else null end`,
             }).from(submissions).innerJoin(researchPapers, eq(submissions.paperId, researchPapers.id))
                 .leftJoin(feedbacks, eq(feedbacks.submissionId, submissions.id))
-                .where(and(inArray(submissions.id, submissionIds), eq(submissions.submittedBy, studentId),
-                    inArray(researchPapers.groupId, activeGroups(studentId))))
+                .where(and(inArray(submissions.id, submissionIds),
+                    inArray(researchPapers.groupId, studentFeedbackGroupIds(studentId))))
                 .orderBy(desc(feedbacks.createdAt), desc(feedbacks.id));
         },
     };

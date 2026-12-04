@@ -45,7 +45,7 @@ export function createResearchProgressRepository(database: Database) {
                 if (!hint) return null;
                 const [group] = await tx.select().from(researchGroups).where(eq(researchGroups.id, hint.groupId)).for("share");
                 if (!group || (group.status !== "active" && !(allowArchivedRead && roleId === ROLE_IDS.ADVISER && group.status === "archived"))) return null;
-                const readOnly = group.status !== "active";
+                let readOnly = group.status !== "active";
                 if (roleId === ROLE_IDS.STUDENT) {
                     const [member] = await tx.select({ id: groupMembers.id }).from(groupMembers)
                         .where(and(eq(groupMembers.groupId, group.id), eq(groupMembers.userId, actorId))).for("share");
@@ -53,13 +53,14 @@ export function createResearchProgressRepository(database: Database) {
                 }
                 // Official decisions take submission locks before their paper lock.
                 await tx.select({ id: submissions.id }).from(submissions).where(eq(submissions.paperId, paperId)).orderBy(asc(submissions.id)).for("share");
-                const [paper] = await tx.select({ title: researchPapers.title, groupId: researchPapers.groupId, milestoneTemplateId: researchPapers.milestoneTemplateId })
+                const [paper] = await tx.select({ title: researchPapers.title, groupId: researchPapers.groupId, milestoneTemplateId: researchPapers.milestoneTemplateId, archivedAt: researchPapers.archivedAt })
                     .from(researchPapers).where(eq(researchPapers.id, paperId)).for("share");
-                if (paper?.groupId !== group.id) return null;
+                if (paper?.groupId !== group.id || paper.archivedAt && !(allowArchivedRead && roleId === ROLE_IDS.ADVISER)) return null;
+                readOnly ||= Boolean(paper.archivedAt);
                 function writable() { if (readOnly) throw new Error("Archived progress is read-only."); }
                 return operation({
                     paper: { id: paperId, title: paper.title, groupName: group.groupName },
-                    canManage: roleId === ROLE_IDS.ADVISER && group.status === "active", templateAssigned: paper.milestoneTemplateId !== null,
+                    canManage: roleId === ROLE_IDS.ADVISER && !readOnly, templateAssigned: paper.milestoneTemplateId !== null,
                     readOnly,
                     async list() {
                         const rows = await tx.select().from(milestones).where(eq(milestones.paperId, paperId)).orderBy(asc(milestones.displaySequence), asc(milestones.id)).limit(1001);

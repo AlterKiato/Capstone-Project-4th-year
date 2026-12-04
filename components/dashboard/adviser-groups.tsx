@@ -10,6 +10,7 @@ import type { GroupPermission } from "@/lib/validations/group-leadership";
 import styles from "./adviser-groups.module.css";
 import shared from "./student-ui.module.css";
 import Link from "next/link";
+import ProjectArchiveControl from "./project-archive-control";
 import NavigationIcon from "./navigation-icon";
 
 type Group = Awaited<ReturnType<typeof readAdviserGroups>>[number];
@@ -141,7 +142,8 @@ function GroupProjects({ group }: { group: Group }) {
         {!group.projects.length ? <p className={styles.projectEmpty}>This group has no research projects yet.</p>
             : <ul className={styles.projectList}>{group.projects.map(project => <li key={project.id}>
                 <NavigationIcon name="document" size={20} />
-                <div className={styles.projectIdentity}><strong>{value(project.title)}</strong><span className={styles.projectStatus}>{value(project.status)}</span></div>
+                <div className={styles.projectIdentity}><strong>{value(project.title)}</strong><span className={styles.projectStatus}>{value(project.status)}{project.archivedAt ? " - Archived" : ""}</span></div>
+                {project.archivedAt && group.status === "active" && <ProjectArchiveControl project={project} allowed />}
                 <Link className={styles.projectProgress} href={`/dashboard/adviser/tracker?paper=${project.id}`} aria-label={`View research progress for ${project.title}`}>View progress <NavigationIcon name="arrow-right" size={16} /></Link>
             </li>)}</ul>}
     </section>;

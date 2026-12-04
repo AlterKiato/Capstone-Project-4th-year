@@ -1,6 +1,7 @@
 import type { groupTasks } from "@/db/schema/group-task";
 import type { taskNotes } from "@/db/schema/task-note";
 import type { GroupPermissionAccount, GroupPermissionMember } from "@/lib/auth/group-permissions";
+import type { RevisionRound } from "@/lib/revision-workflow";
 
 export type TaskRow = typeof groupTasks.$inferSelect;
 export type NoteRow = typeof taskNotes.$inferSelect;
@@ -18,7 +19,7 @@ export type NotesBoardNote = NoteData & {
     linkedTask: { id: number; title: string } | null;
     permissions: { edit: boolean; link: boolean; delete: boolean; restore: boolean };
 };
-export type NotesBoard = { notes: NotesBoardNote[]; tasks: { id: number; title: string }[] };
+export type NotesBoard = { canCreate?: boolean; notes: NotesBoardNote[]; tasks: { id: number; title: string }[] };
 export type WorkspaceContext = { studentId: number; groupId: number; paperId: number };
 export type WorkspaceResult<T> =
     | { success: true; kind: "success"; message: string; data: T; refreshRequired?: boolean }
@@ -27,20 +28,21 @@ export type WorkspaceAccount = GroupPermissionAccount;
 export type WorkspaceScope = {
     accounts: WorkspaceAccount[];
     group?: { id: number; status: string; permissionMode: string; leaderMemberId?: number | null };
-    paper?: { id: number; groupId: number };
+    paper?: { id: number; groupId: number; archivedAt?: Date | null };
     members: GroupPermissionMember[];
     task?: TaskRow;
     linkedTask?: TaskRow;
 };
-export type WorkspaceSelection = { taskId?: number; assignedStudentId?: number | null; linkTaskId?: number | null };
+export type WorkspaceSelection = { taskId?: number; assignedStudentId?: number | null; linkTaskId?: number | null; revision?: boolean };
 export type TaskInsert = Pick<TaskRow, "paperId" | "title" | "description" | "dueDate" | "assignedStudentId" | "createdBy">;
 export type TaskPatch = Partial<Pick<TaskRow, "title" | "description" | "dueDate" | "assignedStudentId" | "status">>;
-export type NoteInsert = Pick<NoteRow, "paperId" | "title" | "content" | "taskId" | "createdBy">;
-export type NotePatch = Partial<Pick<NoteRow, "title" | "content" | "taskId">> & { deleted?: boolean };
+export type NoteInsert = Pick<NoteRow, "paperId" | "title" | "content" | "taskId" | "createdBy"> & Partial<Pick<NoteRow, "revisionSubmissionId" | "revisionItemId">>;
+export type NotePatch = Partial<Pick<NoteRow, "title" | "content" | "taskId" | "revisionSubmissionId" | "revisionItemId">> & { deleted?: boolean };
 
 // Every operation runs within its authorized transaction. No network/provider work belongs here.
 export interface WorkspaceTransaction {
     scope: WorkspaceScope;
+    revisionRound(): Promise<RevisionRound>;
     listTasks(): Promise<TaskRow[]>;
     taskDirectory(peopleIds: number[]): Promise<{ members: TaskBoardMember[]; people: TaskBoardMember[] }>;
     createTask(data: TaskInsert): Promise<TaskRow>;

@@ -15,7 +15,9 @@ Module._load = function(id, ...args) {
     if (id === '@/lib/auth/authorization') return { requireAuth: async () => {
         if (!session) throw new Error('LOGIN_REDIRECT'); return session;
     } };
-    if (id === '@/lib/repositories/user.repository') return { findUserById: async () => account };
+    // The current service consumes the verified dashboard account, not a direct user lookup.
+    if (id === '@/lib/services/dashboard-account.service') return { getDashboardAccount: async () =>
+        account?.isActive && account.roleId === session?.roleId ? { id: session.userId, roleId: account.roleId } : null };
     if (id === '@/lib/repositories/notification.repository') return {
         findNotificationPreview: async userId => {
             reads++; assert.equal(userId, 11); if (fail) throw new Error('PRIVATE_DATABASE_ERROR');

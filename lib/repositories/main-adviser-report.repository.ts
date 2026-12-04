@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, countDistinct, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, countDistinct, eq, inArray, isNull, sql } from "drizzle-orm";
 import { milestoneCompletionSql } from "./research-progress-predicate";
 import { db } from "@/lib/db";
 import { mainAdviserDesignation, researchGroups, researchPapers, submissions, researchMilestones } from "@/db/schema";
@@ -21,7 +21,7 @@ export async function readMainAdviserReportSnapshot(actorId: number, sections: M
             .from(researchPapers).innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
             .where(scope).groupBy(researchPapers.status);
         if (sections.includes("papers")) {
-            const activeScope = and(scope, eq(researchGroups.status, "active"));
+            const activeScope = and(scope, eq(researchGroups.status, "active"), isNull(researchPapers.archivedAt));
             const [papers] = await tx.select({ total: countDistinct(researchPapers.id), configured: countDistinct(researchMilestones.paperId) })
                 .from(researchPapers).innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
                 .leftJoin(researchMilestones, eq(researchMilestones.paperId, researchPapers.id)).where(activeScope);

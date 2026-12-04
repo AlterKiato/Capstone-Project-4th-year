@@ -14,9 +14,9 @@ const compiled = build({ write: false, outfile: 'student-tracker.cjs', bundle: t
         b.onLoad({ filter: /[\\/](student-research-tracker|research-progress)\.tsx$/ }, args => ({ contents: fs.readFileSync(args.path, 'utf8').replace('from "react"', 'from "fixture-hooks"'), loader: 'tsx', resolveDir: require('node:path').dirname(args.path) }));
         b.onResolve({ filter: /^fixture-hooks$|^next\/navigation$|^@\/lib\/actions\// }, args => ({ path: args.path, namespace: 'fixture' }));
         b.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: args.path === 'fixture-hooks'
-            ? `export function useState(){return [globalThis.__trackerStates.shift(),()=>{}]}export function useEffect(){}export function useId(){return 'synthetic-tracker'}`
+            ? `export function useState(){return [globalThis.__trackerStates.shift(),()=>{}]}export function useEffect(){}export function useId(){return 'synthetic-tracker'}export function useRef(value){return {current:value}}`
             : args.path === 'next/navigation' ? `export function useRouter(){return {push(){throw Error('No navigation during SSR')}}}`
-                : `export function readResearchTrackerAction(){throw Error('No effects allowed')}export function readResearchProgressAction(){throw Error('No effects allowed')}export function mutateResearchProgressAction(){throw Error('No mutations allowed')}`, loader: 'tsx' }));
+                : `export function readResearchTrackerAction(){throw Error('No effects allowed')}export function readResearchProgressAction(){throw Error('No effects allowed')}export function mutateResearchProgressAction(){throw Error('No mutations allowed')}export function rememberStudentProjectAction(){throw Error('No effects allowed')}`, loader: 'tsx' }));
     } }] }).then(result => {
     const mod = { exports: {} }; new Function('require', 'module', 'exports', result.outputFiles.find(f => f.path.endsWith('.cjs')).text)(require, mod, mod.exports); return mod.exports;
 });
@@ -69,7 +69,15 @@ test('shared returned-request/evidence controls remain, and default Main present
     const returned = await progressHtml(progress([milestone({ attempts: [{ id: 8, state: 'Returned', notes: 'Initial notes', requestedAt: '2026-12-01T00:00:00Z', returnReason: 'Add detail', verificationNotes: 'Adviser feedback' }] })]));
     assert.match(returned, /Resubmit request/); assert.match(returned, /Returned: Add detail/); assert.match(returned, /Main verification notes: Adviser feedback/);
     const evidence = progress([milestone({ verificationType: 'manuscript', submissionId: 7 })]); evidence.submissions = [{ id: 7, paperId: 10, version: 'v1', status: 'Approved' }];
-    assert.match(await progressHtml(evidence), /Replace linked evidence/);
+    assert.match(await progressHtml(evidence), /aria-label="Replace evidence for Research proposal"/);
+    evidence.milestones[0].submissionId = null;
+    assert.match(await progressHtml(evidence), /aria-label="Link evidence for Research proposal"/);
+    assert.match(await progressHtml(progress([milestone()])), /aria-label="Request verification for Research proposal"/);
+    assert.match(returned, /aria-label="Resubmit request for Research proposal"/);
+    const fallback = await progressHtml(progress([milestone({ verificationType: 'manuscript' })]));
+    assert.match(fallback, /aria-label="View submissions for Research proposal"/);
+    assert.match(fallback, />View submissions<\/a>/);
+    assert.match(fallback, /href="\/dashboard\/student\/submissions\?project=10"/);
     const main = await progressHtml(progress([milestone()]), 'default'); assert.match(main, /<ul class=/); assert.doesNotMatch(main, /progressbar|Requirement details/);
     assert.match(fs.readFileSync('components/dashboard/research-progress.tsx', 'utf8'), /I understand replacing this evidence clears completion/);
     assert.match(fs.readFileSync('components/dashboard/research-progress-widget.tsx', 'utf8'), /<VerifiedMilestoneRing completed=\{summary.completed\} total=\{summary.total\}/);

@@ -8,7 +8,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Start with the assigned task
 
-- Read [CURRENT](docs/CURRENT.md), the current owner assignment and actual Git baseline.
+- ThesiSHS AI is an undergraduate capstone maintained by a sole developer. Prefer the smallest secure, maintainable solution; no enterprise modernization by default.
+- Use Medium reasoning for normal implementation, Low for minor edits, and High only for exceptional complexity. Match investigation and verification effort to the actual risk.
+- Read [CURRENT](docs/CURRENT.md) first, then the current owner assignment and actual Git baseline. Read only directly relevant contracts/source; do not load whole historical reports unnecessarily.
 - Verify branch, HEAD, index and working tree; recorded SHAs are historical until checked.
 - Use [INDEX](docs/INDEX.md) to select relevant contracts and source, not entire document histories.
 - The current owner assignment controls scope and authorization; historical permissions do not persist as execution grants.
@@ -22,8 +24,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 - [CURRENT](docs/CURRENT.md) owns current checkpoint, completed baseline, deferrals and next action.
 - [Roadmap](docs/THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md) owns future priorities and sequencing.
-- [Source of Truth](docs/SOURCE_OF_TRUTH_UPDATED.md) owns durable product/security contracts.
-- [Architecture](docs/ARCHITECTURE_UPDATED.md) and [database reference](docs/DATABASE%20%281%29.md) are task-specific technical references.
+- [Source of Truth](docs/SOURCE_OF_TRUTH.md) owns durable product/security contracts.
+- [Architecture](docs/ARCHITECTURE.md), [Database](docs/DATABASE.md) and [Deployment](docs/DEPLOYMENT.md) own technical boundaries and guarded operational procedures. Legacy detailed references preserve topic anchors/evidence; retrieve only matching sections.
 - [Master Context](docs/MASTER_CONTEXT_UPDATED.md) retains dated evidence and handoffs; retrieve relevant headings only.
 - [Archive index](docs/archive/README.md) identifies inactive instructions, designs and historical evidence.
 - Date status changes, name evidence provenance and retain unresolved limits; do not invent SHAs or PASS results.
@@ -35,6 +37,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Commits, pushes, merges, deployments, hosted/configuration/provider changes and migrations require explicit applicable owner authorization.
 - Database/Storage connections, mutations, fixture creation, cleanup and Production operations retain their scoped approval gates.
 - No automatic next phase, provider activation, account setup, seed or migration follows a documentation checkpoint.
+- Complete necessary local migrations within an implementation assignment when explicitly authorized for that target/migration; reuse existing tooling and safeguards. Source generation alone does not complete an authorized local installation. Without applicable authorization, report the remaining gate; hosted migration approval is always separate.
 - Do not change dependencies, architecture, caching, indexes, migrations or external services outside approved scope.
 - For Preview publication read the affected [playbook](docs/THESISHS_PREVIEW_DEPLOYMENT_PLAYBOOK.md), [baseline](docs/VERCEL_PREVIEW_BASELINE.md) and relevant prevention entries.
 - Reuse unchanged verified evidence and focused delta checks; do not replay completed hosted preparation.
@@ -82,7 +85,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## UI/UX work
 
 - Read [DESIGN](DESIGN.md) and applicable [UI guidance](docs/UI_UX_IMPLEMENTATION_GUIDELINES.md) for an authorized UI task.
-- Existing visual direction is subject to the upcoming system-wide overhaul; it is implementation context, not an immutable aesthetic restriction.
+- Owner-directed manual UI/UX polishing is complete as of 2026-12-04; future UI work needs its own scope. Existing presentation is implementation context, not an immutable aesthetic restriction.
 - Anti-Slop is inactive historical guidance. Do not automatically load or apply it, even for UI work, unless the owner explicitly requests it.
 - Its former During mode, dials, gates and aesthetic rules have no active enforcement role.
 - Preserve accessibility, responsiveness, usability, functional correctness, security and maintainability.
@@ -100,7 +103,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Owner-led hosted acceptance is the default: one action, then wait for PASS/FAIL/BLOCKED.
 - Necessary browser automation must be sequential, bounded and resource-limited; stop after significant infrastructure failure.
 - Preserve useful tests/tools; avoid extensive matrices, large fixtures and repeated broad suites for routine changes.
-- Agent 1 implements/focus-checks; GitHub Copilot independently reviews when scoped; owner accepts visible workflows.
+- Reuse accepted evidence. Avoid excessive testing, documentation, broad investigation and repeated verification loops; stop when the approved requirements and essential checks are satisfied.
+- Codex implements/focus-checks; GitHub Copilot is optional, used only when separately scoped independent review has concrete value. Owner accepts visible workflows.
 - This coordination policy is not standing permission to spawn agents or assign another tool for housekeeping.
 
 ## Research and supplementary Skills
@@ -108,7 +112,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Research unfamiliar, uncertain, security-sensitive or architecturally significant changes proportionately.
 - Start with source/contracts, then official documentation; routine established changes need no speculative research.
 - Check compatibility, security, maintenance and license obligations before reusing external code.
-- For external implementation research use the applicable [research policy](docs/SOURCE_OF_TRUTH_UPDATED.md#research-before-implementation-policy-owner-decision-2026-10-27), including proportional source/license evaluation.
+- For external implementation research use the retained [research policy](docs/SOURCE_OF_TRUTH_UPDATED.md#research-before-implementation-policy-owner-decision-2026-10-27), including proportional source/license evaluation; [SOURCE_OF_TRUTH](docs/SOURCE_OF_TRUTH.md) is the current contract entry point.
 - Unknown licensing is not permission to copy; report uncertainty and material conflicts.
 - Load Skills only when applicable; they supplement project contracts and grant no operational authority.
 - Reuse bundled vercel:react-best-practices; do not load an equivalent duplicate React guide.

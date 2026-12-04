@@ -1,11 +1,11 @@
 # ThesiSHS AI — UI/UX Design Foundation
 
-Owner direction updated: 2026-12-01 (Asia/Manila).
+Owner direction updated: 2026-12-04 (Asia/Manila).
 
 ## Status and scope
 
-UI-02 records the owner-approved visual direction for the upcoming system-wide UI/UX overhaul, alongside current implementation context and preserved quality requirements.
-[CURRENT](docs/CURRENT.md) owns present scope; the [roadmap](docs/THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md) places design foundations before separately authorized UI implementation.
+Owner-confirmed manual UI/UX polishing is complete as of 2026-12-04; functional scope is frozen. [CURRENT](docs/CURRENT.md) owns the consolidation checkpoint and next separately authorized assignment. Historical implementation/next-phase records below preserve evidence, not a standing instruction to start another overhaul. Physical mobile PWA acceptance remains deferred to Preview.
+UI-02 records the approved Modern Academic foundation, complemented by subsequent owner-directed refinements. Use current components/tokens and affected standards below for future scoped work; the [roadmap](docs/THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md) does not grant implementation authority.
 The original UI-02 documentation checkpoint implemented no design-system code. Later UI-04/UI-05 and UI-06 implementation records below supersede that historical status for their approved scope; rendered accessibility and visual acceptance remain separately evidenced.
 The owner's UI-02/UI-03 specification supplied on 2026-11-30 is the reconciliation source; no separate external DESIGN.md draft was supplied for comparison.
 
@@ -103,6 +103,12 @@ Use the existing `createProjectButton` treatment in [Student UI styles](componen
 - Keep icons proportional to the label; reuse the existing icon system. Decorative icons stay hidden from assistive technology; meaningful labels remain explicit.
 
 Carry these compact proportions into the appropriate primary, secondary, destructive or navigation treatment without changing action hierarchy, wording, destinations, permissions or behavior. Preserve third-party branding requirements. Apply this reference when a future UI task authorizes the affected controls; this documentation update does not implement a global button replacement.
+
+### Icon-first buttons (owner-approved, 2026-12-04)
+
+Every button that can communicate its action clearly through a recognizable icon must be icon-only. Visible descriptive or word-based button labels are exceptions, used only when necessary to understand the action, distinguish ambiguous choices, communicate a consequential confirmation or satisfy a required branding treatment. Primary or destructive classification alone does not require a visible text label. This supersedes the earlier secondary-actions-only convention; the compact labeled-button reference above applies only when a visible label is necessary.
+
+Icon-only buttons must retain contextual accessible names, useful tooltips, visible focus, keyboard support, appropriate 44px touch targets and non-color state cues. Tooltips must not be required to understand essential information on touch devices. Reuse the existing icon/component/token architecture. Apply this rule within owner-authorized UI refinements; this documentation update does not authorize or implement a global button conversion.
 
 ### Reusable UI-06D owner-directed treatments (2026-12-02)
 

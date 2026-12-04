@@ -20,8 +20,8 @@ function ProjectWidget({ project }: { project: { id: number; title: string } }) 
     const counts = revisionCounts(cycle);
     return <div aria-busy={!state}>
         {!state ? <p role="status">Loading revisions…</p> : state.error ? <><p role="alert">{state.error}</p><button type="button" onClick={() => { setState(null); setAttempt(value => value + 1); }}>Retry revisions</button></> : counts.total ? <>
-            <p><strong>{counts.addressed} / {counts.total} Addressed</strong> · {counts.pending} Pending</p>
-            <progress className={styles.progress} max={counts.total} value={counts.addressed} aria-label="Revision items addressed" />
+            <p><strong>{counts.addressed} / {counts.total} Answered</strong> · {counts.pending} Unanswered</p>
+            <progress className={styles.progress} max={counts.total} value={counts.addressed} aria-label="Official group revision responses saved" />
             <p className="form-help">{cycle?.version} correction cycle{counts.pending === 0 ? " · All responses recorded" : ""}</p>
         </> : <p>No revision items yet.</p>}
         <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}#revision-checklist`}>View revisions <span aria-hidden="true">→</span></Link>
@@ -30,7 +30,7 @@ function ProjectWidget({ project }: { project: { id: number; title: string } }) 
 export default function RevisionWidget({ project }: { project?: { id: number; title: string } }) {
     return <section className={`dashboard-panel ${styles.widget}`} aria-labelledby="revision-widget-heading">
         <div className={styles.heading}><h2 id="revision-widget-heading" className="dashboard-label"><NavigationIcon name="checklist" size={18} />Revision Checklist</h2>
-            <ContextHelp label="About revision progress">Counts cover your saved Action Taken responses in this project&apos;s latest correction cycle. Addressed does not mean Approved. Select a project to view its own counts.</ContextHelp></div>
+            <ContextHelp label="About revision progress">Counts cover saved official group responses in this project&apos;s latest correction cycle. Historical individual responses do not count toward official completion. Answered does not mean Approved.</ContextHelp></div>
         {project ? <ProjectWidget key={project.id} project={project} /> : <p>No active research project.</p>}
     </section>;
 }

@@ -1,5 +1,7 @@
 # RT-C Research Tracker operational readiness
 
+> Current routing (2026-12-04): offline Preview preparation is complete. [DEPLOYMENT](DEPLOYMENT.md#prepared-0029-to-0033-procedure) owns the explicit `--through 0033` procedure; [DATABASE](DATABASE.md) owns the grants and 34-entry local activation reconciliation. Default historical operators/pins and dated evidence below remain intact. Use the new range and private backup scope/source from the current procedure, not these old 0030 commands verbatim. [CURRENT](CURRENT.md) owns the next action: the owner's additional functional implementation, then final delta/release authorization. No hosted operation or activation occurred.
+
 Local acceptance update (2026-12-03): [Tracker/RT-OPT local acceptance is complete](RT_B_IMPLEMENTATION_HANDOFF.md#local-acceptance-closure-2026-12-03), owner-reported, superseding earlier owner-local-testing-pending statements only. Preview operational preparation is next under separate authorization. Local 0031 evidence and the identity/ledger-bound local-only activation exception do not establish Preview migration 0031 readiness or hosted acceptance; exact-source tools and all operational gates remain unchanged.
 
 Updated: 2026-12-03 (Asia/Manila). The RT-C.3B local-only activation exception below supersedes earlier fixed-guard statements only for the verified regular development target. Historical evidence and hosted operational gates remain unchanged; this document grants no execution authority.

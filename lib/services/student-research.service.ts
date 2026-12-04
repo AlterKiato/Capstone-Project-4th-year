@@ -1,3 +1,4 @@
+import { activeProjects } from "@/lib/project-archive";
 import {
     findResearchPaperById,
     findResearchPapersByGroupId,
@@ -50,6 +51,7 @@ export interface StudentResearchProject {
     category: string | null;
     keywords: string | null;
     status: string;
+    archivedAt: Date | null;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -129,7 +131,7 @@ export async function getStudentResearchGroups(
  * own active research groups are returned.
  */
 export async function getStudentResearchProjects(
-    studentId: number
+    studentId: number, includeArchived = false
 ): Promise<ServiceResult<StudentResearchProject[]>> {
     const groupsResult =
         await getStudentResearchGroups(
@@ -165,7 +167,7 @@ export async function getStudentResearchProjects(
             );
 
         projects.push(
-            ...groupProjects
+            ...(includeArchived ? groupProjects : activeProjects(groupProjects))
         );
     }
 

@@ -4,12 +4,19 @@ import type { DatabaseConfiguration, IdentitySql } from "@/lib/db/identity";
 import { verifyDatabaseIdentity } from "@/lib/db/identity";
 import { verifyWp4Target } from "./preview-wp4";
 import { verifyTrackerCatalog } from "./preview-schema";
-import { trackerSource, trackerDigest, verifyTrackerLedger, TRACKER_RIGHTS, TRACKER_SEQUENCES, type TrackerLedger } from "./preview-tracker-source";
+import { trackerSource, trackerDigest, verifyTrackerLedger, TRACKER_RIGHTS, TRACKER_SEQUENCES, type TrackerLedger, type TrackerRange } from "./preview-tracker-source";
 
 export const TRACKER_RUNTIME = "thesishs_preview_runtime";
+export const ANNOUNCEMENT_UPDATES = ["title", "message", "updated_at", "revision", "archived_at"];
+export function runtimeRights(range: TrackerRange) {
+    return range === "0030" ? TRACKER_RIGHTS : {...TRACKER_RIGHTS,
+        announcements: ["SELECT", "INSERT"], announcement_targets: ["SELECT", "INSERT"], revision_group_responses: ["SELECT", "INSERT", "UPDATE"]};
+}
+export function runtimeSequences(range: TrackerRange): string[] { return range === "0030" ? [...TRACKER_SEQUENCES] : Object.keys(runtimeRights(range)).map(n => `${n}_id_seq`); }
+
 const privileges = ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER", "MAINTAIN"];
-export function preservedTrackerConstraints(rows:Record<string,unknown>[]) {
-    const source=trackerSource(),oldNames=Object.keys(source.before.tables).map(k=>source.before.tables[k].name);
+export function preservedTrackerConstraints(rows:Record<string,unknown>[], range: TrackerRange = "0030") {
+    const source=trackerSource(range),oldNames=Object.keys(source.before.tables).map(k=>source.before.tables[k].name);
     const added=new Set(oldNames.flatMap((name:string)=>{
         const old=source.before.tables[`public.${name}`],next=source.snapshot.tables[`public.${name}`];
         return ["foreignKeys","uniqueConstraints","checkConstraints","compositePrimaryKeys"].flatMap(kind=>Object.keys(next[kind]).filter(n=>!old[kind][n])).map(n=>name+":"+n.slice(0,63));
@@ -17,14 +24,14 @@ export function preservedTrackerConstraints(rows:Record<string,unknown>[]) {
     return rows.filter(r=>oldNames.includes(r.relname)&&!(r.relname==="research_milestones"&&r.conname==="research_milestones_verification_check")&&!added.has(r.relname+":"+r.conname)&&
         (r.contype!=="n"||(r.columns as string[]).every(c=>Object.hasOwn(source.before.tables[`public.${r.relname}`].columns,c))));
 }
-export async function verifyTrackerRuntime(sql: postgres.Sql, installed: boolean, runtime = TRACKER_RUNTIME) {
+export async function verifyTrackerRuntime(sql: postgres.Sql, installed: boolean, runtime = TRACKER_RUNTIME, range: TrackerRange = "0030") {
     assert.match(runtime,/^(?:thesishs_preview_runtime|rtc_runtime_[a-f0-9]{8})$/);
     const [boundary] = await sql`select has_database_privilege(${runtime},current_database(),'CREATE') or
         has_schema_privilege(${runtime},'public','CREATE') or has_schema_privilege(${runtime},'drizzle','CREATE') or
         exists(select 1 from pg_class where relnamespace in ('public'::regnamespace,'drizzle'::regnamespace) and pg_get_userbyid(relowner)=${runtime}) or
         exists(select 1 from pg_namespace where nspname in ('public','drizzle') and pg_get_userbyid(nspowner)=${runtime}) as elevated`;
     assert.equal(boundary.elevated,false);
-    for (const [table, wanted] of Object.entries(TRACKER_RIGHTS)) {
+    for (const [table, wanted] of Object.entries(runtimeRights(range))) {
         if (!installed) continue; // Exact predecessor catalog proves absence.
         for (const privilege of privileges) {
             const [r] = await sql`select has_table_privilege(${runtime},${`public.${table}`},${privilege}) as allowed,
@@ -36,16 +43,23 @@ export async function verifyTrackerRuntime(sql: postgres.Sql, installed: boolean
                 has_column_privilege(${runtime},a.attrelid,a.attnum,'SELECT WITH GRANT OPTION') or
                 has_column_privilege(${runtime},a.attrelid,a.attnum,'INSERT WITH GRANT OPTION') or
                 has_column_privilege(${runtime},a.attrelid,a.attnum,'UPDATE WITH GRANT OPTION') or
-                (${!(wanted as readonly string[]).includes("UPDATE")} and has_column_privilege(${runtime},a.attrelid,a.attnum,'UPDATE')))) as invalid`;
+                (${!(wanted as readonly string[]).includes("UPDATE") && table !== "announcements"} and has_column_privilege(${runtime},a.attrelid,a.attnum,'UPDATE')))) as invalid`;
         assert.equal(extra.invalid, false);
     }
+    if (installed && range === "0033") {
+        const columns = await sql`select attname from pg_attribute where attrelid='public.announcements'::regclass and attnum>0 and not attisdropped`;
+        for (const {attname} of columns) {
+            const [right] = await sql`select has_column_privilege(${runtime},'public.announcements',${attname},'UPDATE') as allowed`;
+            assert.equal(right.allowed, ANNOUNCEMENT_UPDATES.includes(attname));
+        }
+    }
     if (installed) {
-        for (const name of TRACKER_SEQUENCES) for (const privilege of ["USAGE", "SELECT", "UPDATE"]) {
+        for (const name of runtimeSequences(range)) for (const privilege of ["USAGE", "SELECT", "UPDATE"]) {
             const [r] = await sql`select has_sequence_privilege(${runtime},${`public.${name}`},${privilege}) as allowed,
                 has_sequence_privilege(${runtime},${`public.${name}`},${privilege + " WITH GRANT OPTION"}) as grantable`;
             assert.equal(r.allowed, privilege === "USAGE"); assert.equal(r.grantable, false);
         }
-        const names = [...Object.keys(TRACKER_RIGHTS), ...TRACKER_SEQUENCES];
+        const names = [...Object.keys(runtimeRights(range)), ...runtimeSequences(range)];
         const [exposure] = await sql`select exists(select 1 from pg_class c cross join lateral aclexplode(coalesce(c.relacl,
             acldefault(case when c.relkind='S' then 's'::"char" else 'r'::"char" end,c.relowner))) a
             where c.relnamespace='public'::regnamespace and c.relname=any(${names}::text[]) and a.grantee=0)
@@ -53,9 +67,9 @@ export async function verifyTrackerRuntime(sql: postgres.Sql, installed: boolean
                 where c.relnamespace='public'::regnamespace and c.relname=any(${names}::text[]) and x.grantee=0) as invalid`;
         assert.equal(exposure.invalid, false);
         for (const role of ["anon", "authenticated"]) {
-            const [r] = await sql`select exists(select 1 from pg_class c where c.relnamespace='public'::regnamespace and c.relname=any(${Object.keys(TRACKER_RIGHTS)}::text[])
+            const [r] = await sql`select exists(select 1 from pg_class c where c.relnamespace='public'::regnamespace and c.relname=any(${Object.keys(runtimeRights(range))}::text[])
                 and (has_table_privilege(${role},c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN') or has_any_column_privilege(${role},c.oid,'SELECT,INSERT,UPDATE,REFERENCES')))
-                or exists(select 1 from pg_class c where c.relnamespace='public'::regnamespace and c.relname=any(${TRACKER_SEQUENCES}::text[]) and has_sequence_privilege(${role},c.oid,'USAGE,SELECT,UPDATE')) as invalid`;
+                or exists(select 1 from pg_class c where c.relnamespace='public'::regnamespace and c.relname=any(${runtimeSequences(range)}::text[]) and has_sequence_privilege(${role},c.oid,'USAGE,SELECT,UPDATE')) as invalid`;
             assert.equal(r.invalid, false);
         }
     }
@@ -69,48 +83,49 @@ export async function verifyTrackerRuntime(sql: postgres.Sql, installed: boolean
         has_sequence_privilege(${runtime},'public.activity_logs_id_seq','USAGE') as usable`;
     assert.equal(audit.insertable, true); assert.equal(audit.usable, true);
     // Explicit added-column checks; table-wide existing grants normally cover these.
-    const source = trackerSource();
-    for (const table of ["research_papers", "research_milestones"]) {
+    const source = trackerSource(range);
+    for (const table of (range === "0033" ? ["research_papers", "research_milestones", "task_notes", "notifications"] : ["research_papers", "research_milestones"])) {
         const before = source.before.tables[`public.${table}`].columns, after = source.snapshot.tables[`public.${table}`].columns;
         for (const column of Object.keys(after).filter(c => !before[c])) {
             if (!installed) continue;
-            for (const right of ["SELECT", "INSERT", "UPDATE"]) {
+            for (const right of (table === "notifications" ? ["SELECT", "INSERT"] : column === "archived_at" ? ["SELECT", "UPDATE"] : ["SELECT", "INSERT", "UPDATE"])) {
                 const [r] = await sql`select has_column_privilege(${runtime},${`public.${table}`},${column},${right}) as allowed`;
                 assert.equal(r.allowed, true, `${table}.${column} ${right}: separately review minimum delta if absent`);
             }
         }
     }
 }
-export async function grantTrackerRuntime(sql: postgres.Sql, runtime = TRACKER_RUNTIME) {
+export async function grantTrackerRuntime(sql: postgres.Sql, runtime = TRACKER_RUNTIME, range: TrackerRange = "0030") {
     assert.match(runtime,/^(?:thesishs_preview_runtime|rtc_runtime_[a-f0-9]{8})$/);
     const ledger = await sql`select id,hash,created_at::text as created_at from drizzle.__drizzle_migrations order by created_at,id`;
-    verifyTrackerLedger(ledger as unknown as TrackerLedger, 31);
-    for (const [table, rights] of Object.entries(TRACKER_RIGHTS))
+    verifyTrackerLedger(ledger as unknown as TrackerLedger, trackerSource(range).end, range);
+    for (const [table, rights] of Object.entries(runtimeRights(range)))
         await sql.unsafe(`grant ${rights.join(",")} on table public.${table} to ${runtime}`);
-    for (const sequence of TRACKER_SEQUENCES) await sql.unsafe(`grant usage on sequence public.${sequence} to ${runtime}`);
-    await verifyTrackerRuntime(sql, true, runtime);
+    if (range === "0033") await sql.unsafe(`grant update (${ANNOUNCEMENT_UPDATES.join(",")}) on table public.announcements to ${runtime}`);
+    for (const sequence of runtimeSequences(range)) await sql.unsafe(`grant usage on sequence public.${sequence} to ${runtime}`);
+    await verifyTrackerRuntime(sql, true, runtime, range);
 }
 
-export async function inspectTrackerState(sql: postgres.Sql, config: DatabaseConfiguration, canonicalize = false) {
+export async function inspectTrackerState(sql: postgres.Sql, config: DatabaseConfiguration, canonicalize = false, range: TrackerRange = "0030") {
     verifyWp4Target(config);
     const identity = await verifyDatabaseIdentity(sql as unknown as IdentitySql, config);
     assert.equal(identity.verification, "cluster"); assert.equal(identity.cluster, "7678069749886157684");
-    return inspectTrackerCatalogState(sql, trackerDigest({ environment: config.environment, approved: config.identity, identity }), canonicalize);
+    return inspectTrackerCatalogState(sql, trackerDigest({ environment: config.environment, approved: config.identity, identity }), canonicalize, TRACKER_RUNTIME, range);
 }
 // Shared by the explicitly isolated harness after its own native-cluster receipt checks.
-export async function inspectTrackerCatalogState(sql: postgres.Sql, target: string, canonicalize = false, runtime = TRACKER_RUNTIME) {
-    const source = trackerSource();
+export async function inspectTrackerCatalogState(sql: postgres.Sql, target: string, canonicalize = false, runtime = TRACKER_RUNTIME, range: TrackerRange = "0030") {
+    const source = trackerSource(range);
     const ledger:TrackerLedger = Array.from(await sql`select id,hash,created_at::text as created_at from drizzle.__drizzle_migrations order by created_at,id`, r=>({id:r.id,hash:r.hash,created_at:r.created_at}));
-    const entries = ledger.length === 30 ? 30 : 31; verifyTrackerLedger(ledger, entries);
-    if (entries === 30 || canonicalize) await verifyTrackerCatalog(sql, entries, canonicalize);
-    await verifyTrackerRuntime(sql, entries === 31, runtime);
+    const entries = ledger.length === 30 ? 30 : source.end; verifyTrackerLedger(ledger, entries, range);
+    if (entries === 30 || canonicalize) await verifyTrackerCatalog(sql, entries, canonicalize, range);
+    await verifyTrackerRuntime(sql, entries === source.end, runtime, range);
     const snapshot = entries === 30 ? source.before : source.snapshot;
     const columns = await sql`select c.relname,a.attname,format_type(a.atttypid,a.atttypmod) as type,a.attnotnull,
         pg_get_expr(d.adbin,d.adrelid) as default_value,a.attacl::text from pg_attribute a join pg_class c on c.oid=a.attrelid
         left join pg_attrdef d on d.adrelid=a.attrelid and d.adnum=a.attnum where c.relnamespace='public'::regnamespace and a.attnum>0 and not a.attisdropped order by c.relname,a.attnum`;
     const relations = await sql`select c.relname,c.relkind,c.relowner::text,c.relacl::text,c.relrowsecurity,c.relforcerowsecurity from pg_class c
         where c.relnamespace='public'::regnamespace and not exists(select 1 from pg_depend d where d.classid='pg_class'::regclass and d.objid=c.oid and d.deptype='e') order by c.relname`;
-    assert.equal(relations.filter(r => r.relkind === "r").length, entries === 30 ? 33 : 36);
+    assert.equal(relations.filter(r => r.relkind === "r").length, Object.keys(snapshot.tables).length);
     const constraints = await sql`select c.relname,k.conname,k.contype,k.convalidated,k.condeferrable,k.condeferred,pg_get_constraintdef(k.oid) as definition,
         array(select a.attname from unnest(k.conkey) with ordinality x(num,ord) join pg_attribute a on a.attrelid=k.conrelid and a.attnum=x.num order by x.ord) as columns
         from pg_constraint k join pg_class c on c.oid=k.conrelid where c.relnamespace='public'::regnamespace order by c.relname,k.conname`;
@@ -122,7 +137,7 @@ export async function inspectTrackerCatalogState(sql: postgres.Sql, target: stri
     const types = await sql`select typname,typtype,typowner::text,typacl::text from pg_type where typnamespace='public'::regnamespace and typtype in ('d','e','r','m') order by typname`;
     const namespaces=await sql`select nspname,pg_get_userbyid(nspowner) as owner,nspacl::text from pg_namespace where nspname in ('public','drizzle') order by nspname`;
     const definitions = await sql`select sequencename,start_value::text,min_value::text,max_value::text,increment_by::text,cycle,cache_size::text from pg_sequences where schemaname='public' order by sequencename`;
-    assert.equal(definitions.length, entries === 30 ? 23 : 26);
+    assert.equal(definitions.length, Object.values(snapshot.tables).flatMap(t => Object.values((t as {columns: Record<string, {type: string}>}).columns).filter(c => c.type === "serial")).length);
     const sequences: Record<string, unknown> = {};
     for (const definition of definitions) {
         assert.match(definition.sequencename, /^[a-z_][a-z0-9_]*$/);
@@ -144,29 +159,34 @@ export async function inspectTrackerCatalogState(sql: postgres.Sql, target: stri
         return [...Object.keys(row.indexes), ...Object.keys(row.uniqueConstraints), ...Object.keys(row.compositePrimaryKeys), ...(Object.values(row.columns).some(c => c.primaryKey) ? [`${row.name}_pkey`] : [])].map(n => n.slice(0,63)); }));
     const oldRelations = relations.filter(r => oldNames.includes(r.relname) || oldIndexes.has(r.relname) || Object.hasOwn(source.before.tables, `public.${r.relname.replace(/_id_seq$/, "")}`));
     const oldColumns = columns.filter(r => source.before.tables[`public.${r.relname}`]?.columns[r.attname]);
-    const oldConstraints = preservedTrackerConstraints(constraints);
+    const oldConstraints = preservedTrackerConstraints(constraints, range);
     // Only the reviewed verification CHECK is replaced. Every other predecessor
     // definition remains in the fingerprint, including generated NOT NULL checks.
     const preservation = { fingerprints, relations: oldRelations, columns: oldColumns, constraints: oldConstraints,
         indexes: indexes.filter(r=>oldIndexes.has(r.indexname)), triggers, routines, types, namespaces,
-        sequences: Object.fromEntries(Object.entries(sequences).filter(([n])=>!TRACKER_SEQUENCES.includes(n))), ledger: ledger.slice(0,30) };
+        sequences: Object.fromEntries(Object.entries(sequences).filter(([n])=>!runtimeSequences(range).includes(n))), ledger: ledger.slice(0,30) };
     return { target, entries, ledger, ledgerSequence, preservedData: trackerDigest(preservation),
         catalog: trackerDigest({ relations, columns, constraints, indexes, triggers, routines, types, namespaces, sequences }),
         source: source.hash, canonicalVerified: entries === 30 || canonicalize };
 }
 export type TrackerState = Awaited<ReturnType<typeof inspectTrackerCatalogState>>;
-export async function verifyTrackerTransition(sql: postgres.Sql) {
+export async function verifyTrackerTransition(sql: postgres.Sql, range: TrackerRange = "0030") {
     const [r] = await sql`select exists(select 1 from public.research_papers where milestone_template_id is not null or milestone_template_assigned_at is not null or milestone_template_revision is not null) as papers,
         exists(select 1 from public.research_milestones where verification_type<>'manuscript' or description<>'' or completion_criteria<>'' or template_id is not null or template_requirement_id is not null or display_sequence is not null
             or baseline_due_date is not null or effective_due_date is not null or extension_reason is not null or extended_by is not null or extended_at is not null or current_manual_attempt_id is not null) as milestones,
         exists(select 1 from public.research_milestone_templates) or exists(select 1 from public.research_milestone_template_requirements) or exists(select 1 from public.research_milestone_verification_attempts) as seeded`;
     assert.deepEqual({ ...r }, { papers: false, milestones: false, seeded: false });
-    for (const name of TRACKER_SEQUENCES) { const [r] = await sql`select last_value::text,is_called from ${sql(`public.${name}`)}`; assert.deepEqual({ ...r }, { last_value: "1", is_called: false }); }
+    if (range === "0033") {
+        const [added] = await sql`select exists(select 1 from public.announcements) or exists(select 1 from public.announcement_targets) or exists(select 1 from public.revision_group_responses) as seeded,
+            exists(select 1 from public.research_papers where archived_at is not null) or exists(select 1 from public.task_notes where revision_submission_id is not null or revision_item_id is not null) or exists(select 1 from public.notifications where announcement_id is not null) as changed`;
+        assert.deepEqual({...added}, {seeded: false, changed: false});
+    }
+    for (const name of runtimeSequences(range)) { const [r] = await sql`select last_value::text,is_called from ${sql(`public.${name}`)}`; assert.deepEqual({ ...r }, { last_value: "1", is_called: false }); }
 }
-export function verifyTrackerPreservation(before: TrackerState, after: TrackerState) {
-    verifyTrackerLedger(before.ledger,30); verifyTrackerLedger(after.ledger,31);
+export function verifyTrackerPreservation(before: TrackerState, after: TrackerState, range: TrackerRange = "0030") {
+    verifyTrackerLedger(before.ledger,30,range); verifyTrackerLedger(after.ledger,trackerSource(range).end,range);
     assert.equal(after.target,before.target); assert.equal(after.preservedData,before.preservedData);
     assert.deepEqual(after.ledger.slice(0,30),before.ledger);
-    assert.equal(BigInt(after.ledger[30].id),BigInt(before.ledgerSequence.last_value)+BigInt(1));
-    assert.equal(BigInt(after.ledgerSequence.last_value),BigInt(after.ledger[30].id));
+    for (let i = 30; i < after.ledger.length; i++) assert.equal(BigInt(after.ledger[i].id),BigInt(before.ledgerSequence.last_value)+BigInt(i - 29));
+    assert.equal(BigInt(after.ledgerSequence.last_value),BigInt(after.ledger.at(-1)!.id));
 }

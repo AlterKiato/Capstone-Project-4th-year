@@ -59,6 +59,7 @@ export class MessagingClient {
     snapshot = () => this.view;
     mount() { this.disposed = false; this.halted = false; }
     hasDrafts() { return this.sendBusy || [...this.drafts.values()].some(text => text.length > 0); }
+    hasPendingSend() { return this.sendBusy; }
     private publish(change: Partial<MessagingView>) { this.view = { ...this.view, ...change }; this.listeners.forEach(notify => notify()); }
     private valid(epoch: number, groupId?: number) {
         return !this.disposed && !this.halted && this.active && this.visible && this.env.now() < this.expiresAt && epoch === this.epoch &&
@@ -277,3 +278,4 @@ export class MessagingClient {
 let currentClient: MessagingClient | null = null;
 export function ownMessagingClient(client: MessagingClient) { currentClient = client; return () => { if (currentClient === client) currentClient = null; }; }
 export function clearMessagingSession() { currentClient?.dispose(); }
+export function messagingNavigationState() { return { pending: currentClient?.hasPendingSend() ?? false, dirty: currentClient?.hasDrafts() ?? false }; }

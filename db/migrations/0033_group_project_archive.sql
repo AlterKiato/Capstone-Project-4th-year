@@ -1,0 +1,1 @@
+ALTER TABLE "research_papers" ADD COLUMN "archived_at" timestamp with time zone;

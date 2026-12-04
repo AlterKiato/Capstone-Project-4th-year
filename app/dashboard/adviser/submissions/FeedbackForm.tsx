@@ -161,12 +161,12 @@ function VersionFeedbackForm({ submissionId }: { submissionId: number }) {
                 setPhase("submitted"); changeDraft("", "Revision Required");
                 try { router.refresh(); } catch { setMessage("Feedback was saved. Reload this submission to view the recorded decision."); }
             }
-            else { focusSubmit.current = true; setPhase("editing"); }
+            else { focusSubmit.current = true; setPhase(result.kind === "uncertain" ? "unknown" : "editing"); }
         } catch {
             if (!current()) return;
-            focusSubmit.current = true; setPhase("editing");
+            focusSubmit.current = true; setPhase("unknown");
             setFailed(true);
-            setMessage("The feedback could not be submitted.");
+            setMessage("The decision could not be confirmed. Your draft is retained. Reload this version to check its recorded decision before another attempt.");
         } finally {
             if (current()) { submitting.current = false; draft?.setPending(false); }
         }
@@ -205,6 +205,7 @@ function VersionFeedbackForm({ submissionId }: { submissionId: number }) {
             </section>}
             {isSubmitting && <p ref={sendingStatus} tabIndex={-1} role="status">Submitting feedback. The request has been sent and can no longer be canceled.</p>}
             <p id="feedback-message" aria-live="polite" aria-atomic="true" className={message ? (failed ? "form-message" : "research-notice") : undefined}>{message}</p>
+            {phase === "unknown" && <p role="alert">Further decisions are paused. Copy any draft you need before reloading. <button type="button" className={styles.secondaryButton} onClick={() => window.location.reload()}>Reload to check recorded decision</button></p>}
             {phase !== "confirming" && <button ref={submitButton} className={styles.primaryButton} type="submit" disabled={phase !== "editing" || evaluation.busy || !!evaluation.error}>{isSubmitting ? "Submitting Feedback…" : phase === "submitted" ? "Feedback submitted" : phase === "unknown" ? "Review outcome unknown" : "Review & Confirm Decision"}</button>}
         </form>
     );

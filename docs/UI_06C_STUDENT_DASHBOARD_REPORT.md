@@ -1,5 +1,77 @@
 # UI-06C - Consolidated implementation and review report
 
+## Compact overview polish (2026-12-04)
+
+Owner-approved presentation delta: preserved full-width editorial project hero/selection, compact Progress/Revisions/Workspace overview, feedback/announcement supporting row and group footer. Local CSS container queries follow available workspace width; the smaller overview ring does not resize Tracker. No service, authorization, persistence, guard, feedback scope or academic workflow changes. Current acceptance/evidence is owned by [CURRENT](archive/checkpoints/CURRENT_2026-12-04_PRE_CONSOLIDATION.md#student-dashboard-compact-overview-2026-12-04): TypeScript, affected ESLint and bounded synthetic responsive/state checks PASS; authenticated visual acceptance pending, physical mobile PWA deferred to Preview / NOT TESTED.
+
+Conceptual references: [Tabler mixed dashboard spans](https://github.com/tabler/tabler/blob/dev/shared/components/HomepageContent.astro), [shadcn summary cards](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/blocks/dashboard-01/components/section-cards.tsx), and [Magic UI Bento Grid](https://github.com/magicuidesign/magicui/blob/main/apps/www/registry/magicui/bento-grid.tsx). Inspected source and MIT licenses during the preceding read-only review; reused grouping/hierarchy concepts through existing components/tokens, without fixed-height tiles, hover-dependent actions, copied code or new dependencies. Prior owner-accepted functional baseline remains unchanged.
+
+## REV-A correction checkpoint (2026-12-03)
+
+The [REV-A handoff](REV_A_OFFICIAL_REVISION_FOUNDATION.md) owns the current local corrections and official-response foundation. The owner reported STU-OPT 15 PASS / 3 FAIL / 1 NOT TESTED: contextual project selection (STU-11), refresh/history synchronization (STU-12), dirty contextual navigation (STU-13) failed; revision saving also reset/revealed the tab disruptively. These are owner observations, not reproduced browser evidence. Corrected source and focused offline checks do not close manual acceptance. Prior logout, Workspace, same-group narrative/evaluation boundaries and notification evidence below remain preserved. Preview preparation remains paused; 0032 is not applied; REV-B/REV-C are separate.
+
+## STU-OPT practical Student workflow optimization (2026-12-03)
+
+**Local implementation; newly changed behavior awaits owner acceptance.** Entry verified: `feature/development`, HEAD `8bec80b2b4f13a9ae3bb44fb0e66a741058d8a86`, clean tree and empty index, four ahead/zero behind the locally recorded origin; no fetch. This dated addition supersedes earlier submitter-only narrative references for this scope only. Previous Student 20/24, Tracker/RT-OPT and ANN local acceptance retain their original provenance; they do not accept these changes.
+
+| Area | Local change and preserved boundary |
+| --- | --- |
+| Logout | Check pending research/message operations before a single combined draft confirmation; cancellation precedes draft clearing, push cleanup and session termination. Existing other-role capture guards remain. |
+| Push | Student/shared research guard listens to the existing cancelable push event. Fixed destination allowlists and Adviser review guard remain unchanged. |
+| Workspace history | Tasks/Notes mount the shared guard. One modern cancelable traversal listener replaces the Notes-only listener. Older-browser fallback restores rejected entries; accepted traversal continues through the router without a forced reload/second unload prompt. Dialog dismissal/unload remains protected. |
+| Narrative feedback | Dashboard/history and direct service use one current active-account/Student/active-group/membership SQL scope. All accessible group versions participate. Original submitter/reviewer IDs remain intact. Criteria-evaluation availability and direct access remain submitter-only. Private recommendations, individual responses/freezing, PDF and review/submission authority are unchanged. See the [authoritative policy](SOURCE_OF_TRUTH_UPDATED.md#student-academic-manuscript-feedback-access-owner-decision-2026-12-03). |
+| Project context | Compact native links connect Submissions, Tracker and Workspace using existing `project`/`paper` URL contracts and authorized selected projects. No global state provider, permanent toolbar, duplicate Tracker or Progress tab. |
+| Guidance | Dashboard distinguishes missing affiliation, group assignment and project creation. Empty manuscript history respects upload capability; neutral creation copy does not imply an enforced title-approval step. Group-visible feedback summaries now reflect the approved scope. Existing unconfigured-milestone, unavailable-project and query-error states are retained. |
+| Notifications | Fixed Student View submissions links for existing Approved/Revision Required titles; announcement destinations remain. Bell/history use explicit Asia/Manila formatting. No IDs parsed from text, schema, delivery or push infrastructure changes. |
+
+Reused components/services: ResearchDialog, ResearchNavigationGuard, confirmation helper, messaging client/hasDrafts, current-account resolution, Student workspace repository/service, project resolvers/workspaceHref, native Link, notification readers and role routing. No new dependencies, schema/migrations, cache, providers or architecture.
+
+Research reused from the completed STU-OPT review: [Moodle Timeline](https://github.com/moodle/moodle/blob/main/public/blocks/timeline/js/esm/src/Timeline.tsx) and [actionable event row](https://github.com/moodle/moodle/blob/MOODLE_405_STABLE/blocks/timeline/templates/event-list-item.mustache), [Canvas Planner](https://github.com/instructure/canvas-lms/blob/master/app/controllers/planner_controller.rb), [Mantine Tabs](https://github.com/mantinedev/mantine/blob/master/packages/@mantine/core/src/components/Tabs/Tabs.tsx). Apply compact contextual destinations and retain mounted draft panels; no external source copied. Prior verified relevant activity: Moodle Timeline 2026-11-04 (GPL-3.0-or-later), Canvas Planner 2026-04-08 (AGPL-3.0), Mantine Tabs 2026-06-17 (MIT). No new security audit is claimed.
+
+### STU-OPT changed-file inventory
+
+- `app/dashboard/student/notifications/page.tsx`
+- `app/dashboard/student/page.tsx`
+- `components/auth/logout-button.tsx`
+- `components/dashboard/notification-bell.tsx`
+- `components/dashboard/notification-list.tsx`
+- `components/dashboard/research-navigation-guard.tsx`
+- `components/dashboard/student-group-workspace.tsx`
+- `components/dashboard/student-progress-widgets.tsx`
+- `components/dashboard/student-project-links.tsx`
+- `components/dashboard/student-research-notes.tsx`
+- `components/dashboard/student-research-tracker.tsx`
+- `components/dashboard/student-research.tsx`
+- `docs/CURRENT.md`
+- `docs/SOURCE_OF_TRUTH_UPDATED.md`
+- `docs/UI_06C_STUDENT_DASHBOARD_REPORT.md`
+- `lib/constants/notification.ts`
+- `lib/messaging/messaging-client.ts`
+- `lib/repositories/student-feedback-access.ts`
+- `lib/repositories/student-workspace.repository.ts`
+- `lib/services/student-feedback.service.ts`
+- `lib/services/student-workspace.service.ts`
+- `lib/utils/research-navigation.ts`
+- `tests/phase975-student.unit.cjs`
+- `tests/stu-opt.unit.cjs`
+
+### STU-OPT verification and limits
+
+Verification results:
+
+- One cumulative `node node_modules/typescript/bin/tsc --noEmit --incremental false`: **PASS**.
+- Affected source/new modules and changed CJS test ESLint: **PASS**.
+- `node --require tsx/cjs --test tests/stu-opt.unit.cjs`: **11/11 PASS** (same-group/direct-read boundaries, SQL shape, service projection/attribution, logout cancellation/pending, push, modern/fallback history, project destinations, fixed notification routing/Manila dates and retained private boundaries).
+- `node --require tsx/cjs tests/phase975-student.unit.cjs`: **PASS**, updated only for the approved narrative scope and reviewer attribution.
+- Focused documentation local-link/reference and Git whitespace checks: **PASS**.
+
+ Focused checks use generated Drizzle SQL, synthetic row interpretation, real service projections and hook/event doubles; these are offline evidence, not PostgreSQL or hydrated-browser acceptance. The SQL assertion caught and corrected a missing parenthesized subquery before completion. No accepted Tracker/Announcement suites were repeated.
+
+Remaining owner acceptance: cancel/accept logout with revision and message drafts; pending saves/sends; Student push during dirty/pending forms; Task/Note Back/Forward and repeated cancellation on target browsers; same-group submitter/member narrative visibility and denied former/cross-group/archived/direct access; retained narrow evaluation/private-content access; multi-project contextual links with refresh/history; first-use affiliation/group/project and upload permission guidance; review/announcement notification links and Manila timestamps. Live PostgreSQL, hydrated browser, hosted, comprehensive keyboard/mobile and physical installed-PWA acceptance are **NOT TESTED**. Historical narrative content was not inspected through a database connection.
+
+Preview operational preparation remains paused. No build, database/Storage operation, provider/configuration change, staging, commit, push or deployment. Changes remain local for owner review; no next phase starts automatically.
+
+
 > Later owner-hosted closure (2026-12-01): UI-06B/C is accepted for the tested scope, **20 PASS / 0 FAIL / 4 NOT TESTED of 24**. See [the acceptance closure](UI_06BC_HOSTED_ACCEPTANCE_CLOSURE.md). Earlier implementation-stage pending statements below are historical and superseded only where this owner evidence covers the check. Four outstanding checks carry into UI-08; comprehensive accessibility/device acceptance is not established.
 
 Date: 2026-12-01 (Asia/Manila). Status: LOCAL IMPLEMENTATION COMPLETE / LOCAL CHECKPOINT FINALIZATION; visual and hosted acceptance pending. This report now covers the final cumulative Student UI, Global Soft Academic Light Mode and cross-role outer-workspace shadow. The earlier pre-light-mode snapshot is historical and superseded for final scope/status.

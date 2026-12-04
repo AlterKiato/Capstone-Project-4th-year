@@ -34,6 +34,7 @@ export async function createAdviserFeedbackAction(
 ): Promise<{
     success: boolean;
     message: string;
+    kind?: "uncertain";
 }> {
     const push = requestResearchPush();
     const session =
@@ -82,7 +83,7 @@ export async function createAdviserFeedbackAction(
             recipientId => push({ recipientId, event: parsed.data.decision === "Revision Required" ? "revision-required" : "approved" }),
             parsed.data.revisionItems,
             evaluation
-        ); } catch { return { success: false, message: "The decision could not be confirmed. Keep your draft and reload the submission and assignment before trying again." }; }
+        ); } catch { return { success: false, kind: "uncertain", message: "The decision could not be confirmed. Keep your draft and reload the submission and assignment before trying again." }; }
 
     if (!result.success) {
         return {

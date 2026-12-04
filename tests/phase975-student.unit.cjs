@@ -33,7 +33,7 @@ const mocks = {
         members: async (id, groups) => { memberCalls++; assert.equal(id, 7); assert.deepEqual(groups, [1]); return [{ id: 1, groupId: 1, firstName: 'Synthetic', lastName: 'Student' }]; },
         projects: async () => [{ id: 2, groupId: 1, createdAt: at, updatedAt: at }, { id: 1, groupId: 1, createdAt: at, updatedAt: at }],
         submissions: async (_id, ids) => { paperCalls.push(...ids); return ids.map(id => ({ id: id * 10, paperId: id, submittedBy: id === 1 ? 8 : 7, submittedAt: at, version: 'v1' })); },
-        feedback: async (_id, ids) => { feedbackCalls.push(...ids); return [{ submissionId: 20, id: 90, createdAt: at, comments: 'Synthetic', decision: 'Approved' }]; },
+        feedback: async (_id, ids) => { feedbackCalls.push(...ids); return [{ submissionId: 20, id: 90, teacherId: 2, createdAt: at, comments: 'Synthetic', decision: 'Approved' }]; },
     } },
 };
 const original = Module._load;
@@ -51,10 +51,10 @@ async function main() {
     active = true; role = 2; assert.equal(await getStudentWorkspace(), null); assert.equal(memberCalls, 0);
     role = 3;
     const result = await getStudentWorkspace();
-    assert.deepEqual(paperCalls.sort(), [1, 2]); assert.deepEqual(feedbackCalls, [20]);
+    assert.deepEqual(paperCalls.sort(), [1, 2]); assert.deepEqual(feedbackCalls, [20, 10]);
     assert.equal(result.groups[0].members[0].name, 'Synthetic Student');
-    assert.equal(result.submissions.find(item => item.id === 10).feedbackRestricted, true);
-    assert.ok(!JSON.stringify(result).includes('PRIVATE_')); assert.ok(!JSON.stringify(result).includes('teacherId'));
+    assert.equal(result.submissions.find(item => item.id === 10).feedbackUnavailable, true);
+    assert.ok(!JSON.stringify(result).includes('PRIVATE_')); assert.equal(result.submissions.find(item => item.id === 20).feedback[0].teacherId, 2);
     const form = new FormData(); form.set('groupId', '1'); form.set('title', 'Synthetic title'); form.set('abstract', 'Synthetic abstract'); form.set('category', ''); form.set('keywords', ''); form.set('userId', '999');
     active = false; assert.equal((await createStudentResearchAction(form)).success, false); assert.equal(creationCalls.length, 0);
     active = true; form.set('title', ''); assert.equal((await createStudentResearchAction(form)).success, false); assert.equal(creationCalls.length, 0);
@@ -65,6 +65,6 @@ async function main() {
     failCreation = true; const failure = await createStudentResearchAction(form); assert.equal(failure.success, false); assert.ok(!failure.message.includes('PRIVATE_'));
     assert.match(failure.message, /Reload and inspect your saved projects before deliberately trying again/);
     assert.equal(creationCalls.length, 3, 'an uncertain mutation is attempted once');
-    console.log('PASS Student target authorization, cross-project isolation, deterministic defaults, denied account/role, member names, submitter-only feedback and minimized DTO. No DB/storage operations.');
+    console.log('PASS Student target authorization, cross-project isolation, deterministic defaults, denied account/role, member names, same-group feedback request scope and minimized DTO. No DB/storage operations.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

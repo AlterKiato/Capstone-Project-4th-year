@@ -4,7 +4,7 @@ import { previewMigrationSource, workspaceMigrationSource, supervisionMigrationS
 import { catalogCheck, catalogDefault, catalogIndex, catalogIdentifier } from "./preview-catalog-contract";
 import { verifyEvaluationRoutines } from "./preview-evaluations";
 import { wp4MigrationSource } from "./preview-migration-source";
-import { trackerSource } from "./preview-tracker-source";
+import { trackerSource, type TrackerRange } from "./preview-tracker-source";
 const pgName = (name: string) => name.slice(0, 63);
 
 export class PreviewSchemaAssertion extends Error {
@@ -79,11 +79,11 @@ async function verifyLedgerCatalog(client: postgres.Sql) {
 // Separate Tracker contract: historical mode recognition remains unchanged.
 // Predecessor inspection is SELECT-only. Installed new expressions/defaults are
 // canonicalized from pinned source in temporary objects in the guarded writer.
-export async function verifyTrackerCatalog(client: postgres.Sql, entries: 30 | 31, canonicalize = false) {
-    assert([30, 31].includes(entries));
+export async function verifyTrackerCatalog(client: postgres.Sql, entries: 30 | 31 | 34, canonicalize = false, range: TrackerRange = "0030") {
+    assert([30, trackerSource(range).end].includes(entries));
     assert(entries === 30 || canonicalize, "Installed Tracker needs transaction-verified catalog receipt");
     await verifyLedgerCatalog(client);
-    return verifySchema(client, "wp4-installed", undefined, !canonicalize, entries);
+    return verifySchema(client, "wp4-installed", undefined, !canonicalize, entries, range);
 }
 
 // Explicit local-only entry point; hosted modes/ownership contracts above remain unchanged.
@@ -92,11 +92,11 @@ export async function verifyLocalWorkspaceSchema(client: postgres.Sql, entries: 
     return verifySchema(client, entries === 17 ? "upgrade-0016" : "workspace-baseline", entries);
 }
 
-async function verifySchema(client: postgres.Sql, mode: PreviewSchemaMode, localEntries?: 15 | 16 | 17, catalogOnly = false, trackerEntries?: 30 | 31) {
+async function verifySchema(client: postgres.Sql, mode: PreviewSchemaMode, localEntries?: 15 | 16 | 17, catalogOnly = false, trackerEntries?: 30 | 31 | 34, range: TrackerRange = "0030") {
     let schemaObject = "public", schemaAssertion = "table-set";
     try {
         const immutable = mode === "evaluation-installed" || mode === "co-evaluation-installed" || mode === "wp4-installed";
-        const snapshot = trackerEntries ? (trackerEntries === 30 ? trackerSource().before : trackerSource().snapshot) : mode === "wp4-installed" ? wp4MigrationSource().snapshot : mode === "co-evaluation-installed" ? coEvaluationMigrationSource().snapshot : mode === "evaluation-installed" ? submissionEvaluationMigrationSource().snapshot : mode === "templates-installed" ? evaluationTemplateMigrationSource().snapshot : mode === "otp-installed" ? emailOtpMigrationSource().snapshot : mode === "upgrade-0019" || mode === "revision-installed" ? revisionMigrationSource().snapshot : mode === "upgrade-0018" || mode === "progress-installed" ? progressMigrationSource().snapshot : mode === "upgrade-0017" || mode === "supervision-installed" ? supervisionMigrationSource().snapshot :
+        const snapshot = trackerEntries ? (trackerEntries === 30 ? trackerSource(range).before : trackerSource(range).snapshot) : mode === "wp4-installed" ? wp4MigrationSource().snapshot : mode === "co-evaluation-installed" ? coEvaluationMigrationSource().snapshot : mode === "evaluation-installed" ? submissionEvaluationMigrationSource().snapshot : mode === "templates-installed" ? evaluationTemplateMigrationSource().snapshot : mode === "otp-installed" ? emailOtpMigrationSource().snapshot : mode === "upgrade-0019" || mode === "revision-installed" ? revisionMigrationSource().snapshot : mode === "upgrade-0018" || mode === "progress-installed" ? progressMigrationSource().snapshot : mode === "upgrade-0017" || mode === "supervision-installed" ? supervisionMigrationSource().snapshot :
             mode === "upgrade-0016" || mode === "supervision-baseline" ? workspaceMigrationSource().snapshot : previewMigrationSource().snapshot;
         // 0015 only added push_subscriptions: derive the preceding catalog from pinned source.
         if (localEntries === 15) delete snapshot.tables["public.push_subscriptions"];
@@ -255,7 +255,7 @@ async function verifySchema(client: postgres.Sql, mode: PreviewSchemaMode, local
             exists(select 1 from pg_type t join pg_namespace n on n.oid=t.typnamespace where n.nspname='public' and t.typtype in ('d','e','r','m')
                 and not exists(select 1 from pg_depend d where d.classid='pg_type'::regclass and d.objid=t.oid and d.deptype='e')) as types`;
         assert.equal(unexpected.routines, immutable); assert.equal(unexpected.types, false);
-        if (immutable) await verifyEvaluationRoutines(client, trackerEntries ? trackerSource().migrations[22].sql.find(s => s.includes("CREATE FUNCTION public.prevent_submission_evaluation_mutation()")) : undefined);
+        if (immutable) await verifyEvaluationRoutines(client, trackerEntries ? trackerSource(range).migrations[22].sql.find(s => s.includes("CREATE FUNCTION public.prevent_submission_evaluation_mutation()")) : undefined);
         for (const s of sequences) {
             schemaObject = `public.${s.sequencename}`; schemaAssertion = "sequence-properties";
             assert.equal(String(s.start_value), '1'); assert.equal(String(s.min_value), '1'); assert.equal(String(s.max_value), '2147483647');

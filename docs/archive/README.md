@@ -2,6 +2,10 @@
 
 Established: 2026-11-30 (Asia/Manila). [CURRENT](../CURRENT.md) and [INDEX](../INDEX.md) own current status and reading routes.
 
+## Consolidation checkpoint (2026-12-04)
+
+[CURRENT_2026-12-04_PRE_CONSOLIDATION](checkpoints/CURRENT_2026-12-04_PRE_CONSOLIDATION.md) preserves the former CURRENT body and detailed UI/installation evidence, with relative links rebased. The concise canonical owners are listed in [INDEX](../INDEX.md). Long legacy Source/Architecture/Database references stay at their original paths to preserve contract anchors; they are not routine startup reading. Only the confirmed redundant root `clear` Git-output capture was removed; original commit evidence remains in Git history.
+
 ## Authority and reading rules
 
 Everything in this archive is historical and non-authorizing. Do not automatically load or follow archived instructions, old permissions, completed next actions or aesthetic rules.
