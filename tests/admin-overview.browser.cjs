@@ -63,18 +63,38 @@ async function main() {
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `No overflow at ${width}`);
             const regions = ['Registered Students by Strand', 'Research Paper Status', 'Recent Activity'];
             const boxes = await Promise.all(regions.map(name => page.getByRole('region', { name, exact: true }).boundingBox()));
-            if (width >= 1440) assert.ok(boxes.every(box => Math.abs(box.y - boxes[0].y) < 1), 'Charts and recent activity share a row');
-            if (width < 1100) assert.ok(boxes[0].y < boxes[1].y && boxes[1].y < boxes[2].y, 'Narrow view stacks charts and activity');
+            if (width >= 1440) {
+                assert.ok(Math.abs(boxes[0].y - boxes[1].y) < 1, 'Related charts share a row');
+                assert.ok(boxes[2].x >= boxes[1].x + boxes[1].width, 'Activity has its own supporting column');
+            }
+            if (width < 1024) assert.ok(boxes[0].y < boxes[1].y && boxes[1].y < boxes[2].y, 'Narrow view follows the analytical reading order');
             await expect(page.getByRole('link', { name: /View All Activity/ })).toHaveAttribute('href', '/dashboard/admin/activity-logs');
-            await expect(page.getByRole('link', { name: /Open report assistance/ })).toHaveAttribute('href', '/dashboard/admin/reports#admin-report-assistance');
+            await expect(page.getByRole('heading', { name: 'Report assistance' })).toBeVisible();
+            await expect(page.getByRole('link', { name: /Manage users/ })).toHaveAttribute('href', '/dashboard/admin/users');
+            await expect(page.getByRole('link', { name: /View report guide/ })).toHaveAttribute('href', '/dashboard/admin/reports#admin-report-assistance');
             await expect(page.getByRole('link', { name: /Read announcement/ })).toHaveAttribute('href', '/dashboard/announcements?id=1');
             assert.equal(await page.locator('dl[aria-label="System statistics"] > div').count(), 4);
+            assert.equal(await page.getByText('Total Students', { exact: true }).count(), 0);
+            assert.equal(await page.getByText('Total Advisers', { exact: true }).count(), 0);
+            const accountsByRole = page.getByRole('figure', { name: 'Accounts by role' });
+            await expect(accountsByRole.locator('dl > div')).toHaveCount(5);
+            await expect(accountsByRole.locator('dd')).toHaveText(['1', '3', '7', '1', '0']);
+            await expect(accountsByRole.getByText('Panel', { exact: true })).toBeVisible();
+            await expect(accountsByRole.getByText('Other', { exact: true })).toBeVisible();
+            assert.equal(await page.getByText('Current status of research papers.', { exact: true }).count(), 0);
+            assert.equal(await page.getByText('Reviewed guidance to help you understand report metrics.', { exact: true }).count(), 0);
             assert.equal(await page.locator('time[datetime="2026-12-02T16:55:00.000Z"]').count(), 5);
+            const activityRegion = page.getByRole('region', { name: 'Recent Activity' });
+            await expect(activityRegion.getByText('Google Sign-In', { exact: true })).toHaveCount(2);
+            await expect(activityRegion.getByText('Announcement Published', { exact: true })).toHaveCount(2);
             if ([1920, 390].includes(width)) await page.screenshot({ path: path.join(evidence, `overview-${width}-dark.png`), fullPage: true });
         }
         await page.setViewportSize({ width: 1440, height: 1080 }); await show(current, 'light'); await page.screenshot({ path: path.join(evidence, 'overview-1440-light.png'), fullPage: true });
+        await page.setViewportSize({ width: 390, height: 844 });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Light mobile has no overflow');
+        await page.screenshot({ path: path.join(evidence, 'overview-390-light.png'), fullPage: true });
         globalThis.__admin = fixture(true); await show(current);
-        for (const text of ['No registered Students.', 'No research papers.', 'No system activity has been recorded yet.']) await expect(page.getByText(text, { exact: true })).toBeVisible();
+        for (const text of ['No registered Students.', 'No research papers.', 'No registered accounts.', 'No system activity has been recorded yet.']) await expect(page.getByText(text, { exact: true })).toBeVisible();
         await expect(page.locator('[data-announcement-variant]')).toHaveCount(0);
         globalThis.__admin.stats = { success: false, message: 'Synthetic statistics unavailable' }; globalThis.__admin.activities = { success: false, message: 'Synthetic activity unavailable' };
         globalThis.__admin.announcements = { success: false, message: 'Synthetic announcements unavailable' }; await show(current);

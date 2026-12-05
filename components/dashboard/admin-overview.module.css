@@ -14,90 +14,112 @@
 .accountSummary { margin-top: 1.25rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .accountSummaryHeader { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .375rem 1.25rem; margin-bottom: 1.25rem; }
 .overview .accountSummary h2 { margin: 0; font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
-.accountSummaryHeader p { margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.5; }
-.accountSummaryBody { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.5rem; }
-.accountTotals, .accountRoles { min-width: 0; }
-.accountTotals { padding-right: 1.5rem; border-right: 1px solid var(--border-subtle); }
-.accountSummary h3 { margin: 0 0 .75rem; color: var(--muted); font-family: inherit; font-size: .75rem; font-weight: 600; line-height: 1.5; }
-.secondary, .roleCounts { display: grid; gap: .75rem 1rem; margin: 0; }
-.secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.roleCounts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.secondary > div, .roleCounts > div { display: grid; align-content: start; gap: .375rem; min-width: 0; }
-.secondary dt, .roleCounts dt { color: var(--muted); font-size: .8125rem; line-height: 1.5; overflow-wrap: anywhere; }
-.secondary dd, .roleCounts dd { margin: 0; color: var(--heading); font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.secondary dd { font-size: 1.5rem; }
-.roleCounts dd { font-size: 1.25rem; }
 .activities { list-style: none; margin-top: .75rem; padding: 0; }
 .activityHeader, .activityShortcut { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1.5rem; }
 .activityLink { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding-block: .5rem; color: var(--action); font-size: .875rem; font-weight: 600; }
 .activityLink:hover { color: var(--action-hover); text-decoration: underline; }
-.activities li { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem 1.5rem; padding: .875rem 0; font-size: .875rem; line-height: 1.6; }
+.activities li { padding: .625rem 0; font-size: .875rem; line-height: 1.6; }
 .activities li > span { min-width: 0; overflow-wrap: anywhere; }
 .activities li + li { border-top: 1px solid var(--border-subtle); }
 .activities li:last-child { padding-bottom: 0; }
 .activities time { flex-shrink: 0; color: var(--muted); font-size: .8125rem; }
 .empty { margin-top: 1rem; }
-.assistanceEntry { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1.5rem; padding: 1rem 1.25rem; box-shadow: none; }
-.assistanceEntry h2 { margin-bottom: .25rem; font-family: inherit; font-size: .875rem; font-weight: 650; }
-.assistanceEntry p { color: var(--muted); font-size: .8125rem; }
-.assistanceEntry a { flex-shrink: 0; }
 .overview :global(a.context-detail) { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .5rem .625rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 600; text-decoration: none; }
 .overview :global(a.context-detail:hover) { background: var(--surface-hover); color: var(--action-hover); }
-@media (max-width: 1000px) {
-    .accountSummaryBody { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .accountTotals { padding: 0 0 1rem; border-right: 0; border-bottom: 1px solid var(--border-subtle); }
-}
 @media (max-width: 900px) {
     .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .activities li { flex-direction: column; gap: .25rem; }
 }
 @media (max-width: 640px) {
-    .section, .assistanceEntry, .accountSummary, .metrics > div { padding: 1rem; }
+    .section, .accountSummary, .metrics > div { padding: 1rem; }
     .metrics, .charts { gap: .75rem; }
     .accountSummaryHeader { margin-bottom: 1rem; }
-    .roleCounts { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1rem; }
 }
 @media (max-width: 380px) { .metrics { grid-template-columns: minmax(0, 1fr); } }
 
-/* The overview uses the released navbar width; dedicated reports retain theirs. */
-.overview { display: grid; gap: 1rem; }
-.headingRow, .workspace { display: grid; gap: 1rem; min-width: 0; }
-.headingRow > *, .workspace > *, .workspace .charts > * { min-width: 0; }
-.overview .headingRow > *, .overview .metrics, .overview .workspace > *, .overview .activity > section { margin-top: 0; margin-bottom: 0; }
-.overview .metrics > div { padding: 1rem 1.125rem; }
-.overview .activity > section { height: 100%; }
-.overview .activities li { flex-direction: column; align-items: start; gap: .125rem; padding-block: .625rem; }
-.overview .activities time { flex-shrink: 1; }
-.overview .statusChart figure { gap: 1rem; }
-.overview .statusChart figure > div:first-child { width: 160px; flex-basis: 160px; }
-.overview .statusChart figure > dl { flex-basis: 180px; font-size: .875rem; }
+/* Overview composition stays local; shared report metrics retain their treatment. */
+.overview { display: grid; gap: 2rem; }
+.headingRow, .workspace, .analysis, .updates { min-width: 0; }
+.overview .headingRow > header { margin: 0; padding-block: .25rem .5rem; }
+.overview .headingRow > header h1 { font-size: clamp(1.75rem, 2.5vw, 2.25rem); line-height: 1.2; }
+.workspace, .analysis, .updates { display: grid; gap: 1.5rem; align-content: start; }
+.workspace > *, .analysis > *, .updates > *, .charts > * { min-width: 0; }
+.overview .metrics, .overview .charts, .overview .accountSummary,
+.overview .updates > *, .overview .activity > section { margin: 0; }
+
+/* One statistical band, with four comparable values rather than four competing cards. */
+.overview .metrics { gap: 0; padding-block: 1.5rem; border-block: 1px solid var(--border); }
+.overview .metrics > div { padding: 0 1.5rem; border: 0; border-radius: 0; background: transparent; }
+.overview .metrics > div:first-child { padding-left: 0; }
+.overview .metrics > div + div { border-inline-start: 1px solid var(--border); }
+.overview .metrics dt { color: var(--muted); font-weight: 600; }
+.overview .metrics dd:first-of-type { color: var(--heading); font-size: clamp(2rem, 3vw, 2.75rem); margin-block: .75rem; letter-spacing: -.03em; }
+.overview .metrics dd:last-of-type { max-width: 30ch; }
+
+.overview .charts { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: stretch; }
+.overview .section { padding: 1.5rem; }
+.overview .section h2 { margin-bottom: .5rem; font-size: 1.25rem; }
+.overview .section > :global(.form-help) { max-width: 64ch; font-size: .8125rem; line-height: 1.6; }
+.overview .statusChart figure { gap: 1.5rem; align-items: center; }
+.overview .statusChart figure > div:first-child { width: 144px; flex-basis: 144px; }
+.overview .statusChart figure > dl { flex: 1 1 160px; font-size: .875rem; }
+.overview .accountSummary { padding: 1.5rem 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; }
+.overview .accountSummaryHeader { align-items: center; margin-bottom: .75rem; }
+.overview .accountSummary h2 { font-size: 1.25rem; }
+.overview .accountSummary > figure { margin-top: 0; }
+
+/* Updates support the analytical reading path without borrowing its card proportions. */
+.overview .updates > :global([data-announcement-variant="admin"]) { padding: 1.5rem; gap: 1rem; }
+.overview .updates > :global([data-announcement-variant="admin"]) h2 { font-family: var(--font-app); font-size: .8125rem; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.overview .updates > :global([data-announcement-variant="admin"]) h3 { font-size: 1.375rem; line-height: 1.35; }
+.overview .updates { gap: 1.25rem; }
+.overview .activities { margin-block: .75rem 0; }
+.overview .activities li { display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; align-items: start; gap: .375rem .75rem; }
+.overview .activities li > svg { grid-column: 1; grid-row: 1; margin-top: .2rem; color: var(--brand); }
+.overview .activities li > span { grid-column: 2; grid-row: 1; }
+.overview .activities li:last-child { padding-bottom: 0; }
+.overview .activities time { grid-column: 3; grid-row: 1; flex-shrink: 1; font-size: .8125rem; text-align: right; }
+.overview .activity > section > .form-help { max-width: 46ch; font-size: .875rem; line-height: 1.55; }
+.overview .activityHeader { gap: .25rem 1rem; align-items: baseline; }
+.overview .activityLink { font-size: .8125rem; }
+.overview .assistanceEntry { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; gap: .75rem 1rem; padding: .875rem 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; }
+.overview .guideIcon { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: var(--radius-control); background: var(--surface-secondary); color: var(--brand); }
+.overview .assistanceCopy { min-width: 0; }
+.overview .assistanceCopy h2 { margin: 0; font-family: var(--font-app); font-size: .9375rem; font-weight: 650; line-height: 1.4; }
+.overview .assistanceCopy p { margin: .125rem 0 0; color: var(--muted); font-size: .8125rem; line-height: 1.5; }
+.overview .assistanceEntry :global(a.context-detail) { justify-self: end; }
+
 @media (min-width: 1024px) {
-    :global([data-shell-variant="admin-inset"][data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .overview { max-width: none; }
-}
-@media (min-width: 1280px) {
-    .headingRow { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
-    .headingRow:not(:has(> :global([data-announcement-variant="admin"]))) { grid-template-columns: minmax(0, 1fr); }
-    .overview .headingRow > :global([data-announcement-variant="admin"]) { grid-template-columns: 44px minmax(0, 1fr); padding: 1rem 1.25rem; gap: .75rem 1rem; }
-    .headingRow > :global([data-announcement-variant="admin"]) > a { grid-column: 2; justify-self: start; }
-    .workspace { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: "charts charts" "activity accounts" "activity assistance"; align-items: start; }
-    .workspace .charts { grid-area: charts; }
-    .workspace .accountSummary { grid-area: accounts; }
-    .workspace .activity { grid-area: activity; align-self: stretch; }
-    .workspace .assistanceEntry { grid-area: assistance; flex-direction: column; align-items: start; }
-    .workspace:not(:has(> .charts)) { grid-template-areas: "activity assistance"; }
-}
-@media (min-width: 1280px) and (max-width: 1439px) {
-    .overview .accountSummaryBody { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .overview .accountTotals { border-right: 0; border-bottom: 1px solid var(--border-subtle); padding: 0 0 1rem; }
-    .overview .roleCounts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    :global([data-shell-variant="admin-inset"][data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .overview { max-width: 1600px; margin-inline: auto; }
+    .workspace { grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); gap: 2rem; align-items: start; }
+    .workspace:not(:has(> .analysis)) { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 1440px) {
-    .overview .activities li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: .125rem .75rem; }
-    .overview .activities time { font-size: .75rem; }
-    .workspace { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "strands status activity" "accounts accounts assistance"; align-items: stretch; }
-    .workspace .charts { display: contents; }
-    .workspace .charts > section:first-child { grid-area: strands; }
-    .workspace .charts > section:last-child { grid-area: status; }
-    .workspace .assistanceEntry { justify-content: center; }
-    .workspace:not(:has(> .charts)) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-areas: "activity assistance"; }
+    .overview .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .overview .statusChart figure { flex-direction: column; align-items: stretch; gap: 1rem; }
+    .overview .statusChart figure > div:first-child { align-self: center; flex-basis: auto; }
+    .overview .statusChart figure > dl { flex: none; width: 100%; }
+}
+@media (max-width: 900px) {
+    .overview .metrics { row-gap: 1.5rem; }
+    .overview .metrics > div { padding-inline: 1rem; }
+    .overview .metrics > div:nth-child(odd) { border-inline-start: 0; padding-left: 0; }
+    .overview .metrics > div:nth-child(n+3) { padding-top: 1.25rem; border-top: 1px solid var(--border); }
+}
+@media (max-width: 640px) {
+    .overview { gap: 1.5rem; }
+    .workspace, .analysis, .updates, .overview .charts { gap: 1rem; }
+    .overview .updates { gap: 1rem; }
+    .overview .section, .overview .updates > :global([data-announcement-variant="admin"]) { padding: 1rem; }
+    .overview .metrics dd:first-of-type { font-size: 2rem; }
+    .overview .assistanceEntry { padding-top: .75rem; }
+    .overview .activities li { grid-template-columns: 1rem minmax(0, 1fr); }
+    .overview .activities time { grid-column: 2; grid-row: 2; text-align: left; }
+}
+@media (min-width: 1024px) and (max-width: 1199px), (max-width: 480px) {
+    .overview .assistanceEntry { grid-template-columns: 2.25rem minmax(0, 1fr); align-items: start; }
+    .overview .assistanceEntry :global(a.context-detail) { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 380px) {
+    .overview .metrics > div { padding-inline: 0; border-inline-start: 0; }
+    .overview .metrics > div + div { padding-top: 1.25rem; border-top: 1px solid var(--border); }
 }

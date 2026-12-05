@@ -73,3 +73,27 @@
     .icon { width: 36px; height: 36px; }
     .action { grid-column: 1 / -1; }
 }
+
+/* Owner-selected Quieter Live variant 2; Admin only. */
+.card[data-announcement-variant="admin"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+    padding: 1.125rem 1.25rem;
+    margin: 0;
+    border: 1px solid var(--border);
+    background: var(--notice);
+}
+.card[data-announcement-variant="admin"] .icon { display: none; }
+.card[data-announcement-variant="admin"] .title { font-size: 1.25rem; line-height: 1.35; }
+.card[data-announcement-variant="admin"] .content > p:last-child { font-size: .8125rem; }
+.card[data-announcement-variant="admin"] .action {
+    grid-column: 1;
+    justify-self: start;
+    background: transparent;
+    color: var(--action);
+    border: 1px solid var(--border-strong);
+}
+.card[data-announcement-variant="admin"] .action:hover { background: var(--surface-hover); color: var(--foreground); }
+@media (max-width: 480px) {
+    .card[data-announcement-variant="admin"] { padding: 1rem; }
+}
