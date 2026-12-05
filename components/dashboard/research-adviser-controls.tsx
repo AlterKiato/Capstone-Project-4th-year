@@ -30,16 +30,35 @@ export function AdminResearchAdvisers({ configuration }: { configuration: MainAd
     const [blocked, setBlocked] = useState(false);
     const eligible = configuration.eligibleAdvisers.filter(a => a.id !== configuration.current?.id &&
         !configuration.researchAdvisers.some(ra => ra.id === a.id && ra.position !== position));
-    return <section className={`dashboard-panel ${styles.directory}`} aria-label="Research Adviser designations">
-        <h2>Research Advisers</h2><p>Two designation positions. Removing or replacing an RA ends their group assignments.</p>
+    const currentPosition = position === null ? null : configuration.researchAdvisers.find(adviser => adviser.position === position) ?? null;
+    const selectedAdviser = eligible.find(adviser => adviser.id === Number(selected));
+    const sameDesignation = selected === String(currentPosition?.id ?? "");
+    const submitLabel = sameDesignation ? "Confirm designation" : !selected ? "Confirm removal" : currentPosition ? "Confirm replacement" : "Confirm designation";
+    return <section className={styles.researchAdviserGroup} aria-labelledby="research-adviser-heading">
+        <div className={styles.researchAdviserHeader}>
+            <h3 id="research-adviser-heading">Research Adviser positions</h3>
+            <p>Up to two positions for active Advisers.</p>
+        </div>
+        <ol className={styles.researchDesignationList}>
         {[1, 2].map(slot => {
             const current = configuration.researchAdvisers.find(a => a.position === slot);
-            return <div className={styles.researchDesignationRow} key={slot}>
-                <p><strong>RA {slot}: {current ? `${current.firstName} ${current.lastName}` : "Available"}</strong>{current && !current.eligible && " · Ineligible"}</p>
-                <button type="button" disabled={blocked} onClick={() => { setPosition(slot as 1 | 2); setSelected(current ? String(current.id) : "");  }}>Manage RA {slot}</button>
-            </div>;
+            const state = !current ? "vacant" : current.eligible ? "designated" : "needs-replacement";
+            return <li className={styles.researchDesignationRow} key={slot}>
+                <div className={styles.researchPositionDetails}>
+                    <div className={styles.researchPositionHeader}>
+                        <h4>Research Adviser {slot}</h4>
+                        <span className={styles.researchPositionState} data-state={state}>{!current ? "Vacant" : current.eligible ? "Designated" : "Needs replacement"}</span>
+                    </div>
+                    {current && <div className={styles.researchPerson}><strong>{current.firstName} {current.lastName}</strong><span>{current.email}</span></div>}
+                </div>
+                <button type="button" disabled={blocked} aria-label={`${current ? current.eligible ? "Change" : "Replace" : "Designate"} Research Adviser ${slot}`}
+                    onClick={() => { setPosition(slot as 1 | 2); setSelected(current ? String(current.id) : ""); }}>
+                    {current ? current.eligible ? "Change designation" : "Replace Adviser" : "Designate Adviser"}
+                </button>
+            </li>;
         })}
-        {position !== null && <ResearchDialog title={`Research Adviser ${position}`} showCancel submitLabel="Confirm designation" submitDisabled={blocked}
+        </ol>
+        {position !== null && <ResearchDialog title={`Research Adviser ${position}`} showCancel submitLabel={submitLabel} submitDisabled={blocked}
             onClose={() => setPosition(null)} onSuccess={() => { setPosition(null); router.refresh(); }} action={async () => {
                 try {
                     const result = await designateResearchAdviserAction({ position, adviserId: selected ? Number(selected) : null, expectedRevision: configuration.revision, confirmed: true });
@@ -47,10 +66,14 @@ export function AdminResearchAdvisers({ configuration }: { configuration: MainAd
                     return result;
                 } catch { setBlocked(true); return { success: false, message: "Change unconfirmed. Reload and verify before retrying." }; }
             }}>
-            <label>Eligible Adviser<select value={selected} disabled={blocked} onChange={e => setSelected(e.target.value)}>
-                <option value="">No designation</option>{eligible.map(a => <option key={a.id} value={a.id}>{a.firstName} {a.lastName} ({a.email})</option>)}
+            <label>New designation<select value={selected} disabled={blocked} onChange={e => setSelected(e.target.value)}>
+                <option value="">No Adviser</option>{eligible.map(a => <option key={a.id} value={a.id}>{a.firstName} {a.lastName} ({a.email})</option>)}
             </select></label>
-            <p>Confirm the selected designation. A replaced or removed RA loses assigned-group authority. Historical work remains attributed to its original author.</p>
+            <div className={styles.confirmation}>
+                <p>Current designation: {currentPosition ? `${currentPosition.firstName} ${currentPosition.lastName} (${currentPosition.email})` : "Vacant"}</p>
+                <p>New designation: {selectedAdviser ? `${selectedAdviser.firstName} ${selectedAdviser.lastName} (${selectedAdviser.email})` : currentPosition ? "No Adviser (remove designation)" : "No Adviser (position remains vacant)"}</p>
+            </div>
+            <p className="form-help">Replacing or removing this Adviser ends their assigned-group authority. Historical work remains attributed to its original author.</p>
             {blocked && <p role="alert">Close and reload the page to verify the configuration before another change.</p>}
         </ResearchDialog>}
     </section>;

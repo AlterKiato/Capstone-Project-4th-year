@@ -3,6 +3,8 @@
 // Covers unavailable/error/uncertain states without disturbing real records or governance.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
 const { build } = require('esbuild'); // Existing transitive dependency of tsx.
 const { chromium, expect } = require('@playwright/test');
 const mocks = `
@@ -15,6 +17,13 @@ export async function getEligibilityUIAction(input){s.calls.push({kind:'read',..
 export async function recordAIEligibilityAction(input){s.calls.push({kind:'eligibility',...input});await wait();if(s.result.success){s.eligibility.decision=input.decision;s.eligibility.revoked=input.revoke;s.eligibility.revision++;}return s.result;}
 export async function getConsentUIAction(){return {available:false,eligible:false};}
 export async function recordAIConsentAction(){throw Error('Not in scope');}
+export async function confirmAcademicSectionImportAction(){throw Error('Not in scope');}
+export async function previewAcademicSectionImportAction(){throw Error('Not in scope');}
+export async function createAcademicSectionAction(){throw Error('Not in scope');}
+export async function correctAcademicSectionAction(){throw Error('Not in scope');}
+export async function setAcademicSectionActiveAction(){throw Error('Not in scope');}
+export async function changeUserInstitutionAction(){throw Error('Not in scope');}
+export async function setStudentAcademicAffiliationAction(){throw Error('Not in scope');}
 `;
 async function main() {
     const bundle = await build({ write: false, outfile: 'ui.js', bundle: true, platform: 'browser', format: 'iife', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' },
@@ -30,11 +39,30 @@ async function main() {
         const page = await browser.newPage({ viewport: { width: 360, height: 560 } }), errors = [], external = [];
         page.on('pageerror', error => errors.push(error.message)); await page.route('**/*', route => { external.push('request'); return route.abort(); });
         await page.setContent('<html data-theme="light"><body><div id="root"></div></body></html>');
-        await page.addStyleTag({ content: fs.readFileSync('app/globals.css', 'utf8') + '\n' + bundle.outputFiles.find(file => file.path.endsWith('.css')).text });
+        await page.addStyleTag({ content: '@layer base {' + fs.readFileSync('node_modules/tailwindcss/preflight.css', 'utf8') + '}\n' + fs.readFileSync('app/globals.css', 'utf8') + '\n' + bundle.outputFiles.find(file => file.path.endsWith('.css')).text });
         await page.addScriptTag({ content: bundle.outputFiles.find(file => file.path.endsWith('.js')).text });
         await expect(page.getByText('No registered users.', { exact: true })).toBeVisible();
         const user = { id: 2, firstName: 'Synthetic', lastName: 'Target', email: 'synthetic@example.invalid', roleId: 2, isActive: true, createdAt: '2026-01-01T00:00:00Z' };
         await page.evaluate(user => window.renderUsers([user]), user);
+        const evidence = fs.mkdtempSync(path.join(os.tmpdir(), 'thesishs-admin-users-'));
+        for (const [width, theme] of [[360, 'light'], [360, 'dark'], [1280, 'light'], [1280, 'dark']]) {
+            await page.setViewportSize({ width, height: 560 });
+            await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+            const overflow = await page.evaluate(() => ({
+                viewport: window.innerWidth,
+                document: document.documentElement.scrollWidth,
+                elements: [...document.querySelectorAll('body *')].map(element => ({
+                    tag: element.tagName,
+                    className: typeof element.className === 'string' ? element.className : '',
+                    width: Math.round(element.getBoundingClientRect().width),
+                    right: Math.round(element.getBoundingClientRect().right),
+                })).filter(element => element.right > window.innerWidth + 1).slice(0, 10),
+            }));
+            assert.ok(overflow.document <= overflow.viewport, JSON.stringify(overflow));
+            await page.screenshot({ path: path.join(evidence, `users-${width}-${theme}.png`), fullPage: true });
+        }
+        await page.setViewportSize({ width: 360, height: 560 });
+        await page.evaluate(() => document.documentElement.dataset.theme = 'light');
         await page.getByRole('button', { name: 'New Account', exact: true }).click();
         let modal = page.getByRole('dialog', { name: 'Create Account', exact: true });
         for (const [label, value] of [['First name', 'Synthetic'], ['Last name', 'Target'], ['Email', 'synthetic@example.invalid'], ['Password', 'test-password'], ['Confirm password', 'test-password']]) await modal.getByLabel(label, { exact: true }).fill(value);
@@ -44,12 +72,12 @@ async function main() {
         await modal.getByRole('button', { name: 'Create account', exact: true }).click(); await expect(modal.getByRole('button', { name: 'Create account', exact: true })).toBeDisabled();
         await expect(modal.getByRole('alert')).toContainText('Submission is paused');
         page.once('dialog', prompt => prompt.accept()); await page.keyboard.press('Escape');
-        await page.locator('#manage-user-2').click(); modal = page.getByRole('dialog', { name: 'Manage Account', exact: true });
-        await modal.getByRole('button', { name: 'Deactivate', exact: true }).click(); await modal.getByRole('button', { name: 'Confirm status change', exact: true }).click();
+        await page.locator('#manage-user-mobile-2').click(); modal = page.getByRole('dialog', { name: 'Manage Account', exact: true });
+        await modal.getByRole('button', { name: 'Deactivate account', exact: true }).click(); await modal.getByRole('button', { name: 'Confirm status change', exact: true }).click();
         await expect(modal.getByRole('alert')).toContainText('Further changes are paused'); await expect(modal.getByRole('button', { name: 'Confirm status change', exact: true })).toBeDisabled();
         assert.equal(await page.evaluate(() => window.__state.calls.filter(call => call.kind === 'status').length), 1);
         await modal.getByRole('button', { name: 'Refresh directory', exact: true }).click(); assert.equal(await page.evaluate(() => window.__refreshes), 1);
-        await page.locator('#manage-user-2').click(); await modal.getByRole('button', { name: 'AI eligibility', exact: true }).click();
+        await page.locator('#manage-user-mobile-2').click(); await modal.getByRole('button', { name: 'AI eligibility', exact: true }).click();
         modal = page.getByRole('dialog', { name: 'Institutional AI eligibility', exact: true });
         await expect(modal.getByRole('button', { name: 'Record eligibility', exact: true })).toBeDisabled(); await expect(modal.getByRole('checkbox')).not.toBeChecked();
         await modal.getByLabel('Eligibility decision', { exact: true }).selectOption('Eligible'); await modal.getByRole('checkbox').check();
@@ -68,10 +96,10 @@ async function main() {
         const revoked = await page.evaluate(() => window.__state.calls.filter(call => call.kind === 'eligibility').at(-1)); assert.equal(revoked.expectedRevision, 9); assert.equal(revoked.revoke, true);
         await page.keyboard.press('Escape');
         await page.evaluate(() => { window.__state.eligibility.available = false; window.__state.eligibility.canDecide = false; window.__state.delay = 0; });
-        await page.locator('#manage-user-2').click(); await page.getByRole('dialog').getByRole('button', { name: 'AI eligibility', exact: true }).click();
+        await page.locator('#manage-user-mobile-2').click(); await page.getByRole('dialog').getByRole('button', { name: 'AI eligibility', exact: true }).click();
         await expect(modal.getByText('Eligibility is unavailable. Account access is unaffected.', { exact: true })).toBeVisible(); await expect(modal.getByRole('checkbox')).toBeDisabled(); await expect(modal.getByLabel('Eligibility decision', { exact: true })).toBeDisabled();
         assert.deepEqual(errors, []); assert.deepEqual(external, []);
-        console.log('PASS synthetic-only Chromium: empty directory, denied creation/no false refresh, uncertain create/status retry lock, refresh control, one modal, verifier checkbox reset/pending Escape, exact eligibility identity/revisions, explicit revocation, unavailable controls. Actual components, in-memory actions; no institutional approval, database or provider calls.');
+        console.log(`PASS synthetic-only Chromium: empty directory, denied creation/no false refresh, uncertain create/status retry lock, refresh control, one modal, verifier checkbox reset/pending Escape, exact eligibility identity/revisions, explicit revocation, unavailable controls, 360/1280 Light/Dark directory layout. Screenshots: ${evidence}. Actual components, in-memory actions; no institutional approval, database or provider calls.`);
     } finally { await browser.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

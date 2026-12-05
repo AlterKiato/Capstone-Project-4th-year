@@ -1,14 +1,14 @@
 # ThesiSHS AI - Current Checkpoint
 
-Updated: 2026-12-05 (Asia/Manila).
+Updated: 2026-12-06 (Asia/Manila).
 
 ## Current assignment and next action
 
-**Impeccable Experiment — Approach A is integrated and closed locally (2026-12-05) on `feature/development`.** Baseline: `e748fda6eed15a2f1910b6fe13d0834cebf08469`; resulting HEAD: `2926a3ce8458689f9b1f694e981c6c2d58e265d4`. The experiment branch remains preserved at `8a6bc042ffe8a34d2e9edc5a6bcbc0281ed3317e`. The two integration commits reproduce the accepted experiment content. Owner post-integration acceptance: **PASS; no observations**. All 16 evaluation outcomes are positive. `DESIGN.md` remains unchanged and authoritative; project-local Impeccable 4.13.2 is supplementary, with automatic hooks disabled and Live Mode deferred. Academic Completion and Research Adviser Expansion remain closed locally. Preview remains ON HOLD. Current source and last independently verified regular-local migration checkpoint: **0037 / 38 ledger entries**.
+**Admin User Management A1 was owner-accepted and closed locally (2026-12-06) on `feature/development`.** Baseline: `0f97977133ec2b013f46a76ccf1a03cfa33f715d`. Owner evaluation: **7/7 Better; no observations**. The presentation-only changes and focused synthetic browser checks are selectively committed. `DESIGN.md` remains unchanged and authoritative; project-local Impeccable 4.13.2 is supplementary, with automatic hooks disabled and Live Mode deferred. Academic Completion and Research Adviser Expansion remain closed locally. Preview remains ON HOLD. Current source and last independently verified regular-local migration checkpoint: **0037 / 38 ledger entries**.
 
 Final authority boundaries are recorded in [SOURCE_OF_TRUTH](SOURCE_OF_TRUTH.md#research-adviser-expansion-final-authority-local-closure-2026-12-05). Existing implementation/automated evidence below retains its original provenance. In particular, the strict sequence-preservation **FAIL** is retained; owner PASS does not certify corrected-harness PostgreSQL execution, bulk atomic rollback, Storage capabilities, restoration, hosted privileges or physical PWA behavior.
 
-Next action: none authorized. The Impeccable experiment and integration are closed; any further UI/UX work requires a separate owner assignment. Preserve existing AC and RAE synthetic accounts/groups/projects/history pending separately authorized cleanup. No Tracker activation, environment change, push or publication follows from this closure. Preview remains ON HOLD. See [Impeccable provenance and workflow](EXTERNAL_SKILLS_INTEGRATION.md#impeccable-supplementary-design-skill-2026-12-05).
+Next action: complete the separately owner-authorized A2 presentation refinement for Admin Repository Management. Keep A2 changes unstaged and uncommitted for owner acceptance. Preserve existing AC and RAE synthetic accounts/groups/projects/history pending separately authorized cleanup. No Tracker activation, environment change, database/hosted operation, push or publication follows from this assignment. Preview remains ON HOLD. See [Impeccable provenance and workflow](EXTERNAL_SKILLS_INTEGRATION.md#impeccable-supplementary-design-skill-2026-12-05).
 
 The current owner assignment always controls execution authority. Start here, then [INDEX](INDEX.md) and only affected contracts/source. [AGENTS](../AGENTS.md) owns efficiency and safety; [SOURCE_OF_TRUTH](SOURCE_OF_TRUTH.md), [ARCHITECTURE](ARCHITECTURE.md), [DATABASE](DATABASE.md), [DEPLOYMENT](DEPLOYMENT.md) and [DESIGN](../DESIGN.md) own their respective contracts.
 

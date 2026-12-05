@@ -9,7 +9,7 @@ export default function AdminUserManagement({ accounts, sections }: { accounts: 
     const id = useId();
     return <>
         <div role="tablist" aria-label="User Management views" className={styles.managementTabs}>
-            {["User Accounts", "Academic Sections"].map((label, index) => <button key={label} type="button" role="tab"
+            {["Advisers & accounts", "Academic Sections"].map((label, index) => <button key={label} type="button" role="tab"
                 ref={element => { tabs.current[index] = element; }} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`}
                 aria-selected={tab === index} tabIndex={tab === index ? 0 : -1} onClick={() => setTab(index)} onKeyDown={event => {
                     const next = event.key === "ArrowRight" || event.key === "ArrowLeft" ? 1 - index : event.key === "Home" ? 0 : event.key === "End" ? 1 : null;
