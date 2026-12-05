@@ -1,4 +1,12 @@
 .page { min-width: 0; }
+.summary { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; align-items: start; }
+.summary > div:global(.dashboard-panel) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem .5rem; padding-top: .35rem; border-top-width: 3px; }
+.summary > div[data-state="awaiting"] { border-top-color: var(--warning); }
+.summary > div[data-state="ready"] { border-top-color: var(--info); }
+.summary > div[data-state="published"] { border-top-color: var(--success); }
+.summary > div[data-state="hidden"] { border-top-color: var(--border-strong); }
+.summary dt { line-height: 1.35; }
+.summary dd { font-size: 1.125rem; text-align: right; font-variant-numeric: tabular-nums; }
 .container { container-type: inline-size; min-width: 0; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
 .workspace > section { min-width: 0; margin-top: 0; }
@@ -40,10 +48,24 @@
 @media (max-width: 640px) { .search input { font-size: 1rem; } }
 
 .academicReadiness { margin-block: 1rem; }
-.academicReadiness summary { cursor: pointer; color: var(--brand); min-height: 44px; padding-block: .75rem; }
-.academicReadiness ul { list-style: none; padding: 0; }
-.academicReadiness li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; padding-block: .75rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
-.academicReadiness li > div { min-width: 0; flex: 1 1 18rem; }
+.academicReadiness { border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); }
+.academicReadiness summary { cursor: pointer; color: var(--heading); font-weight: 650; min-height: 44px; padding: .65rem .875rem; }
+.academicReadiness[open] > summary { border-bottom: 1px solid var(--border-subtle); }
+.readinessCount { display: inline-flex; min-width: 1.75rem; min-height: 1.75rem; align-items: center; justify-content: center; margin-left: .35rem; padding-inline: .35rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.academicReadiness ul { list-style: none; margin: 0; padding: 0 .875rem; }
+.academicReadiness li { padding-block: .75rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.academicReadiness li > div { min-width: 0; }
+.academicReadiness li:last-child { border-bottom: 0; }
 .academicReadiness p { color: var(--muted); font-size: .875rem; margin: .25rem 0; }
 .academicReadiness a, .formLink { display: inline-flex; align-items: center; min-height: 44px; }
-.formLink { margin-right: 1rem; }
+.clearanceValue { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; min-width: 0; }
+.formLink { gap: .375rem; max-width: 100%; margin-right: 0; font-size: .8125rem; font-weight: 600; overflow-wrap: anywhere; }
+.formLink svg { flex: 0 0 16px; }
+.academicStatuses { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .5rem; }
+.academicStatus, .publicationStatus { display: inline-flex; max-width: 100%; min-height: 1.75rem; align-items: center; padding: .2rem .55rem; border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface-secondary); color: var(--foreground); font-size: .75rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.academicStatus[data-state="valid"], .publicationStatus[data-state="published"] { border-color: var(--success); color: var(--success); }
+.academicStatus[data-state="awaiting"], .academicStatus[data-state="renewal"] { border-color: var(--warning); color: var(--warning); }
+.academicStatus[data-state="approved"] { border-color: var(--info); color: var(--info); }
+.publicationStatus[data-state="hidden"] { color: var(--muted); }
+.blocker { flex: 1 1 100%; max-width: 34rem; margin: 0; color: var(--warning); font-size: .8125rem; line-height: 1.45; overflow-wrap: anywhere; }
+@media (max-width: 860px) { .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

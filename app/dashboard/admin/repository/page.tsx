@@ -10,7 +10,7 @@ export default async function AdminRepositoryPage() {
     const session = await requireRole([ROLE_IDS.ADMIN]);
     const result = await getRepositoryManagementResult(session.userId);
     return <main className={`dashboard-page admin-surface ${styles.page} ${workspace.page}`}>
-        <DashboardHeader title="Repository Management" email={session.email} description="Publish research with valid Final Research Clearance and manage repository visibility." />
+        <DashboardHeader title="Repository Management" email={session.email} description="Publication requires an approved manuscript, valid Final Research Clearance, and its exact private PDF. Existing visibility can be managed below." />
         {result.success ? <RepositoryManagement {...result.data} /> : <p role="alert" className="form-message">{result.message}</p>}
     </main>;
 }
