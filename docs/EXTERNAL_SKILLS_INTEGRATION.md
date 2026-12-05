@@ -12,7 +12,15 @@ Supabase's 37 files, the provenance manifest, root guidance and this record form
 
 Historical installation results below describe the original local installation; their PASS status does not supersede this retention limitation. Shared Web Design Guidelines instructions apply only where the package is available; a fresh checkout cannot assume these three uncommitted assets are present.
 
-## Repository baseline
+## Impeccable supplementary design skill (2026-12-05)
+
+Owner-approved Approach A retains the existing `DESIGN.md` as the authoritative visual contract and Impeccable as supplementary guidance, not a new development phase. The project-local `SKILL.md` identifies skill version **4.13.2**; `scripts/VERSION` separately pins engine version **0.1.36**. The official [upstream tag](https://github.com/pbakaus/impeccable/tree/skill-v4.13.2) resolves to [commit `179c3919db60d1b097268e241c96cd198698a929`](https://github.com/pbakaus/impeccable/commit/179c3919db60d1b097268e241c96cd198a929); its [Apache-2.0 `LICENSE`](https://raw.githubusercontent.com/pbakaus/impeccable/skill-v4.13.2/LICENSE) is retained verbatim in the local skill directory. The tag has no `NOTICE` file.
+
+The complete installed skill package is retained: skill instructions, agent descriptors, references, launchers, command metadata, version/checksum manifests and the bundled screenshot renderer. Three Markdown references have whitespace-only cleanup for clean repository diffs. The launcher obtains a platform engine in the user cache and verifies it against the pinned checksum manifest; no engine binary, application dependency or package-manager change is included.
+
+Automatic hooks are disabled in `.impeccable/config.json` and the Codex hook list is empty. `.gitignore` excludes machine-local consent, Impeccable Live session/runtime state and generated font-index caches; none is part of the checkpoint. Live Mode remains deferred and no injection is present in application source. The upstream skill is supplementary to the Copilot/Codex workflow recorded in `AGENTS.md`; no variants or sub-agents are required by default.
+
+## Historical installation baseline
 
 - Branch: `feature/development`; unchanged HEAD: `d906dea8228cbc3267859d7864400463519dec7a`.
 - Initial state: 6 modified tracked files, 14 untracked files, empty index. All 20 incoming files preserved byte-for-byte by SHA-256 comparison.
@@ -26,7 +34,7 @@ Historical installation results below describe the original local installation; 
 | `web-design-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/web-design-guidelines), `5a37a6329fbad3666c3207392a6a7c0110e92efb` | No matching local/user skill found in inspected discovery locations or supplied session catalog | **Installed**; scoped accessibility, interaction, forms, responsive and theme review complements DESIGN.md. Its former Anti-Slop coordination is historical and inactive under the 2026-11-30 owner decision; it does not reactivate that guidance. |
 | `supabase-postgres-best-practices` | [supabase/agent-skills](https://github.com/supabase/agent-skills/tree/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices), `c9be0e931b7930f7d02126d04774d904c381e7d7` | No matching local/user skill found in inspected discovery locations or supplied session catalog | **Installed**; PostgreSQL query/index/locking references supplement existing Drizzle service/repository architecture. No Supabase integration skill installed. |
 
-Reviewed manifests, supporting references, file types, network instructions, dependencies and licensing. Installed selections contain Markdown documentation only, with no executable scripts or required packages/tools to read them. Upstream collection build scripts, MCP configuration, dependencies and other skills were not installed or executed. Only the trusted Codex installer was executed.
+Reviewed manifests, supporting references, file types, network instructions, dependencies and licensing. The three pre-WP4 selections documented above contain Markdown guidance only, with no executable scripts or required packages/tools to read them. Upstream collection build scripts, MCP configuration, dependencies and other skills were not installed or executed. Only the trusted Codex installer was executed.
 
 ## Installed Skills
 

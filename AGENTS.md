@@ -85,6 +85,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## UI/UX work
 
 - Read [DESIGN](DESIGN.md) and applicable [UI guidance](docs/UI_UX_IMPLEMENTATION_GUIDELINES.md) for an authorized UI task.
+- **Owner-approved Impeccable workflow (2026-12-05):** DESIGN remains authoritative; the project-local Impeccable skill is supplementary. GitHub Copilot is primary for owner-assigned Impeccable-assisted UI/UX work; use Low effort for minor visual refinements and Medium for substantial overhauls. Prefer one cohesive pass across layout, typography, color, wording, redundancy and responsive behavior. Automatic hooks remain disabled and Live Mode remains deferred. Avoid unnecessary variants, sub-agents and exhaustive audits. Anti-Slop remains inactive; owner acceptance is required. Preserve all academic, authorization and data-integrity boundaries.
 - Owner-directed manual UI/UX polishing is complete as of 2026-12-04; future UI work needs its own scope. Existing presentation is implementation context, not an immutable aesthetic restriction.
 - Anti-Slop is inactive historical guidance. Do not automatically load or apply it, even for UI work, unless the owner explicitly requests it.
 - Its former During mode, dials, gates and aesthetic rules have no active enforcement role.
@@ -104,7 +105,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Necessary browser automation must be sequential, bounded and resource-limited; stop after significant infrastructure failure.
 - Preserve useful tests/tools; avoid extensive matrices, large fixtures and repeated broad suites for routine changes.
 - Reuse accepted evidence. Avoid excessive testing, documentation, broad investigation and repeated verification loops; stop when the approved requirements and essential checks are satisfied.
-- Codex implements/focus-checks; GitHub Copilot is optional, used only when separately scoped independent review has concrete value. Owner accepts visible workflows.
+- Codex is primary for functional development and focused checks; GitHub Copilot is primary only for owner-assigned Impeccable-assisted UI/UX work. Owner accepts visible workflows.
 - This coordination policy is not standing permission to spawn agents or assign another tool for housekeeping.
 
 ## Research and supplementary Skills
