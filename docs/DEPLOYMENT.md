@@ -4,7 +4,7 @@ Updated: 2026-12-04. Preview preparation is complete offline. This is an operati
 
 ## Local development
 
-Use README setup and private environment configuration. Preserve the regular local database and installed 0033 state; do not reseed/reset or rerun migrations as onboarding. No migration runs during app startup/build. Use existing focused checks for changed behavior, and keep credentials/backups outside Git.
+Use README setup and private environment configuration. Preserve the regular local database and its verified installed 0037 / 38-entry state; do not reseed/reset or rerun migrations as onboarding. No migration runs during app startup/build. Use existing focused checks for changed behavior, and keep credentials/backups outside Git.
 
 ## Protected Preview
 
@@ -15,6 +15,8 @@ Source preparation, database execution and publication are distinct approvals. B
 For separately approved publication, pin and review the exact commit/allowlist, check remote fast-forward ancestry, perform one authorized branch push, and observe the Git-triggered protected Preview. No force push, main merge or duplicate CLI deployment. Reconcile uncertainty before retrying. Verify/report SHA, Preview environment, Ready status, URL and protection with provenance; missing access is not PASS. Owner-led hosted acceptance is one action at a time, waiting for PASS/FAIL/BLOCKED.
 
 ## Prepared 0029-to-0033 procedure
+
+AC-A.1 delta (2026-12-05): local source/installation is now 0034 / 35 entries. The exact-source procedure below intentionally fails closed on this expanded tree. Its 0030-0033 review is retained evidence, not a runnable current release pin. Separately reconcile 0034 and any later AC schema/grants/source changes before authorizing hosted execution; no hosted operator or activation was widened by AC-A.1. [DATABASE](DATABASE.md) owns current local evidence and the added runtime privilege plan.
 
 The existing Tracker operator now accepts an explicit `--through 0033` range. Its reviewed contract binds every SQL file, snapshot and journal byte, the ordered 30-entry predecessor and expected 34-entry ledger. The historical default remains exact 0030; it intentionally refuses the expanded tree. Neither range is a generic latest-schema upgrader. Current migration source compatibility is **not a final application SHA/release pin**; future drift fails closed.
 
@@ -63,3 +65,36 @@ Production is separately authorized and stable, not automatically the capstone d
 ## Failure and evidence discipline
 
 Never automatically retry an uncertain mutation. Keep private receipts and reconcile durable state. An unavailable inspection channel gets one bounded attempt/fallback, not repeated tooling repair or protection bypass. Distinguish source/mock, isolated PostgreSQL, owner-local, hosted and physical-device evidence. Keep unresolved checks NOT TESTED; historical Windows/Android installation passes do not close current mobile/PWA obligations.
+
+
+## AC-A.3 source delta ? hosted release still blocked (2026-12-05)
+
+Regular-local migration 0035 is installed with 36 ledger entries. It adds final clearance, one-way evidence invalidation and exact repository document binding/publication guards; [DATABASE](DATABASE.md#ac-a3-additive-migration-0035-2026-12-05) owns SQL/manifest pins, backup/preservation evidence and runtime grants. The reviewed `--through 0033` preparation remains unchanged and correctly refuses the expanded source. Before any hosted release, separately reconcile 0034/0035 source/snapshot/journal pins, hosted identity/TLS/backup/writer exclusion, exact runtime grants (including clearance invalidation for evidence writers and repository binding), migration verification and application publication. No hosted state was inspected or modified, no prepared pin was widened, no deployment occurred. No AC-B implementation follows automatically.
+
+
+## RAE-01 release delta (2026-12-05)
+
+Preview remains ON HOLD. Source and independently verified regular-local database are at 0036 / 37 entries after direct owner authorization, private validated backup and 9 rollback-only PostgreSQL verification groups. No hosted state was inspected. Before any separately authorized release, reconcile 0034?0036 SQL/snapshots/journal, exact source/activation/operator pins, RA runtime grants in [DATABASE](DATABASE.md), backup and preservation checks, and exclusion of old delegation writers. 0036 closes outstanding delegation assignments and reconciles disposable message readers; new application code retires all corresponding access and expects the additive RA tables. Treat schema, retirement and compatible source as one coordinated release boundary. Do not publish the new code against a pre-0036 database or re-enable old delegation writers after installation. No new dependency or environment variable is introduced; local activation remains development-only/default-off, and no RAE-02 authority is activated. Regular-local installation/readback and focused PostgreSQL verification passed; owner UI, hosted least-privilege and physical-device acceptance remain NOT TESTED. [CURRENT](CURRENT.md) owns the local evidence and owner acceptance step.
+
+
+## RAE-02 unpublished source delta (2026-12-05)
+
+Preview remains ON HOLD; installed regular-local ledger remains 0036 / 37. RAE-02 adds scoped RA review/Tracker/communication at application level without migrations, dependencies, environment variables or provider activation. Before any separately authorized publication, review current RA row-lock, existing writer/clearance-invalidation and reader-state privileges with the unchanged 0034?0036 release delta above. Prior RAE-01 active assignments may need assignment-time reader cursors; the application safely reconstructs missing RA cursors under live authority, while future assignment/revocation reconciles them transactionally. Local PostgreSQL success does not establish hosted privilege, owner UI, Storage capability or physical-device acceptance. No hosted inspection/change or publication occurred; RAE-03 remains separately authorized.
+
+## RAE-03 source versus installation gate (2026-12-05)
+
+Source is 0037 / 38 entries; regular local installation remains last verified 0036 / 37. The group-announcement paths require 0037 and must not be accepted as operational before its separately authorized installation and focused verification. The owner assignment explicitly requires direct approval before installing this migration. No connection, backup or database verification was performed in this source-only phase. Reuse the [database procedure](DATABASE.md#rae-03-pending-group-audience-migration-2026-12-05); retain exact target, backup, manifest, transactional/preservation and incompatible-writer gates. Reconcile the local Tracker activation's exact 0036/37 ledger pin only with actual verified installation evidence. Hosted operators remain pinned to their prior reviewed scope and reject expanded source. Preview remains ON HOLD; no hosted execution, publication or RAE Closure is authorized by this checkpoint.
+
+### RAE-03 local installation outcome (2026-12-05)
+
+The pending gate above was satisfied by explicit owner authorization. Regular-local migration/ledger now verifies **0037 / 38 entries** with validated private backup and independent migration preservation readback. Six rollback-only functional groups passed; strict final preservation failed on `notifications_id_seq` allocation (261 -> 300), with all business data/catalog/permissions/other sequences independently confirmed unchanged. Work stopped without repairs or further mutations; [CURRENT](CURRENT.md#rae-03-authorized-installation-and-verification-exception-2026-12-05) owns the exception. No owner acceptance preparation or RAE Closure occurred. Local Tracker activation remains at its old exact 0036/37 pin and therefore fails closed; no source pin or hosted operator was widened. Preview stays ON HOLD.
+
+### RAE-03.1 operational reconciliation (2026-12-05)
+
+The old local Tracker-pin refusal described above is superseded: the guard now matches the independently verified **0037/38** source/installed manifest exactly (`e2010d03e6b8526290407fee72e3927cbe7e982125cf627c984fb6910c3868af`). Default-off/local identity/development opt-in/full-manifest and unauthorized-environment refusal remain; no activation or environment change occurred. Hosted operator pins were not changed; Preview remains ON HOLD.
+
+The original rollback preservation FAIL is retained as an explained notification sequence allocation gap (261 -> 300), without reset or repair. The nested-savepoint test adapter is corrected and offline-tested; full strict comparisons remain. Read-only local confirmation observed sequence 300. No completed PostgreSQL functional group was rerun and no database mutation, migration replay or restoration occurred. Corrected harness PostgreSQL execution remains NOT TESTED. [CURRENT](CURRENT.md#rae-031-verification-exception-and-tracker-guard-reconciliation-2026-12-05) owns disposition/results; stop before owner acceptance preparation or RAE Closure.
+
+### Research Adviser Expansion locally closed (2026-12-05)
+
+Owner reports all eight RAE local acceptance outcomes PASS, no outstanding defects. Current source/last verified local migration is **0037 / 38 entries**; the exact local Tracker guard is reconciled and remains default-off/explicit-opt-in with unchanged environment/authority restrictions. No Tracker activation, environment change or database/hosted inspection occurred in this documentation closure. Preview remains **ON HOLD**; hosted operators/readiness, effective runtime privileges, real RA Storage capabilities where unexercised, restoration and physical PWA acceptance are not certified by local closure. The original strict sequence-preservation FAIL and corrected-harness/bulk atomic rollback PostgreSQL NOT TESTED results remain. Preserve AC/RAE fixtures until separate cleanup approval. [CURRENT](CURRENT.md#rae-owner-reported-local-acceptance-and-closure-2026-12-05) owns the results; no publication or next assignment is authorized automatically.

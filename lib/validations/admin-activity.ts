@@ -16,12 +16,12 @@ export const ACTIVITY_CATEGORIES = [
     { value: "other", label: "Other" },
 ] as const;
 export const ACTIVITY_ACTIONS = {
-    users: ["User Activated", "User Deactivated", "User Role Changed", "Main Adviser Designated", "User Account Created",
+    users: ["User Activated", "User Deactivated", "User Role Changed", "Main Adviser Designated", "Research Adviser Designated", "Research Adviser Designation Removed", "User Account Created",
         "Google Account Linked", "Google Account Unlinked", "Google Sign-In",
         "Institutional Affiliation Confirmed", "Institutional Confirmation Revoked", "Activity Log Export Generated",
         "Academic Section Created", "Academic Section Labels Corrected", "Academic Section Correction Evidence",
         "Academic Section Deactivated", "Academic Section Reactivated", "Student Academic Affiliation Changed"],
-    groups: ["Research Group Created", "Research Group Activated", "Research Group Archived", "Research Group Member Added", "Research Group Member Removed",
+    groups: ["Research Group Details Updated", "Research Group Created", "Research Group Activated", "Research Group Archived", "Research Group Member Added", "Research Group Member Removed", "Research Group Adviser Assigned", "Research Group Adviser Assignment Closed",
         "Research Group Leader Appointed", "Research Group Leader Replaced", "Research Group Leader Revoked",
         "Research Group Permission Granted", "Research Group Permission Revoked", "Research Group Permissions Managed"],
     submissions: ["Research Submission Created"],
@@ -63,6 +63,13 @@ export function activityHistoryHref(query: AdminActivityQuery, page = 1) {
 // Only reviewed, anchored metadata formats may leave the database as descriptions.
 // Free-form historical names, comments and unknown event payloads are deliberately withheld.
 export const ACTIVITY_DESCRIPTION_RULES = [
+    { actions: ["Research Group Details Updated"], pattern: "^Group [0-9]+; display name updated[.]$" },
+    { actions: ["Research Adviser Designated"], pattern: "^Position [12]; designation [0-9]+; Adviser [0-9]+[.]$" },
+    { actions: ["Research Adviser Designation Removed"], pattern: "^Designation [0-9]+; Adviser [0-9]+; closed [0-9]+ group assignments[.]$" },
+    { actions: ["Research Group Adviser Assigned"], pattern: "^Group [0-9]+; designation ([0-9]+|direct) -> ([0-9]+|direct)[.]$" },
+    { actions: ["Research Group Adviser Assignment Closed"], pattern: "^Group [0-9]+; assignment [0-9]+; designation-revoked[.]$" },
+    { actions: ["Final Research Clearance Granted"], pattern: "^Clearance [0-9]+; project [0-9]+; submission [0-9]+; academic result [0-9]+[.]$" },
+    { actions: ["Academic Evaluation Result Recorded"], pattern: "^Academic result [0-9]+; project [0-9]+; version [0-9]+; kind (initial|score_completion|reassessment|subsequent_defense)[.]$" },
     { actions: ["Announcement Published", "Announcement Edited", "Announcement Archived"], pattern: "^Announcement [0-9]+; (published|edited|archived)[.]$" },
     { actions: ["Academic Section Created"], pattern: "^Academic section [0-9]+; created[.]$" },
     { actions: ["Academic Section Labels Corrected"], pattern: "^Academic section [0-9]+; labels corrected[.]$" },

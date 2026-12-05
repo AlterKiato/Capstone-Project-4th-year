@@ -3,8 +3,7 @@ import { revisionDraftsSchema, type RevisionDraft } from "@/lib/validations/revi
 import { SUBMISSION_LOCK_NAMESPACE } from "@/lib/constants/submission-lock";
 
 import { db } from "@/lib/db";
-import { lockCurrentMainAdviser } from "./research-supervision.repository";
-import { closeOpenDelegationsForDecision } from "./co-adviser.repository";
+import { lockGroupReviewAdviser } from "./research-adviser.repository";
 import { SUBMISSION_STATUS } from "@/lib/constants/submission-status";
 import { prepareOfficialEvaluation, insertOfficialEvaluation } from "./submission-evaluation.repository";
 
@@ -95,17 +94,17 @@ export async function persistAdviserDecision(data: {
     const corrections = revisionDraftsSchema.parse(data.revisionItems ?? []);
     return db.transaction(async (tx) => {
         await tx.execute(sql`select pg_advisory_xact_lock(${SUBMISSION_LOCK_NAMESPACE}, ${data.paperId})`);
-        if (!await lockCurrentMainAdviser(tx, data.teacherId)) return null;
+        const [scope] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, data.paperId));
+        if (!scope || !await lockGroupReviewAdviser(tx, data.teacherId, scope.groupId)) return null;
         const [current] = await tx.select({ paperId: submissions.paperId, status: submissions.status })
             .from(submissions).where(eq(submissions.id, data.submissionId)).for("update");
         if (!current || current.paperId !== data.paperId) return null;
         if (current.status !== SUBMISSION_STATUS.UNDER_REVIEW || data.expectedSubmissionStatus !== SUBMISSION_STATUS.UNDER_REVIEW)
             throw new Error("The submission status changed before the decision was saved.");
 
-        const [paper] = await tx.select({ archivedAt: researchPapers.archivedAt }).from(researchPapers).where(eq(researchPapers.id, data.paperId)).for("share");
-        if (!paper || paper.archivedAt) throw new Error("Archived projects are read-only.");
+        const [paper] = await tx.select({ archivedAt: researchPapers.archivedAt, groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, data.paperId)).for("share");
+        if (!paper || paper.groupId !== scope.groupId || paper.archivedAt) throw new Error("Archived projects are read-only.");
         const evaluation = await prepareOfficialEvaluation(tx, data.submissionId, data.evaluation);
-        await closeOpenDelegationsForDecision(tx, data.submissionId, data.teacherId);
 
         const [feedback] = await tx
             .insert(feedbacks)
@@ -141,6 +140,7 @@ export async function persistAdviserDecision(data: {
             throw new Error("The submission status could not be updated.");
         }
 
+        // Compatibility workflow status mirrors manuscript review; final academic approval is valid clearance.
         const [updatedPaper] = await tx
             .update(researchPapers)
             .set({

@@ -13,13 +13,13 @@ import { useRouter } from "next/navigation";
 import { trackerHref, type TrackerLocation } from "@/lib/utils/tracker-navigation";
 import ResearchNavigationGuard from "./research-navigation-guard";
 import { confirmResearchNavigation } from "@/lib/utils/research-navigation";
-export default function ResearchTracker({ main, initialPaperId, initialMilestoneId, initialView = "overview", initialQuery }: {
-    main: boolean; initialPaperId?: number; initialMilestoneId?: number; initialView?: "overview" | "queue" | "templates";
+export default function ResearchTracker({ main, canConfigure = main, initialPaperId, initialMilestoneId, initialView = "overview", initialQuery }: {
+    main: boolean; canConfigure?: boolean; initialPaperId?: number; initialMilestoneId?: number; initialView?: "overview" | "queue" | "templates";
     initialQuery?: { page: number; schoolYear: string; strand: string; section: string; archived: boolean };
 }) {
     const router = useRouter();
     const id = useId();
-    const [tab, setTab] = useState<"overview" | "queue" | "templates">(main ? initialView : "overview");
+    const [tab, setTab] = useState<"overview" | "queue" | "templates">(main ? initialView === "templates" && !canConfigure ? "overview" : initialView : "overview");
     const [query, setQuery] = useState(initialQuery ?? { page: 1, schoolYear: "", strand: "", section: "", archived: false });
     const [data, setData] = useState<TrackerDirectory | null>(null), [error, setError] = useState("");
     const [paperId, setPaperId] = useState(initialPaperId), [version, setVersion] = useState(0), [loading, setLoading] = useState(true);
@@ -42,7 +42,7 @@ export default function ResearchTracker({ main, initialPaperId, initialMilestone
     }, [main, loading, data, tab, page, query, router]);
     return <div className={styles.panel} data-tracker-main={main || undefined}>
         <ResearchNavigationGuard />
-        {main && <nav className={styles.tabs} aria-label="Research Tracker views">{(["overview", "queue", "templates"] as const).map(value => <button key={value} type="button" aria-pressed={tab === value} onClick={() => changeTab(value)}>
+        {main && <nav className={styles.tabs} aria-label="Research Tracker views">{(["overview", "queue", ...(canConfigure ? ["templates" as const] : [])] as const).map(value => <button key={value} type="button" aria-pressed={tab === value} onClick={() => changeTab(value)}>
             {value === "overview" ? "Overview" : value === "queue" ? "Verification queue" : "Template management"}</button>)}</nav>}
         {tab === "templates" ? <ResearchTrackerTemplates /> : <>
             <form className={styles.filters} onSubmit={event => { event.preventDefault(); const form = new FormData(event.currentTarget); setPaperId(undefined); setLoading(true); setData(null);

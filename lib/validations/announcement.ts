@@ -5,6 +5,7 @@ const content = { title: z.string().trim().min(1).max(200), message: z.string().
 const year = z.string().regex(/^[1-9]\d{3}-[1-9]\d{3}$/).refine(value => Number(value.slice(5)) === Number(value.slice(0, 4)) + 1);
 const choices = <T extends z.ZodType>(item: T) => z.array(item).min(1).max(200).refine(values => new Set(values).size === values.length);
 export const announcementAudienceSchema = z.discriminatedUnion("mode", [
+    z.object({ mode: z.literal("groups"), groupIds: choices(id) }).strict(),
     z.object({ mode: z.literal("everyone") }).strict(),
     z.object({ mode: z.literal("roles"), roleIds: choices(z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])) }).strict(),
     z.object({ mode: z.literal("strands"), schoolYear: year, strands: choices(z.string().trim().min(1).max(50)) }).strict(),

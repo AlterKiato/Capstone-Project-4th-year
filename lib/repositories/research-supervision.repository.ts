@@ -1,7 +1,7 @@
 import { reconcileMessageReaders } from "./group-message-read-state.repository";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { activityLogs, mainAdviserDesignation, users } from "@/db/schema";
+import { activityLogs, mainAdviserDesignation, researchAdviserDesignations, users } from "@/db/schema";
 import { ROLE_IDS } from "@/lib/auth/roles";
 import type { MainAdviserConfiguration } from "@/types/research-supervision";
 
@@ -42,18 +42,23 @@ export async function readMainAdviserConfiguration(actorId: number): Promise<Mai
         const [actor] = await tx.select({ roleId: users.roleId, isActive: users.isActive })
             .from(users).where(eq(users.id, actorId)).for("share");
         if (!actor?.isActive || actor.roleId !== ROLE_IDS.ADMIN) return null;
-        const [designation] = await tx.select().from(mainAdviserDesignation).where(eq(mainAdviserDesignation.id, 1));
+        const [designation] = await tx.select().from(mainAdviserDesignation).where(eq(mainAdviserDesignation.id, 1)).for("share");
         if (!designation) throw new Error("Main Adviser configuration unavailable.");
         const [current] = designation.mainAdviserId === null ? [] : await tx.select({ ...choice, roleId: users.roleId, isActive: users.isActive })
             .from(users).where(eq(users.id, designation.mainAdviserId));
         const eligibleAdvisers = await tx.select(choice).from(users)
             .where(and(eq(users.roleId, ROLE_IDS.ADVISER), eq(users.isActive, true)))
             .orderBy(asc(users.lastName), asc(users.firstName), asc(users.id));
+        const researchAdvisers = await tx.select({ ...choice, designationId: researchAdviserDesignations.id,
+            position: researchAdviserDesignations.position, eligible: sql<boolean>`${users.isActive} and ${users.roleId} = 2` })
+            .from(researchAdviserDesignations).innerJoin(users, eq(users.id, researchAdviserDesignations.adviserId))
+            .where(isNull(researchAdviserDesignations.revokedAt)).orderBy(asc(researchAdviserDesignations.position));
         return {
             revision: designation.revision,
             current: current ? { id: current.id, firstName: current.firstName, lastName: current.lastName, email: current.email,
                 eligible: current.isActive && current.roleId === ROLE_IDS.ADVISER } : null,
             eligibleAdvisers,
+            researchAdvisers,
         };
     });
 }
@@ -71,6 +76,9 @@ export async function replaceMainAdviserDesignation(actorId: number, mainAdviser
         const [designation] = await tx.select().from(mainAdviserDesignation).where(eq(mainAdviserDesignation.id, 1)).for("update");
         if (!designation) throw new Error("Main Adviser configuration unavailable.");
         if (designation.revision !== expectedRevision) return { kind: "stale" } as const;
+        const [ra] = await tx.select({ id: researchAdviserDesignations.id }).from(researchAdviserDesignations)
+            .where(and(eq(researchAdviserDesignations.adviserId, mainAdviserId), isNull(researchAdviserDesignations.revokedAt)));
+        if (ra) return { kind: "ineligible" } as const;
         if (designation.mainAdviserId === mainAdviserId) return { kind: "unchanged" } as const;
         const [saved] = await tx.update(mainAdviserDesignation).set({ mainAdviserId, updatedBy: actorId,
             revision: sql`${mainAdviserDesignation.revision} + 1`, updatedAt: new Date() })

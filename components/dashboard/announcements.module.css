@@ -17,6 +17,12 @@
 .widget h3 { margin-block: 8px; font-size: 1rem; }
 .widget p { overflow-wrap: anywhere; }
 .editorBody, .contentFields, .audienceFields { display: contents; }
+.templateFields { display: grid; gap: .5rem; min-width: 0; }
+.templateFields p { margin: 0; }
+.templateReplacement { padding: .75rem; border-radius: var(--radius-control); background: var(--surface-secondary); overflow-wrap: anywhere; font-size: .8125rem; line-height: 1.6; }
+.templateActions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.templateActions button { min-height: 44px; }
+.templateActions button[aria-label] { min-width: 44px; padding: .5rem; }
 .adviserToolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.25rem; }
 .adviserToolbar .tabs { gap: .375rem; }
 .adviserToolbar .tabs a, .adviserActions button { min-height: 44px; }
@@ -53,3 +59,50 @@
     .adviserToolbar { align-items: stretch; }
 }
 @media (max-width: 640px) { .record { padding: 16px; } .toolbar form, .toolbar label, .toolbar input { width: 100%; } }
+
+/* Shared Admin/Main creation workspace. Header and publish review stay outside body scrolling. */
+.creationEditor[open] { display: flex; flex-direction: column; width: min(84rem, calc(100% - 3rem)); max-height: calc(100dvh - 3rem); padding: 1.5rem; }
+.creationEditor > div:first-child { flex: 0 0 auto; }
+.creationEditor form { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.creationEditor [data-dialog-body] { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: .25rem .25rem 1rem; }
+.creationEditor [data-dialog-body] > fieldset { display: block; }
+.creationEditor .editorBody { grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem); gap: 2rem; max-height: none; overflow: visible; padding: 0; align-items: start; }
+.creationEditor .contentFields { gap: .875rem; }
+.creationEditor .sectionIntro { margin: 0; }
+.creationEditor .templateFields { grid-template-columns: minmax(12rem, 1fr) minmax(0, 1fr); align-items: end; gap: .5rem 1rem; }
+.creationEditor .templateFields > .templateReplacement { grid-column: 1 / -1; }
+.creationEditor .templateFields > p { font-size: .75rem; line-height: 1.6; padding-bottom: .25rem; }
+.creationEditor .contentFields textarea { min-height: clamp(16rem, 36dvh, 28rem); font-weight: 400; }
+.creationEditor .audienceFields { gap: .875rem; padding: 1.25rem; border: 0; }
+.creationEditor .audienceHeading { margin: 0; font-size: .9375rem; font-weight: 650; }
+.creationEditor .audienceFields > p { margin: 0; font-size: .75rem; line-height: 1.65; }
+.creationEditor .choices { max-height: 14rem; }
+.creationEditor .choices label { align-items: center; min-height: 44px; }
+.creationEditor [data-dialog-footer] { flex: 0 0 auto; border-top: 1px solid var(--border); padding-top: 1rem; }
+.creationEditor [data-dialog-actions] { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; }
+.creationEditor [data-dialog-footer] .publishConfirmation { display: flex; align-items: center; gap: .75rem; flex: 1 1 24rem; min-width: 0; min-height: 44px; margin: 0; font-size: .75rem; line-height: 1.6; }
+.creationEditor [data-dialog-footer] .publishConfirmation input { width: auto; flex: 0 0 auto; margin: 0; }
+.creationEditor [data-dialog-actions] > button { width: auto; min-height: 44px; margin: 0; padding: .625rem 1rem; font-size: .8125rem; }
+.creationEditor [data-dialog-actions] > button[type="submit"] { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.creationEditor [data-dialog-actions] > button[type="submit"]:hover:not(:disabled) { background: var(--action-hover); }
+.creationEditor [data-dialog-footer] p:empty { display: none; }
+.adviserEditor :is([data-dialog-body], .editorBody, textarea, .choices) { scrollbar-width: none; scrollbar-gutter: auto; }
+.adviserEditor :is([data-dialog-body], .editorBody, textarea, .choices)::-webkit-scrollbar { display: none; }
+@media (forced-colors: active) {
+    .adviserEditor :is([data-dialog-body], .editorBody, textarea, .choices) { scrollbar-width: auto; }
+    .adviserEditor :is([data-dialog-body], .editorBody, textarea, .choices)::-webkit-scrollbar { display: revert; }
+}
+@media (max-width: 1100px) {
+    .creationEditor .editorBody { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); gap: 1.25rem; }
+    .creationEditor .templateFields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+    .creationEditor[open] { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); padding: 1rem; }
+    .creationEditor .editorBody { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .creationEditor .contentFields textarea { min-height: 12rem; }
+    .creationEditor [data-dialog-footer] { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+@media (max-width: 560px) {
+    .creationEditor [data-dialog-footer] .publishConfirmation { flex-basis: 100%; }
+    .creationEditor [data-dialog-actions] > button { flex: 1; }
+}

@@ -1,10 +1,7 @@
 import "server-only";
 
 import { ROLE_IDS } from "@/lib/auth/roles";
-import { getCurrentMainAdviser } from "@/lib/auth/main-adviser";
-import { getCurrentAccount } from "@/lib/auth/current-account";
-import { readDelegatedDocument } from "@/lib/repositories/co-adviser.repository";
-import { delegatedDocumentSchema } from "@/lib/validations/co-adviser";
+import { getGroupReviewAdviser } from "@/lib/auth/research-adviser";
 import { findSubmissionById } from "@/lib/repositories/submission.repository";
 import { findResearchPaperById } from "@/lib/repositories/research-paper.repository";
 import { findResearchGroupById } from "@/lib/repositories/research-group.repository";
@@ -34,33 +31,23 @@ export async function createSubmissionDocumentUrl(submissionId: number, authenti
         if (!group) return null;
         if (user.roleId === ROLE_IDS.STUDENT) {
             if (!await findGroupMember(group.id, user.id)) return null;
-        } else if (!await getCurrentMainAdviser(user.id)) {
+        } else if (!await getGroupReviewAdviser(group.id, user.id)) {
             return null;
         }
         // Bind the persisted object to this exact paper/version before using the privileged client.
         if (!isSubmissionDocumentPath(submission.fileUrl, paper.id, submission.version)) return null;
-        if (user.roleId === ROLE_IDS.ADVISER && !await getCurrentMainAdviser(user.id)) return null;
+        if (user.roleId === ROLE_IDS.ADVISER && !await getGroupReviewAdviser(group.id, user.id)) return null;
         const url = await createResearchDocumentSignedUrl(submission.fileUrl,
             purpose === "adviser-review" ? ADVISER_REVIEW_PDF_SIGNED_URL_SECONDS : 300);
-        return user.roleId === ROLE_IDS.ADVISER && !await getCurrentMainAdviser(user.id) ? null : url;
+        return user.roleId === ROLE_IDS.ADVISER && !await getGroupReviewAdviser(group.id, user.id) ? null : url;
     } catch {
         console.error("Submission document access could not be prepared.");
         return null;
     }
 }
 
-/** Exact-assignment capability; terminal assignments cannot mint a new URL. */
+/** Retired delegation cannot mint capabilities; existing signed URLs retain their provider TTL. */
 export async function createDelegatedSubmissionDocumentUrl(assignmentId: number, submissionId: number, authenticatedUserId: number): Promise<string | null> {
-    if (!delegatedDocumentSchema.safeParse({ assignmentId, submissionId }).success) return null;
-    try {
-        const account = await getCurrentAccount();
-        if (!account || account.userId !== authenticatedUserId || account.roleId !== ROLE_IDS.ADVISER) return null;
-        const document = await readDelegatedDocument(account.userId, assignmentId, submissionId);
-        if (!document || !isSubmissionDocumentPath(document.fileUrl, document.paperId, document.version)) return null;
-        const url = await createResearchDocumentSignedUrl(document.fileUrl, 300);
-        const current = await getCurrentAccount();
-        if (!current || current.userId !== account.userId || current.roleId !== ROLE_IDS.ADVISER) return null;
-        const fresh = await readDelegatedDocument(account.userId, assignmentId, submissionId);
-        return fresh && fresh.paperId === document.paperId && fresh.version === document.version && fresh.fileUrl === document.fileUrl ? url : null;
-    } catch { return null; }
+    void assignmentId; void submissionId; void authenticatedUserId;
+    return null;
 }

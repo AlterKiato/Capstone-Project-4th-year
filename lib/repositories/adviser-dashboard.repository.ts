@@ -1,4 +1,4 @@
-import { currentMainAdviserPredicate } from "./research-supervision.repository";
+import { adviserGroupPredicate } from "./research-adviser.repository";
 import "server-only";
 import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -11,7 +11,7 @@ const reviewedStatuses = [SUBMISSION_STATUS.REVISION_REQUIRED, SUBMISSION_STATUS
 // Version-level actions match start-review and feedback. Include historical versions
 // and all currently supervised groups, as the existing Adviser listing does.
 export async function readAdviserDashboard(adviserId: number) {
-    const supervised = currentMainAdviserPredicate(adviserId);
+    const supervised = adviserGroupPredicate(adviserId, sql`research_groups.id`);
     const [groupTotals, versionTotals, attention, groups] = await Promise.all([
         db.select({ total: count() }).from(researchGroups).where(supervised),
         db.select({

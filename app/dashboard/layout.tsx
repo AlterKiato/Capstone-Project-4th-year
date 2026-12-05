@@ -1,3 +1,4 @@
+import { findCurrentResearchAdviser } from "@/lib/repositories/research-adviser.repository";
 import LogoutButton from "@/components/auth/logout-button";
 import DashboardShell from "@/components/dashboard/dashboard-shell";
 import NotificationProvider from "@/components/dashboard/notification-provider";
@@ -24,8 +25,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
             canViewAdviserReports = await findCurrentMainAdviserId() === account.id;
         } catch { /* Designation unavailable: hide the presentation-only Reports link. */ }
     }
+    const isResearchAdviser = account.roleId === ROLE_IDS.ADVISER && await findCurrentResearchAdviser(account.id).catch(() => null);
+    const adviserLinks = dashboardLinks(account.roleId);
+    if (isResearchAdviser) adviserLinks.push({ href: "/dashboard/adviser/tracker", label: "Research Tracker", icon: "checklist" });
     const workspace = <DashboardIdentityProvider displayName={account.displayName} roleId={account.roleId}><NotificationProvider historyHref={notificationHistoryHref(account.roleId)}>
-        <DashboardShell links={dashboardLinks(account.roleId)} canViewAdviserReports={canViewAdviserReports}>{children}</DashboardShell>
+        <DashboardShell links={adviserLinks.filter(link => account.roleId !== ROLE_IDS.ADVISER || canViewAdviserReports || isResearchAdviser || !["/dashboard/adviser/groups", "/dashboard/adviser/submissions", "/dashboard/adviser/evaluation-criteria", "/dashboard/adviser/messages"].includes(link.href))} canViewAdviserReports={canViewAdviserReports}>{children}</DashboardShell>
     </NotificationProvider></DashboardIdentityProvider>;
     return account.roleId === ROLE_IDS.STUDENT || account.roleId === ROLE_IDS.ADVISER
         ? <ResearchPushProvider userId={account.id} roleId={account.roleId} expiresAt={account.expiresAt} configured={pushConfiguration().available}>

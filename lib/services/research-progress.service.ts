@@ -21,7 +21,7 @@ export function createResearchProgressService(repository: ReturnType<typeof crea
                         notes: row.notes, verificationNotes: row.verificationNotes, returnReason: row.returnReason, requestedAt: row.requestedAt.toISOString(),
                         resolvedAt: row.resolvedAt?.toISOString() ?? null, resolvedBy: row.resolvedBy, revision: row.revision }));
                     return { success: true, message: "Research progress loaded.", data: {
-                        canManage: scope.canManage, canCreate: scope.canManage && !scope.templateAssigned, readOnly: scope.readOnly,
+                        canManage: scope.canManage, canConfigure: scope.canConfigure, canCreate: scope.canConfigure && !scope.templateAssigned, readOnly: scope.readOnly,
                         paper: scope.paper,
                         historyLimited: rows.historyLimited, today: manilaToday(), submissions: rows.submissions,
                         milestones: rows.milestones.map(row => ({ id: row.id, paperId: row.paperId, title: row.title, dueDate: row.dueDate, revision: row.revision,
@@ -44,6 +44,7 @@ export function createResearchProgressService(repository: ReturnType<typeof crea
                 const data = parsed.data;
                 return await repository.withPaper(actor.userId, actor.roleId, data.paperId, async scope => {
                     if (scope.readOnly || (["link", "request"].includes(data.operation) ? scope.canManage : !scope.canManage)) return denied;
+                    if (["create", "edit", "extend"].includes(data.operation) && !scope.canConfigure) return denied;
                     if (data.operation === "create") {
                         if (scope.templateAssigned) return { success: false, message: "Template-assigned papers cannot add individual milestones." };
                         const row = await scope.create(data.title, data.dueDate, { description: data.description,

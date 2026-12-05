@@ -1,9 +1,7 @@
 import LatestAnnouncement from "@/components/dashboard/latest-announcement";
 import DashboardHeader from "@/components/dashboard/dashboard-header";
 import Link from "next/link";
-import CoAdviserOverview from "@/components/dashboard/co-adviser-overview";
 import NavigationIcon from "@/components/dashboard/navigation-icon";
-import { getCoAdviserWorkspace } from "@/lib/services/co-adviser.service";
 import styles from "@/components/dashboard/adviser-overview.module.css";
 import { getAdviserDashboard } from "@/lib/services/adviser-dashboard.service";
 import { Suspense } from "react";
@@ -30,14 +28,12 @@ export default async function AdviserPage() {
 async function AdviserOverview() {
     const overview = await getAdviserDashboard();
     if (!overview) {
-        const delegated = await getCoAdviserWorkspace();
-        return delegated.success && delegated.data ? <CoAdviserOverview workspace={delegated.data} /> :
-            <main className="dashboard-page"><DashboardHeader title="Adviser Dashboard" email="" /><p role="alert" className="form-message">{delegated.message}</p></main>;
+        return <main className="dashboard-page"><DashboardHeader title="Adviser workspace" email="" /><p role="status">Research Adviser designation and group assignment are managed by Admin and the Main Research Adviser. A current Adviser designation is required for research review.</p></main>;
     }
     const tracker = await readResearchTracker({ view: "queue" });
     const summary = tracker.success ? tracker.data.summary : null;
     const metrics = [
-        { label: "Research Groups", value: overview.totalGroups, help: "Includes archived groups" },
+        { label: "Research Groups", value: overview.totalGroups, help: overview.isMain ? "Includes archived groups" : "Current active assignments" },
         { label: "Pending Reviews", value: overview.pending, help: "Submitted or under review" },
         { label: "Active Research Papers", value: summary?.papers ?? "Unavailable", help: "Projects in active groups" },
         { label: "Awaiting Verification", value: summary?.awaiting ?? "Unavailable", help: "Milestones in active groups" },
@@ -45,7 +41,7 @@ async function AdviserOverview() {
 
     return (
         <main className={`dashboard-page ${styles.overview}`}>
-            <DashboardHeader title="Research Overview" portalLabel="Main Adviser workspace" description="Supervise institutional research, review manuscripts and verify milestones." />
+            <DashboardHeader title="Research Overview" portalLabel={overview.isMain ? "Main Adviser workspace" : "Research Adviser workspace"} description="Review authorized manuscripts and verify milestones." />
 
             <h2 className={styles.overviewTitle}>Research Overview</h2>
             <dl className={`${styles.metrics} dashboard-metrics`} aria-label="Adviser workload">
@@ -55,8 +51,8 @@ async function AdviserOverview() {
             </dl>
             <div className={styles.featured}>
             <section className={`dashboard-panel ${styles.section}`} aria-labelledby="institutional-progress-heading">
-                <div className={styles.sectionHeader}><h2 id="institutional-progress-heading">Institutional Research Progress</h2><Link className={styles.action} href="/dashboard/adviser/tracker">Open Research Tracker <span aria-hidden="true">→</span></Link></div>
-                <p className="form-help">All active-group papers. Archived groups are excluded; overdue deadlines are independent of verification.</p>
+                <div className={styles.sectionHeader}><h2 id="institutional-progress-heading">{overview.isMain ? "Institutional Research Progress" : "Assigned-group Research Progress"}</h2><Link className={styles.action} href="/dashboard/adviser/tracker">Open Research Tracker <span aria-hidden="true">→</span></Link></div>
+                <p className="form-help">{overview.isMain ? "All active-group papers." : "Only your assigned active groups."} Archived groups are excluded; overdue deadlines are independent of verification.</p>
                 {summary ? <MainResearchProgress summary={summary} /> : <p role="alert" className="form-message">{tracker.success ? "Research Tracker is unavailable." : tracker.message}</p>}
             </section>
             <LatestAnnouncement variant="adviser" />
@@ -64,7 +60,7 @@ async function AdviserOverview() {
             <div className={styles.priorities}>
             <section className={`dashboard-panel ${styles.section}`} aria-labelledby="attention-heading">
                 <h2 id="attention-heading">Pending Manuscript Reviews</h2>
-                <p className="form-help">Up to five submission versions, oldest first. Includes archived groups.</p>
+                <p className="form-help">Up to five authorized submission versions, oldest first.</p>
                 {overview.attention.length ? <ul className={styles.list}>{overview.attention.map(item => <li key={item.id} className={styles.row}>
                     <div className={styles.details}>
                         <h3>{item.researchTitle}</h3><p className="form-help">{item.groupName}</p>

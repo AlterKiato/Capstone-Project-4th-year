@@ -1,4 +1,4 @@
-import { currentMainAdviserPredicate } from "./research-supervision.repository";
+import { adviserGroupPredicate } from "./research-adviser.repository";
 import { sql, type SQL } from "drizzle-orm";
 import { SUBMISSION_STATUS } from "@/lib/constants/submission-status";
 import {
@@ -22,7 +22,7 @@ export async function canAccessResearchDemoSubmission(submissionId: number, advi
     const [row] = await db.select({ id: submissions.id }).from(submissions)
         .innerJoin(researchPapers, eq(submissions.paperId, researchPapers.id))
         .innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
-        .where(and(eq(submissions.id, submissionId), currentMainAdviserPredicate(adviserId))).limit(1);
+        .where(and(eq(submissions.id, submissionId), adviserGroupPredicate(adviserId, sql`research_groups.id`))).limit(1);
     return row?.id === submissionId;
 }
 
@@ -31,7 +31,7 @@ export async function findResearchDemoSubmissionVersion(submissionId: number, ad
     const [row] = await db.select({ version: submissions.version }).from(submissions)
         .innerJoin(researchPapers, eq(submissions.paperId, researchPapers.id))
         .innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
-        .where(and(eq(submissions.id, submissionId), currentMainAdviserPredicate(adviserId))).limit(1);
+        .where(and(eq(submissions.id, submissionId), adviserGroupPredicate(adviserId, sql`research_groups.id`))).limit(1);
     return row?.version ?? null;
 }
 
@@ -41,7 +41,7 @@ export async function findSubmissionVersionsForAdviser(paperId: number, adviserI
         .from(submissions)
         .innerJoin(researchPapers, eq(submissions.paperId, researchPapers.id))
         .innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
-        .where(and(eq(submissions.paperId, paperId), currentMainAdviserPredicate(adviserId)))
+        .where(and(eq(submissions.paperId, paperId), adviserGroupPredicate(adviserId, sql`research_groups.id`)))
         .orderBy(desc(submissions.submittedAt), desc(submissions.id));
 }
 
@@ -124,7 +124,7 @@ export async function findSubmissionsByGroupIds(
             )
         )
         .where(
-            and(currentMainAdviserPredicate(adviserId), inArray(researchPapers.groupId, groupIds))
+            and(adviserGroupPredicate(adviserId, sql`research_groups.id`), inArray(researchPapers.groupId, groupIds))
         )
         .orderBy(
             desc(
@@ -210,7 +210,7 @@ export async function findSubmissionForAdviser(
                 )
             )
             .where(
-                and(currentMainAdviserPredicate(adviserId), eq(submissions.id, submissionId), inArray(researchPapers.groupId, groupIds))
+                and(adviserGroupPredicate(adviserId, sql`research_groups.id`), eq(submissions.id, submissionId), inArray(researchPapers.groupId, groupIds))
             );
 
     if (!submission) {
@@ -249,6 +249,6 @@ export async function getAdviserAIWorkflowAggregate(adviserId: number) {
         .innerJoin(researchPapers, eq(submissions.paperId, researchPapers.id))
         .innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
         .innerJoin(users, eq(submissions.submittedBy, users.id))
-        .where(currentMainAdviserPredicate(adviserId));
+        .where(adviserGroupPredicate(adviserId, sql`research_groups.id`));
     return aggregate;
 }

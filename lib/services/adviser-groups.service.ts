@@ -1,3 +1,4 @@
+import { getCurrentReviewAdviser } from "@/lib/auth/research-adviser";
 import "server-only";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth/authorization";
@@ -13,11 +14,12 @@ export async function requireActiveGroupAdviser() {
 }
 
 export async function getAdviserGroupsDirectory() {
-    const account = await requireActiveGroupAdviser();
+    const session = await requireRole([ROLE_IDS.ADVISER]);
+    const account = await getCurrentReviewAdviser(session.userId);
     if (!account) return null;
     try {
         const groups = await readAdviserGroups(account.userId);
-        return await getCurrentMainAdviser(account.userId) ? { email: account.email, groups } : null;
+        return await getCurrentReviewAdviser(account.userId) ? { email: account.email, groups, canManage: Boolean(await getCurrentMainAdviser(account.userId)) } : null;
     }
     catch { return null; }
 }

@@ -181,3 +181,6 @@
 .pagination .pageActions button { padding: .5rem .875rem; font-size: .875rem; font-weight: 650; }
 .designation { margin-bottom: 1.25rem; }
 @media (max-width: 640px) { .directory :is(input, select) { font-size: 1rem; } }
+
+.researchDesignationRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.researchDesignationRow > button { flex: 0 0 auto; width: auto; min-height: 44px; padding: .5rem .875rem; font-size: .875rem; }

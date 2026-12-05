@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
-import { lockCurrentMainAdviser } from "./research-supervision.repository";
+import { lockReviewAdviserIdentity } from "./research-adviser.repository";
 import { templateDraftSchema } from "@/lib/validations/evaluation-template";
 import type { EvaluationTemplate, EvaluationTemplateDraft } from "@/lib/evaluation-templates";
 
@@ -22,7 +22,7 @@ export function createEvaluationTemplateRepository(database: PostgresJsDatabase<
             return database.transaction(async tx => {
                 await tx.execute(sql`set local lock_timeout = '3s'`);
                 await tx.execute(sql`set local statement_timeout = '5s'`);
-                if (!await lockCurrentMainAdviser(tx, actorId)) return null;
+                if (!await lockReviewAdviserIdentity(tx, actorId)) return null;
                 async function details(headers: Header[]) {
                     const items = headers.length ? await tx.select({ item: criteria }).from(criteria)
                         .innerJoin(templates, eq(templates.id, criteria.templateId))

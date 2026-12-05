@@ -5,6 +5,7 @@ const id = z.number().int().positive().max(2147483647);
 const scope = { accountId: id, submissionId: id, version: z.string().regex(/^v[1-9]\d{0,17}$/), mode: z.literal("synthetic") };
 export const researchDemoRecoveryContextSchema = z.discriminatedUnion("authority", [
     z.strictObject({ ...scope, authority: z.literal("main") }),
+    z.strictObject({ ...scope, authority: z.literal("research") }),
     z.strictObject({ ...scope, authority: z.literal("co"), assignmentId: id }),
 ]);
 export const researchDemoQuestionIdSchema = z.enum(["primary", "explain", "verify"]);

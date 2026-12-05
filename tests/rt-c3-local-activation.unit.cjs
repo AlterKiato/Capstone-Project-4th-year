@@ -47,9 +47,9 @@ test('identity, role and complete ordered ledger must match; drift fails closed'
         assert.equal(guard.localTrackerActivationIdentityMatches({ ...identity, [key]: value }, ledger), false, key);
     }
     assert.equal(guard.localTrackerActivationIdentityMatches(undefined, ledger), false);
-    for (const rows of [ledger.slice(0, 31), ledger.slice(0, 32), ledger.slice(0, 33), [...ledger, ledger[33]], [...ledger].reverse(),
+    for (const rows of [ledger.slice(0, 31), ledger.slice(0, 32), ledger.slice(0, 33), ledger.slice(0, 34), ledger.slice(0, 35), ledger.slice(0, 36), ledger.slice(0, 37), [...ledger, ledger[37]], [...ledger].reverse(),
         ledger.map((r, i) => i === 0 ? { ...r, hash: '0'.repeat(64) } : r),
-        ledger.map((r, i) => i === 33 ? { ...r, created_at: '1' } : r),
+        ledger.map((r, i) => i === 37 ? { ...r, created_at: '1' } : r),
         ledger.map((r, i) => i === 1 ? { ...r, id: 1 } : r)]) {
         assert.equal(guard.localTrackerActivationIdentityMatches(identity, rows), false);
     }

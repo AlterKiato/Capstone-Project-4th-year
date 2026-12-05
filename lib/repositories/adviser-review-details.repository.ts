@@ -1,6 +1,6 @@
-import { currentMainAdviserPredicate } from "./research-supervision.repository";
+import { adviserGroupPredicate } from "./research-adviser.repository";
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { feedbacks, submissions, researchPapers, researchGroups, users } from "@/db/schema";
 
@@ -13,6 +13,6 @@ export async function readOwnedSubmissionFeedback(submissionId: number, adviserI
         .innerJoin(researchPapers, eq(submissions.paperId, researchPapers.id))
         .innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
         .leftJoin(users, eq(feedbacks.teacherId, users.id))
-        .where(and(eq(submissions.id, submissionId), currentMainAdviserPredicate(adviserId)))
+        .where(and(eq(submissions.id, submissionId), adviserGroupPredicate(adviserId, sql`research_groups.id`)))
         .orderBy(desc(feedbacks.createdAt), desc(feedbacks.id));
 }

@@ -38,3 +38,12 @@
 .metadata dt { font-size: .8125rem; }
 .metadata dd { font-size: .875rem; line-height: 1.5; }
 @media (max-width: 640px) { .search input { font-size: 1rem; } }
+
+.academicReadiness { margin-block: 1rem; }
+.academicReadiness summary { cursor: pointer; color: var(--brand); min-height: 44px; padding-block: .75rem; }
+.academicReadiness ul { list-style: none; padding: 0; }
+.academicReadiness li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; padding-block: .75rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.academicReadiness li > div { min-width: 0; flex: 1 1 18rem; }
+.academicReadiness p { color: var(--muted); font-size: .875rem; margin: .25rem 0; }
+.academicReadiness a, .formLink { display: inline-flex; align-items: center; min-height: 44px; }
+.formLink { margin-right: 1rem; }

@@ -1,0 +1,9 @@
+﻿.section { margin-top: 1.25rem; min-width: 0; overflow-wrap: anywhere; }
+.section h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+.section h3 { font-size: 1rem; }
+.state { font-weight: 650; color: var(--brand); }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-block: 1rem; }
+.counts dt { color: var(--muted); font-size: .875rem; }
+.counts dd { margin: .25rem 0 0; }
+.section li { margin-block: .5rem; line-height: 1.6; }
+.section summary { cursor: pointer; min-height: 44px; padding-block: .75rem; color: var(--brand); }

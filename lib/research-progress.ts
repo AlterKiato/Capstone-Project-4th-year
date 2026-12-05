@@ -13,7 +13,7 @@ export type ProgressMilestone = {
 };
 export type ResearchProgress = { milestones: ProgressMilestone[]; submissions: ProgressEvidence[]; canManage: boolean;
     paper?: { id: number; title: string; groupName: string };
-    canCreate?: boolean; readOnly?: boolean; historyLimited?: boolean; today: string };
+    canConfigure?: boolean; canCreate?: boolean; readOnly?: boolean; historyLimited?: boolean; today: string };
 
 /** Kept for callers which explicitly need to identify an original R1 record. */
 export function legacyMilestoneWritable(row: { verificationType: string; templateId: number | null; templateRequirementId: number | null;

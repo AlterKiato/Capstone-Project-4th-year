@@ -1,3 +1,4 @@
+import { adviserGroupPredicate } from "./research-adviser.repository";
 import { reconcileMessageReaders } from "./group-message-read-state.repository";
 // Database layer for research group CRUD operations.
 
@@ -5,7 +6,7 @@ import { db } from "@/lib/db";
 import { activityLogs, researchGroups, users } from "@/db/schema";
 import { currentMainAdviserPredicate, lockCurrentMainAdviser } from "./research-supervision.repository";
 
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { MANAGED_GROUP_CREATION_ENABLED } from "@/lib/validations/group-leadership";
 
 /**
@@ -50,6 +51,10 @@ export async function createResearchGroup(
     void data;
     // Retired: this older helper has no authenticated Main actor parameter.
     throw new Error("Use the Main-authorized research group creation service.");
+}
+
+export async function findResearchGroupsForReviewAdviser(adviserId: number) {
+    return db.select().from(researchGroups).where(adviserGroupPredicate(adviserId, sql`research_groups.id`));
 }
 
 export async function findResearchGroupsForMainAdviser(adviserId: number) {

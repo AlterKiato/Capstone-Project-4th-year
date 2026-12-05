@@ -17,7 +17,7 @@ export async function createPublishedResearchDocumentUrl(paperId: number, mode: 
     try {
         const user = await findUserById(authenticatedUserId);
         if (!user?.isActive || !repositoryRoles.includes(user.roleId)) return unavailable();
-        // The query requires a published repository row, approved paper, and approved submission.
+        // The query requires a published repository row and its bound approved submission.
         const entry = await findPublishedRepositoryEntry(paperId);
         if (!entry || entry.paperId !== paperId ||
             !submissionDocumentIdSchema.safeParse(entry.id).success ||

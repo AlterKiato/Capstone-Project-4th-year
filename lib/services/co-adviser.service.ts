@@ -1,7 +1,7 @@
 import "server-only";
 import { getCurrentAccount } from "@/lib/auth/current-account";
 import { getCurrentMainAdviser, getMainAdviserNotificationRecipient } from "@/lib/auth/main-adviser";
-import { readCoAssignment, readCoAssignments, readMainDelegationPanel, readRecommendationForDraft, withCoRecommendationScope, withMainDelegationScope } from "@/lib/repositories/co-adviser.repository";
+import { liveDelegationEnabled, readCoAssignment, readCoAssignments, readMainDelegationPanel, readRecommendationForDraft, withCoRecommendationScope, withMainDelegationScope } from "@/lib/repositories/co-adviser.repository";
 import { sendNotification } from "@/lib/services/notification.service";
 import { cancelDelegationSchema, delegatedDocumentSchema, delegateReviewSchema, isDelegatedReviewEligible, recommendationSchema, supervisionId } from "@/lib/validations/co-adviser";
 import type { CoAssignment, CoWorkspace, DelegationResult, MainDelegationPanel, RecommendationImport } from "@/types/co-adviser";
@@ -24,8 +24,8 @@ export async function getMainDelegationPanel(submissionId: unknown): Promise<Del
         const data = await readMainDelegationPanel(actor.userId, id.data);
         if (!data || !await getCurrentMainAdviser(actor.userId)) return denied;
         return { success: true, message: "Assignments loaded.", data: {
-            eligible: isDelegatedReviewEligible(data.submission.status),
-            advisers: data.advisers.map(row => ({ id: row.id, name: name(row), email: row.email })),
+            eligible: false,
+            advisers: [],
             assignments: data.assignments.map(row => ({ id: row.id, coAdviserId: row.coAdviserId, name: name(row), state: row.state,
                 recommendation: row.state === "completed" ? row.recommendation : null,
                 createdAt: row.createdAt.toISOString(), completedAt: row.completedAt?.toISOString() ?? null,
@@ -35,6 +35,7 @@ export async function getMainDelegationPanel(submissionId: unknown): Promise<Del
 }
 
 export async function delegateCoAdvisers(input: unknown): Promise<DelegationResult> {
+    if (!liveDelegationEnabled()) return { success: false, message: "Co-Adviser delegation has been retired." };
     const parsed = delegateReviewSchema.safeParse(input), actor = await getCurrentMainAdviser();
     if (!parsed.success) return { success: false, message: "Select one to twenty distinct eligible Advisers for this submission version." };
     if (!actor) return denied;
@@ -56,6 +57,7 @@ export async function delegateCoAdvisers(input: unknown): Promise<DelegationResu
 }
 
 export async function cancelCoAdviserAssignment(input: unknown): Promise<DelegationResult> {
+    if (!liveDelegationEnabled()) return { success: false, message: "Co-Adviser delegation has been retired." };
     const parsed = cancelDelegationSchema.safeParse(input), actor = await getCurrentMainAdviser();
     if (!parsed.success) return { success: false, message: "Confirm the assignment cancellation before continuing." };
     if (!actor) return denied;
@@ -70,6 +72,7 @@ export async function cancelCoAdviserAssignment(input: unknown): Promise<Delegat
 }
 
 export async function submitCoAdviserRecommendation(input: unknown): Promise<DelegationResult<{ assessment: CoAssessmentView | null }>> {
+    if (!liveDelegationEnabled()) return { success: false, message: "Co-Adviser delegation has been retired." };
     const parsed = recommendationSchema.safeParse(input), actor = await getCurrentAccount();
     if (!parsed.success) return { success: false, message: "Enter a plain-text recommendation of 1 to 20,000 characters, without control characters." };
     if (!actor || actor.roleId !== 2) return denied;
@@ -95,6 +98,7 @@ export async function submitCoAdviserRecommendation(input: unknown): Promise<Del
 }
 
 export async function getCoAdviserWorkspace(): Promise<DelegationResult<CoWorkspace>> {
+    if (!liveDelegationEnabled()) return { success: false, message: "Co-Adviser delegation has been retired." };
     const actor = await getCurrentAccount();
     if (!actor || actor.roleId !== 2 || await getCurrentMainAdviser(actor.userId)) return denied;
     try {
@@ -113,6 +117,7 @@ function coAssignment(row: Awaited<ReturnType<typeof readCoAssignments>>[number]
 }
 
 export async function getCoAdviserAssignment(input: unknown): Promise<DelegationResult<{ email: string; assignment: CoAssignment }>> {
+    if (!liveDelegationEnabled()) return { success: false, message: "Co-Adviser delegation has been retired." };
     const parsed = delegatedDocumentSchema.safeParse(input), actor = await getCurrentAccount();
     if (!parsed.success || !actor || actor.roleId !== 2 || await getCurrentMainAdviser(actor.userId)) return denied;
     try {
@@ -129,6 +134,7 @@ export async function getCoAdviserAssignment(input: unknown): Promise<Delegation
 
 /** Only an open exact delegation grants access to the current frozen definition, never the private library. */
 export async function getCoAdviserEvaluation(input: unknown): Promise<DelegationResult<EvaluationAssignment>> {
+    if (!liveDelegationEnabled()) return { success: false, message: "Co-Adviser delegation has been retired." };
     const parsed = delegatedDocumentSchema.safeParse(input), actor = await getCurrentAccount();
     if (!parsed.success || !actor || actor.roleId !== 2) return denied;
     try {
@@ -140,6 +146,7 @@ export async function getCoAdviserEvaluation(input: unknown): Promise<Delegation
 }
 
 export async function getRecommendationForOfficialDraft(input: unknown): Promise<DelegationResult<RecommendationImport>> {
+    if (!liveDelegationEnabled()) return { success: false, message: "Co-Adviser delegation has been retired." };
     const parsed = delegatedDocumentSchema.safeParse(input), actor = await getCurrentMainAdviser();
     if (!parsed.success || !actor) return denied;
     try {

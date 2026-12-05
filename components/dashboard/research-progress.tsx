@@ -75,7 +75,7 @@ function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMil
                 {!student && row.pendingAttempt && <p className={styles.prose}>Student request: {row.pendingAttempt.notes}</p>}
                 {student && row.attempts?.[0]?.state === "Returned" && !milestoneCompleted(row) && <p className={studentStyles.returned}>Returned: {row.attempts[0].returnReason}</p>}
                 {row.canMutate && <div className={`${styles.actions} ${student ? studentStyles.rowActions : ""}`}>{progress.canManage ? <>
-                    {!targetMilestoneId && <><button type="button" onClick={() => setModal({ operation: "edit", row })}>Edit {row.title}</button>
+                    {progress.canConfigure && !targetMilestoneId && <><button type="button" onClick={() => setModal({ operation: "edit", row })}>Edit {row.title}</button>
                     <button type="button" onClick={() => setModal({ operation: "extend", row })}>Extend deadline</button></>}
                     {!milestoneCompleted(row) && <button type="button" disabled={row.verificationType !== "manual" && row.evidence?.status !== "Approved"}
                         onClick={() => setModal({ operation: row.verificationType === "manual" ? "verify-manual" : "verify", row })}>Verify completion</button>}

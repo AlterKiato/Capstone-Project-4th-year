@@ -25,6 +25,8 @@ import StudentProjectLinks from "./student-project-links";
 import StudentActiveProjectMemory from "./student-active-project-memory";
 import { useStudentActiveProject } from "@/lib/hooks/use-student-active-project";
 
+import StudentAcademicStatus from "./student-academic-status";
+
 type PdfCapabilities = Record<number, { legacy: boolean; leaderPresent: boolean; canSubmit: boolean; isLeader?: boolean } | null>;
 
 export default function StudentResearch({ studentId, workspace, target, capabilities = {} }: { studentId: number; workspace: StudentWorkspace; target: ResearchTarget; capabilities?: PdfCapabilities }) {
@@ -118,7 +120,7 @@ function StudentResearchContent({ studentId, workspace, target, notice, setNotic
                         <h2 id="project-heading" tabIndex={-1} className={styles.controlTitle}>{project.title}</h2>
                         {project.category && <p className="form-help">{project.category}</p>}
                     </div>
-                    <span className={`${styles.badge} academic-status`} data-status={project.status}>{project.status}</span>
+                    <span className={`${styles.badge} academic-status`} data-status={project.status}>{project.status === "Approved" ? "Manuscript Approved" : project.status}</span>
                     <button type="button" className={styles.projectDetailsToggle} aria-expanded={details} aria-controls="project-description" onClick={() => setDetails(!details)}>
                         <NavigationIcon name={details ? "chevron-up" : "chevron-down"} size={18} />{details ? "Hide Details" : "View Details"}
                     </button>
@@ -131,6 +133,7 @@ function StudentResearchContent({ studentId, workspace, target, notice, setNotic
                 </div>
             </> : <><h2 id="project-heading" tabIndex={-1}>Research Project</h2><p>{currentTarget.project !== undefined ? "Select an available research project to view its details." : workspace.groups.length ? "No research projects yet." : "Your Adviser must assign you to a research group before you can create a project."}</p></>}
         </section>
+        {project && <StudentAcademicStatus key={project.id} paperId={project.id} />}
         <section className={`dashboard-panel ${styles.submissionsPanel}`} aria-label="Research submissions">
             <div className={styles.submissionToolbar}><div role="tablist" aria-label="Research submissions" className={styles.researchTabs}>
                 {choices.map((choice, index) => <button key={choice} ref={element => { tabs.current[index] = element; }} id={`research-${choice}-tab`} type="button" role="tab" aria-controls={panels[choice]} aria-selected={tab === choice} tabIndex={tab === choice ? 0 : -1}

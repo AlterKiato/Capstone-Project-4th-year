@@ -3,6 +3,8 @@ import { reconcileAccountMessageReaders } from "./group-message-read-state.repos
 
 import { db } from "@/lib/db";
 import { academicSections, activityLogs, mainAdviserDesignation, users } from "@/db/schema";
+import { researchAdviserDesignations } from "@/db/schema";
+import { revokeResearchAdviser } from "./research-adviser.repository";
 import { eq, desc, inArray, asc, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
@@ -221,6 +223,13 @@ export async function updateManagedUserForAdmin(actorId: number, userId: number,
             return { kind: "main-adviser-protected" } as const;
         if (("roleId" in change && target.roleId === change.roleId) ||
             ("isActive" in change && target.isActive === change.isActive)) return { kind: "unchanged" } as const;
+        if (("isActive" in change && !change.isActive) || ("roleId" in change && change.roleId !== 2)) {
+            const active = await tx.select({ id: researchAdviserDesignations.id }).from(researchAdviserDesignations)
+                .where(sql`${researchAdviserDesignations.adviserId} = ${userId} and ${researchAdviserDesignations.revokedAt} is null`);
+            for (const row of active) await revokeResearchAdviser(tx, actorId, row.id);
+            if (active.length) await tx.update(mainAdviserDesignation).set({ revision: sql`${mainAdviserDesignation.revision} + 1`,
+                updatedBy: actorId, updatedAt: new Date() }).where(eq(mainAdviserDesignation.id, 1));
+        }
         const [updated] = await tx.update(users).set({ ...change, updatedAt: new Date(),
             ...("roleId" in change ? { academicSectionId: null } : {}),
             ...("roleId" in change && target.roleId === 3 && change.roleId !== 3

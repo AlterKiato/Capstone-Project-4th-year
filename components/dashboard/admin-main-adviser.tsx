@@ -7,6 +7,7 @@ import type { MainAdviserChoice, MainAdviserConfiguration } from "@/types/resear
 import ResearchDialog from "./research-dialog";
 import NavigationIcon from "./navigation-icon";
 import styles from "./admin-users.module.css";
+import { AdminResearchAdvisers } from "./research-adviser-controls";
 
 const label = (adviser: MainAdviserChoice) => `${adviser.firstName} ${adviser.lastName} (${adviser.email})`;
 
@@ -21,7 +22,7 @@ export default function AdminMainAdviser({ configuration }: { configuration: Mai
     const selected = configuration.eligibleAdvisers.find(adviser => adviser.id === Number(selectedId));
     function close() { setConfirmation(null); requestAnimationFrame(() => trigger.current?.focus()); }
     function refresh() { close(); setRequiresRefresh(false); setSelectedId(""); startRefresh(() => router.refresh()); }
-    return <section className={`dashboard-panel ${styles.directory} ${styles.designation}`} aria-labelledby="main-adviser-heading" aria-busy={refreshing}>
+    return <><section className={`dashboard-panel ${styles.directory} ${styles.designation}`} aria-labelledby="main-adviser-heading" aria-busy={refreshing}>
         <div className={styles.designationHeader}>
             <div><h2 id="main-adviser-heading">Main Research Adviser</h2><p>Review a change before confirming a new designation.</p></div>
             <span className={styles.designationState} data-warning={configuration.current && !configuration.current.eligible || undefined}>{configuration.current ? configuration.current.eligible ? "Designated" : "Needs replacement" : "Not designated"}</span>
@@ -34,7 +35,7 @@ export default function AdminMainAdviser({ configuration }: { configuration: Mai
             <div className={styles.designationControls}>
                 <label>Eligible Adviser<select value={selectedId} disabled={refreshing || requiresRefresh || !configuration.eligibleAdvisers.length} onChange={event => setSelectedId(event.target.value)}>
                     <option value="">Select an active Adviser</option>
-                    {configuration.eligibleAdvisers.map(adviser => <option key={adviser.id} value={adviser.id}>{label(adviser)}</option>)}
+                    {configuration.eligibleAdvisers.filter(a => !configuration.researchAdvisers.some(ra => ra.id === a.id)).map(adviser => <option key={adviser.id} value={adviser.id}>{label(adviser)}</option>)}
                 </select></label>
                 <button ref={trigger} disabled={refreshing || requiresRefresh || !selected || selected.id === configuration.current?.id} onClick={() => {
                     if (!selected) return;
@@ -66,5 +67,5 @@ export default function AdminMainAdviser({ configuration }: { configuration: Mai
             <p className="form-help">Historical research group associations and recorded feedback remain unchanged.</p>
             {requiresRefresh && <><p role="alert">Further changes are paused until you refresh and verify the current designation.</p><button type="button" onClick={refresh}>Refresh designation</button></>}
         </ResearchDialog>}
-    </section>;
+    </section><AdminResearchAdvisers configuration={configuration} /></>;
 }

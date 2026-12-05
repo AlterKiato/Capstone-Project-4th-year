@@ -1,7 +1,7 @@
 import "server-only";
-import { getCurrentMainAdviser } from "@/lib/auth/main-adviser";
+import { getCurrentReviewAdviser } from "@/lib/auth/research-adviser";
 import {
-    findResearchGroupsForMainAdviser,
+    findResearchGroupsForReviewAdviser,
 } from "@/lib/repositories/research-group.repository";
 
 import {
@@ -41,10 +41,10 @@ export interface AdviserSubmission {
 async function getAdviserGroupIds(
     adviserId: number
 ): Promise<ServiceResult<number[]>> {
-    if (!await getCurrentMainAdviser(adviserId)) return { success: false, message: "Current Main Research Adviser authority is required." };
+    if (!await getCurrentReviewAdviser(adviserId)) return { success: false, message: "Current assigned-group Adviser authority is required." };
 
     const groups =
-        await findResearchGroupsForMainAdviser(
+        await findResearchGroupsForReviewAdviser(
             adviserId
         );
 
@@ -98,7 +98,7 @@ export async function getAdviserSubmissions(
             adviserId
         );
 
-    if (!await getCurrentMainAdviser(adviserId)) return { success: false, message: "Current Main Research Adviser authority is required." };
+    if (!await getCurrentReviewAdviser(adviserId)) return { success: false, message: "Current assigned-group Adviser authority is required." };
     return {
         success: true,
         message:
@@ -156,7 +156,7 @@ export async function getAdviserSubmission(
         };
     }
 
-    if (!await getCurrentMainAdviser(adviserId)) return { success: false, message: "Current Main Research Adviser authority is required." };
+    if (!await getCurrentReviewAdviser(adviserId)) return { success: false, message: "Current assigned-group Adviser authority is required." };
     return {
         success: true,
         message:

@@ -15,13 +15,11 @@ import {
 import { db } from "@/lib/db";
 import {
     repositories,
+    researchClearances,
     researchGroups,
     researchPapers,
     submissions,
 } from "@/db/schema";
-import {
-    RESEARCH_STATUS,
-} from "@/lib/constants/research-status";
 import {
     SUBMISSION_STATUS,
 } from "@/lib/constants/submission-status";
@@ -36,12 +34,12 @@ function publishedApprovedCondition(
         .from(submissions)
         .where(and(
             eq(submissions.paperId, researchPapers.id),
+            eq(submissions.id, repositories.submissionId),
             eq(submissions.status, SUBMISSION_STATUS.APPROVED)
         ));
 
     const conditions = [
         eq(repositories.isPublished, true),
-        eq(researchPapers.status, RESEARCH_STATUS.APPROVED),
         exists(approvedSubmission),
     ];
 
@@ -189,6 +187,7 @@ export async function findApprovedPapersForRepository() {
             fileUrl: submissions.fileUrl,
         })
         .from(researchPapers)
+        .innerJoin(researchClearances, and(eq(researchClearances.paperId, researchPapers.id), isNull(researchClearances.invalidatedAt)))
         .innerJoin(
             researchGroups,
             eq(researchPapers.groupId, researchGroups.id)
@@ -199,10 +198,11 @@ export async function findApprovedPapersForRepository() {
         )
         .innerJoin(
             submissions,
-            eq(submissions.paperId, researchPapers.id)
+            and(eq(submissions.paperId, researchPapers.id), eq(submissions.id, researchClearances.submissionId))
         )
         .where(and(
-            eq(researchPapers.status, RESEARCH_STATUS.APPROVED),
+            isNull(researchPapers.archivedAt),
+            eq(researchGroups.status, "active"),
             eq(submissions.status, SUBMISSION_STATUS.APPROVED),
             isNull(repositories.id)
         ))
@@ -218,6 +218,8 @@ export async function findRepositoryManagementEntries() {
             groupName: researchGroups.groupName,
             isPublished: repositories.isPublished,
             publishedAt: repositories.publishedAt,
+            canRepublish: sql<boolean>`(${researchPapers.archivedAt} is null and ${researchGroups.status} = 'active' and exists
+                (select 1 from ${researchClearances} c where c.paper_id = ${researchPapers.id} and c.invalidated_at is null))`,
         })
         .from(repositories)
         .innerJoin(
@@ -262,12 +264,11 @@ export async function findPublishedRepositoryEntry(paperId: number) {
         )
         .innerJoin(
             submissions,
-            eq(submissions.paperId, researchPapers.id)
+            and(eq(submissions.paperId, researchPapers.id), eq(submissions.id, repositories.submissionId))
         )
         .where(and(
             eq(researchPapers.id, paperId),
             eq(repositories.isPublished, true),
-            eq(researchPapers.status, RESEARCH_STATUS.APPROVED),
             eq(submissions.status, SUBMISSION_STATUS.APPROVED)
         ))
         .orderBy(desc(submissions.submittedAt), desc(submissions.id))
@@ -298,4 +299,21 @@ export async function countPublishedResearch(executor: Pick<typeof db, "select">
         .innerJoin(researchGroups, eq(researchPapers.groupId, researchGroups.id))
         .where(publishedApprovedCondition());
     return result?.total ?? 0;
+}
+
+
+/** Admin presentation only; publication enforcement remains in the existing service. */
+export async function findAwaitingClearancePapers() {
+    return db.select({ paperId: researchPapers.id, title: researchPapers.title, groupName: researchGroups.groupName,
+        version: submissions.version,
+        renewal: sql<boolean>`exists (select 1 from ${researchClearances} c where c.paper_id = ${researchPapers.id})` })
+        .from(researchPapers).innerJoin(researchGroups, eq(researchGroups.id, researchPapers.groupId))
+        .innerJoin(submissions, eq(submissions.id, sql`(select candidate.id from ${submissions} candidate
+            where candidate.paper_id = ${researchPapers.id} and candidate.version ~ '^v[1-9][0-9]*$'
+            order by substring(candidate.version from 2)::numeric desc, candidate.id desc limit 1)`))
+        .leftJoin(repositories, eq(repositories.paperId, researchPapers.id))
+        .where(and(isNull(researchPapers.archivedAt), eq(researchGroups.status, "active"), eq(submissions.status, "Approved"),
+            or(isNull(repositories.id), eq(repositories.isPublished, false)),
+            sql`not exists (select 1 from ${researchClearances} c where c.paper_id = ${researchPapers.id} and c.invalidated_at is null)`))
+        .orderBy(asc(researchPapers.id));
 }

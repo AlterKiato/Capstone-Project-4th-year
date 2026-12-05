@@ -1,8 +1,9 @@
+import { currentResearchAdviserPredicate } from "./research-adviser.repository";
 import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { coAdviserReviewAssignments as assignments, groupMembers, groupMessages, mainAdviserDesignation,
-    researchGroups, researchPapers, submissions, users } from "@/db/schema";
+import { groupMembers, groupMessages, mainAdviserDesignation,
+    researchGroups, users, researchAdviserDesignations, researchGroupAdviserAssignments } from "@/db/schema";
 import { eligibleGroupStudent, managedGroupAuthority } from "@/lib/auth/group-permissions";
 import { groupMessageReadingAccess } from "./group-message-access";
 import type { MessagePreview, MessageConversation } from "@/types/group-message";
@@ -45,23 +46,23 @@ async function locked<T>(actor: Actor, groupId: number | null, limit: number, of
         if (!designation || designation.id !== mainHint?.id) return null;
         const main = accounts.find(row => row.id === designation.id);
         const mainEligible = Boolean(main?.isActive && main.roleId === 2);
+        const [ra] = account.roleId === 2 && account.id !== main?.id ? await tx.select({ id: researchAdviserDesignations.id })
+            .from(researchAdviserDesignations).where(and(eq(researchAdviserDesignations.adviserId, account.id),
+                sql`${researchAdviserDesignations.revokedAt} is null`, currentResearchAdviserPredicate(account.id))).for("share") : [];
         const groups = ids.length ? await tx.select().from(researchGroups).where(inArray(researchGroups.id, ids))
             .orderBy(asc(researchGroups.id)).for(sending ? "update" : "share") : [];
         const members = ids.length ? await tx.select().from(groupMembers).where(inArray(groupMembers.groupId, ids))
             .orderBy(asc(groupMembers.id)).for("share") : [];
         if (members.some(row => !accounts.some(account => account.id === row.userId))) return null;
-        const coGroups = account.roleId === 2 && mainEligible && account.id !== main?.id && ids.length
-            ? await tx.select({ groupId: researchPapers.groupId }).from(assignments)
-                .innerJoin(submissions, eq(submissions.id, assignments.submissionId))
-                .innerJoin(researchPapers, eq(researchPapers.id, submissions.paperId))
-                .where(and(inArray(researchPapers.groupId, ids), eq(assignments.coAdviserId, account.id), eq(assignments.state, "open"),
-                    inArray(submissions.status, ["Submitted", "Under Review"]))).orderBy(asc(assignments.id)).for("share", { of: assignments }) : [];
+        const raGroups = ra && ids.length ? await tx.select({ groupId: researchGroupAdviserAssignments.groupId }).from(researchGroupAdviserAssignments)
+            .where(and(eq(researchGroupAdviserAssignments.designationId, ra.id), inArray(researchGroupAdviserAssignments.groupId, ids),
+                sql`${researchGroupAdviserAssignments.endedAt} is null`)).for("share") : [];
         const conversations: MessageConversation[] = [];
         for (const candidate of candidates) {
             const group = groups.find(row => row.id === candidate.id);
             if (!group || group.status !== "active" || !["legacy", "leader_managed"].includes(group.permissionMode)) continue;
             const ownMembers = members.filter(row => row.groupId === group.id);
-            const adviser = account.roleId === 2 && mainEligible && (main?.id === account.id || coGroups.some(row => row.groupId === group.id));
+            const adviser = account.roleId === 2 && ((mainEligible && main?.id === account.id) || raGroups.some(row => row.groupId === group.id));
             if (!adviser && !(account.roleId === 3 && ownMembers.some(row => row.userId === account.id))) continue;
             const authority = managedGroupAuthority(account.id, group, ownMembers, accounts);
             const canSend = adviser || authority.canSendMessages;
@@ -71,6 +72,12 @@ async function locked<T>(actor: Actor, groupId: number | null, limit: number, of
                         : "Only the Group Leader and messaging delegates may send." });
         }
         if (groupId !== null && !conversations.length) return null;
+        // Existing RAE-01 assignments had no RA reader cursor. Reconstruct their assignment-time
+        // baseline once; never silently reset an existing cursor or infer authority from metadata.
+        if (ra && conversations.length) await tx.execute(sql`insert into group_message_read_states (user_id,group_id,last_read_message_id)
+            select ${account.id}, ga.group_id, (select max(m.id) from group_messages m where m.group_id=ga.group_id and m.created_at<=ga.assigned_at)
+            from research_group_adviser_assignments ga where ga.designation_id=${ra.id} and ga.ended_at is null
+            and ${inArray(sql`ga.group_id`, conversations.map(c => c.groupId))} on conflict (user_id,group_id) do nothing`);
         return operation(tx, conversations);
     });
 }

@@ -5,6 +5,7 @@ import { isSubmissionDocumentPath } from "@/lib/validations/submission-document"
 import { isActivePublicationAdmin } from "@/lib/services/repository-publication.service";
 import {
     findApprovedPapersForRepository,
+    findAwaitingClearancePapers,
     findRepositoryManagementEntries,
     findPublishedRepositoryFilterOptions,
     findPublishedRepositoryEntry,
@@ -22,13 +23,13 @@ export async function getRepositoryManagementData(userId: number) {
 export async function getRepositoryManagementResult(userId: number) {
     try {
         if (!await isActivePublicationAdmin(userId)) return { success: false, message: "Repository management unavailable. An active Admin account is required." } as const;
-        const [candidates, repositoryEntries] = await Promise.all([
-            findApprovedPapersForRepository(), findRepositoryManagementEntries(),
+        const [candidates, repositoryEntries, awaitingClearance] = await Promise.all([
+            findApprovedPapersForRepository(), findRepositoryManagementEntries(), findAwaitingClearancePapers(),
         ]);
         const eligiblePapers = candidates
             .filter(paper => isSubmissionDocumentPath(paper.fileUrl, paper.paperId, paper.version))
             .map(({ paperId, title, groupName, createdAt }) => ({ paperId, title, groupName, createdAt }));
-        return { success: true, data: { eligiblePapers, repositoryEntries } } as const;
+        return { success: true, data: { eligiblePapers, repositoryEntries, awaitingClearance } } as const;
     } catch {
         console.error("Repository management could not be retrieved.");
         return { success: false, message: "Repository management could not be retrieved. Refresh to try again." } as const;

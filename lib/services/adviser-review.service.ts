@@ -1,12 +1,12 @@
 import "server-only";
-import { getCurrentMainAdviser } from "@/lib/auth/main-adviser";
+import { getCurrentReviewAdviser } from "@/lib/auth/research-adviser";
 
 import {
     findSubmissionForAdviser,
 } from "@/lib/repositories/adviser-submission.repository";
 
 import {
-    findResearchGroupsForMainAdviser,
+    findResearchGroupsForReviewAdviser,
 } from "@/lib/repositories/research-group.repository";
 
 import {
@@ -38,16 +38,16 @@ export async function startSubmissionReview(
         status: string;
     }>
 > {
-    if (!await getCurrentMainAdviser(adviserId)) {
+    if (!await getCurrentReviewAdviser(adviserId)) {
         return {
             success: false,
             message:
-                "Current Main Research Adviser authority is required to review submissions.",
+                "Current assigned-group Adviser authority is required to review submissions.",
         };
     }
 
     const groups =
-        await findResearchGroupsForMainAdviser(
+        await findResearchGroupsForReviewAdviser(
             adviserId
         );
 

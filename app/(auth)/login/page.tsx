@@ -6,6 +6,8 @@ import Link from "next/link";
 import { googleAuthConfiguration } from "@/lib/auth/google-config";
 import { GoogleLogin } from "@/components/auth/google-controls";
 import { googleFeedback } from "@/lib/auth/google-feedback";
+import { headers } from "next/headers";
+import { localDeveloperAccessEnabled, localDeveloperRequestAllowed } from "@/lib/auth/local-developer-access";
 
 /**
  * Login page.
@@ -22,15 +24,22 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     }
 
     const feedback = googleFeedback((await searchParams).google);
+    const developerAccess = localDeveloperAccessEnabled(process.env) &&
+        localDeveloperRequestAllowed((await headers()).get("host"));
+    // No developer UI/action reference is rendered in Preview or Production.
+    const DeveloperAccess = developerAccess ? (await import("@/components/auth/local-developer-access")).default : null;
 
     return (
-        <main className="auth-page">
-            <h1>Welcome back</h1>
-            <p className="dashboard-welcome">Sign in to your research workspace.</p>
-            <LoginForm />
-            {googleAuthConfiguration() && <GoogleLogin />}
-            {feedback && <p className="form-message" role="status">{feedback}</p>}
-            <p className="auth-switch">Need a Student account? <Link href="/register">Create an account</Link></p>
-        </main>
+        <>
+            <main className="auth-page">
+                <h1>Welcome back</h1>
+                <p className="dashboard-welcome">Sign in to your research workspace.</p>
+                <LoginForm />
+                {googleAuthConfiguration() && <GoogleLogin />}
+                {feedback && <p className="form-message" role="status">{feedback}</p>}
+                <p className="auth-switch">Need a Student account? <Link href="/register">Create an account</Link></p>
+            </main>
+            {DeveloperAccess && <DeveloperAccess />}
+        </>
     );
 }

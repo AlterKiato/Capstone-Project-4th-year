@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { publishRepositoryPaperAction, updateRepositoryPublicationAction } from "@/lib/actions/repository.action";
@@ -13,7 +14,7 @@ type Selection = { kind: "publish" | "unpublish" | "republish"; id: number; titl
 type Inspection = { view: "ready" | "entries"; id: number };
 const date = (value: Date | string) => new Date(value).toLocaleDateString("en-PH", { timeZone: "Asia/Manila", year: "numeric", month: "short", day: "numeric" });
 
-export default function RepositoryManagement({ eligiblePapers, repositoryEntries }: Data) {
+export default function RepositoryManagement({ eligiblePapers, repositoryEntries, awaitingClearance = [] }: Data) {
     const router = useRouter();
     const directoryHeading = useRef<HTMLHeadingElement>(null);
     const [refreshing, startRefresh] = useTransition();
@@ -33,8 +34,8 @@ export default function RepositoryManagement({ eligiblePapers, repositoryEntries
     // Resolve inspection from current, visible props; never retain a stale record snapshot.
     const readyPaper = inspected?.view === view && view === "ready" ? readyPapers.find(paper => paper.paperId === inspected.id) : undefined;
     const entry = inspected?.view === view && view === "entries" ? entries.find(item => item.id === inspected.id) : undefined;
-    const detail = readyPaper ? { title: readyPaper.title, groupName: readyPaper.groupName, date: readyPaper.createdAt, dateLabel: "Created", status: "Ready", kind: "publish" as const, id: readyPaper.paperId }
-        : entry ? { title: entry.title, groupName: entry.groupName, date: entry.publishedAt, dateLabel: "Published", status: entry.isPublished ? "Published" : "Hidden", kind: entry.isPublished ? "unpublish" as const : "republish" as const, id: entry.id } : null;
+    const detail = readyPaper ? { title: readyPaper.title, groupName: readyPaper.groupName, date: readyPaper.createdAt, dateLabel: "Created", status: "Finally approved · Eligible for publication", paperId: readyPaper.paperId, blocked: false, kind: "publish" as const, id: readyPaper.paperId }
+        : entry ? { title: entry.title, groupName: entry.groupName, date: entry.publishedAt, dateLabel: "Published", status: entry.isPublished ? "Published" : "Hidden", paperId: entry.paperId, blocked: !entry.isPublished && !entry.canRepublish, kind: entry.isPublished ? "unpublish" as const : "republish" as const, id: entry.id } : null;
     const detailAction = detail?.kind === "unpublish" ? "Unpublish" : detail?.kind === "republish" ? "Republish" : "Publish";
     const label = selected?.kind === "unpublish" ? "Unpublish" : selected?.kind === "republish" ? "Republish" : "Publish";
     function updateReadySearch(next: string) {
@@ -50,6 +51,10 @@ export default function RepositoryManagement({ eligiblePapers, repositoryEntries
         <dl className={`${styles.metrics} dashboard-metrics`} aria-label="Repository management summary">{[["Ready to Publish", eligiblePapers.length], ["Published", published], ["Hidden", repositoryEntries.length - published]].map(([title, count]) => <div className="dashboard-panel" key={title}><dt>{title}</dt><dd>{count}</dd></div>)}</dl>
         <p role="status" className={notice || refreshing ? "research-notice" : undefined}>{refreshing ? "Updating repository management…" : notice}</p>
         {verify && <p role="alert" className="form-message">Changes are paused until you refresh and verify repository visibility. <button onClick={() => window.location.reload()}>Refresh and verify</button></p>}
+        {awaitingClearance.length > 0 && <details className={workspace.academicReadiness}><summary>Manuscript approved · Awaiting final clearance ({awaitingClearance.length})</summary>
+            <ul>{awaitingClearance.map(paper => <li key={paper.paperId}><div><strong>{paper.title}</strong><p>{paper.groupName} · {paper.version} · {paper.renewal ? "Clearance renewal required" : "Awaiting final clearance"}</p></div>
+                <Link href={`/research-clearance/${paper.paperId}`} target="_blank" rel="noopener">Prepare signature form <span className="sr-only">(opens a new tab)</span></Link></li>)}</ul>
+        </details>}
         <div role="group" aria-label="Repository views" className={styles.views}>
             <button aria-pressed={view === "ready"} aria-controls="repository-directory" onClick={() => { setView("ready"); setInspected(null); }}>Ready to Publish</button>
             <button aria-pressed={view === "entries"} aria-controls="repository-directory" onClick={() => { setView("entries"); setInspected(null); }}>Repository Entries</button>
@@ -68,7 +73,7 @@ export default function RepositoryManagement({ eligiblePapers, repositoryEntries
                 {!eligiblePapers.length ? <p className={styles.empty}>No eligible research is ready to publish.</p>
                     : !readyPapers.length ? <p className={styles.empty}>No ready-to-publish research matches “{readySearch.trim()}”.</p>
                     : <ul className={styles.list}>{readyPapers.map(paper => <li key={paper.paperId} className={`${styles.row} ${readyPaper?.paperId === paper.paperId ? workspace.selected : ""}`}>
-                <div className={styles.identity}><h3>{paper.title}</h3><p className={styles.metadata}>{paper.groupName}</p>{paper.createdAt && <p className={styles.metadata}>Created: <time dateTime={new Date(paper.createdAt).toISOString()}>{date(paper.createdAt)}</time></p>}</div>
+                <div className={styles.identity}><h3>{paper.title}</h3><p className={styles.metadata}>{paper.groupName} · Manuscript approved · Valid final clearance</p>{paper.createdAt && <p className={styles.metadata}>Created: <time dateTime={new Date(paper.createdAt).toISOString()}>{date(paper.createdAt)}</time></p>}</div>
                 <button className={workspace.inspect} aria-label={`Inspect ${paper.title}`} title={`Inspect ${paper.title}`} aria-pressed={readyPaper?.paperId === paper.paperId} aria-controls="publication-details" onClick={() => setInspected({ view: "ready", id: paper.paperId })}><NavigationIcon name="eye" size={18} /></button>
                 <button className={workspace.publish} disabled={refreshing || verify} aria-label={`Publish ${paper.title}`} onClick={() => setSelected({ kind: "publish", id: paper.paperId, title: paper.title })}>Publish</button>
             </li>)}</ul>}
@@ -76,9 +81,9 @@ export default function RepositoryManagement({ eligiblePapers, repositoryEntries
                 <label className={styles.visibility}>Repository visibility<select aria-label="Repository visibility" value={visibility} onChange={event => { setVisibility(event.target.value); setInspected(null); }}><option value="">All Entries</option><option value="published">Published</option><option value="hidden">Hidden</option></select></label>
                 {!repositoryEntries.length ? <p className={styles.empty}>No repository entries have been created.</p> : !entries.length ? <p className={styles.empty}>No {visibility === "published" ? "Published" : "Hidden"} entries.</p> : <ul className={styles.list}>{entries.map(entry => <li key={entry.id} className={`${styles.row} ${inspected?.view === "entries" && inspected.id === entry.id ? workspace.selected : ""}`}>
                     <div className={styles.identity}><h3>{entry.title}</h3><p className={styles.metadata}>{entry.groupName}</p>{entry.publishedAt && <p className={styles.metadata}>Published: <time dateTime={new Date(entry.publishedAt).toISOString()}>{date(entry.publishedAt)}</time></p>}</div>
-                    <div className={styles.actions}><span className={styles.status}>{entry.isPublished ? "Published" : "Hidden"}</span>
+                    <div className={styles.actions}><span className={styles.status}>{entry.isPublished ? "Published" : !entry.canRepublish ? "Hidden ? Clearance required" : "Hidden"}</span>
                         <button className={workspace.inspect} aria-label={`Inspect ${entry.title}`} title={`Inspect ${entry.title}`} aria-pressed={inspected?.view === "entries" && inspected.id === entry.id} aria-controls="publication-details" onClick={() => setInspected({ view: "entries", id: entry.id })}><NavigationIcon name="eye" size={18} /></button>
-                        <button className={workspace.publish} disabled={refreshing || verify} aria-label={`${entry.isPublished ? "Unpublish" : "Republish"} ${entry.title}`} onClick={() => setSelected({ kind: entry.isPublished ? "unpublish" : "republish", id: entry.id, title: entry.title })}>{entry.isPublished ? "Unpublish" : "Republish"}</button></div>
+                        <button className={workspace.publish} disabled={refreshing || verify || (!entry.isPublished && !entry.canRepublish)} aria-label={`${entry.isPublished ? "Unpublish" : "Republish"} ${entry.title}`} onClick={() => setSelected({ kind: entry.isPublished ? "unpublish" : "republish", id: entry.id, title: entry.title })}>{entry.isPublished ? "Unpublish" : "Republish"}</button></div>
                 </li>)}</ul>}
             </>}
         </section>
@@ -91,14 +96,16 @@ export default function RepositoryManagement({ eligiblePapers, repositoryEntries
                     <div><dt>Publication status</dt><dd>{detail.status}</dd></div>
                     {detail.date && <div><dt>{detail.dateLabel}</dt><dd><time dateTime={new Date(detail.date).toISOString()}>{date(detail.date)}</time></dd></div>}
                 </dl>
-                <p className={styles.metadata}>{detail.kind === "unpublish" ? "Unpublishing hides this entry from the repository. Previously issued document links may remain usable until they expire." : "Publication rechecks approval and private document availability."}</p>
-                <button disabled={refreshing || verify} aria-label={`${detailAction} ${detail.title}`} onClick={() => setSelected({ kind: detail.kind, id: detail.id, title: detail.title })}>{detailAction}</button>
+                <p className={styles.metadata}>{detail.kind === "unpublish" ? "Unpublishing hides this entry from the repository. Previously issued document links may remain usable until they expire." : "Publication rechecks valid Final Research Clearance and the exact private PDF."}</p>
+                {detail.blocked && <p className="form-help">Renewed Final Research Clearance is required before republication.</p>}
+                <Link href={`/research-clearance/${detail.paperId}`} target="_blank" rel="noopener" className={workspace.formLink}>View / print clearance form <span className="sr-only">(opens a new tab)</span></Link>
+                <button disabled={refreshing || verify || detail.blocked} aria-label={`${detailAction} ${detail.title}`} onClick={() => setSelected({ kind: detail.kind, id: detail.id, title: detail.title })}>{detailAction}</button>
             </> : <p>{inspected ? "The selected research is no longer available in this view. Select another paper to inspect." : "Select Inspect beside a paper to view its publication details."}</p>}
         </section>
         </div>
         </div>
         {selected && <AdminMutationDialog title={`${label} ${selected.title}${selected.kind === "publish" ? " to the repository" : ""}?`} label={label}
-            explanation={selected.kind === "unpublish" ? "This entry will be Hidden in the repository. Previously issued document links may remain usable until they expire." : "This research will be visible in the repository if it still meets the existing approval and private document requirements."}
+            explanation={selected.kind === "unpublish" ? "This entry will be Hidden in the repository. Previously issued document links may remain usable until they expire." : "This research will be visible in the repository if it still meets the Final Research Clearance and private document requirements."}
             action={async () => {
                 const data = new FormData();
                 if (selected.kind === "publish") { data.set("paperId", String(selected.id)); return publishRepositoryPaperAction({ success: false, message: "" }, data); }

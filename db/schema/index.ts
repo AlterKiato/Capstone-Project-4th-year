@@ -1,5 +1,6 @@
 export * from "./role";
 export * from "./announcement";
+export * from "./academic-evaluation-result";
 export * from "./users";
 export * from "./academic-section";
 export * from "./research-group";
@@ -28,3 +29,5 @@ export * from "./group-message-read-state";
 export * from "./google-auth-attempt";
 export * from "./research-milestone-template";
 export * from "./research-milestone-verification-attempt";
+
+export * from "./research-clearance";

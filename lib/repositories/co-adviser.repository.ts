@@ -10,6 +10,9 @@ import type { EvaluationAssignment } from "@/lib/submission-evaluation";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
+/** Retired permanently in RAE-01; historical rows are never an access grant. */
+export function liveDelegationEnabled() { return false; }
+
 async function historicalAssessment(tx: Transaction, submissionId: number, row: { evaluationAssignmentId: number | null; evaluation: CoAssessment | null }) {
     if (!row.evaluationAssignmentId || !row.evaluation) return null;
     const [frozen] = await tx.select().from(submissionEvaluationAssignments).where(and(eq(submissionEvaluationAssignments.id, row.evaluationAssignmentId),
@@ -22,6 +25,7 @@ async function historicalAssessment(tx: Transaction, submissionId: number, row: 
 // Like S3.2: accounts ascending -> singleton -> submission -> assignments.
 // Co mutations never acquire the Main account after locking a submission.
 async function lockCoAdviser(tx: Transaction, actorId: number) {
+    if (!liveDelegationEnabled()) return false;
     const [account] = await tx.select({ roleId: users.roleId, isActive: users.isActive }).from(users).where(eq(users.id, actorId)).for("update");
     if (!account?.isActive || account.roleId !== 2) return false;
     const [designation] = await tx.select({ mainAdviserId: mainAdviserDesignation.mainAdviserId }).from(mainAdviserDesignation)
@@ -32,6 +36,7 @@ async function lockCoAdviser(tx: Transaction, actorId: number) {
 }
 
 function coAuthority(actorId: number) {
+    if (!liveDelegationEnabled()) return sql`false`;
     return sql`exists (select 1 from ${users} where ${users.id} = ${actorId} and ${users.roleId} = 2 and ${users.isActive} = true)
         and exists (select 1 from ${mainAdviserDesignation} inner join ${users} on ${users.id} = ${mainAdviserDesignation.mainAdviserId}
         where ${mainAdviserDesignation.id} = 1 and ${mainAdviserDesignation.mainAdviserId} <> ${actorId}
@@ -63,6 +68,7 @@ export async function withMainDelegationScope<T>(actorId: number, submissionId: 
     create(coAdviserId: number): Promise<void>;
     cancel(assignmentId: number): Promise<void>;
 }) => Promise<T>) {
+    if (!liveDelegationEnabled()) return null;
     return db.transaction(async tx => {
         const accounts = await lockCurrentMainAdviser(tx, actorId, coIds);
         if (!accounts) return null;
@@ -155,6 +161,7 @@ export async function readCoAssignment(actorId: number, assignmentId: number, su
 
 /** Fresh Main authority and exact-version scope for a draft-only copy. No feedback/status writes. */
 export async function readRecommendationForDraft(actorId: number, assignmentId: number, submissionId: number) {
+    if (!liveDelegationEnabled()) return null;
     return db.transaction(async tx => {
         if (!await lockCurrentMainAdviser(tx, actorId)) return null;
         const [submission] = await tx.select({ status: submissions.status }).from(submissions).where(eq(submissions.id, submissionId)).for("share");

@@ -43,8 +43,7 @@ export async function reconcileAccountMessageReaders(tx: Transaction, userId: nu
     const groups = await tx.execute<{ id: number }>(sql`select distinct id from research_groups where
         exists (select 1 from group_members gm where gm.group_id=research_groups.id and gm.user_id=${userId})
         or exists (select 1 from group_message_read_states rs where rs.group_id=research_groups.id and rs.user_id=${userId})
-        or exists (select 1 from co_adviser_review_assignments ca join submissions s on s.id=ca.submission_id
-            join research_papers p on p.id=s.paper_id where p.group_id=research_groups.id and ca.co_adviser_id=${userId})
+        or exists (select 1 from research_group_adviser_assignments ga join research_adviser_designations ra on ra.id=ga.designation_id where ga.group_id=research_groups.id and ra.adviser_id=${userId})
         or exists (select 1 from main_adviser_designation d where d.id=1 and d.main_adviser_id=${userId})`);
     await reconcileMessageReaders(tx, groups.map(g => g.id), userId);
 }

@@ -1,3 +1,4 @@
+import { adviserGroupPredicate } from "./research-adviser.repository";
 import { currentMainAdviserPredicate } from "./research-supervision.repository";
 import "server-only";
 import { and, asc, desc, eq, notExists, sql } from "drizzle-orm";
@@ -6,10 +7,15 @@ import { academicSections, groupMembers, researchGroups, researchPapers, users }
 import { ROLE_IDS } from "@/lib/auth/roles";
 
 export async function readAdviserGroups(adviserId: number) {
-    const supervised = currentMainAdviserPredicate(adviserId);
+    const supervised = adviserGroupPredicate(adviserId, sql`research_groups.id`);
     // Preserve the existing unpaginated supervised directory without per-row reads.
     const [groups, members, projects] = await Promise.all([
+        // Keep the correlated ID qualified: Drizzle unqualifies interpolated columns in single-table selections.
         db.select({ id: researchGroups.id, groupName: researchGroups.groupName,
+            researchAdviserName: sql<string | null>`(select trim(u.first_name || ' ' || u.last_name)
+                from research_group_adviser_assignments ga join research_adviser_designations ra on ra.id=ga.designation_id
+                join users u on u.id=ra.adviser_id where ga.group_id=research_groups.id and ga.ended_at is null
+                and ra.revoked_at is null and u.is_active=true and u.role_id=2)`,
             strand: researchGroups.strand, section: researchGroups.section,
             schoolYear: researchGroups.schoolYear, status: researchGroups.status,
             permissionMode: researchGroups.permissionMode, leaderMemberId: researchGroups.leaderMemberId,

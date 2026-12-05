@@ -1,0 +1,9 @@
+.access { align-self: flex-end; max-width: 100%; margin-top: 2rem; text-align: right; }
+.label { margin: 0 0 .5rem; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.buttons button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem .875rem; border: 1px solid var(--input-border); border-radius: var(--radius-control); background: var(--surface); color: var(--action); font-family: var(--font-app); font-size: .875rem; font-weight: 650; line-height: 1.4; }
+.buttons button:hover:not(:disabled) { background: var(--surface-hover); color: var(--action-hover); }
+.buttons button:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+.buttons button:disabled { opacity: .65; cursor: progress; }
+.message { max-width: 26rem; margin: .5rem 0 0; color: var(--muted); font-size: .8125rem; line-height: 1.5; }
+.message:empty { display: none; }

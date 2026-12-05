@@ -3,6 +3,7 @@ export type MainAdviserConfiguration = {
     revision: number;
     current: (MainAdviserChoice & { eligible: boolean }) | null;
     eligibleAdvisers: MainAdviserChoice[];
+    researchAdvisers: (MainAdviserChoice & { designationId: number; position: number; eligible: boolean })[];
 };
 export type MainAdviserResult = {
     success: boolean;

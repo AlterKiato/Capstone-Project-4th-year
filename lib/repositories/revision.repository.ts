@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
-import { lockCurrentMainAdviser } from "./research-supervision.repository";
+import { lockGroupReviewAdviser } from "./research-adviser.repository";
 import { SUBMISSION_LOCK_NAMESPACE } from "@/lib/constants/submission-lock";
 import { ROLE_IDS } from "@/lib/auth/roles";
 import type { RevisionChecklist } from "@/lib/revisions";
@@ -45,7 +45,7 @@ export function createRevisionRepository(database: Database) {
                 const [leaderHint] = groupHint?.leaderMemberId == null ? [] : await tx.select({ userId: groupMembers.userId }).from(groupMembers)
                     .where(and(eq(groupMembers.id, groupHint.leaderMemberId), eq(groupMembers.groupId, hint.groupId)));
                 const accountIds = [...new Set([actorId, ...(!main && leaderHint ? [leaderHint.userId] : [])])].sort((a, b) => a - b);
-                if (main) { if (!await lockCurrentMainAdviser(tx, actorId)) return null; }
+                if (main) { if (!await lockGroupReviewAdviser(tx, actorId, hint.groupId)) return null; }
                 const accounts = main ? [] : await tx.select({ id: users.id, roleId: users.roleId, isActive: users.isActive,
                     emailVerificationRequired: users.emailVerificationRequired, emailVerifiedAt: users.emailVerifiedAt }).from(users)
                     .where(inArray(users.id, accountIds)).orderBy(asc(users.id)).for("update");

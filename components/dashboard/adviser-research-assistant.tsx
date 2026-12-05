@@ -159,7 +159,7 @@ function ResearchChat({ submissionId, assignmentId, enabled = true, children }: 
                 if (!mounted || sequence !== check.current) return;
                 if (result.success) {
                     const context = researchDemoRecoveryContextSchema.parse(result.recoveryContext);
-                    if (context.submissionId !== submissionId || (assignmentId === undefined ? context.authority !== "main"
+                    if (context.submissionId !== submissionId || (assignmentId === undefined ? !["main", "research"].includes(context.authority)
                         : context.authority !== "co" || context.assignmentId !== assignmentId)) { deny(); return; }
                     const previous = recovery.current;
                     const changed = !previous || researchDemoDraftKey(previous) !== researchDemoDraftKey(context);

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { getCurrentMainAdviser } from "@/lib/auth/main-adviser";
+import { getCurrentReviewAdviser } from "@/lib/auth/research-adviser";
 import { ROLE_IDS } from "@/lib/auth/roles";
 import { db } from "@/lib/db";
 import { createEvaluationTemplateRepository } from "@/lib/repositories/evaluation-template.repository";
@@ -8,7 +8,7 @@ import { templateListSchema, templateReadSchema, templateMutationSchema } from "
 import type { EvaluationTemplate, TemplateResult } from "@/lib/evaluation-templates";
 
 const denied = { success: false, kind: "denied", message: "Evaluation templates are unavailable for this account or template." } as const;
-export function createEvaluationTemplateService(repository: ReturnType<typeof createEvaluationTemplateRepository>, account = getCurrentMainAdviser) {
+export function createEvaluationTemplateService(repository: ReturnType<typeof createEvaluationTemplateRepository>, account = getCurrentReviewAdviser) {
     return {
         async list(input: unknown): Promise<TemplateResult<EvaluationTemplate[]>> {
             try {

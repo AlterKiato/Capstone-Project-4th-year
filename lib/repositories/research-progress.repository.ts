@@ -2,7 +2,8 @@
 import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
-import { lockCurrentMainAdviser } from "./research-supervision.repository";
+import { lockGroupReviewAdviser } from "./research-adviser.repository";
+import { SUBMISSION_LOCK_NAMESPACE } from "@/lib/constants/submission-lock";
 import { ROLE_IDS } from "@/lib/auth/roles";
 
 const { users, researchGroups, groupMembers, researchPapers, researchMilestones: milestones, submissions,
@@ -15,7 +16,7 @@ type Changes = Partial<Pick<Milestone, "title" | "description" | "completionCrit
     "submissionId" | "verifiedBy" | "verifiedAt" | "currentManualAttemptId">>;
 export type ProgressScope = {
     paper: { id: number; title: string; groupName: string };
-    canManage: boolean; templateAssigned: boolean; readOnly: boolean;
+    canManage: boolean; canConfigure: boolean; templateAssigned: boolean; readOnly: boolean;
     list(): Promise<{ milestones: Milestone[]; submissions: { id: number; paperId: number; version: string; status: string }[]; attempts: Attempt[]; historyLimited: boolean }>;
     milestone(id: number): Promise<Milestone | undefined>;
     evidence(id: number): Promise<{ id: number; paperId: number; status: string } | undefined>;
@@ -34,15 +35,18 @@ export function createResearchProgressRepository(database: Database) {
             return database.transaction(async tx => {
                 await tx.execute(sql`set local lock_timeout = '3s'`);
                 await tx.execute(sql`set local statement_timeout = '5s'`);
+                await tx.execute(sql`select pg_advisory_xact_lock(${SUBMISSION_LOCK_NAMESPACE}, ${paperId})`);
+                const [hint] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, paperId));
+                if (!hint) return null;
+                let adviser: "main" | "research" | null = null;
                 if (roleId === ROLE_IDS.ADVISER) {
-                    if (!await lockCurrentMainAdviser(tx, actorId)) return null;
+                    adviser = await lockGroupReviewAdviser(tx, actorId, hint.groupId);
+                    if (!adviser) return null;
                 } else if (roleId === ROLE_IDS.STUDENT) {
                     const [actor] = await tx.select({ id: users.id, roleId: users.roleId, isActive: users.isActive })
                         .from(users).where(eq(users.id, actorId)).for("update");
                     if (!actor?.isActive || actor.roleId !== ROLE_IDS.STUDENT) return null;
                 } else return null;
-                const [hint] = await tx.select({ groupId: researchPapers.groupId }).from(researchPapers).where(eq(researchPapers.id, paperId));
-                if (!hint) return null;
                 const [group] = await tx.select().from(researchGroups).where(eq(researchGroups.id, hint.groupId)).for("share");
                 if (!group || (group.status !== "active" && !(allowArchivedRead && roleId === ROLE_IDS.ADVISER && group.status === "archived"))) return null;
                 let readOnly = group.status !== "active";
@@ -60,7 +64,7 @@ export function createResearchProgressRepository(database: Database) {
                 function writable() { if (readOnly) throw new Error("Archived progress is read-only."); }
                 return operation({
                     paper: { id: paperId, title: paper.title, groupName: group.groupName },
-                    canManage: roleId === ROLE_IDS.ADVISER && !readOnly, templateAssigned: paper.milestoneTemplateId !== null,
+                    canManage: roleId === ROLE_IDS.ADVISER && !readOnly, canConfigure: adviser === "main" && !readOnly, templateAssigned: paper.milestoneTemplateId !== null,
                     readOnly,
                     async list() {
                         const rows = await tx.select().from(milestones).where(eq(milestones.paperId, paperId)).orderBy(asc(milestones.displaySequence), asc(milestones.id)).limit(1001);
@@ -86,7 +90,7 @@ export function createResearchProgressRepository(database: Database) {
                     },
                     async create(title, dueDate, fields) {
                         writable();
-                        if (roleId !== ROLE_IDS.ADVISER || paper.milestoneTemplateId !== null) throw new Error("Template-assigned papers cannot add individual milestones.");
+                        if (adviser !== "main" || paper.milestoneTemplateId !== null) throw new Error("Template-assigned papers cannot add individual milestones.");
                         const [row] = await tx.insert(milestones).values({ paperId, title, dueDate, ...fields }).returning();
                         if (!row) throw new Error("Milestone write unconfirmed."); return row;
                     },

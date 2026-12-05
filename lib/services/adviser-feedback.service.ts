@@ -1,10 +1,10 @@
 import "server-only";
-import { getCurrentMainAdviser } from "@/lib/auth/main-adviser";
+import { getCurrentReviewAdviser } from "@/lib/auth/research-adviser";
 import { feedbackCommentsSchema } from "@/lib/utils/feedback-content";
 import { revisionDraftsSchema, type RevisionDraft } from "@/lib/validations/revision";
 
 import {
-    findResearchGroupsForMainAdviser,
+    findResearchGroupsForReviewAdviser,
 } from "@/lib/repositories/research-group.repository";
 
 import {
@@ -62,16 +62,16 @@ export async function createAdviserFeedback(
         decision: string;
     }>
 > {
-    if (!await getCurrentMainAdviser(adviserId)) {
+    if (!await getCurrentReviewAdviser(adviserId)) {
         return {
             success: false,
             message:
-                "Current Main Research Adviser authority is required to provide feedback.",
+                "Current assigned-group Adviser authority is required to provide feedback.",
         };
     }
 
     const groups =
-        await findResearchGroupsForMainAdviser(
+        await findResearchGroupsForReviewAdviser(
             adviserId
         );
 
@@ -178,7 +178,7 @@ export async function createAdviserFeedback(
     });
 
     if (!feedback) {
-        return { success: false, message: "Current Main Research Adviser authority is required to provide feedback." };
+        return { success: false, message: "Current assigned-group Adviser authority is required to provide feedback." };
     }
 
     try { onCommitted?.(submission.submittedBy); } catch { /* Scheduling cannot change the committed decision. */ }

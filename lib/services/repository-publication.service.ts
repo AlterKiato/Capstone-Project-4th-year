@@ -23,22 +23,22 @@ export async function publishResearch(paperId: number, userId: number, published
     try {
         // Reject unauthorized callers before looking up the resource; recheck under lock as well.
         if (!await isActivePublicationAdmin(userId)) return denied();
-        return await withPublicationContext(paperId, userId, async ({ tx, user, paper, submission, entry }) => {
+        return await withPublicationContext(paperId, userId, async ({ tx, user, paper, submission, entry, clearance }) => {
             if (!user?.isActive || user.roleId !== ROLE_IDS.ADMIN || !paper ||
                 (repositoryId !== undefined && entry?.id !== repositoryId)) return denied();
             if (entry?.isPublished === published) return {
                 success: false, message: published ? "This research is already published." : "This research is already hidden."
             };
             if (published) {
-                if (paper.status !== "Approved" || !submission ||
+                if (!clearance || clearance.invalidatedAt !== null || !submission || clearance.submissionId !== submission.id ||
                     !isSubmissionDocumentPath(submission.fileUrl, paper.id, submission.version)) return {
-                    success: false, message: "Only approved research with a valid approved PDF can be published."
+                    success: false, message: "Valid Final Research Clearance for the exact approved PDF is required for publication."
                 };
                 // Supabase signing verifies that the persisted private object exists; URL stays server-side.
                 await createResearchDocumentSignedUrl(submission.fileUrl, 300);
             } else if (!entry) return denied();
             writeAttempted = true;
-            const saved = await writePublication(tx, paper.id, entry?.id, published, userId);
+            const saved = await writePublication(tx, paper.id, entry?.id, published, userId, submission?.id);
             if (!saved) return denied();
             return { success: true, message: published ? "Research published successfully." : "Research hidden successfully." };
         });

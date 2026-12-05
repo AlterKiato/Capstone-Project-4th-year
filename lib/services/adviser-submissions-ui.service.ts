@@ -1,14 +1,16 @@
+import { getCurrentMainAdviser } from "@/lib/auth/main-adviser";
+import { getGroupReviewAdviser } from "@/lib/auth/research-adviser";
 import "server-only";
 import { requireRole } from "@/lib/auth/authorization";
 import { ROLE_IDS } from "@/lib/auth/roles";
-import { getCurrentMainAdviser } from "@/lib/auth/main-adviser";
+import { getCurrentReviewAdviser } from "@/lib/auth/research-adviser";
 import { getAdviserSubmission, getAdviserSubmissions } from "./adviser-submission.service";
 import { readOwnedSubmissionFeedback } from "@/lib/repositories/adviser-review-details.repository";
 import { findSubmissionVersionsForAdviser } from "@/lib/repositories/adviser-submission.repository";
 
 async function currentAdviser() {
     const session = await requireRole([ROLE_IDS.ADVISER]);
-    const account = await getCurrentMainAdviser(session.userId);
+    const account = await getCurrentReviewAdviser(session.userId);
     return account?.roleId === ROLE_IDS.ADVISER && Number.isSafeInteger(session.userId) && session.userId > 0 ? session : null;
 }
 
@@ -36,9 +38,9 @@ export async function getAdviserReviewDetails(submissionId: number) {
         readOwnedSubmissionFeedback(submissionId, session.userId),
         findSubmissionVersionsForAdviser(result.data.paperId, session.userId),
     ]);
-    if (!await getCurrentMainAdviser(session.userId)) return null;
+    if (!await getGroupReviewAdviser(result.data.groupId, session.userId)) return null;
     return {
-        email: session.email, submission: result.data,
+        email: session.email, isMain: Boolean(await getCurrentMainAdviser(session.userId)), submission: result.data,
         feedback: feedback.status === "fulfilled" ? feedback.value : [], feedbackUnavailable: feedback.status === "rejected",
         versions: versions.status === "fulfilled" ? versions.value.map(({ id, version, status }) => ({ id, version, status })) : [],
         versionsUnavailable: versions.status === "rejected",

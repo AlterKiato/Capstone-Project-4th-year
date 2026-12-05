@@ -26,6 +26,8 @@
 .photoCredit { margin-top: .5rem; color: var(--muted); font-size: .75rem; line-height: 1.5; }
 .photoCredit a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .formPanel { display: grid; align-items: safe center; min-width: 0; padding: clamp(2.5rem, 4vw, 4rem); }
+.formPanel:has([data-local-developer-access]) { display: flex; flex-direction: column; }
+.formPanel:has([data-local-developer-access]) :global(.auth-page) { margin-block: auto; }
 
 /* Route scope prevents these refinements from reaching dashboards or the landing page. */
 .shell :global(.auth-page) { width: 100%; max-width: var(--auth-content-max-width, 420px); margin: 0 auto; padding: 0; border: 0; border-radius: 0; background: transparent; }

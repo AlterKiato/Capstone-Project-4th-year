@@ -6,8 +6,9 @@ import { RevisionDraftEditor } from "./RevisionDraft";
 import styles from "./review-workspace.module.css";
 import NavigationIcon from "@/components/dashboard/navigation-icon";
 
-const labels = ["Review", "Revisions", "Co-Adviser"];
-export default function ReviewTabs({ submissionId, paperId, version, versions, editable, children }: { submissionId: number; paperId: number; version: string; versions: { id: number; version: string }[]; editable: boolean; children: React.ReactNode }) {
+const allLabels = ["Review", "Revisions", "Delegation history"];
+export default function ReviewTabs({ submissionId, paperId, version, versions, editable, children, showHistory = true }: { showHistory?: boolean; submissionId: number; paperId: number; version: string; versions: { id: number; version: string }[]; editable: boolean; children: React.ReactNode }) {
+    const labels = showHistory ? allLabels : allLabels.slice(0, 2);
     const [selected, setSelected] = useState(0);
     const [visited, setVisited] = useState(labels.map((_, index) => index === 0));
     const id = useId();
@@ -27,7 +28,7 @@ export default function ReviewTabs({ submissionId, paperId, version, versions, e
             {editable && <RevisionDraftEditor version={version} onReview={() => { select(0); document.getElementById(`${id}-tab-0`)?.focus(); }} />}
         </div>
         <div id={`${id}-panel-2`} data-review-view="delegation" className={styles.tabPanel} role="tabpanel" aria-labelledby={`${id}-tab-2`} hidden={selected !== 2} tabIndex={0}>
-            {visited[2] && <MainDelegationPanel submissionId={submissionId} />}
+            {showHistory && visited[2] && <MainDelegationPanel submissionId={submissionId} />}
         </div>
     </>;
 }
