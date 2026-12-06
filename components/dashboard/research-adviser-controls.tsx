@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import ResearchDialog from "./research-dialog";
 import { assignResearchAdviserAction, designateResearchAdviserAction, getGroupResearchAdviserAction } from "@/lib/actions/research-supervision.action";
 import type { MainAdviserConfiguration } from "@/types/research-supervision";
+import groupStyles from "./adviser-groups.module.css";
 import styles from "./admin-users.module.css";
 import { renameAdviserGroupAction } from "@/lib/actions/research-supervision.action";
 
@@ -83,7 +84,7 @@ type GroupConfiguration = NonNullable<Awaited<ReturnType<typeof getGroupResearch
 export function GroupResearchAdviser({ groupId, summary }: { groupId: number; summary: string }) {
     const router = useRouter();
     const [open, setOpen] = useState(false);
-    return <div><p>Research Adviser: <strong>{summary}</strong></p><button type="button" onClick={() => setOpen(true)}>Assign Research Adviser</button>
+    return <div className={groupStyles.adviserAssignment}><p><span>Assigned Research Adviser</span><strong>{summary}</strong></p><button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>Assign Research Adviser</button>
         {open && <GroupAssignmentDialog groupId={groupId} onClose={() => setOpen(false)} onSaved={() => { setOpen(false); router.refresh(); }} />}
     </div>;
 }
@@ -101,7 +102,20 @@ function GroupAssignmentDialog({ groupId, onClose, onSaved }: { groupId: number;
         }).catch(() => { if (current) setMessage("Assignment unavailable. Close and reload before continuing."); });
         return () => { current = false; };
     }, [groupId]);
-    return <ResearchDialog title="Assign Research Adviser" showCancel submitLabel="Confirm assignment" onClose={onClose} onSuccess={onSaved}
+    const currentAdviser = data?.eligible.find(adviser => adviser.id === data.designationId);
+    const selectedAdviser = data?.eligible.find(adviser => adviser.id === Number(selected));
+    const currentAssignment = !data ? "" : data.designationId === null
+        ? "Directly Managed by MRA"
+        : currentAdviser ? `${currentAdviser.firstName} ${currentAdviser.lastName}` : "Current Adviser unavailable";
+    const proposedAssignment = !data ? "" : selected
+        ? selectedAdviser ? `${selectedAdviser.firstName} ${selectedAdviser.lastName}` : "Selected Adviser unavailable"
+        : "Directly Managed by MRA";
+    const unchanged = data !== null && selected === String(data.designationId ?? "");
+    const submitLabel = !data || unchanged
+        ? "Confirm assignment"
+        : selected ? data.designationId === null ? "Confirm assignment" : "Confirm replacement"
+            : "Confirm direct management";
+    return <ResearchDialog title="Assign Research Adviser" className={groupStyles.assignmentDialog} showCancel submitLabel={submitLabel} onClose={onClose} onSuccess={onSaved}
         submitDisabled={!data?.active || blocked} action={async () => {
             if (!data || blocked) return { success: false, message: "Reload before continuing." };
             try {
@@ -111,9 +125,9 @@ function GroupAssignmentDialog({ groupId, onClose, onSaved }: { groupId: number;
             } catch { setBlocked(true); return { success: false, message: "Change unconfirmed. Reload and verify before retrying." }; }
         }}>
         {message && <p role="status">{message}</p>}
-        {data && <><label>Research Adviser<select value={selected} disabled={blocked || !data.active} onChange={e => setSelected(e.target.value)}>
+        {data && <><dl className={groupStyles.assignmentSummary}><div><dt>Current assignment</dt><dd>{currentAssignment}</dd></div><div><dt>After saving</dt><dd>{proposedAssignment}</dd></div></dl><label>Assign to Research Adviser<select value={selected} disabled={blocked || !data.active} onChange={e => setSelected(e.target.value)}>
             <option value="">Directly Managed by MRA</option>{data.eligible.map(a => <option key={a.id} value={a.id}>{a.firstName} {a.lastName}</option>)}
-        </select></label><p>Confirm responsibility for this group. Its MRA ownership and academic decision authority remain unchanged.</p>
+        </select></label><p>Group ownership and academic decision authority remain with the MRA. Direct management removes the Research Adviser assignment.</p>
         {!data.active && <p>Assignments require an active group.</p>}</>}
         {blocked && <p role="alert">Close and reload to verify the current assignment before retrying.</p>}
     </ResearchDialog>;

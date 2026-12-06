@@ -59,21 +59,22 @@ export default function AdviserGroups({ groups, canManage = false }: { groups: G
     }
     const selected = groups.find(group => group.id === managing);
     const metrics = [
-        ["Total Groups", groups.length],
-        ["Assigned Students", new Set(groups.flatMap(group => group.members.map(member => member.userId))).size],
-        ["Groups Without Members", groups.filter(group => !group.members.length).length],
+        ["Groups", groups.length],
+        ["Unique students", new Set(groups.flatMap(group => group.members.map(member => member.userId))).size],
+        ["Without members", groups.filter(group => !group.members.length).length],
     ];
     return <>
-        <dl className={`${styles.metrics} dashboard-metrics`} aria-label="Research group summary">{metrics.map(([label, count]) => <div className="dashboard-panel" key={label}><dt>{label}</dt><dd>{count}</dd></div>)}</dl>
+        <dl className={styles.metrics} aria-label="Research group summary">{metrics.map(([label, count]) => <div className={styles.metric} key={label}><dt>{label}</dt><dd>{count}</dd></div>)}</dl>
         <p role="status" className={notice || refreshing ? "research-notice" : undefined}>{refreshing ? "Updating research groups…" : notice}</p>
         <section className={`dashboard-panel ${styles.directory}`} aria-labelledby="directory-heading" aria-busy={refreshing}>
             <div className={styles.directoryHeading}>
-                <h2 id="directory-heading">My Research Groups</h2>
+                <h2 id="directory-heading">Group directory</h2>
                 {canManage && <div className={styles.headerActions}><BulkResearchAdviserAssignment /><button type="button" className={shared.primary} onClick={() => setCreating(true)}>New Group</button></div>}
             </div>
             <div className={styles.directoryToolbar}>
-                <label htmlFor="group-search">Search groups</label>
-                <input id="group-search" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Name, strand, section or school year" />
+                <label htmlFor="group-search">Search groups
+                    <input id="group-search" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Name, strand, section or year" />
+                </label>
                 <button type="button" className={shared.toggle} aria-expanded={filtersOpen} aria-controls="research-group-filters" onClick={() => setFiltersOpen(open => !open)}>Filters{advancedCount ? ` (${advancedCount})` : ""}</button>
                 {(search || advancedCount) ? <button type="button" className={shared.toggle} onClick={clearFilters}>Clear Filters</button> : null}
             </div>
@@ -87,7 +88,7 @@ export default function AdviserGroups({ groups, canManage = false }: { groups: G
                 : !filtered.length ? <p className={styles.empty}>No matching groups. Try another search or clear the search field.</p>
                     : <>
                         <table className={styles.groupTable}>
-                            <thead><tr><th scope="col">Group</th><th scope="col">Academic Information</th><th scope="col">Members / Projects</th><th scope="col">Leadership</th><th scope="col">Actions</th></tr></thead>
+                            <thead><tr><th scope="col">Group</th><th scope="col">Cohort</th><th scope="col">Members / Projects</th><th scope="col">Leadership</th><th scope="col">Actions</th></tr></thead>
                             <tbody>{filtered.map(group => {
                                 const statusClass = group.status === "active" ? styles.statusActive : styles.statusInactive;
                                 return <GroupTableRows canManage={canManage} key={group.id} group={group} expanded={expanded === group.id} statusClass={statusClass}
@@ -100,9 +101,12 @@ export default function AdviserGroups({ groups, canManage = false }: { groups: G
                             return <li key={group.id} className={styles.compactGroupRow}>
                                 <div className={styles.compactIdentity}><strong>{value(group.groupName)}</strong><span className={`${styles.statusIndicator} ${statusClass}`}><span aria-hidden="true" />{value(group.status)}</span></div>
                                 <dl className={styles.compactDetails}>
-                                    <div><dt>Academic Information</dt><dd>{value(group.strand)} · {value(group.section)} · {value(group.schoolYear)}</dd></div>
+                                    <div><dt>Cohort</dt><dd>{value(group.strand)} · {value(group.section)} · {value(group.schoolYear)}</dd></div>
                                     <div><dt>Members / Projects</dt><dd>{group.members.length} {group.members.length === 1 ? "member" : "members"} · {group.projects.length} {group.projects.length === 1 ? "project" : "projects"}</dd></div>
-                                    <div><dt>Leadership</dt><dd>{group.leaderName || "Not appointed"} · {group.permissionMode === "legacy" ? "Legacy" : "Leader-managed"}</dd></div>
+                                    <div><dt>Leadership</dt><dd className={styles.compactLeadership}>
+                                        <span>{group.leaderName || "No leader appointed"} · {group.permissionMode === "legacy" ? "Legacy permissions" : "Leader-managed permissions"}</span>
+                                        {canManage && <span>Research Adviser: {group.researchAdviserName ?? "Directly managed by MRA"}</span>}
+                                    </dd></div>
                                 </dl>
                                 <div className={styles.compactActions}>
                                     <button type="button" className={styles.iconAction} aria-label={`${expanded === group.id ? "Hide" : "View"} details for ${group.groupName}`} title={`${expanded === group.id ? "Hide" : "View"} details`} aria-expanded={expanded === group.id} aria-controls={`compact-details-${group.id}`} onClick={() => setExpanded(expanded === group.id ? null : group.id)}><NavigationIcon name={expanded === group.id ? "chevron-up" : "chevron-down"} size={18} /></button>
@@ -127,9 +131,13 @@ function GroupTableRows({ group, expanded, statusClass, onToggle, onManage, canM
     return <>
         <tr>
             <td data-label="Group"><div className={styles.groupIdentity}><strong>{value(group.groupName)}</strong><span className={`${styles.statusIndicator} ${statusClass}`}><span aria-hidden="true" />{value(group.status)}</span></div></td>
-            <td data-label="Academic Information"><div className={styles.academicSummary}><span>{value(group.strand)}</span><span>{value(group.section)} · {value(group.schoolYear)}</span></div></td>
+            <td data-label="Cohort"><div className={styles.academicSummary}><span>{value(group.strand)}</span><span>{value(group.section)} · {value(group.schoolYear)}</span></div></td>
             <td data-label="Members / Projects"><div className={styles.countSummary}><span>{group.members.length} {group.members.length === 1 ? "member" : "members"}</span><span>{group.projects.length} {group.projects.length === 1 ? "project" : "projects"}</span></div></td>
-            <td data-label="Leadership"><div className={styles.leadershipSummary}><strong>{group.leaderName || "Not appointed"}</strong><span>{group.permissionMode === "legacy" ? "Legacy" : "Leader-managed"}</span><span>RA: {group.researchAdviserName ?? "Directly Managed"}</span></div></td>
+            <td data-label="Leadership"><div className={styles.leadershipSummary}>
+                <strong>{group.leaderName || "No leader appointed"}</strong>
+                <span>{group.permissionMode === "legacy" ? "Legacy permissions" : "Leader-managed permissions"}</span>
+                {canManage && <span className={styles.assignedAdviser}>Research Adviser: <strong>{group.researchAdviserName ?? "Directly managed by MRA"}</strong></span>}
+            </div></td>
             <td data-label="Actions"><div className={styles.tableActions}><button type="button" className={styles.iconAction} aria-label={`${expanded ? "Hide" : "View"} details for ${group.groupName}`} title={`${expanded ? "Hide" : "View"} details`} aria-expanded={expanded} aria-controls={`group-details-${group.id}`} onClick={onToggle}><NavigationIcon name={expanded ? "chevron-up" : "chevron-down"} size={18} /></button>{canManage && <button type="button" className={styles.iconAction} aria-label={`Members for ${group.groupName}`} title="Members" aria-haspopup="dialog" onClick={onManage}><NavigationIcon name="users" size={18} /></button>}</div></td>
         </tr>
         <tr className={styles.groupDetailsRow} id={`group-details-${group.id}`} hidden={!expanded}>
@@ -140,7 +148,7 @@ function GroupTableRows({ group, expanded, statusClass, onToggle, onManage, canM
 
 function GroupProjects({ group, canManage }: { group: Group; canManage: boolean }) {
     return <section className={styles.projectPanel} aria-label={`Research projects for ${group.groupName}`}>
-        {canManage && <GroupResearchAdviser groupId={group.id} summary={group.researchAdviserName ?? "Directly Managed"} />}
+        {canManage && <GroupResearchAdviser groupId={group.id} summary={group.researchAdviserName ?? "Directly Managed by MRA"} />}
         {group.status === "active" && <GroupNameControl groupId={group.id} name={group.groupName} />}
         <div className={styles.projectPanelHeading}><h3>Research projects</h3><span>{group.projects.length} {group.projects.length === 1 ? "project" : "projects"}</span></div>
         {!group.projects.length ? <p className={styles.projectEmpty}>This group has no research projects yet.</p>

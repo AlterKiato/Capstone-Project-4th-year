@@ -10,12 +10,12 @@ type Configuration = NonNullable<Awaited<ReturnType<typeof getBulkResearchAdvise
 export default function BulkResearchAdviserAssignment() {
     const [open, setOpen] = useState(false);
     const router = useRouter();
-    return <><button type="button" onClick={() => setOpen(true)}>Assign Research Advisers</button>
+    return <><button type="button" className={styles.trigger} onClick={() => setOpen(true)}>Assign Research Advisers</button>
         {open && <AssignmentDialog onClose={() => setOpen(false)} onSaved={() => { setOpen(false); router.refresh(); }} />}</>;
 }
 export function AssignmentDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
     const [data, setData] = useState<Configuration | null>(null);
-    const [message, setMessage] = useState("Loading current groups and designations?");
+    const [message, setMessage] = useState("Loading groups and current assignments…");
     const [blocked, setBlocked] = useState(false);
     const [filters, setFilters] = useState<AssignmentFilters>({ schoolYear: "", strand: "", section: "" });
     const [selected, setSelected] = useState<number[]>([]);
@@ -50,9 +50,12 @@ export function AssignmentDialog({ onClose, onSaved }: { onClose: () => void; on
     function changeFilter(next: AssignmentFilters) { setFilters(next); setSelected([]); setConfirmed(false); }
     const targetName = data?.eligible.find(a => a.id === designationId);
     const summary = targetName ? `${targetName.firstName} ${targetName.lastName}` : "Directly Managed by MRA";
+    const confirmationText = changes.length
+        ? `I confirm ${changes.length} assignment ${changes.length === 1 ? "change" : "changes"} to ${summary}.`
+        : "No assignment changes to confirm.";
     return <ResearchDialog title="Assign Research Advisers" className={styles.dialog} showCancel cancelFirst scrollContent iconClose initialFocus="first"
         submitLabel="Apply assignment" submitDisabled={!data || blocked || !changes.length || selected.length > 200 || !confirmed}
-        onClose={onClose} onSuccess={onSaved} footerControls={<label className={styles.confirm}><input type="checkbox" checked={confirmed} disabled={!changes.length || blocked} onChange={e => setConfirmed(e.target.checked)} />Confirm {changes.length} assignment change(s) to {summary}.</label>}
+        onClose={onClose} onSuccess={onSaved} footerControls={<label className={styles.confirm}><input type="checkbox" checked={confirmed} disabled={!changes.length || blocked} onChange={e => setConfirmed(e.target.checked)} />{confirmationText}</label>}
         action={async () => {
             if (!data || blocked || !confirmed || !changes.length) return { success: false, message: "Review the selected groups and confirm." };
             try {
@@ -71,21 +74,26 @@ export function AssignmentDialog({ onClose, onSaved }: { onClose: () => void; on
                 </div>
                 <div className={styles.selection}><label><input type="checkbox" disabled={!groups.length || groups.length > 200 || blocked} checked={!!groups.length && groups.every(g => selected.includes(g.id))} onChange={e => { setSelected(e.target.checked ? groups.map(g => g.id) : []); setConfirmed(false); }} />Select all filtered ({groups.length})</label>
                     <button type="button" disabled={!selected.length || blocked} onClick={() => { setSelected([]); setConfirmed(false); }}>Clear selection</button></div>
-                <p className={styles.count} aria-live="polite">{selected.length} selected ? {changes.length} changes. Maximum 200 groups per batch.</p>
+                <p className={styles.count} aria-live="polite">{selected.length} selected · maximum 200 groups per batch.</p>
                 <div ref={list} className={styles.list} role="region" aria-label="Filtered active research groups" tabIndex={0}>
-                    {groups.length ? groups.map(g => { const adviser = data.eligible.find(a => a.id === g.designationId); return <label className={styles.row} key={g.id}>
+                    {groups.length ? groups.map(g => { const adviser = data.eligible.find(a => a.id === g.designationId); return <label className={`${styles.row} ${selected.includes(g.id) ? styles.selected : ""}`} key={g.id}>
                         <input type="checkbox" disabled={blocked || !selected.includes(g.id) && selected.length >= 200} checked={selected.includes(g.id)} onChange={e => { setSelected(previous => e.target.checked ? [...previous, g.id] : previous.filter(id => id !== g.id)); setConfirmed(false); }} />
-                        <span><strong>{g.name}</strong><span>{g.strand} ? {g.section} ? {g.schoolYear}</span><span>Current: {adviser ? `${adviser.firstName} ${adviser.lastName}` : g.designationId ? "Unavailable Research Adviser" : "Directly Managed by MRA"}</span></span>
+                        <span><strong>{g.name}</strong><span>{g.strand} · {g.section} · {g.schoolYear}</span><span>Current Adviser: {adviser ? `${adviser.firstName} ${adviser.lastName}` : g.designationId ? "Unavailable Research Adviser" : "Directly Managed by MRA"}</span></span>
                     </label>; }) : <p>No active groups match these filters.</p>}
                 </div>
-                <p className={styles.scrollHint} aria-live="polite">{moreBelow ? "More groups below ? scroll to view ?" : `${groups.length} matching active group(s)`}</p>
+                <p className={styles.scrollHint} aria-live="polite">{moreBelow ? "Scroll to see more groups." : `${groups.length} matching active group(s)`}</p>
             </section>
             <section className={styles.summary} aria-label="Assignment destination and summary">
                 <label>Assign selected groups to<select value={target} disabled={blocked} onChange={e => { setTarget(e.target.value); setConfirmed(false); }}><option value="">Directly Managed by MRA ({data.groups.filter(g => g.designationId === null).length})</option>
                     {data.eligible.map(a => <option value={a.id} key={a.id}>{a.firstName} {a.lastName} ({data.groups.filter(g => g.designationId === a.id).length} groups)</option>)}</select></label>
                 {!data.eligible.length && <p>No eligible Research Advisers are currently designated. Direct MRA management remains available.</p>}
-                <h3>Review assignment</h3><p>{selected.length} selected group(s).</p><p>{changes.length} will change to <strong>{summary}</strong>; {selected.length - changes.length} already match and will be skipped.</p>
-                <p>All selected groups are checked together before saving. Assignment history and original academic records remain intact.</p>
+                <h3>Review changes</h3>
+                <dl className={styles.reviewSummary}>
+                    <div><dt>Will change</dt><dd>{changes.length}</dd></div>
+                    <div><dt>Already assigned</dt><dd>{selected.length - changes.length}</dd></div>
+                </dl>
+                <p>Changes will assign selected groups to <strong>{summary}</strong>. Groups already assigned there remain unchanged.</p>
+                <p>All selected groups are checked together before saving. Assignment history and academic records remain intact.</p>
                 {blocked && <p role="alert">Close and reload to verify current assignments before another change.</p>}
             </section>
         </div>}
