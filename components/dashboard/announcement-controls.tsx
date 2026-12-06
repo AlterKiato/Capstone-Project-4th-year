@@ -67,7 +67,7 @@ export default function AnnouncementControls({ record, catalog = [], groups = []
             <div className={styles.editorBody}>
             {dialog === "archive" ? <div className={styles.archiveNotice}>{variant === "adviser" && <NavigationIcon name="archive" size={24} />}<p>Archive &ldquo;{record?.title}&rdquo;? It will leave recipient views. Archived history is read-only and cannot be restored.</p></div> : <>
                 <section className={styles.contentFields} aria-label="Announcement content">
-                {variant === "adviser" && <p className={styles.sectionIntro}>{dialog === "create" ? "Announcement content" : "Update your announcement"}{dialog !== "create" && <span>Changes apply to the existing announcement.</span>}</p>}
+                {variant === "adviser" && dialog !== "create" && <p className={styles.sectionIntro}>Update your announcement<span>Changes apply to the existing announcement.</span></p>}
                 {dialog === "create" && <div className={styles.templateFields}>
                     <label>Writing template<select ref={templateSelect} value={template.id} onChange={event => {
                         const next = announcementTemplates.find(item => item.id === event.target.value);
@@ -75,7 +75,7 @@ export default function AnnouncementControls({ record, catalog = [], groups = []
                         if (announcementTemplateNeedsConfirmation(content, template)) setReplacement(next);
                         else applyTemplate(next);
                     }}>{announcementTemplates.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-                    <p className="form-help">Optional starting text. Replace bracketed details and edit before publishing.</p>
+                    {!wideCreation && <p className="form-help">Optional starting text. Replace bracketed details and edit before publishing.</p>}
                     {replacement && <div className={styles.templateReplacement} role="status">
                         <p>Replace your title and message with {replacement.label}? Your current text will be replaced. The audience stays the same.</p>
                         <div className={styles.templateActions}>
@@ -86,15 +86,14 @@ export default function AnnouncementControls({ record, catalog = [], groups = []
                 </div>}
                 <label>Title<input name="title" required maxLength={200} autoComplete="off" placeholder={variant === "adviser" ? "Give your update a clear title…" : undefined} value={content.title} onChange={event => setContent(previous => ({ ...previous, title: event.target.value }))} /></label>
                 <label>Message<textarea name="message" required maxLength={10000} rows={7} autoComplete="off" placeholder={variant === "adviser" ? "Write your announcement…" : undefined} value={content.message} onChange={event => setContent(previous => ({ ...previous, message: event.target.value }))} /></label>
-                <p className="form-help">Plain text only. Paragraph breaks are preserved.</p>
+                {!wideCreation && <p className="form-help">Plain text only. Paragraph breaks are preserved.</p>}
                 </section>
                 <section className={styles.audienceFields} aria-label="Announcement audience">
-                {wideCreation && <h3 className={styles.audienceHeading}>Recipients</h3>}
                 {dialog === "edit" ? variant === "adviser" ? <div className={styles.audienceSummary}><span>Published audience</span><p>{record?.audience}</p><p className="form-help">Audience criteria are fixed. To change them, archive and publish a replacement.</p></div> : <p className="form-help">Audience: {record?.audience}. To change it, archive and publish a replacement.</p> : <>
                     <label>Audience<select value={mode} onChange={event => { setMode(event.target.value as AnnouncementAudience["mode"]); setSelected([]); setConfirmed(false); }}>
                         {!groupOnly && <><option value="everyone">Everyone</option><option value="roles">Selected roles</option><option value="strands">Selected strands</option><option value="sections">Selected sections</option></>}<option value="groups">Selected research groups</option>
                     </select></label>
-                    <p className="form-help">{groupOnly ? "Publish to your currently assigned groups. An active assignment is required." : "Only the selected audience controls visibility. Select research groups to reach their eligible Student members."}</p>
+                    {!wideCreation && <p className="form-help">{groupOnly ? "Publish to your currently assigned groups. An active assignment is required." : "Only the selected audience controls visibility. Select research groups to reach their eligible Student members."}</p>}
                     {(mode === "strands" || mode === "sections") && <label>School year<select required value={year} onChange={event => { setYear(event.target.value); setSelected([]); setConfirmed(false); }}><option value="">Choose school year</option>{[...new Set(catalog.map(section => section.schoolYear))].map(value => <option key={value}>{value}</option>)}</select></label>}
                     {mode !== "everyone" && <fieldset className={styles.choices}><legend>{mode === "roles" ? "Roles" : mode === "strands" ? "Strands" : mode === "groups" ? "Research groups" : "Academic sections"}</legend>
                         {options.length ? options.map(option => <label key={option.value}><input type="checkbox" checked={selected.includes(option.value)} onChange={event => {

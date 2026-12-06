@@ -29,8 +29,8 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             search={search} page={page} direct={query.id !== undefined} archived={archived}
             toolbar={result.success && result.data.canPublish && <div className={styles.adviserToolbar}>
                 <nav aria-label="Announcement views" className={styles.tabs}><Link href="/dashboard/announcements" aria-current={!archived ? "page" : undefined}>Active</Link><Link href="/dashboard/announcements?view=archived" aria-current={archived ? "page" : undefined}>Archived history</Link></nav>
-                {result.data.groupOnly && !result.data.groups.length && <p role="status">No assigned groups. Group announcements require a current group assignment.</p>}
                 <AnnouncementControls catalog={result.data.catalog} groups={result.data.groups} groupOnly={result.data.groupOnly} variant="adviser" />
+                {result.data.groupOnly && !result.data.groups.length && <p role="status" className={styles.assignmentNotice}>No assigned groups. Group announcements require a current group assignment.</p>}
             </div>}
             actions={result.success ? Object.fromEntries(result.data.records.filter(record => record.canManage).map(record => [record.id, <AnnouncementControls key={record.id} record={record} variant="adviser" />])) : undefined} />
     </main>;

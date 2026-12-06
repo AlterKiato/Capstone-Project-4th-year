@@ -64,7 +64,8 @@
 .body > h4:not(:first-child) { margin-top: .5rem; }
 .feedbackEntry { display: flex; flex-direction: column; gap: .75rem; }
 .feedbackEntry > p { margin: 0; }
-.dialog { margin: auto; width: min(38rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; border: 1px solid var(--border-strong); border-radius: var(--radius-dialog); color: var(--foreground); background: var(--surface); }
+.dialog { margin: auto; width: min(38rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; border: 0; border-radius: var(--radius-dialog); color: var(--foreground); background: var(--surface); }
+dialog.dialog { box-shadow: var(--workspace-shadow); }
 .dialog::backdrop { background: rgb(0 0 0 / 55%); }
 .dialogHeader { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
 .dialogHeader h2 { margin: 0; color: var(--heading); font-size: 1.25rem; font-weight: 650; line-height: 1.4; }
