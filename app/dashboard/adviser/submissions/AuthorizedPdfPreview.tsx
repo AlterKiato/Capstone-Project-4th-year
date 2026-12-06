@@ -32,7 +32,7 @@ function PdfFrame({ url, title }: { url: string; title: string }) {
     </>;
 }
 
-export default function AuthorizedPdfPreview({ submissionId, version, assignmentId }: { submissionId: number; version: string; assignmentId?: number }) {
+export default function AuthorizedPdfPreview({ submissionId, version, assignmentId, revisionReview }: { revisionReview?: React.ReactNode; submissionId: number; version: string; assignmentId?: number }) {
     const access = useMemo(() => new SubmissionPdfAccess(submissionId,
         id => assignmentId === undefined ? getSubmissionDownloadUrlAction(id, "adviser-review") : getDelegatedDocumentUrlAction({ assignmentId, submissionId: id }),
         Date.now, undefined, undefined, assignmentId === undefined ? PDF_ACCESS_WINDOW_MS : CO_ADVISER_PDF_WINDOW_MS), [submissionId, assignmentId]);
@@ -99,6 +99,7 @@ export default function AuthorizedPdfPreview({ submissionId, version, assignment
         <div className={styles.pdfActions} role="group" aria-label="PDF access">
             <button type="button" disabled={pending} onClick={preview}><PdfActionIcon />{pending ? "Requesting PDF..." : state.phase === "expired" ? "Renew PDF Access" : "Preview PDF"}</button>
             <button type="button" disabled={pending} onClick={openSeparately}><PdfActionIcon separate />Open PDF Separately</button>
+            {revisionReview}
         <p className="form-help" role="status">{pending ? "Requesting authorized PDF access..." : state.phase === "expired" ? "The local PDF access window has ended. Renew access to continue viewing." :
             state.phase === "unavailable" ? "PDF access is unavailable. Try again or open the PDF separately." : state.phase === "idle" ? "Choose preview or separate view." : "Temporary PDF access is ready."}</p>
         </div>

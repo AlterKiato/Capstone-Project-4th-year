@@ -168,23 +168,46 @@
 :global([data-shell-variant="main-inset"]) .reviewBody > button { width: fit-content; min-height: 44px; max-width: 100%; padding: .5rem .875rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
 
 /* Compact repeated correction rows; adapt to the actual review-panel width. */
-.revisionReview { min-width: 0; margin-bottom: 1.25rem; }
-.revisionHeading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.revisionHeading h3 { margin-block: .5rem; font-size: 1.125rem; }
-.revisionFilters { display: grid; gap: .75rem; margin-block: .75rem; }
+.revisionReview { min-width: 0; margin: 0; container-type: inline-size; }
+.revisionHeading { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+.revisionHeading h3 { margin-right: auto; margin-block: .5rem; font-size: 1.125rem; }
+.revisionFilters { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; margin-block: .625rem; }
 .revisionFilters label { display: grid; gap: .375rem; min-width: 0; font-size: .875rem; }
 .revisionFilters :is(input, select) { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: .625rem; border: 1px solid var(--input-border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: 1rem; }
 .revisionReview :is(input, select, summary, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .revisionRows { display: grid; gap: .625rem; margin: .75rem 0; padding: 0; list-style: none; }
-.revisionRows > li { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); }
-.revisionRows summary { min-height: 44px; padding: .75rem; cursor: pointer; overflow-wrap: anywhere; }
-.revisionRows summary:hover { background: var(--surface-hover); }
-.revisionRows summary > :is(span, small) { display: block; margin-top: .375rem; }
-.revisionRows summary > small { color: var(--muted); }
-.revisionResponse { min-width: 0; padding: 0 .75rem .75rem; }
-.revisionResponse h4 { font-size: .875rem; margin-bottom: .5rem; }
-.revisionText { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
-.revisionResponse article { padding-block: .375rem; border-top: 1px solid var(--border); }
+.revisionRows > li { min-width: 0; border-bottom: 1px solid var(--border); }
+.revisionSummary { min-height: 44px; padding: .75rem .625rem; cursor: pointer; overflow-wrap: anywhere; }
+.revisionSummary:hover { background: var(--surface-hover); }
+.revisionSummaryHeader { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .375rem .75rem; width: calc(100% - 1.25rem); vertical-align: middle; }
+.revisionId { font-size: .875rem; font-weight: 650; color: var(--heading); }
+.revisionStatusBadge { display: inline-flex; align-items: center; padding: .125rem .5rem; border: 1px solid var(--border); border-radius: var(--radius-control); font-size: .75rem; font-weight: 600; line-height: 1.4; }
+.revisionStatusFrozen { background: var(--surface-secondary); color: var(--foreground); border-color: var(--border-strong); }
+.revisionStatusPending { background: var(--surface); color: var(--revision); border-color: var(--revision); }
+.revisionStatusUnanswered { background: var(--surface); color: var(--muted); border-color: var(--border); }
+.revisionInstruction { display: block; margin-top: .5rem; font-size: .9375rem; line-height: 1.5; color: var(--foreground); }
+.revisionResponse { display: grid; gap: .75rem; min-width: 0; padding: .25rem .625rem .875rem; }
+.revisionReference { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--foreground); }
+.revisionMetaLabel { font-weight: 600; color: var(--muted); }
+.officialResponseBox { padding: .75rem .875rem; border: 1px solid var(--border); border-radius: var(--radius-control); }
+.officialResponseAnswered { background: var(--surface-secondary); color: var(--foreground); }
+.officialResponseEmpty { background: var(--workspace); border-style: dashed; color: var(--muted); }
+.officialResponseBox h4 { margin: 0 0 .375rem; font-size: .8125rem; font-weight: 650; color: var(--muted); }
+.revisionText { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9375rem; line-height: 1.65; }
+.revisionFrozenContext { margin: 0; font-size: .875rem; color: var(--muted); }
+.recordDetails { border-top: 1px solid var(--border-subtle); padding-top: .25rem; }
+.recordDetailsSummary { display: list-item; min-height: 44px; padding: .5rem .25rem; cursor: pointer; font-size: .875rem; font-weight: 600; color: var(--muted); }
+.recordDetailsSummary:hover { color: var(--foreground); }
+.recordDetailsCount { margin-left: .5rem; font-weight: 500; }
+.recordDetailsBody { display: grid; gap: .75rem; padding: .25rem .25rem .375rem; }
+.recordMetaList { display: grid; gap: .375rem .75rem; margin: 0; font-size: .875rem; }
+.recordMetaList > div { display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+.recordMetaList dt { font-weight: 600; color: var(--muted); }
+.recordMetaList dd { margin: 0; color: var(--foreground); overflow-wrap: anywhere; }
+.legacyResponses { display: grid; gap: .5rem; border-top: 1px solid var(--border-subtle); padding-top: .625rem; }
+.legacyResponses h5 { margin: 0; font-size: .875rem; font-weight: 650; color: var(--heading); }
+.legacyResponses article { padding-top: .5rem; border-top: 1px solid var(--border-subtle); }
+.legacyResponseMeta { margin: 0 0 .25rem; font-size: .875rem; color: var(--muted); }
 .corrections > button + button { margin: .5rem 0 .5rem .5rem; }
 :global([data-shell-variant="main-inset"]) .corrections { container-type: inline-size; }
 :global([data-shell-variant="main-inset"]) .correctionField { display: grid; align-content: start; gap: .375rem; min-width: 0; }
@@ -195,4 +218,8 @@
 @container (min-width: 640px) {
     :global([data-shell-variant="main-inset"]) .correctionItem { grid-template-columns: minmax(0, 1fr) minmax(12rem, .4fr) auto; align-items: start; }
     :global([data-shell-variant="main-inset"]) .correctionItem .removeCorrection { margin-top: 1.625rem; }
+}
+
+@container (min-width: 36rem) {
+    .revisionFilters { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; }
 }

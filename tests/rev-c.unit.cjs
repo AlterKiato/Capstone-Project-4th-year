@@ -14,10 +14,10 @@ const cycle = { feedbackId: 5, submissionId: 7, version: 'v1', createdAt: clock,
 const data = { canManage: true, cycles: [cycle], frozenResponses: [], gate: {} };
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
-function load(file, mocks = {}) {
+function load(file, mocks = {}, globals = {}) {
     const exports = {};
     vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText,
-        { exports, Date, FormData, console, require(id) {
+        { ...globals, exports, Date, FormData, console, require(id) {
             if (Object.hasOwn(mocks, id)) return mocks[id];
             if (id === 'server-only' || id.endsWith('.css')) return { default: {} };
             if (/lib\/db|dotenv|^postgres$/.test(id)) throw Error('Live adapter forbidden');
@@ -25,14 +25,14 @@ function load(file, mocks = {}) {
         } });
     return exports;
 }
-function ui(file, mocks) {
+function ui(file, mocks, globals = {}, exportName = 'default') {
     let cursor = 0; const slots = [], effects = [];
-    const react = { useId: () => 'fixture', useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], value => { slots[i] = typeof value === 'function' ? value(slots[i]) : value; }]; },
+    const react = { useCallback: fn => fn, useId: () => 'fixture', useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], value => { slots[i] = typeof value === 'function' ? value(slots[i]) : value; }]; },
         useRef(value) { return slots[cursor++] ??= { current: value }; },
         useEffect(effect, deps) { const i = cursor++; if (!slots[i] || !deps || deps.some((value, index) => value !== slots[i].deps?.[index])) {
             slots[i]?.cleanup?.(); effects.push(() => { slots[i] = { deps, cleanup: effect() }; });
         } } };
-    const component = load(file, { react, ...mocks }).default;
+    const component = load(file, { react, ...mocks }, globals)[exportName];
     return props => { cursor = 0; let tree = component(props); if (typeof tree.type === 'function') tree = tree.type(tree.props); effects.splice(0).forEach(effect => effect()); return tree; };
 }
 function nodes(tree) { if (!tree || typeof tree !== 'object') return []; if (Array.isArray(tree)) return tree.flatMap(nodes); return [tree, ...nodes(tree.props?.children)]; }
@@ -93,20 +93,21 @@ test('official decision action distinguishes unconfirmed writes from validation 
     assert(refreshed.includes('/dashboard/adviser/submissions/8'));
 });
 
-test('review tabs keep revision inspection lazy and refresh its identity after an official decision', () => {
-    const empty = { default() {} };
+test('Revisions directly authors requirements without a duplicated response inspector and closes authoring after a decision', () => {
+    const empty = { default() {} }, Inspector = () => null;
     const render = ui('app/dashboard/adviser/submissions/ReviewTabs.tsx', {
-        '@/components/dashboard/main-delegation-panel': empty, './AdviserRevisionReview': empty,
+        '@/components/dashboard/main-delegation-panel': empty, './AdviserRevisionReview': { default: Inspector },
         './RevisionDraft': { RevisionDraftEditor() {} }, '@/components/dashboard/navigation-icon': empty,
     });
-    const props = { paperId: 1, submissionId: 8, version: 'v2', versions: [], editable: true };
-    let tree = nodes(render(props)); assert.equal(tree.some(node => node.props.paperId), false);
+    const props = { submissionId: 8, version: 'v2', editable: true };
+    let tree = nodes(render(props));
     tree.find(node => node.props.role === 'tab' && text(node) === ' Revisions').props.onClick();
-    tree = nodes(render(props)); const previous = tree.find(node => node.props.paperId).key;
+    tree = nodes(render(props));
     assert(tree.some(node => typeof node.props.onReview === 'function'));
+    assert.equal(tree.some(node => node.type === Inspector), false);
     props.editable = false; tree = nodes(render(props));
-    assert.notEqual(tree.find(node => node.props.paperId).key, previous);
     assert.equal(tree.some(node => typeof node.props.onReview === 'function'), false);
+    assert(text(render(props)).includes('Under Review'));
 });
 
 test('academic tab keeps its server slot mounted, preserves tab switching and limits historical UI to Main', () => {
@@ -161,4 +162,52 @@ test('unconfirmed Adviser decisions retain drafts and disable resubmission; know
             submit(); assert.equal(calls, 1);
         } else assert.equal(nodes(tree()).find(node => node.props.onError).props.disabled, false);
     }
+});
+
+test('floating revision launcher lazily binds the exact manuscript and restores focus without initial browser markup', () => {
+    const empty = { default() {} }, Inspector = () => null;
+    const render = ui('app/dashboard/adviser/submissions/FloatingRevisionReview.tsx', {
+        'react-dom': { createPortal: tree => tree }, './AdviserRevisionReview': { default: Inspector }, '@/components/dashboard/navigation-icon': empty,
+    });
+    const props = { paperId: 1, submissionId: 8, version: 'v1', versions: [{ id: 8, version: 'v1' }, { id: 9, version: 'v2' }] };
+    let tree = nodes(render(props)); const button = tree.find(node => node.type === 'button');
+    let restored = 0; button.props.ref.current = { focus() { restored++; } };
+    assert.equal(tree.some(node => node.type === Inspector), false);
+    button.props.onClick(); tree = nodes(render(props));
+    const inspector = tree.find(node => node.type === Inspector);
+    assert.equal(inspector.props.submissionId, 8); assert.equal(inspector.props.version, 'v1');
+    tree.find(node => typeof node.props.onClose === 'function').props.onClose();
+    assert.equal(restored, 1); assert.equal(nodes(render(props)).some(node => node.type === Inspector), false);
+    nodes(render(props)).find(node => node.type === 'button').props.onClick();
+    props.submissionId = 9; props.version = 'v2';
+    assert.equal(nodes(render(props)).some(node => node.type === Inspector), false);
+    nodes(render(props)).find(node => node.type === 'button').props.onClick();
+    assert.equal(nodes(render(props)).find(node => node.type === Inspector).props.submissionId, 9);
+});
+
+test('non-modal revision window clamps dragging, shields the PDF only during drag, and supports keyboard move and Escape', () => {
+    const empty = { default() {} }; let closed = 0, captured = false, released = 0;
+    const render = ui('app/dashboard/adviser/submissions/FloatingRevisionReview.tsx', {
+        'react-dom': { createPortal: tree => tree }, './AdviserRevisionReview': empty, '@/components/dashboard/navigation-icon': empty,
+    }, { document: { body: {} }, window: { innerWidth: 1280, innerHeight: 900, matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {} },
+        ResizeObserver: class { observe() {} disconnect() {} } }, 'RevisionReviewWindow');
+    const props = { version: 'v1', onClose() { closed++; }, children: 'Revision content' };
+    let tree = nodes(render(props));
+    const panel = tree.find(node => node.props.role === 'dialog'), handle = tree.find(node => node.props.onPointerDown);
+    assert.equal(panel.props['aria-modal'], 'false');
+    panel.props.ref.current = { style: {}, getBoundingClientRect: () => ({ left: 100, top: 100, width: 700, height: 500 }) };
+    const capture = { focus() {}, setPointerCapture() { captured = true; }, hasPointerCapture() { return captured; }, releasePointerCapture() { captured = false; released++; } };
+    handle.props.ref.current = capture;
+    handle.props.onPointerDown({ isPrimary: true, button: 0, pointerId: 1, clientX: 100, clientY: 100, preventDefault() {}, currentTarget: capture });
+    tree = nodes(render(props)); assert(tree.some(node => node.props['aria-hidden'] === 'true'));
+    tree.find(node => node.props.onPointerMove).props.onPointerMove({ pointerId: 1, clientX: 10000, clientY: 10000 });
+    tree = nodes(render(props));
+    assert.equal(tree.find(node => node.props.role === 'dialog').props.style.left, 568);
+    assert.equal(tree.find(node => node.props.role === 'dialog').props.style.top, 388);
+    tree.find(node => node.props.onPointerUp).props.onPointerUp();
+    tree = nodes(render(props)); assert.equal(tree.some(node => node.props['aria-hidden'] === 'true'), false); assert.equal(released, 1);
+    tree.find(node => node.props.onPointerDown).props.onKeyDown({ key: 'ArrowLeft', preventDefault() {} });
+    tree = nodes(render(props)); assert.equal(tree.find(node => node.props.role === 'dialog').props.style.left, 76);
+    tree.find(node => node.props.role === 'dialog').props.onKeyDown({ key: 'Escape', preventDefault() {}, stopPropagation() {} });
+    assert.equal(closed, 1);
 });

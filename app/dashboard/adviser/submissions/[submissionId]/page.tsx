@@ -18,6 +18,7 @@ import FeedbackContent from "@/components/feedback-content";
 import OfficialFeedbackDraft from "../OfficialFeedbackDraft";
 import ReviewWorkspace from "../ReviewWorkspace";
 import ReviewTabs from "../ReviewTabs";
+import FloatingRevisionReview from "../FloatingRevisionReview";
 import RevisionDraftProvider from "../RevisionDraft";
 import AdviserResearchAssistant from "@/components/dashboard/adviser-research-assistant";
 import { safeTrackerReturn } from "@/lib/utils/tracker-navigation";
@@ -70,8 +71,8 @@ export default async function AdviserSubmissionDetailsPage({ params, searchParam
         <Link className="context-detail" href={returnTo ?? `/dashboard/adviser/tracker?paper=${submission.paperId}`}>Open milestone verification →</Link>
         {details.versionsUnavailable && <p role="status" className="form-help">Version history is unavailable. The selected submission remains open.</p>}
         </div>
-        <ReviewWorkspace version={submission.version} document={<AuthorizedPdfPreview key={submission.id} submissionId={submission.id} version={submission.version} />}>
-            <ReviewTabs academicCompletion={academicCompletion} showHistory={details.isMain} submissionId={submission.id} paperId={submission.paperId} version={submission.version} versions={versions} editable={submission.status === STATUS.UNDER_REVIEW}>
+        <ReviewWorkspace version={submission.version} document={<AuthorizedPdfPreview key={submission.id} submissionId={submission.id} version={submission.version} revisionReview={<FloatingRevisionReview key={`${submission.id}:${submission.status}`} paperId={submission.paperId} submissionId={submission.id} version={submission.version} versions={versions} />} />}>
+            <ReviewTabs academicCompletion={academicCompletion} showHistory={details.isMain} submissionId={submission.id} version={submission.version} editable={submission.status === STATUS.UNDER_REVIEW}>
             <div className={workspace.reviewStatus}><p className="form-help">Review status</p><SubmissionStatus status={submission.status} /></div>
             <div className={workspace.reviewBody} tabIndex={0} role="region" aria-label="Adviser review content">
             {submission.status === STATUS.SUBMITTED ? <><p className="dashboard-context">Start review before recording feedback. This changes the submission to Under Review; it does not issue a decision.</p><StartReviewButton submissionId={submission.id} /></> :

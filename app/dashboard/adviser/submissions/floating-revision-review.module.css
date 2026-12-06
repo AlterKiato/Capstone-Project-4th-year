@@ -1,0 +1,20 @@
+.window { position: fixed; z-index: 121; top: 5.5rem; right: 1.5rem; display: flex; flex-direction: column; width: min(46rem, calc(100dvw - 1.5rem)); max-height: calc(100dvh - 7rem); min-width: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--surface); color: var(--foreground); box-shadow: 0 12px 36px rgb(0 0 0 / .2); overflow: hidden; font-family: var(--font-app); }
+.header { display: flex; flex: 0 0 auto; align-items: center; gap: .5rem; padding: .5rem .75rem; border-bottom: 1px solid var(--border); background: var(--surface-secondary); }
+.handle { flex: 1; min-width: 0; padding: .5rem .25rem; cursor: grab; touch-action: none; user-select: none; }
+.handle:active { cursor: grabbing; }
+.handle h2 { margin: 0; font-family: var(--font-editorial); font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+.handle h2 span { margin-left: .5rem; color: var(--muted); font-family: var(--font-app); font-size: .875rem; }
+.header button { display: inline-grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: .5rem; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); }
+.header button:hover { background: var(--surface-hover); }
+.header :is(button, .handle):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .75rem 1rem 1rem; scrollbar-width: thin; scrollbar-color: var(--input-border) transparent; }
+.dragShield { position: fixed; inset: 0; z-index: 120; cursor: grabbing; background: transparent; }
+@media (max-width: 767px) {
+    .window { left: .75rem !important; right: .75rem !important; top: max(.75rem, env(safe-area-inset-top)) !important; width: auto; max-height: calc(100dvh - max(.75rem, env(safe-area-inset-top)) - max(.75rem, env(safe-area-inset-bottom))); }
+    .handle { cursor: default; touch-action: auto; user-select: text; }
+    .body { padding-inline: .75rem; }
+    .body :is(input, select) { font-size: 1rem; }
+}
+@media (forced-colors: active), (prefers-contrast: more) { .body { scrollbar-width: auto; scrollbar-color: auto; } }
+
+@media (max-height: 450px) { .window { top: .75rem; max-height: calc(100dvh - 1.5rem); } }
