@@ -40,10 +40,11 @@ async function AdviserOverview() {
     ];
 
     return (
-        <main className={`dashboard-page ${styles.overview}`}>
-            <DashboardHeader title="Research Overview" portalLabel={overview.isMain ? "Main Adviser workspace" : "Research Adviser workspace"} description="Review authorized manuscripts and verify milestones." />
+        <main className={`dashboard-page ${styles.overview}`} data-overview="adviser">
+            <div className={styles.headingRow}>
+                <DashboardHeader title="Research Overview" portalLabel={overview.isMain ? "Main Adviser workspace" : "Research Adviser workspace"} />
+            </div>
 
-            <h2 className={styles.overviewTitle}>Research Overview</h2>
             <dl className={`${styles.metrics} dashboard-metrics`} aria-label="Adviser workload">
                 {metrics.map(metric => <div key={metric.label} className="dashboard-panel" data-priority={metric.label === "Pending Reviews" && typeof metric.value === "number" && metric.value > 0 ? "pending" : undefined}>
                     <dt className="dashboard-label"><NavigationIcon name={metric.label === "Research Groups" ? "group" : metric.label === "Pending Reviews" ? "document" : "checklist"} size={18} /><span>{metric.label}</span></dt><dd>{metric.value}</dd><dd className="form-help">{metric.help}</dd>
@@ -51,16 +52,15 @@ async function AdviserOverview() {
             </dl>
             <div className={styles.featured}>
             <section className={`dashboard-panel ${styles.section}`} aria-labelledby="institutional-progress-heading">
-                <div className={styles.sectionHeader}><h2 id="institutional-progress-heading">{overview.isMain ? "Institutional Research Progress" : "Assigned-group Research Progress"}</h2><Link className={styles.action} href="/dashboard/adviser/tracker">Open Research Tracker <span aria-hidden="true">→</span></Link></div>
-                <p className="form-help">{overview.isMain ? "All active-group papers." : "Only your assigned active groups."} Archived groups are excluded; overdue deadlines are independent of verification.</p>
+                <div className={styles.sectionHeader}><h2 id="institutional-progress-heading">{overview.isMain ? "Institutional Research Progress" : "Assigned-group Research Progress"}</h2><Link className={styles.sectionLink} href="/dashboard/adviser/tracker">Open Research Tracker <span aria-hidden="true">→</span></Link></div>
+                <p className="form-help">{overview.isMain ? "Active-group papers only; archived groups excluded." : "Assigned active-group papers only; archived groups excluded."} Overdue deadlines are independent of verification.</p>
                 {summary ? <MainResearchProgress summary={summary} /> : <p role="alert" className="form-message">{tracker.success ? "Research Tracker is unavailable." : tracker.message}</p>}
             </section>
             <LatestAnnouncement variant="adviser" />
             </div>
             <div className={styles.priorities}>
             <section className={`dashboard-panel ${styles.section}`} aria-labelledby="attention-heading">
-                <h2 id="attention-heading">Pending Manuscript Reviews</h2>
-                <p className="form-help">Up to five authorized submission versions, oldest first.</p>
+                <div className={styles.sectionHeader}><h2 id="attention-heading">Pending Manuscript Reviews</h2></div>
                 {overview.attention.length ? <ul className={styles.list}>{overview.attention.map(item => <li key={item.id} className={styles.row}>
                     <div className={styles.details}>
                         <h3>{item.researchTitle}</h3><p className="form-help">{item.groupName}</p>
@@ -69,37 +69,31 @@ async function AdviserOverview() {
                         </div>
                     </div>
                     <Link className={`${styles.action} ${styles.secondaryAction}`} href={`/dashboard/adviser/submissions/${item.id}`} aria-label={`View Details: ${item.researchTitle}, ${item.version}`} title={`View details for ${item.researchTitle}, ${item.version}`}><NavigationIcon name="eye" size={16} />View Details</Link>
-                </li>)}</ul> : <p className={styles.empty}>You&apos;re all caught up. No submissions currently need your review.</p>}
+                </li>)}</ul> : <p className={styles.empty}>No submissions currently need your review.</p>}
             </section>
             <section className={`dashboard-panel ${styles.section}`} aria-labelledby="verification-heading">
-                <div className={styles.sectionHeader}><h2 id="verification-heading">Milestone Verification</h2><Link className={styles.action} href="/dashboard/adviser/tracker?view=queue">View Verification Queue <span aria-hidden="true">→</span></Link></div>
-                <p className="form-help">Up to five awaiting requirements in active groups, ordered by paper and milestone.</p>
+                <div className={styles.sectionHeader}><h2 id="verification-heading">Milestone Verification</h2><Link className={styles.sectionLink} href="/dashboard/adviser/tracker?view=queue">View Verification Queue <span aria-hidden="true">→</span></Link></div>
                 {!tracker.success ? <p role="alert" className="form-message">{tracker.message}</p> : tracker.data.queue.length ? <ul className={styles.list}>{tracker.data.queue.slice(0, 5).map(item => <li key={item.id} className={styles.row}>
                     <div className={styles.details}><h3>{item.title}</h3><p className="form-help">{item.paperTitle} · {item.groupName}</p><span className={styles.badge}>{item.verificationType === "manual" ? "Manual request" : "Approved manuscript evidence"}</span></div>
                     <Link className={`${styles.action} ${styles.secondaryAction}`} href={`/dashboard/adviser/tracker?view=queue&paper=${item.paperId}&milestone=${item.id}`} aria-label={`Review milestone: ${item.title}, ${item.paperTitle}`}>Review <span aria-hidden="true">→</span></Link>
                 </li>)}</ul> : <p className={styles.empty}>No milestones currently await verification.</p>}
             </section>
             <section className={`dashboard-panel ${styles.section} ${styles.groupSection}`} aria-labelledby="groups-heading">
-                <div className={styles.sectionHeader}><h2 id="groups-heading">Research Groups</h2><Link className={`${styles.action} context-section`} href="/dashboard/adviser/groups">View All Groups<span aria-hidden="true">→</span></Link></div>
+                <div className={styles.sectionHeader}><h2 id="groups-heading">Research Groups</h2><Link className={styles.sectionLink} href="/dashboard/adviser/groups">View All Groups <span aria-hidden="true">→</span></Link></div>
                 {overview.groups.length ? <ul className={styles.list}>{overview.groups.map(group => <li key={group.id} className={styles.row}>
                     <div className={styles.details}><h3>{group.groupName}</h3><p className="form-help">{[group.strand, group.section].filter(Boolean).join(" · ")}</p>
                         <p className="form-help">{group.memberCount} {group.memberCount === 1 ? "member" : "members"} · {group.projectCount} {group.projectCount === 1 ? "research project" : "research projects"}</p>
                     </div><Link className={`${styles.action} ${styles.secondaryAction} ${styles.iconAction}`} href="/dashboard/adviser/groups" aria-label={`View Groups: ${group.groupName}`} title={`View group ${group.groupName}`}><NavigationIcon name="group" size={18} /></Link>
-                </li>)}</ul> : <p className={styles.empty}>You have no research groups yet. Your groups will appear here once created.</p>}
+                </li>)}</ul> : <p className={styles.empty}>{overview.isMain ? "No research groups yet." : "No research groups assigned yet."}</p>}
             </section>
             </div>
 
             <div className={styles.workspaceLinks}>
-            <section className={`dashboard-panel ${styles.workspaceEntry}`} aria-labelledby="adviser-report-entry-title">
-                <div><h2 id="adviser-report-entry-title">Research Supervision Summary</h2>
-                    <p className="form-help">Current groups, research projects and submission-version workload.</p></div>
-                <Link href="/dashboard/adviser/reports" className={`${styles.action} ${styles.secondaryAction}`}><NavigationIcon name="report" size={16} />View supervision reports</Link>
-            </section>
-
-            <section className={`dashboard-panel ${styles.workspaceEntry}`} aria-labelledby="adviser-ai-entry-title">
-                <div><h2 id="adviser-ai-entry-title">AI Research Assistant</h2>
-                    <p className="form-help">Prepared research writing guidance within an authorized submission review.</p></div>
-                <Link href="/dashboard/adviser/submissions" className={`${styles.action} ${styles.secondaryAction}`}><NavigationIcon name="document" size={16} />Choose a submission</Link>
+            <section className={styles.workspaceEntry} aria-labelledby="adviser-ai-entry-title">
+                <span className={styles.entryIcon} aria-hidden="true"><NavigationIcon name="document" size={18} /></span>
+                <div className={styles.entryCopy}><h2 id="adviser-ai-entry-title">AI Research Assistant</h2>
+                    <p>Prepared research writing guidance within an authorized submission review.</p></div>
+                <Link href="/dashboard/adviser/submissions" className="context-detail">Choose a submission <span aria-hidden="true">→</span></Link>
             </section>
             </div>
         </main>
