@@ -1,6 +1,6 @@
 import { readAcademicPresentation } from "@/lib/services/academic-presentation.service";
 import AcademicStatusSummary from "@/components/dashboard/academic-status-summary";
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAdviserReviewDetails } from "@/lib/services/adviser-submissions-ui.service";
 import { SUBMISSION_STATUS as STATUS } from "@/lib/constants/submission-status";
@@ -46,6 +46,14 @@ export default async function AdviserSubmissionDetailsPage({ params, searchParam
     const completed = submission.status === STATUS.APPROVED || submission.status === STATUS.REVISION_REQUIRED;
     const versions = details.versions.some(version => version.id === submission.id) ? details.versions :
         [{ id: submission.id, version: submission.version, status: submission.status }, ...details.versions];
+    const clearanceDecision = clearanceEligibility?.success ? <div className={academicStyles.decisionGrid}>
+        <AcademicClearanceEligibilitySummary embedded result={clearanceEligibility.data.eligibility} />
+        <FinalResearchClearance embedded versions={versions} key={`${submission.paperId}:${clearanceEligibility.data.history[0]?.id ?? 0}:${clearanceEligibility.data.history[0]?.invalidatedAt ?? "valid"}`} {...clearanceEligibility.data} />
+    </div> : clearanceEligibility ? <section><h2>Clearance Eligibility</h2><p role="alert" className="form-message">{clearanceEligibility.message}</p></section> : null;
+    const academicCompletion = details.isMain && academicResults ? <div className={academicStyles.integration} aria-label="Academic completion">
+        {academicResults.success ? <AcademicEvaluationResults embedded latestVersion={clearanceEligibility?.success ? clearanceEligibility.data.eligibility.finalManuscript?.version : undefined} key={submission.paperId} initial={academicResults.data} submissionId={submission.id}>{clearanceDecision}</AcademicEvaluationResults>
+            : <><section><h2>Official Academic Evaluation</h2><p role="alert" className="form-message">{academicResults.message}</p></section>{clearanceDecision}</>}
+    </div> : academicSummary ? <AcademicStatusSummary data={academicSummary} /> : <p role="status">Academic status is unavailable.</p>;
     return <ReviewDraftBoundary key={submission.id}><OfficialFeedbackDraft><RevisionDraftProvider><AdviserResearchAssistant submissionId={submission.id}><main className={`dashboard-page research-workspace ${styles.page} ${styles.detailPage} ${workspace.page}`}>
         <p><Link href={returnTo ?? "/dashboard/adviser/submissions"} className="research-back context-back"><span aria-hidden="true">←</span>{returnTo ? "Back to Tracker" : "Back to Submissions"}</Link></p>
         <DashboardHeader title={submission.researchTitle} email={details.email} portalLabel={details.isMain ? "Main Adviser workspace" : "Research Adviser workspace"} description={submission.groupName} />
@@ -63,7 +71,7 @@ export default async function AdviserSubmissionDetailsPage({ params, searchParam
         {details.versionsUnavailable && <p role="status" className="form-help">Version history is unavailable. The selected submission remains open.</p>}
         </div>
         <ReviewWorkspace version={submission.version} document={<AuthorizedPdfPreview key={submission.id} submissionId={submission.id} version={submission.version} />}>
-            <ReviewTabs showHistory={details.isMain} submissionId={submission.id} paperId={submission.paperId} version={submission.version} versions={versions} editable={submission.status === STATUS.UNDER_REVIEW}>
+            <ReviewTabs academicCompletion={academicCompletion} showHistory={details.isMain} submissionId={submission.id} paperId={submission.paperId} version={submission.version} versions={versions} editable={submission.status === STATUS.UNDER_REVIEW}>
             <div className={workspace.reviewStatus}><p className="form-help">Review status</p><SubmissionStatus status={submission.status} /></div>
             <div className={workspace.reviewBody} tabIndex={0} role="region" aria-label="Adviser review content">
             {submission.status === STATUS.SUBMITTED ? <><p className="dashboard-context">Start review before recording feedback. This changes the submission to Under Review; it does not issue a decision.</p><StartReviewButton submissionId={submission.id} /></> :
@@ -79,12 +87,5 @@ export default async function AdviserSubmissionDetailsPage({ params, searchParam
             </div>
             </ReviewTabs>
         </ReviewWorkspace>
-        {details.isMain && academicResults && clearanceEligibility ? <section className={`dashboard-panel ${academicStyles.integration}`} aria-label="Academic completion">
-        <div className={academicStyles.formLink}><Link href={`/research-clearance/${submission.paperId}`} target="_blank" rel="noopener">Prepare institutional signature form <span className="sr-only">(opens a new tab)</span></Link><span className="form-help">Available before clearance; does not grant approval.</span></div>
-        {academicResults.success ? <AcademicEvaluationResults embedded latestVersion={clearanceEligibility.success ? clearanceEligibility.data.eligibility.finalManuscript?.version : undefined} key={submission.paperId} initial={academicResults.data} submissionId={submission.id} />
-            : <section className="dashboard-panel"><h2>Academic Evaluation Result</h2><p role="alert" className="form-message">{academicResults.message}</p></section>}
-        {clearanceEligibility.success ? <><details className={academicStyles.prerequisites} open={!clearanceEligibility.data.eligibility.eligible}><summary>System prerequisites · {clearanceEligibility.data.eligibility.conditions.filter(row => row.satisfied).length}/{clearanceEligibility.data.eligibility.conditions.length}</summary><AcademicClearanceEligibilitySummary embedded result={clearanceEligibility.data.eligibility} /></details><FinalResearchClearance embedded key={`${submission.paperId}:${clearanceEligibility.data.history[0]?.id ?? 0}:${clearanceEligibility.data.history[0]?.invalidatedAt ?? "valid"}`} {...clearanceEligibility.data} /></>
-            : <section className="dashboard-panel"><h2>Academic Clearance Eligibility</h2><p role="alert" className="form-message">{clearanceEligibility.message}</p></section>}
-        </section> : academicSummary ? <AcademicStatusSummary data={academicSummary} /> : <p role="status">Academic status is unavailable.</p>}
     </main></AdviserResearchAssistant></RevisionDraftProvider></OfficialFeedbackDraft></ReviewDraftBoundary>;
 }

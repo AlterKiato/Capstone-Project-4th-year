@@ -83,7 +83,7 @@ test('migration adds one independent table, a composite submission/project FK an
     assert.doesNotMatch(sql, /ALTER TABLE "(?:research_papers|submissions|submission_evaluations|repositories)"/);
 });
 
-function uiFixture(initial, response) {
+function uiFixture(initial, response, children) {
     const slots = [], calls = []; let cursor = 0;
     const react = { useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], value => { slots[i] = value; }]; } };
     const exports = {}, Dialog = () => null;
@@ -99,7 +99,7 @@ function uiFixture(initial, response) {
         if (id !== 'react/jsx-runtime') throw Error('Unexpected UI dependency'); return require(id);
     } });
     function nodes(tree) { if (!tree || typeof tree !== 'object') return []; return Array.isArray(tree) ? tree.flatMap(nodes) : [tree, ...nodes(tree.props?.children)]; }
-    const tree = () => { cursor = 0; return nodes(exports.default({ initial, submissionId: 12 })); };
+    const tree = () => { cursor = 0; return nodes(exports.default({ initial, submissionId: 12, children })); };
     return { tree, calls, dialog: () => tree().find(n => n.type === Dialog).props };
 }
 test('score completion UI retains exact defense identity and blocks repeat after an uncertain response', async () => {
@@ -120,4 +120,18 @@ test('subsequent defense requires a fresh recommendation/score; archived project
     assert.equal(ui.tree().find(n => n.props.name === 'score').props.defaultValue, '');
     assert(ui.tree().some(n => n.props.name === 'evaluationDate' && n.props.required));
     assert.equal(uiFixture({ ...initial, archived: true }).tree().some(n => n.type === 'button'), false);
+});
+
+test('current official result and decisions precede compact history without losing original result details', async () => {
+    const f = fixture(); await f.service.record({ ...base, score: 80 }); const initial = (await f.service.read(1)).data;
+    initial.results.push({ ...initial.current, id: 99, version: 0, score: 0, recorder: 'Original MRA', remarks: 'Original official remarks' });
+    const decisions = { type: 'section', props: { 'data-decision-slot': true } };
+    const tree = uiFixture(initial, undefined, decisions).tree();
+    const slot = tree.findIndex(node => node.props['data-decision-slot']);
+    assert(tree.findIndex(node => node.type === 'h3') < slot);
+    const history = tree.findIndex(node => node.type === 'details' && node.props.children?.[0]?.props.children?.[0] === 'Academic result history (');
+    assert(history > slot);
+    assert(tree.some(node => node.props.children === 'Original official remarks'));
+    assert(tree.some(node => Array.isArray(node.props.children) && node.props.children.includes('Original MRA')));
+    assert(tree.some(node => Array.isArray(node.props.children) && node.props.children.includes('0.00 / 100')));
 });

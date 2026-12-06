@@ -146,7 +146,8 @@ test('read-only summary presents blockers, counts and review readiness without a
     });
     const f = fixture();
     const render = () => renderToStaticMarkup(React.createElement(mod.default, { result: result(f) }));
-    const ready = render(); assert.match(ready, /Ready for final clearance review/); assert.match(ready, /has not been granted/);
+    const ready = render(); assert.match(ready, /System prerequisites satisfied/); assert.match(ready, /eligibility alone does not grant/);
     assert.doesNotMatch(ready, /<button|<form/); assert.match(ready, /<summary>/);
-    f.current.score = null; const blocked = render(); assert.match(blocked, /Remaining prerequisites/); assert.doesNotMatch(blocked, /Ready for final clearance review/);
+    f.current.score = null; const blocked = render(); assert.match(blocked, /Outstanding requirements \(/); assert.doesNotMatch(blocked, /System prerequisites satisfied/);
+    assert(blocked.indexOf("Official consolidated score is pending") < blocked.indexOf("Satisfied requirements"));
 });

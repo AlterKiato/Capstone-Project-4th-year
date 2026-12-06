@@ -109,6 +109,30 @@ test('review tabs keep revision inspection lazy and refresh its identity after a
     assert.equal(tree.some(node => typeof node.props.onReview === 'function'), false);
 });
 
+test('academic tab keeps its server slot mounted, preserves tab switching and limits historical UI to Main', () => {
+    const empty = { default() {} }, history = { default() {} };
+    const render = ui('app/dashboard/adviser/submissions/ReviewTabs.tsx', {
+        '@/components/dashboard/main-delegation-panel': history, './AdviserRevisionReview': empty,
+        './RevisionDraft': { RevisionDraftEditor() {} }, '@/components/dashboard/navigation-icon': empty,
+    });
+    const academic = { type: 'section', props: { children: 'Authorized academic presentation' } };
+    const props = { paperId: 1, submissionId: 8, version: 'v2', versions: [], editable: true, academicCompletion: academic, showHistory: true };
+    let tree = nodes(render(props));
+    assert.deepEqual(tree.filter(node => node.props.role === 'tab').map(node => text(node).trim()), ['Review', 'Revisions', 'Academic Completion']);
+    assert.equal(tree.find(node => node.props['data-review-view'] === 'academic').props.hidden, true);
+    assert.equal(tree.filter(node => node === academic).length, 1);
+    assert(tree.some(node => node.type === history.default));
+    tree.find(node => node.props.role === 'tab' && text(node).trim() === 'Academic Completion').props.onClick();
+    tree = nodes(render(props));
+    assert.equal(tree.find(node => node.props['data-review-view'] === 'academic').props.hidden, false);
+    tree.find(node => node.props.role === 'tab' && text(node).trim() === 'Review').props.onClick();
+    props.showHistory = false;
+    tree = nodes(render(props));
+    assert.equal(tree.filter(node => node === academic).length, 1);
+    assert.equal(tree.some(node => node.type === history.default), false);
+    assert.equal(tree.filter(node => node.props.role === 'tab').length, 3);
+});
+
 test('unconfirmed Adviser decisions retain drafts and disable resubmission; known failures remain editable', async () => {
     for (const outcome of ['uncertain', 'throw', 'validation']) {
         let calls = 0;

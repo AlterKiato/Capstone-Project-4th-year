@@ -75,13 +75,19 @@ test('publication checks valid clearance identity and preserves signing/role bou
 test('read-only status/history and disabled incomplete grant render without granting or exposing a second workflow', () => {
     const React = require('react'), { renderToStaticMarkup } = require('react-dom/server');
     const Component = load('components/dashboard/final-research-clearance.tsx', {
-        react: React, 'react/jsx-runtime': require('react/jsx-runtime'), 'next/navigation': { useRouter: () => ({ refresh() {} }) },
+        react: React, 'next/link': { default: ({ children, ...props }) => React.createElement('a', props, children) }, 'react/jsx-runtime': require('react/jsx-runtime'), 'next/navigation': { useRouter: () => ({ refresh() {} }) },
         './research-dialog': { default: () => null }, '@/lib/actions/research-clearance.action': {}, './academic-evaluation-results.module.css': { default: {} },
     }).default;
     const f = fixture().state, eligibility = academicClearanceEligibility(f.academic.current, f.evidence);
     let html = renderToStaticMarkup(React.createElement(Component, { eligibility: { ...eligibility, eligible: false }, history: [], current: null }));
-    assert.match(html, /disabled=""/); assert.match(html, /No Final Research Clearance/);
+    assert.match(html, /disabled=""/); assert.match(html, /Not yet granted/);
+    assert(html.indexOf("Not yet granted") < html.indexOf("Grant Clearance and Final Approval"));
+    assert.match(html, /View or Print Clearance Form/); assert.match(html, /does not grant approval/);
     const record = { id: 1, submissionId: 11, academicResultId: 31, remarks: 'Verified', adviser: 'Synthetic Main', clearedAt: '2026-12-05T00:00:00Z', invalidatedAt: null };
     html = renderToStaticMarkup(React.createElement(Component, { eligibility, history: [record], current: record }));
     assert.match(html, /Final Research Paper Approved/); assert.doesNotMatch(html, /<button/);
+    const invalidated = { ...record, invalidatedAt: '2026-12-06T00:00:00Z', invalidationReason: 'Academic evidence changed', remarks: 'Original verification remarks' };
+    html = renderToStaticMarkup(React.createElement(Component, { eligibility, history: [invalidated], current: null, versions: [{ id: 11, version: 'v1' }] }));
+    assert(html.indexOf('Academic evidence changed') < html.indexOf('Grant Clearance and Final Approval'));
+    assert.match(html, /Clearance history/); assert.match(html, /Original verification remarks/); assert.match(html, /Synthetic Main/); assert.match(html, /v1/);
 });

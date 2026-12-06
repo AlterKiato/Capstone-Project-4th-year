@@ -1,9 +1,13 @@
-﻿.section { margin-top: 1.25rem; min-width: 0; overflow-wrap: anywhere; }
-.section h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
-.section h3 { font-size: 1rem; }
-.state { font-weight: 650; color: var(--brand); }
-.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-block: 1rem; }
-.counts dt { color: var(--muted); font-size: .875rem; }
-.counts dd { margin: .25rem 0 0; }
-.section li { margin-block: .5rem; line-height: 1.6; }
-.section summary { cursor: pointer; min-height: 44px; padding-block: .75rem; color: var(--brand); }
+.section { min-width: 0; margin-top: 1.25rem; overflow-wrap: anywhere; }
+.section h2 { margin: 0 0 .5rem; font-family: var(--font-editorial); font-size: 1.25rem; line-height: 1.4; }
+.state { margin: .5rem 0; font-size: 1rem; font-weight: 650; }
+.satisfied { color: var(--feedback); }
+.outstanding { color: var(--heading); }
+.requirements { list-style: none; margin: .5rem 0; padding: 0; }
+.requirements li { padding-block: .625rem; border-bottom: 1px solid var(--border-subtle); }
+.requirements li:last-child { border-bottom: 0; }
+.requirements p { margin: 0; line-height: 1.6; }
+.evidence { display: block; margin-top: .25rem; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.completed { margin-block: .5rem; }
+.completed > summary { min-height: 44px; padding-block: .65rem; cursor: pointer; color: var(--action); font-size: .875rem; font-weight: 650; }
+.completed summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
