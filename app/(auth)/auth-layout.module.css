@@ -3,8 +3,8 @@
 .branding { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; padding: clamp(2.5rem, 4vw, 4rem); background: var(--surface); border-right: 1px solid var(--border); border-radius: var(--radius-card) 0 0 var(--radius-card); }
 /* Only the decorative layer clips; foreground controls and the theme menu stay sharp and uncut. */
 .backdrop { position: absolute; z-index: 0; inset: 0; overflow: hidden; border-radius: inherit; background: var(--surface); pointer-events: none; }
-.backdrop::before { content: ""; position: absolute; inset: -24px; background: url("/images/landing/library-study.jpg") center 48% / cover; filter: blur(8px) saturate(.35) contrast(.75); opacity: .16; }
-.backdrop::after { content: ""; position: absolute; inset: 0; background: var(--surface); opacity: .5; }
+.backdrop::before { content: ""; position: absolute; inset: -24px; background: url("/images/landing/library-study.jpg") center 48% / cover; filter: blur(5px) saturate(.55) contrast(.92); opacity: .32; }
+.backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 62%, transparent), color-mix(in srgb, var(--surface) 78%, transparent)); }
 .panelContent { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; gap: 1.5rem; min-width: 0; }
 .navigation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 /* Match the accepted landing treatment within authentication only. */

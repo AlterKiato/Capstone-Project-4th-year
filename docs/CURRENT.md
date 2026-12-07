@@ -4,6 +4,16 @@ Updated: 2026-12-07 (Asia/Manila).
 
 ## Current assignment and next action
 
+**UI Refinement Freeze (2026-12-07): All planned UI assignments from A0 through U3 have received owner acceptance, closing the planned Impeccable UI refinement phase.** The project now transitions from local visual refinement to pre-release technical verification. UI acceptance does not imply Production readiness; future UI changes should be limited to confirmed defects, accessibility issues, or release-blocking regressions unless separately authorized. `DESIGN.md` remains the authoritative design reference and the project-local Impeccable integration is preserved. Preview remains **ON HOLD**.
+
+**U3 (Academic Illustrations, Auth Background, and Student Desktop Sidebar) is owner-accepted and closed locally (2026-12-07) on `feature/development`.** Baseline: `656b027c1d4a6e2422f27b59e26e9fa99dd40536`. Combined owner acceptance: **26/26 PASS** (U3.1: 11/11 PASS; U3.2: 5/5 PASS; U3.3–U3.4: 10/10 PASS; remaining observations: **None**).
+
+Scope covered:
+- **U3.1 (Academic Illustrations):** Created static inline SVG component `components/dashboard/academic-illustration.tsx` / `.module.css` (`manuscript-folio`, `milestone-compass`, `archive-seal` at 30% opacity, `aria-hidden="true"`, hidden `<768px`) across eight approved Student, MRA, RA, and non-Admin shared surfaces (`dashboard-header.tsx`, `student-progress-widgets.tsx`, `student/group/page.tsx`, `adviser/page.tsx`, `evaluation-template-manager.tsx`, `repository/page.tsx`, `guide/page.tsx`), maintaining strict Admin exclusion with zero new dependencies or external/stock images.
+- **U3.2 (Authentication Background):** Retained `/images/landing/library-study.jpg` in `app/(auth)/auth-layout.module.css` with `.backdrop::before` (`opacity: .32`, `blur(5px)`, `saturate(.55)`, `contrast(.92)`) and theme-aware `.backdrop::after` gradient scrim, preserving Login/Register layouts and functionality.
+- **U3.3–U3.4 (Student Desktop Sidebar):** Scoped Student desktop sidebar density refinement (`64px` collapsed, `224px` expanded, `20px` icons, `40px` minimum item height, reduced header/nav/footer spacing, `expand`/`collapse` panel icons in `navigation-icon.tsx` and `dashboard-shell.tsx`, and `overflow-y: auto` short-viewport fallback) in `dashboard-shell.module.css`, preserving sidebar state persistence, mobile PWA, and Admin/MRA/RA navigation. Conceptual reference to shadcn/ui sidebar patterns was used without external source retrieval or package installation.
+- **Verification & limitations:** TypeScript (`npx tsc --noEmit`), affected ESLint, and `git diff --check` passed during U3.1–U3.4. Owner confirmed appearance across Paper Scholar and Midnight Scholar, sidebar persistence, responsive behavior, and cross-role navigation preservation. Automated live-browser verification remains **NOT TESTED**; authentication text contrast remains unmeasured. No database, schema, migration, authorization, or dependency changes were introduced. All previously documented pre-release verification backlog items remain preserved.
+
 **U2 (Evaluation and Research Management UI Consistency) is owner-accepted and closed locally (2026-12-07) on `feature/development`.** Baseline: `db68d97c20abbf8427954c159991cae88c7bf254`. Combined owner acceptance: **12/12 PASS** (U2.1: 6/6 PASS; U2.2–U2.4: 6/6 PASS).
 
 Scope covered:

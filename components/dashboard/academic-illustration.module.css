@@ -1,0 +1,51 @@
+.illustration {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--brand);
+    opacity: .3;
+    pointer-events: none;
+    user-select: none;
+}
+
+.illustration svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.accent {
+    stroke: var(--brand-gold);
+}
+
+.subtle {
+    opacity: .55;
+}
+
+.decorativeRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.decorativeRow > :first-child {
+    min-width: 0;
+    flex: 1;
+}
+
+.decorativeSlot {
+    width: 6.5rem;
+}
+
+@media (max-width: 767px) {
+    .decorativeSlot {
+        display: none;
+    }
+}

@@ -10,6 +10,8 @@ import { ROLE_IDS } from "@/lib/auth/roles";
 import { getDashboardAccount } from "@/lib/services/dashboard-account.service";
 import DashboardSkeleton from "@/components/dashboard/dashboard-skeleton";
 import MainResearchProgress from "@/components/dashboard/main-research-progress";
+import AcademicIllustration from "@/components/dashboard/academic-illustration";
+import illusStyles from "@/components/dashboard/academic-illustration.module.css";
 import { readResearchTracker } from "@/lib/services/research-tracker.service";
 
 /**
@@ -52,8 +54,13 @@ async function AdviserOverview() {
             </dl>
             <div className={styles.featured}>
             <section className={`dashboard-panel ${styles.section}`} aria-labelledby="institutional-progress-heading">
-                <div className={styles.sectionHeader}><h2 id="institutional-progress-heading">{overview.isMain ? "Institutional Research Progress" : "Assigned-group Research Progress"}</h2><Link className={styles.sectionLink} href="/dashboard/adviser/tracker">Open Research Tracker <span aria-hidden="true">→</span></Link></div>
-                <p className="form-help">{overview.isMain ? "Active-group papers only; archived groups excluded." : "Assigned active-group papers only; archived groups excluded."} Overdue deadlines are independent of verification.</p>
+                <div className={illusStyles.decorativeRow}>
+                    <div>
+                        <div className={styles.sectionHeader}><h2 id="institutional-progress-heading">{overview.isMain ? "Institutional Research Progress" : "Assigned-group Research Progress"}</h2><Link className={styles.sectionLink} href="/dashboard/adviser/tracker">Open Research Tracker <span aria-hidden="true">→</span></Link></div>
+                        <p className="form-help">{overview.isMain ? "Active-group papers only; archived groups excluded." : "Assigned active-group papers only; archived groups excluded."} Overdue deadlines are independent of verification.</p>
+                    </div>
+                    <AcademicIllustration variant="milestone-compass" className={illusStyles.decorativeSlot} />
+                </div>
                 {summary ? <MainResearchProgress summary={summary} /> : <p role="alert" className="form-message">{tracker.success ? "Research Tracker is unavailable." : tracker.message}</p>}
             </section>
             <LatestAnnouncement variant="adviser" />

@@ -1,6 +1,6 @@
 import type { NavigationIcon } from "@/lib/constants/dashboard-navigation";
 
-type IconName = NavigationIcon | "feedback" | "checklist" | "workspace" | "history" | "mail" | "announcement" | "bookmark" | "bookmark-check" | "chevron-left" | "chevron-right" | "search" | "save" | "plus" | "link" | "trash";
+type IconName = NavigationIcon | "feedback" | "checklist" | "workspace" | "history" | "mail" | "announcement" | "bookmark" | "bookmark-check" | "chevron-left" | "chevron-right" | "search" | "save" | "plus" | "link" | "trash" | "expand";
 
 const paths: Record<IconName, string> = {
     trash: "M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7",
@@ -25,6 +25,7 @@ const paths: Record<IconName, string> = {
     menu: "M4 6h16 M4 12h16 M4 18h16",
     close: "m6 6 12 12 M6 18 18 6",
     collapse: "M4 3h16v18H4Z M9 3v18 m7-13-4 4 4 4",
+    expand: "M4 3h16v18H4Z M9 3v18 m3-13 4 4-4 4",
     logout: "M9 3H4v18h5 M9 12h12 m-5-5 5 5-5 5",
     settings: "m10 3 4 0 .6 3 2 .9 2.8-.9 2 3.5-2.2 2v2l2.2 2-2 3.5-2.8-.9-2 .9-.6 3h-4l-.6-3-2-.9-2.8.9-2-3.5 2.2-2v-2l-2.2-2 2-3.5 2.8.9 2-.9Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
     feedback: "M4 4h16v12H9l-5 4Z M8 8h8 M8 12h5",

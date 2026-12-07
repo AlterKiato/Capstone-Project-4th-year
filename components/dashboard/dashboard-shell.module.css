@@ -150,6 +150,33 @@
     .shell[data-shell-variant="admin-inset"] :global(dialog select) { font-size: 1rem; }
 }
 
+/* Student desktop sidebar density & hierarchy refinement (U3.3 + U3.4). */
+@media (min-width: 1024px) {
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"])[data-sidebar-mode="compact"] { --sidebar-width: 64px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .sidebar { padding: 10px 8px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .sidebarHeader { margin-bottom: 6px; gap: 4px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .brand { min-height: 36px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .desktopToggle { flex: 0 0 40px; width: 40px; min-height: 40px; padding: 8px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .sidebar svg,
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .navigation svg,
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .logout svg,
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .desktopToggle svg { flex: 0 0 20px; width: 20px; height: 20px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .navigation { padding: 2px 0; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .navigation nav { gap: 2px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .navGroup { gap: 2px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .navGroup + .navGroup { margin-top: 8px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .navGroupTitle { margin-bottom: 2px; font-size: .65rem; opacity: .75; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .sidebar .navigation a,
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .sidebar .logout { min-height: 40px; padding: 6px 10px; font-size: .875rem; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .sidebar .navigation a { grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .navGroup:not(:first-child) a:not(:hover):not([aria-current="page"]) svg { opacity: .82; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .footer { padding-top: 8px; margin-top: 8px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"]) .account { padding: 0 4px 4px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"])[data-sidebar-mode="compact"] .sidebarHeader { gap: 4px; }
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"])[data-sidebar-mode="compact"] .sidebar .navigation a,
+    .shell[data-shell-variant="student-inset"]:not([data-navigation-profile="mobile"])[data-sidebar-mode="compact"] .sidebar .logout { padding: 8px; }
+}
+
 /* Adviser/Admin desktop navigation is independent of saved sidebar preferences.
    Preserve the inset role hooks used by existing page refinements. */
 @media (min-width: 1024px) {

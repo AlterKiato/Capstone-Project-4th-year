@@ -4,6 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import ThemeSelector from "@/components/theme-selector";
 import NotificationBell from "./notification-bell";
+import AcademicIllustration from "./academic-illustration";
 import styles from "./dashboard-header.module.css";
 
 const DashboardIdentity = createContext({ displayName: "", roleId: 0 });
@@ -44,7 +45,11 @@ export default function DashboardHeader({ title, description, portalLabel }: {
                     : <h1>{title}</h1>}
                 {description && <p className={styles.description}>{description}</p>}
             </div>
-            <div className={styles.controls}><NotificationBell /><ThemeSelector /></div>
+            <div className={styles.controls}>
+                {hero && roleId === 3 && <AcademicIllustration variant="milestone-compass" className={styles.heroIllustration} />}
+                <NotificationBell />
+                <ThemeSelector />
+            </div>
         </header>
     );
 }

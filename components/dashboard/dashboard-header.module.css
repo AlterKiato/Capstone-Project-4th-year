@@ -18,6 +18,8 @@
 .header .greeting { margin: .375rem 0 0; color: var(--heading); font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
 .header .description { max-width: 72ch; margin: .375rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
 .controls { display: flex; align-items: center; gap: .5rem; }
+.heroIllustration { width: 5.5rem; }
+@media (max-width: 767px) { .heroIllustration { display: none; } }
 .header[data-variant="hero"] { padding: 1.5rem; }
 .header[data-variant="hero"] h1.greeting { margin-top: .5rem; font-size: clamp(1.5rem, 3.5vw, 2rem); font-weight: 650; line-height: 1.25; letter-spacing: -.025em; }
 .header[data-variant="hero"] .description { margin-top: .75rem; }
@@ -54,6 +56,6 @@
 :global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .header[data-variant="hero"] .description { margin-top: .375rem; }
 
 @media (min-width: 1024px) {
-    :global([data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .header { grid-template-columns: minmax(0, 1fr); }
-    :global([data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .controls { display: none; }
+    :global([data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .header { grid-template-columns: minmax(0, 1fr) auto; }
+    :global([data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .controls > :not(.heroIllustration) { display: none; }
 }

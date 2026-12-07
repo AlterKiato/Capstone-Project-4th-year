@@ -5,6 +5,8 @@ import { listEvaluationTemplatesAction, readEvaluationTemplateAction, mutateEval
 import { defaultTemplateScale, type EvaluationTemplate, type EvaluationTemplateDraft, type TemplateResult } from "@/lib/evaluation-templates";
 import EvaluationTemplateEditor from "./evaluation-template-editor";
 import ResearchDialog from "./research-dialog";
+import AcademicIllustration from "./academic-illustration";
+import illusStyles from "./academic-illustration.module.css";
 import styles from "./evaluation-templates.module.css";
 import NavigationIcon from "./navigation-icon";
 
@@ -87,9 +89,12 @@ export default function EvaluationTemplateManager({ initial }: { initial: Templa
                 {!error && <span className="form-help">{visible.length} {visible.length === 1 ? "template" : "templates"} shown</span>}</div>
             {error && <p className="form-message" role="alert">{error}</p>}
             <p role="status" className="form-help">{pending ? "Loading templates…" : notice}</p>
-            {!error && !pending && !visible.length && <div className={styles.emptyState}>
-                <h3>{showArchived ? "No saved templates" : "No active templates"}</h3>
-                <p className="form-help">Create a template to reuse evaluation criteria and rating scales.</p>
+            {!error && !pending && !visible.length && <div className={`${styles.emptyState} ${illusStyles.decorativeRow}`}>
+                <div>
+                    <h3>{showArchived ? "No saved templates" : "No active templates"}</h3>
+                    <p className="form-help">Create a template to reuse evaluation criteria and rating scales.</p>
+                </div>
+                <AcademicIllustration variant="manuscript-folio" className={illusStyles.decorativeSlot} />
             </div>}
             <ul className={`${styles.list} ${styles.templateGrid}`}>{visible.map(row => <li key={row.id} data-archived={!!row.archivedAt}>
                 <div className={styles.rowText}><div className={styles.cardHeading}><NavigationIcon name="checklist" size={20} /><span className={styles.templateState}>{row.archivedAt ? "Archived" : "Active"}</span></div><h3>{row.name}</h3><p className="form-help">{row.criteria.length} {row.criteria.length === 1 ? "criterion" : "criteria"} · {row.scale.levels.length} rating levels (1–{row.scale.levels.length}){row.archivedAt ? " · Archived" : ""}</p></div>

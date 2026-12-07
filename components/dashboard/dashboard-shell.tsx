@@ -138,7 +138,7 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
                     aria-expanded={mode !== "compact"} aria-controls="desktop-navigation" onClick={() => messagesRoute
                         ? setTemporary({ path: pathname, expanded: mode === "compact" })
                         : selectSidebarMode(preferenceProfile, mode === "compact" ? "expanded" : "compact")}>
-                    <NavigationIcon name={mode === "compact" ? "menu" : "collapse"} />
+                    <NavigationIcon name={student ? (mode === "compact" ? "expand" : "collapse") : (mode === "compact" ? "menu" : "collapse")} />
                 </button>
             </div>
             <div id="desktop-navigation" className={styles.navigation}><DashboardNavigation links={links} /></div>

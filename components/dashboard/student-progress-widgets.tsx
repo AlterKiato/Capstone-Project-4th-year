@@ -6,6 +6,8 @@ import { useStudentActiveProject } from "@/lib/hooks/use-student-active-project"
 import StudentActiveProjectMemory from "./student-active-project-memory";
 import Link from "next/link";
 import NavigationIcon from "./navigation-icon";
+import AcademicIllustration from "./academic-illustration";
+import illusStyles from "./academic-illustration.module.css";
 import ResearchProgressWidget from "./research-progress-widget";
 import RevisionWidget from "./revision-widget";
 import GroupWorkspaceWidget from "./group-workspace-widget";
@@ -44,9 +46,12 @@ export default function StudentProgressWidgets({ studentId, projects, initialPro
                     <div><dt><NavigationIcon name="history" size={16} />Submissions</dt><dd>{project.submissionCount}</dd></div>
                     {project.latestVersion && <div><dt>Latest</dt><dd>{project.latestVersion}</dd></div>}
                 </dl>
-                <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}`}>View submissions <span aria-hidden="true">→</span></Link>
+                <div className={illusStyles.decorativeRow}>
+                    <Link className="context-detail" href={`/dashboard/student/submissions?project=${project.id}`}>View submissions <span aria-hidden="true">→</span></Link>
+                    <AcademicIllustration variant="manuscript-folio" className={illusStyles.decorativeSlot} />
+                </div>
             </div>
-        </section> : <section className={styles.projectCard}><h2>{hasGroup ? "No research projects yet" : "Awaiting group assignment"}</h2><p>{hasGroup ? "Create your group’s research project in Research Submissions to get started." : "Your Main Adviser must assign you to an active research group before you can create a project."}</p><Link className="context-detail" href={hasGroup ? "/dashboard/student/submissions" : "/dashboard/student/group"}>{hasGroup ? "Create a research project" : "View My Group"} <span aria-hidden="true">→</span></Link></section>}
+        </section> : <section className={styles.projectCard}><div className={illusStyles.decorativeRow}><div><h2>{hasGroup ? "No research projects yet" : "Awaiting group assignment"}</h2><p>{hasGroup ? "Create your group’s research project in Research Submissions to get started." : "Your Main Adviser must assign you to an active research group before you can create a project."}</p><Link className="context-detail" href={hasGroup ? "/dashboard/student/submissions" : "/dashboard/student/group"}>{hasGroup ? "Create a research project" : "View My Group"} <span aria-hidden="true">→</span></Link></div><AcademicIllustration variant="archive-seal" className={illusStyles.decorativeSlot} /></div></section>}
         <div className={styles.overview}>
             <ResearchProgressWidget key={`progress:${project?.id ?? "none"}`} project={project} />
             <RevisionWidget project={project} />

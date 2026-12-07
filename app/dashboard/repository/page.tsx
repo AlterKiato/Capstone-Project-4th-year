@@ -11,6 +11,8 @@ import {
 import { parseRepositorySearchParams } from "@/lib/validations/repository";
 import { repositoryHref } from "@/lib/repository-search";
 import NavigationIcon from "@/components/dashboard/navigation-icon";
+import AcademicIllustration from "@/components/dashboard/academic-illustration";
+import illusStyles from "@/components/dashboard/academic-illustration.module.css";
 import RepositoryBrowser from "./RepositoryBrowser";
 import styles from "./repository.module.css";
 
@@ -46,10 +48,13 @@ export default async function ResearchRepositoryPage({
 
             <p aria-live="polite" className={styles.count}>Showing {firstResult}–{lastResult} of {results.total} research papers · Newest first</p>
             {results.items.length === 0 ? (
-                <section aria-live="polite" className={styles.empty}>
-                    <h2>{filtered ? "No matching research" : "No published research yet"}</h2>
-                    <p>{filtered ? "Try another search or remove a filter." : "Approved research will appear here after publication by an Admin."}</p>
-                    {filtered && <Link href="/dashboard/repository" replace scroll={false}>Reset filters</Link>}
+                <section aria-live="polite" className={`${styles.empty} ${session.roleId !== ROLE_IDS.ADMIN ? illusStyles.decorativeRow : ""}`}>
+                    <div>
+                        <h2>{filtered ? "No matching research" : "No published research yet"}</h2>
+                        <p>{filtered ? "Try another search or remove a filter." : "Approved research will appear here after publication by an Admin."}</p>
+                        {filtered && <Link href="/dashboard/repository" replace scroll={false}>Reset filters</Link>}
+                    </div>
+                    {session.roleId !== ROLE_IDS.ADMIN && <AcademicIllustration variant="archive-seal" className={illusStyles.decorativeSlot} />}
                 </section>
             ) : (
                 <ul className={styles.list}>
