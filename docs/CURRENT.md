@@ -1,8 +1,20 @@
 # ThesiSHS AI - Current Checkpoint
 
-Updated: 2026-12-06 (Asia/Manila).
+Updated: 2026-12-07 (Asia/Manila).
 
 ## Current assignment and next action
+
+**T1 (Research Tracker and Student Academic Status Refinement) is owner-accepted and closed locally (2026-12-07) on `feature/development`.** Baseline: `369a40ffee704a57d96cc81e815035366d95d70a`. Owner acceptance: **20/20 PASS** (T1.1 + T1.2: 8/8 PASS; T1.3: 6/6 PASS; Final Requirements Polish: 6/6 PASS; remaining observations: **None**). Separate authenticated hydration verification: **PASS** after a fresh authenticated reload; the original disclosure hydration cause remains unconfirmed, and no hydration workaround or additional source correction was necessary. Print preview passed owner acceptance; physical printing and actual Save as PDF output remain unverified unless separately established. Student Tracker was intentionally left unchanged.
+
+Scope covered: MRA/RA Research Tracker layout consistency, complete authorized cohort dropdown options, automatic cohort filtering, server-side sorting before pagination, dedicated sorting arrow controls, in-page query updates without disruptive Tracker remounting, browser history synchronization, Student Academic Status `<details>` containment, unique project-based sibling component keys, Student-friendly eligibility messages, formal printable eligibility messages (`Remaining Requirements`), visible semantic bullet lists (`list-style: disc`) in both interfaces, and clearance form print-media styling. T1.2 introduced only authorized read-only query extensions (cohort options and server-side sorting before pagination); no schema, migration, or authorization changes were introduced.
+
+Unresolved pre-release verification items: the previously documented legacy test maintenance backlog (`tests/announcement-templates.unit.cjs`, `tests/announcements.unit.cjs`, `tests/ui-r1-dashboard.unit.cjs`, `tests/r1-progress.unit.cjs`, `tests/rae02.unit.cjs`, `tests/adviser-groups-regression.unit.cjs`) is preserved, along with the following T1-related items (not investigated or repaired during consolidation):
+- Three reported failures in the broader `tests/rt-b-workflows.unit.cjs` run.
+- `tests/rt-b-interface.browser.cjs` blocked by missing Tracker import-action fixture stubs.
+- One unresolved `tests/academic-presentation.unit.cjs` failure involving the existing official academic result presentation.
+- Hosted verification of the new cohort-options and sorting read path remains pending.
+
+Preview remains **ON HOLD**. No database operation, push, merge, or deployment occurred. Preserve unrelated `AGENTS.md` edits.
 
 **Admin User Management A1 was owner-accepted and closed locally (2026-12-06) on `feature/development`.** Baseline: `0f97977133ec2b013f46a76ccf1a03cfa33f715d`. Owner evaluation: **7/7 Better; no observations**. The presentation-only changes and focused synthetic browser checks were selectively committed as `8537a1d971195768832bc9551720a19a7fcb1175`. `DESIGN.md` remains unchanged and authoritative; project-local Impeccable 4.13.2 is supplementary, with automatic hooks disabled and Live Mode deferred. Academic Completion and Research Adviser Expansion remain closed locally. Preview remains ON HOLD. Current source and last independently verified regular-local migration checkpoint: **0037 / 38 ledger entries**.
 

@@ -104,15 +104,22 @@ test('shared completion rejects foreign/unresolved references and incomplete or 
  assert.equal(view.milestoneOverdue({...base,effectiveDueDate:'2026-12-01'},'2026-12-01'),false);
 });
 test('cohort queries use group labels, bounded pages, active summaries and one repeatable snapshot (SQL double)',async()=>{
- const {drizzle}=require('drizzle-orm/pg-proxy'),schema=require('../db/schema/index.ts');const queries=[],options=[];
- const db=drizzle(async(query,params)=>{queries.push({query,params});if(query.startsWith('select "id" from "users"'))return {rows:[[2]]};if(query.includes('count(distinct'))return {rows:[[3,2,4,3,2,1]]};return {rows:[]};},{schema});db.transaction=async(work,config)=>{options.push(config);return work(db);};
+ const {drizzle}=require('drizzle-orm/pg-proxy'),schema=require('../db/schema/index.ts');const queries=[],txOptions=[];
+ const db=drizzle(async(query,params)=>{queries.push({query,params});if(query.startsWith('select "id" from "users"'))return {rows:[[2]]};if(query.startsWith('select distinct'))return {rows:[['2026-2027','STEM','A']]};if(query.includes('count(distinct'))return {rows:[[3,2,4,3,2,1]]};return {rows:[]};},{schema});db.transaction=async(work,config)=>{txOptions.push(config);return work(db);};
  const guards=load('lib/repositories/research-supervision.repository.ts',{'@/lib/db':{db:{}},'./group-message-read-state.repository':{reconcileMessageReaders:async()=>{}}});
- const repo=load('lib/repositories/research-tracker.repository.ts',{'./research-supervision.repository':guards,'./research-progress-predicate':load('lib/repositories/research-progress-predicate.ts',{})}).createResearchTrackerRepository(db);
- const data=await repo.read(2,2,{page:3,schoolYear:'2026-2027',strand:'STEM',section:'A',archived:true,view:'overview'});
- assert.equal(data.summary.verified/data.summary.configured,.75);assert.equal(data.summary.unconfigured,1);assert.equal(queries.length,3);
- assert.equal(options[0].isolationLevel,'repeatable read');assert.equal(options[0].accessMode,'read only');
- const list=queries.at(-1);assert.match(list.query,/limit \$\d+ offset \$\d+/);assert.ok(list.params.includes(26));assert.ok(list.params.includes(50));
+ const {sql}=require('drizzle-orm');
+ const repo=load('lib/repositories/research-tracker.repository.ts',{'./research-supervision.repository':guards,
+  './research-adviser.repository':{adviserGroupPredicate:()=>sql`true`,currentResearchAdviserPredicate:()=>sql`true`},
+  './research-progress-predicate':load('lib/repositories/research-progress-predicate.ts',{})}).createResearchTrackerRepository(db);
+ const data=await repo.read(2,2,{page:3,schoolYear:'2026-2027',strand:'STEM',section:'A',archived:true,view:'overview',sortBy:'verified',sortDirection:'desc',includeCohortOptions:true});
+ assert.equal(data.summary.verified/data.summary.configured,.75);assert.equal(data.summary.unconfigured,1);assert.equal(queries.length,4);
+ assert.deepEqual(data.filterOptions.cohorts,[{schoolYear:'2026-2027',strand:'STEM',section:'A'}]);
+ assert.equal(txOptions[0].isolationLevel,'repeatable read');assert.equal(txOptions[0].accessMode,'read only');
+ const list=queries.find(query=>query.query.includes('limit $'));assert.match(list.query,/limit \$\d+ offset \$\d+/);assert.ok(list.params.includes(26));assert.ok(list.params.includes(50));
+ assert.ok(list.query.indexOf('order by')<list.query.indexOf(' limit '));assert.match(list.query,/desc/);
  for(const name of ['school_year','strand','section'])assert.match(list.query,new RegExp('"research_groups"\\."'+name+'" ='));
+ const cohortQuery=queries.find(query=>query.query.startsWith('select distinct'));
+ assert.match(cohortQuery.query,/select distinct/);assert.match(cohortQuery.query,/research_groups/);assert.ok(cohortQuery.params.includes(2));
  assert.doesNotMatch(list.query,/academic_sections|academic_section_id/);assert.ok(queries[1].params.includes('active'));assert.ok(list.params.includes('archived'));
 });
 test('navigation isolates Tracker to Student and current Main; responsive groups contain no mounted Tracker instances',()=>{

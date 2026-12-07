@@ -2,8 +2,17 @@
 .toolbar, .actions, .tabs, .pagination { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
 .toolbar { justify-content: space-between; }
 .supervisionTable { width: 100%; border-collapse: collapse; font-size: .875rem; }
-.supervisionTable th, .supervisionTable td { text-align: left; padding: .75rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+.supervisionTable th, .supervisionTable td { text-align: left; padding: .875rem .75rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
 .supervisionTable th[scope="col"] { color: var(--muted); font-size: .75rem; }
+.sortHeading { display: inline-flex; align-items: center; gap: .25rem; }
+.panel .supervisionTable .sortButton { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; }
+.panel .supervisionTable .sortButton:hover:not(:disabled) { background: var(--surface-hover); }
+.panel .supervisionTable .sortButton:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sortIndicators { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.sortUp, .sortDown { display: flex; line-height: 0; }
+.sortUp { transform: rotate(-90deg); }
+.sortDown { transform: rotate(90deg); }
+.loadingStatus { width: fit-content; margin: 0; color: var(--muted); font-size: .8125rem; }
 .supervisionTable th[scope="row"] { width: 55%; overflow-wrap: anywhere; }
 .supervisionTable th[scope="row"] span { display: block; color: var(--muted); font-weight: 400; font-size: .8125rem; margin-top: .25rem; }
 .panel .supervisionTable button { background: transparent; color: var(--action); border: 1px solid var(--border-strong); }
@@ -13,7 +22,9 @@
 .panel details > summary { cursor: pointer; min-height: 44px; padding-block: .625rem; font-size: .875rem; color: var(--action); }
 .panel details > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 700px) {
-    .supervisionTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .supervisionTable thead { position: static; display: block; width: auto; height: auto; overflow: visible; clip-path: none; }
+    .supervisionTable thead tr { display: flex; flex-wrap: wrap; gap: .25rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border-subtle); }
+    .supervisionTable thead th { display: flex; padding: 0; border: 0; }
     .supervisionTable, .supervisionTable tbody { display: block; }
     .supervisionTable tr { display: flex; flex-wrap: wrap; gap: .25rem .75rem; padding-block: .75rem; border-bottom: 1px solid var(--border); }
     .supervisionTable th[scope="row"] { display: block; width: 100%; }
@@ -27,8 +38,9 @@
 .requirements > li, .directory > li, .requirementEditor { border: 1px solid var(--border); border-radius: var(--radius-card, 12px); padding: 1rem; min-width: 0; }
 .prose { white-space: pre-wrap; overflow-wrap: anywhere; }
 .badge { font-size: .875rem; border: 1px solid var(--border); border-radius: var(--radius-control, 8px); padding: .25rem .5rem; }
-.filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; align-items: end; }
+.filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .875rem; align-items: end; margin: 0; padding: 1rem 1.125rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-secondary); }
 .filters label, .requirementEditor label { display: grid; gap: .375rem; }
+.filters label { color: var(--muted); font-size: .875rem; font-weight: 600; }
 .filters input, .filters select { width: 100%; min-width: 0; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
 .stats > div { padding: .75rem; border: 1px solid var(--border); border-radius: var(--radius-control, 8px); }
@@ -36,9 +48,21 @@
 .stats dd { margin: .25rem 0 0; font-weight: 650; font-size: 1.25rem; }
 .requirementEditor { margin-block: .75rem; display: grid; gap: .5rem; }
 .pagination { justify-content: flex-end; }
+.filterFooter { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.filters .checkbox { display: flex; align-items: center; min-height: 44px; gap: .625rem; }
+.filters .checkbox input { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+.filterActions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+.panel > h2 { margin: 0; }
+.panel > .summary { margin: 0; font-size: 1.125rem; line-height: 1.45; }
+.panel > .stats { margin: 0; }
 .requirements > li, .requirementEditor { content-visibility: auto; contain-intrinsic-size: auto 240px; }
 .summary, .stats dd { font-variant-numeric: tabular-nums; }
-@media (max-width: 700px) { .filters { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 700px) {
+    .filters { grid-template-columns: 1fr; padding: 1rem; }
+    .filterFooter { align-items: flex-start; }
+    .filterActions { margin-left: 0; }
+    .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 .panel button { min-height: 44px; max-width: 100%; padding: .5rem .875rem; font-size: .875rem; white-space: normal; }
 .panel .deleteDraft, .deleteDialog button[type="submit"] { color: var(--danger); border: 1px solid var(--danger); background: transparent; }
 .panel .deleteDraft:hover:not(:disabled), .deleteDialog button[type="submit"]:hover:not(:disabled) { background: var(--surface-hover); }
@@ -49,7 +73,7 @@
 :global([data-shell-variant="main-inset"]) .tabs { gap: .375rem; margin: 0 0 .25rem; padding: .375rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 :global([data-shell-variant="main-inset"]) .tabs button { flex: 1 1 10rem; border-color: transparent; background: transparent; color: var(--foreground); font-weight: 650; }
 :global([data-shell-variant="main-inset"]) .tabs button[aria-pressed="true"] { background: var(--notice); color: var(--action); border-color: var(--action); }
-:global([data-shell-variant="main-inset"]) .filters { margin-top: .5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); gap: 1rem; }
+:global([data-shell-variant="main-inset"]) .filters { margin-top: 0; padding: 1rem 1.125rem; border-color: var(--border-subtle); background: var(--surface-secondary); gap: .875rem; }
 :global([data-shell-variant="main-inset"]) .filters label { color: var(--muted); font-size: .8125rem; font-weight: 600; }
 :global([data-shell-variant="main-inset"]) .filters .checkbox { display: flex; align-items: center; min-height: 44px; gap: .625rem; }
 :global([data-shell-variant="main-inset"]) .filters .checkbox input { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
@@ -83,8 +107,25 @@
     :global([data-shell-variant="main-inset"]) .panel :is(input:not([type="checkbox"]), select, textarea) { font-size: 1rem; }
 }
 
-/* Tracker action alignment; wrappers are layout-neutral outside the Main workspace. */
-.filterFooter, .filterActions { display: contents; }
+/* Shared Adviser Tracker structure; Main-specific visual treatment remains below. */
+:global(main[data-tracker-page] > header[data-variant="standard"]) {
+    margin-bottom: 1rem;
+    padding: .25rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.panel:not([data-tracker-main]) .directory { gap: 0; }
+.panel:not([data-tracker-main]) .directory > li {
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    padding: 1rem .25rem;
+}
+.panel:not([data-tracker-main]) .directory > li:first-child { padding-top: .25rem; }
+.panel:not([data-tracker-main]) .directory > li:last-child { padding-bottom: .25rem; border-bottom: 0; }
+.panel:not([data-tracker-main]) .directory > li > :is(h3, p) { margin: 0; }
 :global([data-shell-variant="main-inset"]) .tabs { gap: .25rem; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
 :global([data-shell-variant="main-inset"]) .tabs button { flex: 1 1 10rem; width: auto; padding: .75rem 1rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); }
 :global([data-shell-variant="main-inset"]) .tabs button[aria-pressed="true"] { border-color: var(--action); background: transparent; color: var(--heading); }

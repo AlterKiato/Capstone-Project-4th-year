@@ -24,4 +24,6 @@ export const progressMutationSchema = z.discriminatedUnion("operation", [
 export type ProgressMutation = z.infer<typeof progressMutationSchema>;
 export const trackerQuerySchema = z.object({ page: z.number().int().min(1).max(10000).default(1),
     schoolYear: z.string().trim().max(20).default(""), strand: z.string().trim().max(50).default(""), section: z.string().trim().max(50).default(""),
-    archived: z.boolean().default(false), view: z.enum(["overview", "queue"]).default("overview") }).strict();
+    archived: z.boolean().default(false), view: z.enum(["overview", "queue"]).default("overview"),
+    sortBy: z.enum(["paper", "verified", "overdue", "awaiting"]).optional(), sortDirection: z.enum(["asc", "desc"]).default("asc"),
+    includeCohortOptions: z.boolean().default(false) }).strict();

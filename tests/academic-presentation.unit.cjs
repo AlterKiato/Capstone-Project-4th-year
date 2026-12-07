@@ -1,4 +1,4 @@
-﻿/* eslint-disable @typescript-eslint/no-require-imports */
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { test } = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm'), ts = require('typescript');
 const React = require('react'), { renderToStaticMarkup } = require('react-dom/server');
 const { presentAcademicStatus } = require('../lib/academic-presentation.ts');
@@ -51,4 +51,37 @@ test('existing official result prioritizes current outcome with explicit score, 
     const html = renderToStaticMarkup(React.createElement(Component, { initial, submissionId: 12, latestVersion: 'v2' }));
     assert.doesNotMatch(html, /Record initial official result<\/button>/); assert.match(html, /Record reassessment/); assert.match(html, /Record subsequent actual defense/); assert.match(html, /Evaluated manuscript v1/); assert.match(html, /Latest manuscript: v2/);
     current.score = null; assert.match(renderToStaticMarkup(React.createElement(Component, { initial, submissionId: 12 })), /Complete pending score/);
+});
+test('student requirements map all eight condition codes without altering shared blockers', () => {
+    const { studentRequirementMessage } = require('../lib/academic-presentation.ts');
+    const codes = ['project', 'academic_result', 'score', 'redefense', 'corrections_documented', 'responses', 'manuscript', 'tracker'];
+    const mapped = codes.map(code => studentRequirementMessage(code));
+    assert.equal(new Set(mapped).size, 8);
+    for (const msg of mapped) assert.doesNotMatch(msg, /Additional clearance requirement is pending/);
+
+    const s = source(); s.clearances = []; s.current.score = null; s.evidence.tracker = { assigned: 1, verified: 0 };
+    const data = presentAcademicStatus(s);
+    assert.deepEqual(data.unmetConditionCodes, ['score', 'tracker']);
+    assert.match(data.blockers[0], /Official consolidated score is pending or unavailable\./);
+    assert.match(data.blockers[1], /Configure at least one Tracker milestone/);
+
+    const html = render(Summary, data);
+    assert.match(html, /Remaining requirements \(2\)/);
+    assert.match(html, /Waiting for your Adviser to record your official consolidated score\./);
+    assert.match(html, /Complete all assigned Tracker milestones and wait for your Adviser to officially verify each one\./);
+});
+test('printable clearance form maps all eight condition codes with Remaining Requirements heading', () => {
+    const { printableRequirementMessage } = require('../lib/academic-presentation.ts');
+    const codes = ['project', 'academic_result', 'score', 'redefense', 'corrections_documented', 'responses', 'manuscript', 'tracker'];
+    const mapped = codes.map(code => printableRequirementMessage(code));
+    assert.equal(new Set(mapped).size, 8);
+    for (const msg of mapped) assert.doesNotMatch(msg, /Additional clearance requirement is pending/);
+
+    const s = source(); s.clearances = []; s.current.score = null; s.evidence.tracker = { assigned: 1, verified: 0 };
+    const data = presentAcademicStatus(s);
+    const html = render(Form, data);
+    assert.match(html, /<strong>Remaining Requirements<\/strong>/);
+    assert.doesNotMatch(html, /Remaining system requirements/);
+    assert.match(html, /Official consolidated score is pending or unavailable\./);
+    assert.match(html, /At least one Tracker milestone must be configured, with every assigned milestone officially verified\./);
 });

@@ -1,5 +1,5 @@
 ﻿import "server-only";
-import { and, asc, count, countDistinct, eq, isNull, isNotNull, or, sql } from "drizzle-orm";
+import { and, asc, count, countDistinct, desc, eq, isNull, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import { currentMainAdviserPredicate } from "./research-supervision.repository";
@@ -30,16 +30,28 @@ export function createResearchTrackerRepository(database: Database) {
             const verifiedCount = sql<number>`coalesce(sum(case when ${completed} then 1 else 0 end),0)`.mapWith(Number);
             const overdueCount = sql<number>`coalesce(sum(case when ${overdue} then 1 else 0 end),0)`.mapWith(Number);
             const awaitingCount = sql<number>`coalesce(sum(case when ${awaiting} then 1 else 0 end),0)`.mapWith(Number);
+            const configuredCount = count(m.id);
             const [summary] = await tx.select({ papers: countDistinct(p.id), configuredPapers: sql<number>`count(distinct case when ${m.id} is not null then ${p.id} end)`.mapWith(Number),
                 configured: count(m.id), verified: verifiedCount, overdue: overdueCount, awaiting: awaitingCount })
                 .from(p).innerJoin(g, eq(g.id, p.groupId)).leftJoin(m, eq(m.paperId, p.id)).where(active);
+            const cohorts = query.includeCohortOptions && roleId === 2 && query.view === "overview"
+                ? await tx.selectDistinct({ schoolYear: g.schoolYear, strand: g.strand, section: g.section }).from(p).innerJoin(g, eq(g.id, p.groupId))
+                    .where(and(authority, currentMainAdviserPredicate(actorId))).orderBy(asc(g.schoolYear), asc(g.strand), asc(g.section))
+                : [];
             const where = roleId === 2 && query.archived && query.view === "overview"
                 ? and(cohort, or(eq(g.status, "archived"), and(eq(g.status, "active"), isNotNull(p.archivedAt)))) : active;
+            const order = (expression: SQL) => query.sortDirection === "desc" ? desc(expression) : asc(expression);
+            let paperOrder = [asc(p.id)];
+            if (query.sortBy === "paper") paperOrder = [order(sql`lower(${p.title})`), order(sql`lower(${g.groupName})`),
+                order(sql`lower(${g.schoolYear})`), order(sql`lower(${g.strand})`), order(sql`lower(${g.section})`), asc(p.id)];
+            else if (query.sortBy === "verified") paperOrder = [order(verifiedCount), asc(p.id)];
+            else if (query.sortBy === "overdue") paperOrder = [order(overdueCount), asc(p.id)];
+            else if (query.sortBy === "awaiting") paperOrder = [order(awaitingCount), asc(p.id)];
             const papers = query.view === "overview" ? await tx.select({ id: p.id, title: p.title, groupId: g.id, groupName: g.groupName,
                 schoolYear: g.schoolYear, strand: g.strand, section: g.section, groupStatus: g.status,
-                configured: count(m.id), verified: verifiedCount, overdue: overdueCount, awaiting: awaitingCount })
+                configured: configuredCount, verified: verifiedCount, overdue: overdueCount, awaiting: awaitingCount })
                 .from(p).innerJoin(g, eq(g.id, p.groupId)).leftJoin(m, eq(m.paperId, p.id)).where(where)
-                .groupBy(p.id, g.id).orderBy(asc(p.id)).limit(TRACKER_PAGE_SIZE + 1).offset((query.page - 1) * TRACKER_PAGE_SIZE) : [];
+                .groupBy(p.id, g.id).orderBy(...paperOrder).limit(TRACKER_PAGE_SIZE + 1).offset((query.page - 1) * TRACKER_PAGE_SIZE) : [];
             const queue = query.view === "queue" && roleId === 2 ? await tx.select({ id: m.id, paperId: p.id, paperTitle: p.title,
                 title: m.title, verificationType: m.verificationType, groupName: g.groupName, schoolYear: g.schoolYear, strand: g.strand, section: g.section,
                 pendingId: a.id, requestedAt: a.requestedAt })
@@ -49,7 +61,7 @@ export function createResearchTrackerRepository(database: Database) {
             return { summary: { configured: Number(summary?.configured ?? 0), verified: Number(summary?.verified ?? 0),
                 papers: Number(summary?.papers ?? 0), unconfigured: Number(summary?.papers ?? 0) - Number(summary?.configuredPapers ?? 0),
                 overdue: Number(summary?.overdue ?? 0), awaiting: Number(summary?.awaiting ?? 0) },
-                papers: papers.slice(0, TRACKER_PAGE_SIZE), queue: queue.slice(0, TRACKER_PAGE_SIZE),
+                filterOptions: { cohorts }, papers: papers.slice(0, TRACKER_PAGE_SIZE), queue: queue.slice(0, TRACKER_PAGE_SIZE),
                 hasMore: papers.length > TRACKER_PAGE_SIZE || queue.length > TRACKER_PAGE_SIZE, page: query.page, canManage: roleId === 2 };
         }, { isolationLevel: "repeatable read", accessMode: "read only" });
     } };

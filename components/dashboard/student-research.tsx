@@ -133,7 +133,7 @@ function StudentResearchContent({ studentId, workspace, target, notice, setNotic
                 </div>
             </> : <><h2 id="project-heading" tabIndex={-1}>Research Project</h2><p>{currentTarget.project !== undefined ? "Select an available research project to view its details." : workspace.groups.length ? "No research projects yet." : "Your Adviser must assign you to a research group before you can create a project."}</p></>}
         </section>
-        {project && <StudentAcademicStatus key={project.id} paperId={project.id} />}
+        {project && <StudentAcademicStatus key={`academic-status-${project.id}`} paperId={project.id} />}
         <section className={`dashboard-panel ${styles.submissionsPanel}`} aria-label="Research submissions">
             <div className={styles.submissionToolbar}><div role="tablist" aria-label="Research submissions" className={styles.researchTabs}>
                 {choices.map((choice, index) => <button key={choice} ref={element => { tabs.current[index] = element; }} id={`research-${choice}-tab`} type="button" role="tab" aria-controls={panels[choice]} aria-selected={tab === choice} tabIndex={tab === choice ? 0 : -1}
@@ -180,7 +180,7 @@ function StudentResearchContent({ studentId, workspace, target, notice, setNotic
                 </>}
             </div>
         </section>
-        {milestonesOpener && project && !project.archivedAt && !modal && !evaluation && !feedback && <QuickMilestonePanel key={project.id} paper={project} opener={milestonesOpener} onClose={() => setMilestonesOpener(null)} />}
+        {milestonesOpener && project && !project.archivedAt && !modal && !evaluation && !feedback && <QuickMilestonePanel key={`milestones-${project.id}`} paper={project} opener={milestonesOpener} onClose={() => setMilestonesOpener(null)} />}
         {evaluation && <StudentEvaluationDialog request={evaluation} onClose={() => setEvaluation(null)} />}
         {viewedSubmission && viewedFeedback && <StudentFeedbackDialog version={viewedSubmission.version} decision={viewedFeedback.decision} reviewedAt={viewedFeedback.createdAt} comments={viewedFeedback.comments} onClose={() => {
             setFeedback(null); requestAnimationFrame(() => document.getElementById(`feedback-${viewedFeedback.id}`)?.focus());
@@ -199,6 +199,6 @@ function StudentResearchContent({ studentId, workspace, target, notice, setNotic
                 </div>
             </div>
         </ResearchDialog>}
-        {modal === "upload" && project && uploadPaperId === project.id && <SubmissionUploadDialog key={project.id} project={project} revision={revisionExpected} onSuccess={() => success()} onClose={() => setModal(null)} />}
+        {modal === "upload" && project && uploadPaperId === project.id && <SubmissionUploadDialog key={`submission-upload-${project.id}`} project={project} revision={revisionExpected} onSuccess={() => success()} onClose={() => setModal(null)} />}
     </>;
 }

@@ -1,6 +1,6 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import type { AcademicPresentation } from "@/lib/academic-presentation";
-import { clearanceStateLabel } from "@/lib/academic-presentation";
+import { clearanceStateLabel, studentRequirementMessage } from "@/lib/academic-presentation";
 import styles from "./academic-status-summary.module.css";
 
 export default function AcademicStatusSummary({ data }: { data: AcademicPresentation }) {
@@ -19,8 +19,8 @@ export default function AcademicStatusSummary({ data }: { data: AcademicPresenta
         </dl>
         {data.academic?.requiresRedefense && <p className={styles.notice}>Re-defense is outstanding. Contact your Main Research Adviser.</p>}
         {data.clearance.state === "renewal" && <p className={styles.notice}>Academic evidence changed after the earlier clearance. A new authorized clearance decision is required.</p>}
-        {data.clearance.state !== "valid" && <details><summary>Remaining requirements ({data.blockers.length})</summary>{data.blockers.length ? <ul>{data.blockers.map(message => <li key={message}>{message}</li>)}</ul>
-            : <p>System prerequisites are satisfied. Your Main Research Adviser must verify external conditions and physical institutional approvals before granting clearance.</p>}</details>}
+        {data.clearance.state !== "valid" && <details className={styles.requirements}><summary>Remaining requirements ({data.unmetConditionCodes.length})</summary>{data.unmetConditionCodes.length ? <ul className={styles.requirementsList}>{data.unmetConditionCodes.map((code, index) => <li key={code}>{studentRequirementMessage(code, data.blockers[index])}</li>)}</ul>
+            : <p className={styles.requirementsEmpty}>System prerequisites are satisfied. Your Main Research Adviser must verify external conditions and physical institutional approvals before granting clearance.</p>}</details>}
         <p className={styles.help}>A recommendation records the defense outcome. Minor or major revisions may remain recorded after corrections and final clearance; routine manuscript revisions do not require another defense result.</p>
         {data.archived && <p className={styles.help}>Archived research history is read-only.</p>}
     </section>;

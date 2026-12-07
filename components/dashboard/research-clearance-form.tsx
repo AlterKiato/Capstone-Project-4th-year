@@ -1,5 +1,5 @@
-﻿import type { AcademicPresentation } from "@/lib/academic-presentation";
-import { clearanceStateLabel } from "@/lib/academic-presentation";
+import type { AcademicPresentation } from "@/lib/academic-presentation";
+import { clearanceStateLabel, printableRequirementMessage } from "@/lib/academic-presentation";
 import styles from "./research-clearance-form.module.css";
 const date = (value: string | null) => value ? new Date(value).toLocaleDateString("en-PH", { timeZone: "Asia/Manila", year: "numeric", month: "short", day: "numeric" }) : "Not recorded";
 export default function ResearchClearanceForm({ data }: { data: AcademicPresentation }) {
@@ -20,7 +20,7 @@ export default function ResearchClearanceForm({ data }: { data: AcademicPresenta
             <div><dt>Defense / evaluation date</dt><dd>{data.academic?.evaluationDate ?? "Not recorded"}</dd></div><div><dt>Re-defense</dt><dd>{data.academic?.requiresRedefense ? "Outstanding" : data.academic ? "No outstanding requirement recorded" : "Academic result not recorded"}</dd></div>
             <div><dt>Correction responses</dt><dd>{data.corrections.completed} / {data.corrections.required} completed{!data.corrections.documented && " · Required corrections undocumented"}</dd></div>
             <div><dt>Tracker milestones</dt><dd>{data.tracker.verified} / {data.tracker.assigned} officially verified{!data.tracker.configured && " · Not configured"}</dd></div></dl>
-            {!valid && <div className={styles.requirements}><strong>Remaining system requirements</strong>{data.blockers.length ? <ul>{data.blockers.map(message => <li key={message}>{message}</li>)}</ul> : <p>System prerequisites satisfied; external academic conditions and physical approvals still require Main Adviser confirmation and a clearance decision.</p>}</div>}
+            {!valid && <div className={styles.requirements}><strong>Remaining Requirements</strong>{data.unmetConditionCodes.length ? <ul>{data.unmetConditionCodes.map((code, index) => <li key={code}>{printableRequirementMessage(code, data.blockers[index])}</li>)}</ul> : <p>System prerequisites satisfied; external academic conditions and physical approvals still require Main Adviser confirmation and a clearance decision.</p>}</div>}
             <p className={styles.small}>The recommendation records the academic outcome and may remain Minor or Major Revisions after corrections are completed. Preparing or signing this form does not grant application clearance.</p>
         </section>
         <section className={styles.clearance}><h2>Recorded clearance status</h2><p><strong>{clearanceStateLabel(data.clearance.state)}</strong>{data.archived && " · Archived research history"}</p>

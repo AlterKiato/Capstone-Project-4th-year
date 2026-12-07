@@ -11,7 +11,8 @@ export default async function MainTrackerPage({ searchParams }: { searchParams: 
     const isMain = Boolean(await getCurrentMainAdviser(actor.userId));
     const query = await searchParams, paper = typeof query.paper === "string" && /^[1-9][0-9]*$/.test(query.paper) ? Number(query.paper) : undefined;
     const milestone = typeof query.milestone === "string" && /^[1-9][0-9]*$/.test(query.milestone) ? Number(query.milestone) : undefined;
-    const parsed = trackerQuerySchema.safeParse({ page: Number(query.page ?? 1), schoolYear: query.schoolYear ?? "", strand: query.strand ?? "", section: query.section ?? "", archived: query.archived === "true" });
-    return <main className="dashboard-page"><DashboardHeader title="Research Tracker" description="Authorized group requirements and verification." />
+    const parsed = trackerQuerySchema.safeParse({ page: Number(query.page ?? 1), schoolYear: query.schoolYear ?? "", strand: query.strand ?? "", section: query.section ?? "", archived: query.archived === "true",
+        sortBy: isMain ? query.sortBy : undefined, sortDirection: isMain ? query.sortDirection : undefined });
+    return <main className="dashboard-page" data-tracker-page><DashboardHeader title="Research Tracker" description="Authorized group requirements and verification." />
         <ResearchTracker key={JSON.stringify(query)} main canConfigure={isMain} initialQuery={parsed.success ? parsed.data : undefined} initialView={query.view === "queue" ? "queue" : query.view === "templates" ? "templates" : "overview"} initialPaperId={paper && paper <= 2147483647 ? paper : undefined} initialMilestoneId={milestone && milestone <= 2147483647 ? milestone : undefined} /></main>;
 }

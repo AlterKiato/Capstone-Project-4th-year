@@ -1,4 +1,4 @@
-﻿.page { padding: 1.5rem; min-width: 0; }
+.page { padding: 1.5rem; min-width: 0; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 52rem; margin: 0 auto 1rem; }
 .toolbar button, .toolbar a { min-height: 44px; display: inline-flex; align-items: center; }
 .toolbar button { padding: .5rem .875rem; }
@@ -15,7 +15,8 @@
 .facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem 1.25rem; margin: .5rem 0; }
 .facts dt { font-size: .8rem; color: var(--muted); }
 .facts dd { margin: .125rem 0 0; }
-.requirements ul { padding-left: 1.25rem; margin-block: .5rem; }
+.requirements ul { list-style: disc outside; padding-left: 1.25rem; margin-block: .5rem; color: var(--foreground); }
+.requirements li { margin-block: .25rem; line-height: 1.45; }
 .signature { display: grid; grid-template-columns: 2fr 1.25fr 1fr; gap: 1rem; margin-top: 1rem; padding-top: .75rem; font-size: .8rem; }
 .line { display: block; border-bottom: 1px solid currentColor; height: 2.25rem; }
 .footer { border-top: 1px solid var(--border); padding-top: .5rem; margin-top: 1.5rem; }
@@ -32,4 +33,6 @@
     .line { height: 10mm; } .footer { margin-top: 4mm; }
     .disclaimer { margin-block: 3mm; } .small, .footer, .disclaimer { font-size: 8.5pt; }
     .sheet h2, .sheet h3 { break-after: avoid; }
+    .requirements ul { list-style: disc outside; color: black; margin-block: 1.5mm; padding-left: 5mm; }
+    .requirements li { margin-block: 1mm; break-inside: avoid; }
 }

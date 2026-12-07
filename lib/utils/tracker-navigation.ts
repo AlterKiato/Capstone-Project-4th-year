@@ -1,4 +1,5 @@
-export type TrackerLocation = { view?: "overview" | "queue" | "templates"; page?: number; schoolYear?: string; strand?: string; section?: string; archived?: boolean; paper?: number; milestone?: number };
+export type TrackerLocation = { view?: "overview" | "queue" | "templates"; page?: number; schoolYear?: string; strand?: string; section?: string; archived?: boolean; paper?: number; milestone?: number;
+    sortBy?: "paper" | "verified" | "overdue" | "awaiting"; sortDirection?: "asc" | "desc" };
 export function trackerHref(value: TrackerLocation) {
     const query = new URLSearchParams();
     for (const [key, item] of Object.entries(value)) if (item !== undefined && item !== "" && item !== false) query.set(key, String(item));

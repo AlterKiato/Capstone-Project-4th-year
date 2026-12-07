@@ -132,6 +132,23 @@ test('import Back restores upload focus without clearing the selected file or me
     assert.equal(h.values[1], null); assert.equal(h.values[2], 'select');
 });
 
+test('Student academic status is contained in a collapsed disclosure with its content preserved', () => {
+    const h = harness();
+    const Status = h.load('components/dashboard/student-academic-status.tsx', {
+        '@/lib/actions/academic-presentation.action': { readAcademicPresentationAction: async () => { throw Error('Unexpected read'); } },
+        './academic-status-summary': { default: ({ data }) => React.createElement('section', null, `Academic summary for ${data.project.id}`) },
+    }).default;
+    let html = h.render(Status, { paperId: 17 });
+    assert.match(html, /<details class="disclosure">/);
+    assert.match(html, /<summary>View academic status<\/summary>/);
+    assert.match(html, /Loading academic status/);
+    assert.doesNotMatch(html, /<details[^>]* open/);
+    h.values[0] = { paperId: 17, data: { project: { id: 17 } } };
+    html = h.render(Status, { paperId: 17 });
+    assert.match(html, /Academic summary for 17/);
+    assert.doesNotMatch(html, /<details[^>]* open/);
+});
+
 function student(h, extra = {}, globals = {}) {
     return h.load('components/dashboard/student-research.tsx', {
         './quick-milestone-panel': { default: props => { h.panel = props; return null; } },

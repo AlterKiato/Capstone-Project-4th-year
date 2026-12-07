@@ -1,4 +1,4 @@
-﻿.summary { min-width: 0; margin-block: 1rem; padding-block: 1rem; border-block: 1px solid var(--border); overflow-wrap: anywhere; }
+.summary { min-width: 0; margin-block: 1rem; padding-block: 1rem; border-block: 1px solid var(--border); overflow-wrap: anywhere; }
 .header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; flex-wrap: wrap; }
 .header h2 { margin: 0; font-size: 1.1rem; }
 .state { margin: .5rem 0; font-weight: 650; color: var(--brand); }
@@ -10,3 +10,12 @@
 .notice { padding: .75rem; background: var(--notice); border-left: 3px solid var(--warning); }
 .summary summary { cursor: pointer; color: var(--brand); min-height: 44px; padding-block: .75rem; }
 .summary li { margin-block: .5rem; }
+.requirements { margin-block: .75rem; padding-block: .25rem; border-block: 1px solid var(--border); }
+.requirementsList { list-style: disc; margin: .25rem 0 .5rem; padding-left: 1.25rem; color: var(--foreground); }
+.requirementsList li { margin-block: .35rem; line-height: 1.45; }
+.requirementsEmpty { margin: .25rem 0 .5rem; line-height: 1.45; color: var(--foreground); }
+.disclosure { min-width: 0; margin-block: .35rem; }
+.disclosure > summary { width: fit-content; max-width: 100%; min-height: 44px; padding: .5rem .25rem; border-radius: var(--radius-control); color: var(--action); font-size: .875rem; font-weight: 650; overflow-wrap: anywhere; cursor: pointer; }
+.disclosure > summary:hover { background: var(--surface-hover); }
+.disclosure > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.disclosure[open] > summary { margin-bottom: .25rem; }

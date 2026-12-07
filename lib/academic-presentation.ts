@@ -1,4 +1,4 @@
-﻿import type { AcademicResult } from "@/lib/academic-results";
+import type { AcademicResult } from "@/lib/academic-results";
 import { academicClearanceEligibility, type ClearanceEvidence } from "@/lib/academic-clearance";
 import type { ResearchClearance } from "@/lib/research-clearance";
 
@@ -26,9 +26,40 @@ export function presentAcademicStatus(source: AcademicPresentationSource, now = 
             adviser: valid?.adviser ?? null, invalidatedAt: latest?.invalidatedAt ?? null,
             clearedVersion: valid ? evidence.submissions.find(row => row.id === valid.submissionId)?.version ?? null : null },
         publication: { published: publication.published, version: publication.version, publishedAt: publication.publishedAt }, eligible: eligibility.eligible, blockers: eligibility.unmetConditions.map(row => row.message),
+        unmetConditionCodes: eligibility.unmetConditions.map(row => row.code),
     };
 }
 export type AcademicPresentation = ReturnType<typeof presentAcademicStatus>;
+
+const STUDENT_REQUIREMENT_MESSAGES: Record<string, string> = {
+    project: "This research project is archived or inactive and cannot proceed to clearance.",
+    academic_result: "Waiting for your Adviser to record an official academic result for an applicable manuscript.",
+    score: "Waiting for your Adviser to record your official consolidated score.",
+    redefense: "Complete your required re-defense and wait for your Adviser to record the new defense result.",
+    corrections_documented: "Waiting for your Adviser to document official corrections on the evaluated manuscript or a later version.",
+    responses: "Submit and finalize your responses to all official corrections, and resolve any unclear revision history.",
+    manuscript: "Waiting for your Adviser to approve your latest submitted manuscript.",
+    tracker: "Complete all assigned Tracker milestones and wait for your Adviser to officially verify each one.",
+};
+
+export function studentRequirementMessage(code: string, fallback?: string): string {
+    return STUDENT_REQUIREMENT_MESSAGES[code] ?? fallback ?? "Additional clearance requirement is pending.";
+}
+
+const PRINTABLE_REQUIREMENT_MESSAGES: Record<string, string> = {
+    project: "Project is archived or inactive and cannot proceed to clearance.",
+    academic_result: "Official academic result must be recorded for an applicable manuscript.",
+    score: "Official consolidated score is pending or unavailable.",
+    redefense: "Required re-defense must be completed and recorded as a new defense result.",
+    corrections_documented: "Official corrections must be documented on the evaluated manuscript or a later version.",
+    responses: "All official correction responses must be submitted and finalized, with no ambiguous revision history.",
+    manuscript: "Latest submitted manuscript must receive authorized Adviser approval.",
+    tracker: "At least one Tracker milestone must be configured, with every assigned milestone officially verified.",
+};
+
+export function printableRequirementMessage(code: string, fallback?: string): string {
+    return PRINTABLE_REQUIREMENT_MESSAGES[code] ?? fallback ?? "Additional clearance requirement is pending.";
+}
 export function clearanceStateLabel(state: AcademicPresentation["clearance"]["state"]) {
     return state === "valid" ? "Final Research Paper Approved — Valid Clearance" : state === "renewal" ? "Clearance Renewal Required" : "Final Clearance Pending";
 }
