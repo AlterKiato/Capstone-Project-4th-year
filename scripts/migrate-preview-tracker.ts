@@ -16,10 +16,10 @@ export function trackerArguments(args: string[], interactive = false) {
     let range: TrackerRange = "0030";
     const through = pairs.indexOf("--through");
     if (through !== -1) {
-        if (through % 2 || pairs[through + 1] !== "0033") throw new Error("Tracker range refused.");
-        range = "0033"; pairs.splice(through, 2);
+        if (through % 2 || !["0033", "0037"].includes(pairs[through + 1])) throw new Error("Tracker range refused.");
+        range = pairs[through + 1] as TrackerRange; pairs.splice(through, 2);
     }
-    if (mode === "--prepare" && range === "0033" && !pairs.length) return {execute: false, prepare: true, range, options: new Map<string, string>()};
+    if (mode === "--prepare" && range !== "0030" && !pairs.length) return {execute: false, prepare: true, range, options: new Map<string, string>()};
     if (!["--inspect", "--execute"].includes(mode) || pairs.length % 2) throw new Error("Tracker arguments refused.");
     const options = new Map<string, string>();
     const keys = ["--profile", "--confirm-target", "--confirm-source", "--confirm-data-api-disabled", "--confirm-quiet-window", "--backup-evidence", "--confirm-backup", "--confirm-older-writers-excluded"];
@@ -61,14 +61,14 @@ export async function main(args = process.argv.slice(2)) {
             connection: { ...config.options.connection, ...(readOnly ? {default_transaction_read_only: true} : {}),
                 statement_timeout: 10000, lock_timeout: 3000, idle_in_transaction_session_timeout: 30000 },
         });
-        const inspect = async () => {
+        const inspect = async (reference?: Awaited<ReturnType<typeof inspectTrackerState>>) => {
             const reader = connect(true);
             try {
                 return await reader.begin("isolation level repeatable read read only", async tx => {
                     await tx`set local search_path=pg_catalog,public`;
                     const [mode] = await tx`select current_setting('transaction_read_only') as read_only`;
                     if (mode.read_only !== "on") throw new Error("Read-only inspection required.");
-                    return inspectTrackerState(tx as unknown as postgres.Sql, config, false, range);
+                    return inspectTrackerState(tx as unknown as postgres.Sql, config, false, range, reference?.retirement);
                 });
             } finally { await reader.end({timeout:2}); }
         };
@@ -96,7 +96,7 @@ export async function main(args = process.argv.slice(2)) {
                 await applyTrackerMigration(tx, writer!.options, range);
                 await grantTrackerRuntime(tx as unknown as postgres.Sql, undefined, range);
                 await verifyTrackerTransition(tx as unknown as postgres.Sql, range);
-                const after = await inspectTrackerState(tx as unknown as postgres.Sql, config, true, range);
+                const after = await inspectTrackerState(tx as unknown as postgres.Sql, config, true, range, before.retirement);
                 verifyTrackerPreservation(before,after,range);
                 stage = "commit and independent durable verification";
                 return after;

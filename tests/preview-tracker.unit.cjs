@@ -10,8 +10,13 @@ for(const entry of journal.entries.slice(31)) {
  fs.unlinkSync(path.join(fixture,'db/migrations/meta',String(entry.idx).padStart(4,'0')+'_snapshot.json'));
 }
 journal.entries=journal.entries.slice(0,31);fs.writeFileSync(path.join(fixture,'db/migrations/meta/_journal.json'),JSON.stringify(journal,null,2));
+const releaseFixture=fs.mkdtempSync(path.join(os.tmpdir(),'tracker-0033-'));
+fs.cpSync(path.join(root,'db/migrations'),path.join(releaseFixture,'db/migrations'),{recursive:true});
+const releaseJournal=JSON.parse(fs.readFileSync(path.join(releaseFixture,'db/migrations/meta/_journal.json')));
+for(const entry of releaseJournal.entries.slice(34)){fs.unlinkSync(path.join(releaseFixture,'db/migrations',entry.tag+'.sql'));fs.unlinkSync(path.join(releaseFixture,'db/migrations/meta',String(entry.idx).padStart(4,'0')+'_snapshot.json'));}
+releaseJournal.entries=releaseJournal.entries.slice(0,34);fs.writeFileSync(path.join(releaseFixture,'db/migrations/meta/_journal.json'),JSON.stringify(releaseJournal,null,2));
 process.chdir(fixture);
-cleanup(()=>{process.chdir(root);fs.rmSync(fixture,{recursive:true,force:true});});
+cleanup(()=>{process.chdir(root);fs.rmSync(fixture,{recursive:true,force:true});fs.rmSync(releaseFixture,{recursive:true,force:true});});
 const pins=source.trackerSource(),ledger=n=>pins.migrations.slice(0,n).map((m,i)=>({id:i*2+1,hash:m.hash,created_at:String(m.folderMillis)}));
 const state=n=>({target:'a'.repeat(64),source:pins.hash,entries:n,ledger:ledger(n),ledgerSequence:{last_value:n===30?'64':'65',is_called:true},preservedData:'preserved',catalog:n===30?'before':'after',canonicalVerified:true});
 function after(){const s=state(31);s.ledger[30].id=65;return s;}
@@ -63,7 +68,7 @@ test('historical WP4 focused protections pass in a temporary exact-30 source fix
 });
 
 
-async function releaseCheck(check) { process.chdir(root); try { await check(source.trackerSource('0033')); } finally { process.chdir(fixture); } }
+async function releaseCheck(check) { process.chdir(releaseFixture); try { await check(source.trackerSource('0033')); } finally { process.chdir(fixture); } }
 function releaseState(pins,n) {
  const rows=pins.migrations.slice(0,n).map((m,i)=>({id:i<30?i*2+1:65+i-30,hash:m.hash,created_at:String(m.folderMillis)}));
  return {...state(30),source:pins.hash,entries:n,ledger:rows,ledgerSequence:{last_value:n===30?'64':'68',is_called:true},catalog:n===30?'before':'after'};
@@ -78,7 +83,7 @@ test('explicit 0033 preparation binds all artifacts, order, ledger and future dr
  assert.throws(()=>cli.trackerArguments([...args(),'--through','0033'],false));
  for(const a of [['--prepare'],['--prepare','--through','0034'],['--prepare','--through','0033','--through','0033']])assert.throws(()=>cli.trackerArguments(a));
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'release-drift-'));
- try { fs.cpSync(path.join(root,'db/migrations'),path.join(temp,'db/migrations'),{recursive:true});process.chdir(temp);fs.appendFileSync('db/migrations/0033_group_project_archive.sql','\n-- drift');assert.throws(()=>source.trackerSource('0033')); }
+ try { fs.cpSync(path.join(releaseFixture,'db/migrations'),path.join(temp,'db/migrations'),{recursive:true});process.chdir(temp);fs.appendFileSync('db/migrations/0033_group_project_archive.sql','\n-- drift');assert.throws(()=>source.trackerSource('0033')); }
  finally {process.chdir(root);fs.rmSync(temp,{recursive:true,force:true});}
 }));
 test('0033 grants retain column-only announcement edits and reject immutable updates or widened response rights',()=>releaseCheck(async pins=>{
@@ -93,7 +98,7 @@ test('0033 grants retain column-only announcement edits and reject immutable upd
    else if(q.includes('as insertable'))r={insertable:true,usable:true};else if(q.includes('as invalid'))r={invalid:false};
    else if(q.includes('as allowed')) {
     const name=v[1]?.replace('public.','');
-    const allowed=q.includes("'public.announcements'")?policy.ANNOUNCEMENT_UPDATES.includes(v[1]):q.includes('has_column_privilege')?true:policy.runtimeSequences('0033').includes(name)?v[2]==='USAGE':policy.runtimeRights('0033')[name].includes(v[2]);
+    const allowed=q.includes('has_column_privilege')&&v.length===3&&name==='announcements'?policy.ANNOUNCEMENT_UPDATES.includes(v[2]):q.includes('has_column_privilege')?true:policy.runtimeSequences('0033').includes(name)?v[2]==='USAGE':policy.runtimeRights('0033')[name].includes(v[2]);
     r={allowed,grantable:false};
    }
    change(q,v,r);return [r];
@@ -104,7 +109,7 @@ test('0033 grants retain column-only announcement edits and reject immutable upd
  const grants=sql.calls.filter(q=>q.startsWith('grant '));assert.equal(grants.length,13);
  assert(grants.includes('grant update (title,message,updated_at,revision,archived_at) on table public.announcements to thesishs_preview_runtime'));
  assert(grants.includes('grant SELECT,INSERT,UPDATE on table public.revision_group_responses to thesishs_preview_runtime'));
- for(const change of [(q,v,r)=>{if(q.includes("'public.announcements'")&&v[1]==='author_id')r.allowed=true;},(q,v,r)=>{if(v[1]==='public.revision_group_responses'&&v[2]==='DELETE')r.allowed=true;},(q,v,r)=>{if(q.includes('as invalid'))r.invalid=true;}])await assert.rejects(()=>policy.verifyTrackerRuntime(sqlDouble(change),true,undefined,'0033'));
+ for(const change of [(q,v,r)=>{if(v[1]==='public.announcements'&&v[2]==='author_id')r.allowed=true;},(q,v,r)=>{if(v[1]==='public.revision_group_responses'&&v[2]==='DELETE')r.allowed=true;},(q,v,r)=>{if(q.includes('as invalid'))r.invalid=true;}])await assert.rejects(()=>policy.verifyTrackerRuntime(sqlDouble(change),true,undefined,'0033'));
 }));
 test('0033 backup and preservation bind the reviewed range and independent readback never retries',()=>releaseCheck(async pins=>{
  const before=releaseState(pins,30),after=releaseState(pins,34),b=backup();

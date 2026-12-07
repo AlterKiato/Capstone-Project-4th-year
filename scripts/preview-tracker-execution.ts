@@ -66,14 +66,14 @@ export function readTrackerBackup(path:string,hash:string,before:TrackerState, r
     run(["--file=NUL",archive]); // decode all payloads, no connection and no restore
     verifyTrackerArchive(inventory,schema,range);return hash;
 }
-export async function upgradeTracker(io:{inspect():Promise<TrackerState>;apply(before:TrackerState):Promise<TrackerState>},approval:{execute:boolean;target:string;source:string}, range: TrackerRange = "0030") {
+export async function upgradeTracker(io:{inspect(reference?:TrackerState):Promise<TrackerState>;apply(before:TrackerState):Promise<TrackerState>},approval:{execute:boolean;target:string;source:string}, range: TrackerRange = "0030") {
     assert(approval.execute);assert.equal(approval.source,trackerSource(range).hash);
     const before=await io.inspect();verifyTrackerLedger(before.ledger,30,range);assert(before.canonicalVerified);assert.equal(before.target,approval.target);
     let committed:TrackerState;
     try{committed=await io.apply(before);assert(committed.canonicalVerified);verifyTrackerPreservation(before,committed,range);}
     catch{try{await io.inspect();}catch{/* one independent inspection, never replay */}throw new Error("Tracker execution unconfirmed; inspect durable state before any further operation.");}
     let durable:TrackerState;
-    try {durable=await io.inspect();verifyTrackerPreservation(before,durable,range);assert.equal(durable.catalog,committed.catalog);}
+    try {durable=await io.inspect(committed);verifyTrackerPreservation(before,durable,range);assert.equal(durable.catalog,committed.catalog);}
     catch {throw new Error("Tracker execution unconfirmed; inspect durable state before any further operation.");}
     return {result:`upgraded-tracker-${range}-confirmed`,before,after:durable};
 }

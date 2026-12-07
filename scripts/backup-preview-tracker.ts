@@ -15,7 +15,7 @@ export async function main(args=process.argv.slice(2)) {
     try {
         let range: TrackerRange = "0030";
         const through = args.indexOf("--through");
-        if (through !== -1) { assert(through % 2 === 1 && args[through + 1] === "0033"); range = "0033"; args = [...args]; args.splice(through, 2); }
+        if (through !== -1) { assert(through % 2 === 1 && ["0033", "0037"].includes(args[through + 1])); range = args[through + 1] as TrackerRange; args = [...args]; args.splice(through, 2); }
         assert(args[0]==="--create"&&process.stdin.isTTY&&process.stdout.isTTY);
         const keys=["--profile","--service-file","--password-file","--ca-file","--directory","--pg-bin","--confirm-target","--confirm-source","--confirm-quiet-window"];
         const opts=new Map<string,string>();assert.equal(args.length,1+keys.length*2);

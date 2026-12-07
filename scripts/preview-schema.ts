@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import type postgres from "postgres";
 import { previewMigrationSource, workspaceMigrationSource, supervisionMigrationSource, progressMigrationSource, revisionMigrationSource, emailOtpMigrationSource, evaluationTemplateMigrationSource, submissionEvaluationMigrationSource, coEvaluationMigrationSource } from "./preview-migration-source";
 import { catalogCheck, catalogDefault, catalogIndex, catalogIdentifier } from "./preview-catalog-contract";
+import { verify0037Routines } from "./preview-tracker-0037";
 import { verifyEvaluationRoutines } from "./preview-evaluations";
 import { wp4MigrationSource } from "./preview-migration-source";
 import { trackerSource, type TrackerRange } from "./preview-tracker-source";
@@ -79,7 +80,7 @@ async function verifyLedgerCatalog(client: postgres.Sql) {
 // Separate Tracker contract: historical mode recognition remains unchanged.
 // Predecessor inspection is SELECT-only. Installed new expressions/defaults are
 // canonicalized from pinned source in temporary objects in the guarded writer.
-export async function verifyTrackerCatalog(client: postgres.Sql, entries: 30 | 31 | 34, canonicalize = false, range: TrackerRange = "0030") {
+export async function verifyTrackerCatalog(client: postgres.Sql, entries: 30 | 31 | 34 | 38, canonicalize = false, range: TrackerRange = "0030") {
     assert([30, trackerSource(range).end].includes(entries));
     assert(entries === 30 || canonicalize, "Installed Tracker needs transaction-verified catalog receipt");
     await verifyLedgerCatalog(client);
@@ -92,7 +93,7 @@ export async function verifyLocalWorkspaceSchema(client: postgres.Sql, entries: 
     return verifySchema(client, entries === 17 ? "upgrade-0016" : "workspace-baseline", entries);
 }
 
-async function verifySchema(client: postgres.Sql, mode: PreviewSchemaMode, localEntries?: 15 | 16 | 17, catalogOnly = false, trackerEntries?: 30 | 31 | 34, range: TrackerRange = "0030") {
+async function verifySchema(client: postgres.Sql, mode: PreviewSchemaMode, localEntries?: 15 | 16 | 17, catalogOnly = false, trackerEntries?: 30 | 31 | 34 | 38, range: TrackerRange = "0030") {
     let schemaObject = "public", schemaAssertion = "table-set";
     try {
         const immutable = mode === "evaluation-installed" || mode === "co-evaluation-installed" || mode === "wp4-installed";
@@ -255,7 +256,8 @@ async function verifySchema(client: postgres.Sql, mode: PreviewSchemaMode, local
             exists(select 1 from pg_type t join pg_namespace n on n.oid=t.typnamespace where n.nspname='public' and t.typtype in ('d','e','r','m')
                 and not exists(select 1 from pg_depend d where d.classid='pg_type'::regclass and d.objid=t.oid and d.deptype='e')) as types`;
         assert.equal(unexpected.routines, immutable); assert.equal(unexpected.types, false);
-        if (immutable) await verifyEvaluationRoutines(client, trackerEntries ? trackerSource(range).migrations[22].sql.find(s => s.includes("CREATE FUNCTION public.prevent_submission_evaluation_mutation()")) : undefined);
+        if (trackerEntries === 38) await verify0037Routines(client);
+        else if (immutable) await verifyEvaluationRoutines(client, trackerEntries ? trackerSource(range).migrations[22].sql.find(s => s.includes("CREATE FUNCTION public.prevent_submission_evaluation_mutation()")) : undefined);
         for (const s of sequences) {
             schemaObject = `public.${s.sequencename}`; schemaAssertion = "sequence-properties";
             assert.equal(String(s.start_value), '1'); assert.equal(String(s.min_value), '1'); assert.equal(String(s.max_value), '2147483647');
