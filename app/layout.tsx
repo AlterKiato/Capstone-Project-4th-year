@@ -1,23 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Source_Serif_4 } from "next/font/google";
+import localFont from "next/font/local";
+import "./fonts/fallbacks.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { THEME_COLORS, THEME_INITIALIZATION } from "@/lib/theme";
 
-const manrope = Manrope({
+const manrope = localFont({
+  src: "./fonts/manrope-variable.woff2",
+  weight: "200 800",
+  style: "normal",
   variable: "--font-manrope",
-  subsets: ["latin"],
   display: "swap",
-  fallback: ["Arial", "Helvetica", "sans-serif"],
+  adjustFontFallback: false, // Retain the existing Google-loader metrics in fallbacks.css.
+  fallback: ["Manrope Metric Fallback", "Arial", "Helvetica", "sans-serif"],
 });
 
-const sourceSerif = Source_Serif_4({
+const sourceSerif = localFont({
+  src: "./fonts/source-serif-4-variable.woff2",
   variable: "--font-source-serif",
-  subsets: ["latin"],
   style: "normal",
-  weight: "variable",
+  weight: "200 900",
   display: "swap",
-  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: false,
+  fallback: ["Source Serif Metric Fallback", "Georgia", "Times New Roman", "serif"],
   preload: false,
 });
 
@@ -46,6 +51,8 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       className={`${manrope.variable} ${sourceSerif.variable} h-full antialiased`}
+      // The previous Google request exposed weight only, holding Source Serif's opsz at 20.
+      style={{ fontOpticalSizing: "none" }}
     >
       <head><script dangerouslySetInnerHTML={{ __html: THEME_INITIALIZATION }} /></head>
       <body className="min-h-full flex flex-col"><ThemeProvider>{children}</ThemeProvider></body>

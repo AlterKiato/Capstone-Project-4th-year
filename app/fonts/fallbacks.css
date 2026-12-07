@@ -1,0 +1,18 @@
+/* Preserve next/font/google's Next 16.4.6 fallback metrics during font-display: swap. */
+@font-face {
+  font-family: "Manrope Metric Fallback";
+  src: local("Arial");
+  ascent-override: 103.31%;
+  descent-override: 29.07%;
+  line-gap-override: 0%;
+  size-adjust: 103.19%;
+}
+
+@font-face {
+  font-family: "Source Serif Metric Fallback";
+  src: local("Times New Roman");
+  ascent-override: 87.87%;
+  descent-override: 28.41%;
+  line-gap-override: 0%;
+  size-adjust: 117.91%;
+}
