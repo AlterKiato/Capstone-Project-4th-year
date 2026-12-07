@@ -96,7 +96,7 @@ test('templates keep all four audience payloads and publication confirmation wit
         assert(publishAnnouncementSchema.safeParse(payload).success);
         if (mode === 'strands') assert.deepEqual(payload.audience.strands, ['STEM']);
         if (mode === 'sections') assert.deepEqual(payload.audience.sectionIds, [10]);
-        assert(f.tree().some(n => n.type === 'p' && typeof n.props.children === 'string' && n.props.children.includes('does not limit who can read it')));
+        assert.equal(f.calls.length, 1, 'One confirmed publish sends only the validated audience payload');
         f.choose('redefense'); assert.equal(f.dialog().submitDisabled, true);
     }
 });

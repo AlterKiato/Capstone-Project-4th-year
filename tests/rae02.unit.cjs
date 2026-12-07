@@ -19,13 +19,13 @@ function load(file, mocks = {}) {
 
 const dialect = new PgDialect();
 function authorityFixture(main, rows) {
-    const locks=[];
-    const tx={select(){const value=rows.shift();assert(value);const q={from(){return q},innerJoin(){return q},where(){return q},for(mode){locks.push(mode);return q},then(ok,bad){return Promise.resolve(value).then(ok,bad)}};return q}};
+    const locks=[],predicates=[];
+    const tx={select(){const value=rows.shift();assert(value);const q={from(){return q},innerJoin(){return q},where(predicate){predicates.push(dialect.sqlToQuery(predicate));return q},for(mode){locks.push(mode);return q},then(ok,bad){return Promise.resolve(value).then(ok,bad)}};return q}};
     const repository=load('lib/repositories/research-adviser.repository.ts',{
         '@/lib/db':{db:{}}, './research-supervision.repository':{lockCurrentMainAdviser:async()=>main,currentMainAdviserPredicate:()=>require('drizzle-orm').sql`main_scope`},
         './group-message-read-state.repository':{},
     });
-    return{repository,tx,locks};
+    return{repository,tx,locks,predicates};
 }
 test('combined scope reuses live RA exact-group policy and never historical delegation',()=>{
     const{repository}=authorityFixture(null,[]);
@@ -36,6 +36,13 @@ test('transaction guard distinguishes Main, assigned RA, missing assignment and 
     for(const[main,rows,expected,lockCount]of [[[],[[{status:'active'}]],'main',1],[null,[[{id:9}],[{status:'active'}],[{id:20}]],'research',3],[null,[[{id:9}],[{status:'active'}],[]],null,3],[null,[[]],null,1],[null,[[{id:9}],[{status:'archived'}]],null,2]]){
         const f=authorityFixture(main,rows);assert.equal(await f.repository.lockGroupReviewAdviser(f.tx,3,12),expected);assert.equal(f.locks.length,lockCount);
     }
+    // No assignment row for the requested foreign group; actual guard SQL must bind that exact group and actor.
+    const foreign=authorityFixture(null,[[{id:9}],[{status:'active'}],[]]);
+    assert.equal(await foreign.repository.lockGroupReviewAdviser(foreign.tx,3,13),null);
+    const scope=foreign.predicates.at(-1);
+    assert.match(scope.sql,/"research_group_adviser_assignments"\."group_id" =/);
+    assert.deepEqual(scope.params,[13,3]);
+    assert.match(scope.sql,/"ended_at" is null/);assert.match(scope.sql,/"revoked_at" is null/);
 });
 test('RA verification records its actual actor while definitions and deadline changes stay reserved',async()=>{
     const row={id:1,paperId:12,revision:0,verificationType:'manuscript',submissionId:40,verifiedAt:null};let writes=0,logged=0,saved;
@@ -70,6 +77,7 @@ test('RA directory presentation omits creation, membership and assignment contro
     const Component=load('components/dashboard/adviser-groups.tsx',{
         react:{...React,useEffect(){}},'next/navigation':{useRouter:()=>({refresh(){}})},'next/link':{default:p=>React.createElement('a',p,p.children)},
         './create-research-group-dialog':{default:()=>null},'@/lib/actions/group-member.action':{},'@/lib/actions/group-leadership.action':{},
+        './bulk-research-adviser-assignment':{default:()=>React.createElement('span',null,'BULK_ASSIGN_RA')},
         './research-adviser-controls':{GroupResearchAdviser:()=>React.createElement('span',null,'ASSIGN_RA'),GroupNameControl:()=>React.createElement('span',null,'EDIT_NAME')},
         './adviser-groups.module.css':{default:{}},'./student-ui.module.css':{default:{}},'./project-archive-control':{default:()=>null},'./navigation-icon':{default:()=>null},
     }).default;

@@ -53,6 +53,11 @@ test('existing route selection accepts authorized projects only and safely ignor
     const workspace = { projects: [{ id: 10 }, { id: 20 }], submissions: [] };
     const select = project => resolveResearchTarget(workspace, { project }).project?.id;
     assert.equal(select('20'), 20);
-    for (const raw of ['999', '../20', '20.5', ['20'], '9007199254740992']) assert.equal(select(raw), 10);
+    assert.equal(select(undefined), 10);
+    for (const raw of ['999', '../20', '20.5', ['20'], '9007199254740992']) {
+        const target = resolveResearchTarget(workspace, { project: raw });
+        assert.equal(target.project, undefined);
+        assert.equal(target.invalid, true, 'Invalid explicit targets never silently select another project');
+    }
     assert.equal(resolveResearchTarget({ projects: [], submissions: [] }, { project: '20' }).project, undefined);
 });

@@ -18,7 +18,7 @@ test('live historical operator remains fail-closed with unpublished 0030 present
 function fixture(){
  const state={actor:{userId:1,roleId:2},main:1,active:true,member:true,rows:[],logs:[],evidence:[{id:1,version:'v1',paperId:1,status:'Submitted'},{id:2,version:'v2',paperId:1,status:'Revision Required'},{id:3,version:'v3',paperId:1,status:'Approved'},{id:8,version:'v8',paperId:1,status:'Approved'}],failLog:false};
  const repo={async withPaper(id,role,paperId,operation){if(!state.active||paperId!==1||!(role===2&&id===state.main||role===3&&id===3&&state.member))return null;
- const old=structuredClone(state);try{return await operation({canManage:role===2,templateAssigned:false,readOnly:false,pending:async()=>undefined,list:async()=>({milestones:state.rows,submissions:state.evidence,attempts:[],historyLimited:false}),milestone:async id=>state.rows.find(r=>r.id===id),evidence:async id=>state.evidence.find(r=>r.id===id),
+ const old=structuredClone(state);try{return await operation({canManage:role===2,canConfigure:role===2&&id===state.main,templateAssigned:false,readOnly:false,pending:async()=>undefined,list:async()=>({milestones:state.rows,submissions:state.evidence,attempts:[],historyLimited:false}),milestone:async id=>state.rows.find(r=>r.id===id),evidence:async id=>state.evidence.find(r=>r.id===id),
  create:async(title,dueDate)=>{const row={id:1,paperId:1,title,dueDate,submissionId:null,verifiedBy:null,verifiedAt:null,revision:0,description:'',completionCriteria:'',displaySequence:null,verificationType:'manuscript',templateId:null,templateRequirementId:null,baselineDueDate:null,effectiveDueDate:null,currentManualAttemptId:null,extensionReason:null};state.rows.push(row);return row;},
  patch:async(row,patch)=>{const saved={...row,...patch,revision:row.revision+1};state.rows=state.rows.map(r=>r.id===row.id?saved:r);return saved;},log:async(...args)=>{if(state.failLog)throw Error('PRIVATE_AUDIT_FAILURE');state.logs.push(args);}});}catch(e){Object.assign(state,old);throw e;}}};
  const service=load('lib/services/research-progress.service.ts',{'@/lib/db':{db:{}},'@/lib/auth/current-account':{getCurrentAccount:async()=>state.actor},'@/lib/repositories/research-progress.repository':{createResearchProgressRepository:()=>repo}}).createResearchProgressService(repo,async()=>state.actor);
@@ -85,7 +85,8 @@ test('0018 orchestration refuses bad source/target/history and validates indepen
 test('real repository SQL pins current authority, membership, paper/evidence and locks submission before paper',async()=>{
  const {drizzle}=require('drizzle-orm/pg-proxy'),schema=require('../db/schema/index.ts');
  const guard=load('lib/repositories/research-supervision.repository.ts',{'@/lib/db':{db:{}},'./group-message-read-state.repository':{reconcileMessageReaders:async()=>{}}});
- const {createResearchProgressRepository}=load('lib/repositories/research-progress.repository.ts',{'./research-supervision.repository':guard});
+ const reviewGuard=load('lib/repositories/research-adviser.repository.ts',{'@/lib/db':{db:{}},'./research-supervision.repository':guard,'./group-message-read-state.repository':{}});
+ const {createResearchProgressRepository}=load('lib/repositories/research-progress.repository.ts',{'./research-adviser.repository':reviewGuard});
  const state={id:3,role:3,active:true,main:1,member:true,groupStatus:'active',queries:[]};
  const db=drizzle(async(query,params)=>{
   state.queries.push({query,params});let row;

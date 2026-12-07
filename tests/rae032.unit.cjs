@@ -77,5 +77,5 @@ test('filters, select-all scope, filter-change clearing and no-effective-change 
 test('entry is MRA-only and dialog keeps independent keyboard-scrollable list and stacked viewport-bounded CSS',()=>{
     const source=fs.readFileSync('components/dashboard/adviser-groups.tsx','utf8');assert.match(source,/canManage && <div[^>]+><BulkResearchAdviserAssignment/);assert.match(source,/GroupResearchAdviser/);
     const css=fs.readFileSync('components/dashboard/bulk-research-adviser-assignment.module.css','utf8');assert.match(css,/1.85fr/);assert.match(css,/100dvh/);assert.match(css,/overflow-y: auto/);assert.match(css,/scrollbar-width: none/);assert.match(css,/max-width: 720px/);
-    const modal=fs.readFileSync('components/dashboard/bulk-research-adviser-assignment.tsx','utf8');assert.match(modal,/aria-label="Filtered active research groups" tabIndex=\{0\}/);assert.match(modal,/More groups below/);assert.match(modal,/scrollContent/);
+    const modal=fs.readFileSync('components/dashboard/bulk-research-adviser-assignment.tsx','utf8');assert.match(modal,/aria-label="Filtered active research groups" tabIndex=\{0\}/);assert.match(modal,/Scroll to see more groups\./);assert.match(modal,/scrollContent/);
 });

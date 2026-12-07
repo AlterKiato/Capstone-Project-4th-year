@@ -31,6 +31,7 @@ const record = (author = 7, archived = null, revision = 0) => [9, author, reques
 function actor(role = 1, main = false, active = true) {
     pending.push({ pattern: /from "users".*for share$/, rows: [[7, role, active, false, null]] },
         { pattern: /from "main_adviser_designation".*for share$/, rows: [[main ? 7 : 8]] });
+    if (role === 2 && !main) pending.push({ pattern: /from "research_adviser_designations".*for share$/, rows: [] });
     session.roleId = role;
 }
 beforeEach(() => { pending = []; queries = []; session = { userId: 7, roleId: 1 }; rolledBack = false; });
@@ -59,7 +60,8 @@ test('inactive accounts, Co-Advisers and Students cannot publish', async () => {
         actor(role, false, active);
         assert.equal((await service.mutateAnnouncement('publish', input({ mode: 'everyone' }))).success, false);
     }
-    assert.equal(queries.length, 8);
+    assert.equal(queries.length, 9);
+    assert(queries.every(({ query }) => query.startsWith('select ')), 'Denied actors never reach a write');
 });
 test('publish, generic recipient notification INSERT SELECT and audit share transaction', async () => {
     actor();
@@ -99,22 +101,25 @@ test('notification persistence failure aborts publication transaction and does n
     assert.ok(!queries.some(item => item.query.startsWith('insert into "activity_logs"')));
 });
 test('Admin edits another publisher without changing authorship, audience or publication time', async () => {
-    actor(); pending.push({ pattern: /from "announcements".*for update$/, rows: [record(8)] },
+    actor(); pending.push({ pattern: /from "announcements"(?!.*for update)/, rows: [record(8)] },
+        { pattern: /from "announcements".*for update$/, rows: [record(8)] },
         { pattern: /^update "announcements"/ }, { pattern: /^insert into "activity_logs"/ });
     assert.equal((await service.mutateAnnouncement('edit', { id: 9, revision: 0, title: 'Edited', message: 'Changed' })).success, true);
-    const update = queries[3].query;
+    const update = queries.find(({ query }) => query.startsWith('update "announcements"')).query;
     assert.match(update, /"revision" =/);
     assert.doesNotMatch(update, /set.*(?:author_id|audience_mode|school_year|published_at)/);
     assert.ok(!queries.some(item => item.query.startsWith('insert into "notifications"')));
 });
 test('Main cannot manage another author; archived and stale content cannot mutate', async () => {
     for (const [role, main, row] of [[2, true, record(8)], [1, false, record(7, '2026-12-02T01:00:00Z')], [1, false, record(7, null, 1)]]) {
-        actor(role, main); pending.push({ pattern: /from "announcements".*for update$/, rows: [row] });
+        actor(role, main); pending.push({ pattern: /from "announcements"(?!.*for update)/, rows: [row] });
+        if (role === 1) pending.push({ pattern: /from "announcements".*for update$/, rows: [row] });
         assert.equal((await service.mutateAnnouncement('archive', { id: 9, revision: 0 })).success, false);
     }
 });
 test('archive updates lifecycle and audit only, never notifications', async () => {
-    actor(); pending.push({ pattern: /from "announcements".*for update$/, rows: [record()] },
+    actor(); pending.push({ pattern: /from "announcements"(?!.*for update)/, rows: [record()] },
+        { pattern: /from "announcements".*for update$/, rows: [record()] },
         { pattern: /^update "announcements" set "updated_at".*"archived_at"/ }, { pattern: /^insert into "activity_logs"/ });
     assert.equal((await service.mutateAnnouncement('archive', { id: 9, revision: 0 })).success, true);
 });
@@ -138,7 +143,8 @@ test('nonpublisher cannot request archived management history', async () => {
 });
 test('offline migration metadata is additive, chained and schema-consistent', () => {
     const journal = JSON.parse(fs.readFileSync('db/migrations/meta/_journal.json'));
-    assert.equal(journal.entries.at(-1).tag, '0031_institutional_announcements');
+    assert.equal(journal.entries[31].idx, 31);
+    assert.equal(journal.entries[31].tag, '0031_institutional_announcements');
     const previous = JSON.parse(fs.readFileSync('db/migrations/meta/0030_snapshot.json'));
     const next = JSON.parse(fs.readFileSync('db/migrations/meta/0031_snapshot.json'));
     assert.equal(next.prevId, previous.id);

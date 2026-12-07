@@ -13,7 +13,7 @@ function harness(values = []) {
     h.load = (file, mocks = {}, globals = {}) => {
         const exports = {};
         vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText,
-            { exports, process, console, URL, URLSearchParams, FormData, Error, Date, ...globals, require(id) {
+            { exports, process, console, URL, URLSearchParams, FormData, Error, Date, Event, ...globals, require(id) {
                 if (Object.hasOwn(mocks, id)) return mocks[id];
                 if (id === 'server-only') return {};
                 if (id === 'react') return h.react;
@@ -24,12 +24,15 @@ function harness(values = []) {
                 if (id === './research-dialog') return { default: props => { h.dialog = props; return React.createElement('section', null, props.children); } };
                 if (id === './research-navigation-guard' || id === './navigation-icon') return { default: () => null };
                 if (id === './reload-control') return { default: () => null };
+                if (id === './dashboard-skeleton') return { ProgressCardSkeleton: () => React.createElement('span', null, 'Loading progress'), TrackerTabSkeleton: () => null };
+                if (id === './student-project-links') return { default: () => null };
                 if (id === './verified-milestone-ring') return { default: () => React.createElement('span', null, 'Verified ring') };
                 if (/lib\/db|postgres|dotenv/.test(id)) throw Error('Live adapter forbidden');
                 return require(id.startsWith('@/') ? path.resolve(id.slice(2)) : id);
             } }); return exports;
     };
-    h.button = name => h.nodes.find(node => node.type === 'button' && (node.props.children === name || node.props['aria-label'] === name));
+    const text = children => Array.isArray(children) ? children.map(text).join('') : typeof children === 'string' ? children : text(children?.props?.children ?? '');
+    h.button = name => h.nodes.find(node => node.type === 'button' && (text(node.props.children) === name || node.props['aria-label'] === name));
     return h;
 }
 const stamp = '2026-12-03T03:00:00Z';
@@ -57,7 +60,7 @@ test('completed manuscript hides request actions but retains explicit replacemen
     const h = harness([progress([milestone({ verificationType: 'manuscript', submissionId: 9, evidence, verifiedBy: 5, verifiedAt: stamp })], { submissions: [evidence, { ...evidence, id: 10, version: 'v2' }] }), false, '', null, 0]);
     const Component = controller(h); let html = h.render(Component, { paperId: 17, presentation: 'student' });
     assert.match(html, /Completed/); assert.equal(h.button('Request verification'), undefined);
-    h.button('Replace linked evidence').props.onClick(); html = h.render(Component, { paperId: 17, presentation: 'student', embedded: true });
+    h.button('Replace evidence for Topic approval').props.onClick(); html = h.render(Component, { paperId: 17, presentation: 'student', embedded: true });
     assert.match(html, /replacing this evidence clears completion/); assert.equal(h.nodes.find(node => node.type === 'input' && node.props.name === 'confirmReplacement').props.required, true);
     h.values[0] = progress([]); h.values[3] = null; html = h.render(Component, { paperId: 17, presentation: 'student' });
     assert.match(html, /Milestones are not configured/); assert.doesNotMatch(html, /Verified ring/);
@@ -154,6 +157,9 @@ function student(h, extra = {}, globals = {}) {
         './quick-milestone-panel': { default: props => { h.panel = props; return null; } },
         './revision-checklist': { default: () => null }, './submission-upload-dialog': { default: props => { h.upload = props; return null; } },
         './student-feedback-dialog': { default: () => null }, './student-evaluation-dialog': { default: () => null },
+        './student-active-project-memory': { default: () => null }, './student-academic-status': { default: () => null },
+        '@/lib/hooks/use-student-active-project': { useStudentActiveProject: () => ({ switching: false, switchProject: async (id, navigate) => { h.calls.push(['remember', id]); navigate(); } }) },
+        '@/lib/hooks/use-research-location': { useResearchLocation: () => h.location ?? '', replaceResearchUrl: update => { const url = new URL(h.location); update(url); h.location = url.href; } },
         '@/app/dashboard/student/submissions/DownloadSubmissionButton': { default: () => null },
         '@/lib/actions/student-research.action': { createStudentResearchAction: async () => { throw Error('Unexpected create'); } },
         ...extra,
@@ -161,10 +167,10 @@ function student(h, extra = {}, globals = {}) {
 }
 const workspace = { groups: [{ id: 1 }], projects: [{ id: 17, groupId: 1, title: 'Authorized paper', status: 'Draft', abstract: 'Synthetic abstract' }], submissions: [] };
 test('Submissions has no Progress reader; optional post-submission shortcut opens the same selected-paper panel', () => {
-    const h = harness(['', 17, null, false, null, 'upload', false, undefined, 'history', { history: true, revisions: false }, null]);
-    const Component = student(h), props = { workspace, target: { project: '17' }, capabilities: { 1: { canSubmit: true, leaderPresent: true } } };
+    const h = harness(['', false, null, 'upload', null, undefined, { paperId: 17, attempt: 0 }, false, 17, undefined, { history: true, revisions: false }]);
+    const Component = student(h), props = { studentId: 3, workspace, target: { project: '17' }, capabilities: { 1: { canSubmit: true, leaderPresent: true } } };
     let html = h.render(Component, props); assert.doesNotMatch(html, /research-progress-tab|>Progress<|Loading research progress/); assert.ok(h.button('Milestones')); assert.equal(h.panel, undefined);
-    h.upload.onSuccess(); assert.equal(h.values[6], false); assert.equal(h.values[7], 17); assert.deepEqual(h.calls, [['refresh']]);
+    h.upload.onSuccess(); assert.equal(h.values[3], null); assert.equal(h.values[5], 17); assert.deepEqual(h.calls, [['refresh']]);
     html = h.render(Component, props); assert.match(html, /View milestones/); const opener = { isConnected: true, disabled: false };
     h.button('View milestones').props.onClick({ currentTarget: opener }); h.render(Component, props); assert.equal(h.panel.opener, opener);
     const toolbarOpener = { isConnected: true, disabled: false };
@@ -173,14 +179,18 @@ test('Submissions has no Progress reader; optional post-submission shortcut open
     assert.equal(h.panel.paper.id, 17); assert.equal(h.upload.onSuccess !== undefined, true);
 });
 
-test('legacy Progress hash routes the resolved authorized project to Tracker; project changes update URL', () => {
-    const h = harness(); const Component = student(h, { '@/lib/utils/research-navigation': { confirmResearchNavigation: () => true } }, { window: { location: { hash: '#research-progress' }, addEventListener() {}, removeEventListener() {} }, requestAnimationFrame: fn => { fn(); return 1; }, cancelAnimationFrame() {} });
+test('legacy Progress hash routes the resolved authorized project to Tracker; project changes update URL', async () => {
+    const h = harness(); h.location = 'https://local.invalid/dashboard/student/submissions?project=17#research-progress';
+    const Component = student(h, { '@/lib/utils/research-navigation': { confirmResearchNavigation: () => true } }, { requestAnimationFrame: fn => { fn(); return 1; }, cancelAnimationFrame() {} });
     const props = { workspace, target: { project: '17' } }; h.render(Component, props); h.effects.forEach(effect => effect());
     assert.equal(h.calls[0][1], '/dashboard/student/tracker?paper=17');
     const selector = h.nodes.find(node => node.type === 'select' && node.props.id === 'research-project');
     // Guard and authorized choices are supplied by the actual parent workspace.
     assert.ok(selector);
-    assert.match(fs.readFileSync('components/dashboard/student-research.tsx', 'utf8'), /router\.push\(`\/dashboard\/student\/submissions\?project=\$\{id\}/);
+    h.calls.length = 0;
+    await selector.props.onChange({ target: { value: '999' } }); assert.deepEqual(h.calls, [], 'Foreign project selection never reaches preference or routing');
+    await selector.props.onChange({ target: { value: '17' } });
+    assert.deepEqual(structuredClone(h.calls), [['remember', 17], ['push', '/dashboard/student/submissions?project=17', { scroll: false }]]);
 });
 
 test('Main compact table and targeted queue URLs preserve filters and reset view pagination', () => {
@@ -235,12 +245,26 @@ test('embedded shared form retains dirty cancel protection, pending marker and u
 test('Back/Forward interception keeps a rejected dirty document and allows ordinary clean traversal', () => {
     const h = harness(), handlers = {}, calls = []; let dirty = true;
     const window = { location: { href: 'https://local.invalid/dashboard/student/submissions?project=17', assign: url => calls.push(['assign', url]) },
-        history: { state: { __NA: true }, pushState: (...args) => calls.push(['restore', ...args]) }, addEventListener: (name, fn) => { handlers[name] = fn; }, removeEventListener() {} };
+        history: { state: { __NA: true },
+            pushState(state, unused, url) { this.state = state; window.location.href = url; calls.push(['push', state, unused, url]); },
+            replaceState(state) { this.state = state; }, go: delta => calls.push(['go', delta]) },
+        dispatchEvent: event => { calls.push(['event', event.type]); return true; },
+        addEventListener: (name, fn) => { handlers[name] = fn; }, removeEventListener: name => { delete handlers[name]; } };
     const Component = h.load('components/dashboard/research-navigation-guard.tsx', { '@/lib/utils/research-navigation': { confirmResearchNavigation: () => false } }, {
         window, document: { querySelector: () => dirty ? {} : null, addEventListener() {}, removeEventListener() {} },
     }).default;
-    h.render(Component); h.effects.forEach(effect => effect()); window.location.href = 'https://local.invalid/dashboard/student/submissions?project=18';
-    handlers.popstate({ stopImmediatePropagation: () => calls.push(['stopped']) });
-    assert.equal(calls[0][0], 'stopped'); assert.equal(calls[1][0], 'restore'); assert.match(calls[1][3], /project=17/); assert.equal(calls.some(call => call[0] === 'assign'), false);
-    calls.length = 0; dirty = false; handlers.popstate({ stopImmediatePropagation: () => calls.push(['stopped']) }); assert.equal(calls.length, 0);
+    h.render(Component); const cleanups = h.effects.map(effect => effect());
+    const first = window.history.state;
+    window.history.pushState({ __NA: true }, '', 'https://local.invalid/dashboard/student/submissions?project=18');
+    const second = window.history.state;
+    assert.equal(first.__NA, true); assert.equal(second.__NA, true);
+    calls.length = 0;
+    handlers.popstate({ state: first, stopImmediatePropagation: () => calls.push(['stopped']) });
+    assert.deepEqual(calls, [['stopped'], ['go', 1]], 'Rejected Back restores the existing entry without destroying Forward history');
+    handlers.popstate({ state: second }); // Browser's restoration event must not prompt or restore again.
+    assert.equal(calls.filter(call => call[0] === 'go').length, 1);
+    calls.length = 0; dirty = false;
+    for (const state of [first, second]) handlers.popstate({ state, stopImmediatePropagation: () => calls.push(['stopped']) });
+    assert.equal(calls.filter(call => ['go', 'push', 'assign', 'stopped'].includes(call[0])).length, 0);
+    cleanups.forEach(cleanup => cleanup()); assert.equal(handlers.popstate, undefined);
 });

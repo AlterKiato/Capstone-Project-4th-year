@@ -112,6 +112,7 @@ test('existing dialog uses readiness only for presentation, defaulting to disabl
             './research-dialog': { default: props => React.createElement('section', null, props.children,
                 React.createElement('button', { disabled: props.submitDisabled }, props.submitLabel)) },
             './reload-control': { default: () => null }, './navigation-icon': { default: () => null },
+            './dashboard-skeleton': { TrackerTabSkeleton: () => null },
             './research-tracker.module.css': { default: {} },
             './research-tracker-import': { default: () => null, TrackerWorkbookDownload: () => null },
         }).default;

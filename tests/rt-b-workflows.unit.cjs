@@ -13,7 +13,7 @@ function fixture(type='manual'){
  const repository={async withPaper(id,role,paperId,work,allowArchivedRead=false){
   if(!state.active||paperId!==10||!(role===2&&id===state.main||role===3&&id===3&&state.member)||state.archived&&(!allowArchivedRead||role!==2))return null;
   const before=structuredClone({row:state.row,attempts:state.attempts,logs:state.logs});
-  try{return await work({canManage:role===2&&!state.archived,templateAssigned:state.assigned,readOnly:state.archived,
+  try{return await work({canManage:role===2&&!state.archived,canConfigure:role===2&&id===state.main&&!state.archived,templateAssigned:state.assigned,readOnly:state.archived,
    list:async()=>({milestones:[state.row],submissions:state.evidence.filter(e=>e.paperId===10),attempts:state.attempts.slice().reverse(),historyLimited:false}),
    milestone:async id=>id===1?state.row:undefined,evidence:async id=>state.evidence.find(e=>e.id===id&&e.paperId===10),
    pending:async id=>state.attempts.find(a=>a.milestoneId===id&&a.state==='Pending'),
@@ -48,14 +48,14 @@ test('direct Main verification requires notes and does not invent a Student requ
  assert.equal(f.state.attempts[0].requestedBy,null);assert.equal(f.state.attempts[0].notes,'Observed completion');assert.equal(f.state.row.submissionId,null);
 });
 test('no-op and sequence edits preserve verification; substantive changes invalidate it',async()=>{
- const f=fixture();f.main();await f.mutate('verify-manual',{verificationNotes:'Verified'});
+ const f=fixture();f.main();assert.equal((await f.mutate('verify-manual',{verificationNotes:'Verified'})).success,true);
  const verifiedAt=f.state.row.verifiedAt,revision=f.state.row.revision;
- await f.edit();assert.equal(f.state.row.revision,revision);
- await f.edit({displaySequence:3});assert.equal(f.state.row.verifiedAt,verifiedAt);assert.equal(f.state.row.currentManualAttemptId,1);
- await f.edit({completionCriteria:'Changed criteria'});assert.equal(f.state.row.verifiedAt,null);assert.equal(f.state.row.currentManualAttemptId,null);assert.equal(f.state.attempts[0].state,'Resolved');
+ assert.equal((await f.edit()).success,true);assert.equal(f.state.row.revision,revision);
+ assert.equal((await f.edit({displaySequence:3})).success,true);assert.equal(f.state.row.verifiedAt,verifiedAt);assert.equal(f.state.row.currentManualAttemptId,1);
+ assert.equal((await f.edit({completionCriteria:'Changed criteria'})).success,true);assert.equal(f.state.row.verifiedAt,null);assert.equal(f.state.row.currentManualAttemptId,null);assert.equal(f.state.attempts[0].state,'Resolved');
 });
 test('substantive edits supersede incompatible pending requests without deleting them',async()=>{
- const f=fixture();await f.mutate('request',{notes:'Original request'});f.main();await f.edit({title:'Changed requirement'});
+ const f=fixture();assert.equal((await f.mutate('request',{notes:'Original request'})).success,true);f.main();assert.equal((await f.edit({title:'Changed requirement'})).success,true);
  assert.equal(f.state.attempts[0].state,'Superseded');assert.equal(f.state.attempts[0].notes,'Original request');assert.equal(f.state.attempts[0].resolvedBy,2);
  f.student();assert.equal((await f.mutate('request',{notes:'New request'})).success,true);
 });
@@ -69,11 +69,15 @@ test('same-paper Approved evidence and explicit replacement confirmation protect
  f.main();await f.mutate('verify');const read=await f.service.read({paperId:10});assert.equal(view.milestoneCompleted(read.data.milestones[0]),true);
 });
 test('extensions retain original baseline, exact verification and pending requests',async()=>{
- const f=fixture();f.main();await f.mutate('verify-manual',{verificationNotes:'Verified'});const at=f.state.row.verifiedAt;
+ const f=fixture();f.main();assert.equal((await f.mutate('verify-manual',{verificationNotes:'Verified'})).success,true);const at=f.state.row.verifiedAt;
  assert.equal((await f.mutate('extend',{dueDate:'2026-12-10',reason:'Approved extension'})).success,true);
  assert.equal(f.state.row.baselineDueDate,'2026-11-01');assert.equal(f.state.row.effectiveDueDate,'2026-12-10');assert.equal(f.state.row.verifiedAt,at);
- await f.mutate('extend',{dueDate:'2026-12-20',reason:'Further extension'});assert.equal(f.state.row.baselineDueDate,'2026-11-01');
+ assert.equal((await f.mutate('extend',{dueDate:'2026-12-20',reason:'Further extension'})).success,true);assert.equal(f.state.row.baselineDueDate,'2026-11-01');
  assert.equal((await f.mutate('extend',{dueDate:'2026-12-15',reason:'Shorten'})).success,false);
+ const pending=fixture();assert.equal((await pending.mutate('request',{notes:'Awaiting review'})).success,true);pending.main();
+ const before=structuredClone(pending.state.attempts);
+ assert.equal((await pending.mutate('extend',{dueDate:'2026-12-10',reason:'Preserve request'})).success,true);
+ assert.deepEqual(pending.state.attempts,before);assert.equal(pending.state.row.baselineDueDate,'2026-11-01');
 });
 test('stale milestone/request revisions, missing reasons and incompatible types fail without mutation',async()=>{
  const f=fixture();await f.mutate('request',{notes:'Requested'});f.main();const before=JSON.stringify(f.state);

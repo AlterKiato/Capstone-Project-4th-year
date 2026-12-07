@@ -8,7 +8,7 @@ const { templateDraftSchema, templateMutationSchema } = require('../lib/validati
 function load(file, mocks) {
     const exports = {};
     vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText,
-        { exports, Date, structuredClone, require(id) {
+        { exports, Date, Buffer, JSON, structuredClone, require(id) {
             if (id === 'server-only') return {};
             if (Object.hasOwn(mocks, id)) return mocks[id];
             if (/lib\/db|postgres|dotenv/.test(id)) throw Error('Live adapter forbidden');
@@ -16,15 +16,19 @@ function load(file, mocks) {
         } });
     return exports;
 }
+function reviewAuthority() {
+    const main = load('lib/repositories/research-supervision.repository.ts', { '@/lib/db': { db: {} }, './group-message-read-state.repository': {} });
+    return load('lib/repositories/research-adviser.repository.ts', { '@/lib/db': { db: {} }, './research-supervision.repository': main, './group-message-read-state.repository': {} });
+}
 function draft(size = 4) {
     return { name: ' Method review ', scale: size === 4 ? defaultTemplateScale() : { version: 1,
         levels: Array.from({ length: size }, (_, i) => ({ points: i + 1, label: 'Level ' + (i + 1), description: '' })) },
         criteria: ['Method', 'Evidence'].map((name, position) => ({ key: randomUUID(), position, name, description: '', allowsNa: false })) };
 }
 function fixture() {
-    const state = { actor: { userId: 1, roleId: 2 }, main: 1, active: true, rows: [], nextId: 1, logs: [], failLog: false };
+    const state = { actor: { userId: 1, roleId: 2 }, eligible: [1], active: true, rows: [], nextId: 1, logs: [], failLog: false };
     const repo = { async withOwner(actorId, work) {
-        if (!state.active || state.actor.roleId !== 2 || state.main !== actorId) return null;
+        if (!state.active || state.actor.roleId !== 2 || !state.eligible.includes(actorId)) return null;
         const before = structuredClone(state);
         try { return await work({
             list: async archived => structuredClone(state.rows.filter(row => row.ownerId === actorId && (archived || !row.archivedAt))).map(row => { delete row.ownerId; return row; }),
@@ -41,7 +45,7 @@ function fixture() {
         }); } catch (error) { Object.assign(state, before); throw error; }
     } };
     const service = load('lib/services/evaluation-template.service.ts', {
-        '@/lib/db': { db: {} }, '@/lib/auth/main-adviser': { getCurrentMainAdviser: async () => state.actor },
+        '@/lib/db': { db: {} }, '@/lib/auth/research-adviser': { getCurrentReviewAdviser: async () => state.actor },
         '@/lib/repositories/evaluation-template.repository': { createEvaluationTemplateRepository: () => repo },
     }).createEvaluationTemplateService(repo, async () => state.actor);
     return { state, service, create: data => service.mutate({ operation: 'create', draft: data || draft() }) };
@@ -101,18 +105,22 @@ test('archive preserves rows, excludes active choices and denies update or dupli
     for (const operation of ['update', 'duplicate', 'archive']) assert.equal((await f.service.mutate({ operation, templateId: row.id, expectedRevision: 1,
         ...(operation === 'update' ? { draft: draft() } : {}) })).success, false);
 });
-test('other roles, inactive/former Main and successor access cannot disclose or change private templates', async () => {
+test('other roles and revoked review authority are denied; eligible RA templates remain owner-private', async () => {
     const f = fixture(), row = (await f.create()).data;
     for (const actor of [null, { userId: 1, roleId: 3 }, { userId: 1, roleId: 1 }, { userId: 1, roleId: 4 }, { userId: 2, roleId: 2 }]) {
         f.state.actor = actor;
         assert.equal((await f.service.read({ templateId: row.id })).success, false); assert.equal((await f.create()).success, false);
     }
     f.state.actor = { userId: 1, roleId: 2 }; f.state.active = false; assert.equal((await f.create()).success, false);
-    f.state.active = true; f.state.main = 2; assert.equal((await f.create()).success, false);
+    f.state.active = true; f.state.eligible = [2]; assert.equal((await f.create()).success, false);
     f.state.actor = { userId: 2, roleId: 2 };
     assert.equal((await f.service.list({})).data.length, 0);
     assert.equal((await f.service.read({ templateId: row.id })).success, false);
     assert.equal((await f.service.mutate({ operation: 'duplicate', templateId: row.id, expectedRevision: 0 })).success, false);
+    const own = await f.create(); assert.equal(own.success, true);
+    assert.equal((await f.service.list({})).data.length, 1);
+    assert.equal((await f.service.read({ templateId: own.data.id })).success, true);
+    assert.equal((await f.service.read({ templateId: row.id })).success, false);
 });
 test('audit failure rolls back create/update and hides infrastructure details', async () => {
     const f = fixture(); f.state.failLog = true;
@@ -123,8 +131,7 @@ test('audit failure rolls back create/update and hides infrastructure details', 
 });
 test('actual repository SQL rechecks designation and scopes header/criteria reads to the owner', async () => {
     const { drizzle } = require('drizzle-orm/pg-proxy'), schema = require('../db/schema/index.ts');
-    const guard = load('lib/repositories/research-supervision.repository.ts', { '@/lib/db': { db: {} } });
-    const { createEvaluationTemplateRepository } = load('lib/repositories/evaluation-template.repository.ts', { './research-supervision.repository': guard });
+    const { createEvaluationTemplateRepository } = load('lib/repositories/evaluation-template.repository.ts', { './research-adviser.repository': reviewAuthority() });
     const queries = []; let main = 1;
     const db = drizzle(async (query, params) => {
         queries.push({ query, params });
@@ -150,8 +157,7 @@ test('refresh failure preserves acknowledged writes; exact view matching preserv
 });
 test('actual write SQL saves ordered criteria and scale under one owner/revision transaction, including audit rollback', async () => {
     const { drizzle } = require('drizzle-orm/pg-proxy'), schema = require('../db/schema/index.ts');
-    const guard = load('lib/repositories/research-supervision.repository.ts', { '@/lib/db': { db: {} } });
-    const { createEvaluationTemplateRepository } = load('lib/repositories/evaluation-template.repository.ts', { './research-supervision.repository': guard });
+    const { createEvaluationTemplateRepository } = load('lib/repositories/evaluation-template.repository.ts', { './research-adviser.repository': reviewAuthority() });
     const state = { header: null, items: [], queries: [], failAudit: false };
     function project(query, row) {
         const select = query.startsWith('select ') ? query.slice(7, query.indexOf(' from ')) : query.slice(query.indexOf(' returning ') + 11);
@@ -198,7 +204,13 @@ test('actual write SQL saves ordered criteria and scale under one owner/revision
     assert.deepEqual({ header: state.header, items: state.items }, before);
 });
 test('0021 is additive and preserves all prior snapshots, table definitions and source digests', () => {
-    const source = require('../scripts/preview-migration-source.ts'), before = source.emailOtpMigrationSource(), after = source.evaluationTemplateMigrationSource();
+    // The live operator intentionally rejects 38 entries: its reviewed contract is exactly 30.
+    assert.throws(() => require('../scripts/preview-migration-source.ts').evaluationTemplateMigrationSource(), /Reviewed Preview migration source mismatch/);
+    const journal = require('node:child_process').execFileSync('git', ['show', 'ca94841c73f7bebe03b3274092f64a358e0c3036:db/migrations/meta/_journal.json']);
+    const source = load('scripts/preview-migration-source.ts', {
+        'node:fs': { readFileSync: (file, ...args) => String(file).endsWith('meta/_journal.json') ? journal : fs.readFileSync(file, ...args) },
+        'drizzle-orm/migrator': { readMigrationFiles: options => require('drizzle-orm/migrator').readMigrationFiles(options).slice(0, 30) },
+    }), before = source.emailOtpMigrationSource(), after = source.evaluationTemplateMigrationSource();
     assert.equal(before.migrations.length, 21); assert.equal(after.migrations.length, 22);
     assert.equal(before.hash, source.EMAIL_OTP_SOURCE_DIGEST); assert.equal(after.hash, source.EVALUATION_TEMPLATE_SOURCE_DIGEST);
     const tables = structuredClone(after.snapshot.tables); delete tables['public.evaluation_templates']; delete tables['public.evaluation_template_criteria'];

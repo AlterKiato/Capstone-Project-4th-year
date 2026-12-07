@@ -49,7 +49,11 @@ test('existing official result prioritizes current outcome with explicit score, 
     const current = { ...source().current, version: 1, kind: 'initial', recordedAt: '2026-12-05T00:00:00Z', recorder: 'Synthetic Main' };
     const initial = { paperId: 1, title: 'Synthetic', archived: false, current, results: [current], submissions: [{ id: 11, version: 'v1' }, { id: 12, version: 'v2' }] };
     const html = renderToStaticMarkup(React.createElement(Component, { initial, submissionId: 12, latestVersion: 'v2' }));
-    assert.doesNotMatch(html, /Record initial official result<\/button>/); assert.match(html, /Record reassessment/); assert.match(html, /Record subsequent actual defense/); assert.match(html, /Evaluated manuscript v1/); assert.match(html, /Latest manuscript: v2/);
+    assert.doesNotMatch(html, /Record initial official result<\/button>/); assert.match(html, /Record reassessment/); assert.match(html, /Record subsequent actual defense/);
+    assert.match(html, /<dt>Evaluated manuscript<\/dt><dd>v1<\/dd>/);
+    assert.match(html, /Current official academic result/); assert.match(html, /Approved with Minor Revisions/);
+    assert.match(html, /Official score<\/span><strong>88\.00 <small>\/ 100<\/small><\/strong>/);
+    assert.match(html, /Latest manuscript: v2/);
     current.score = null; assert.match(renderToStaticMarkup(React.createElement(Component, { initial, submissionId: 12 })), /Complete pending score/);
 });
 test('student requirements map all eight condition codes without altering shared blockers', () => {
