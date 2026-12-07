@@ -1,6 +1,6 @@
 # ThesiSHS AI — Local, Preview and Production Procedures
 
-Updated: 2026-12-07. PR4 tooling preparation through 0037 is complete offline; real PostgreSQL execution remains NOT TESTED. This is an operating entry point, not authorization to connect, migrate, stage, commit, push, configure or deploy. Publication remains on hold for the owner's additional functional implementation and separate release authorization.
+Updated: 2026-12-07. PR4 tooling preparation through 0037 and PR5 isolated PostgreSQL verification are complete within their recorded limits; hosted execution remains NOT TESTED. This is an operating entry point, not authorization to connect, migrate, stage, commit, push, configure or deploy. Publication remains on hold for the owner's additional functional implementation and separate release authorization.
 
 ## Local development
 
@@ -18,7 +18,7 @@ For separately approved publication, pin and review the exact commit/allowlist, 
 
 ## Prepared 0029-to-0037 procedure
 
-PR4 (2026-12-07): explicit `--through 0037` binds all 38 SQL/snapshot/journal entries and supports only the exact 0029/30 predecessor to 0037/38. Source digest: `f6b22539e2d08edbc5043c591c7a21b7422ff49d4070020109aac18d67f246c9`. Historical default 0030 and explicit 0033 contracts/pins remain unchanged and refuse the expanded current tree. No generic latest-schema or partial-ledger upgrade is introduced. This is not a final application release pin, hosted-state evidence or permission to execute. PR5 essential real-PostgreSQL preservation, rollback/concurrency and recovery evidence remains a prerequisite to PR6.
+PR4 (2026-12-07): explicit `--through 0037` binds all 38 SQL/snapshot/journal entries and supports only the exact 0029/30 predecessor to 0037/38. Source digest: `f6b22539e2d08edbc5043c591c7a21b7422ff49d4070020109aac18d67f246c9`. Historical default 0030 and explicit 0033 contracts/pins remain unchanged and refuse the expanded current tree. No generic latest-schema or partial-ledger upgrade is introduced. This is not a final application release pin, hosted-state evidence or permission to execute. PR5 essential isolated preservation, rollback/concurrency and actual recovery evidence is recorded in CURRENT/DATABASE; PR6 still requires separately authorized fresh hosted preflight and execution.
 
 Offline, without a profile, credentials or database connection:
 
@@ -44,9 +44,15 @@ node --require tsx/cjs scripts/migrate-preview-tracker.ts --execute --through 00
 
 Offline verification covers source/ledger drift, CLI approvals, minimum grants, backup binding, preservation, reviewed Drizzle suffix/savepoint and single-attempt independent readback using doubles. It does not establish hosted SQL execution, runtime login/TLS, backup/restore or writer exclusion.
 
+## PR5 evidence and minimum PR6 gate (2026-12-07)
+
+Isolated native PostgreSQL verification now covers the exact 0029/30-to-0037/38 SQL, strict retirement/catalog/data/sequence checks, minimum new-schema grants, independent readback, seven observed concurrent lock schedules, atomic bulk rollback, corrected nested notification preservation and actual private backup restoration. [CURRENT](CURRENT.md#current-assignment-and-next-action) owns run provenance; [DATABASE](DATABASE.md#pr5-isolated-execution-and-recovery-evidence-2026-12-07) owns limitations. Initial fixture/type/CHECK-round-trip verification issues were reconciled without changing application logic, migration SQL or integrity guards; completed concurrency checks were reused during focused recovery.
+
+PR6 still needs owner authorization and fresh Preview identity/ledger preflight (documented 0029/30 is not current evidence), strict TLS and runtime/operator configuration, reviewed source/grants and a private state-bound backup, proven incompatible-writer exclusion, one approved migration/grant execution with independent durable readback, and compatible protected publication. Complete the production build with legitimate Preview-scoped configuration and verify SHA/Ready/environment/protection before bounded hosted owner checks. No automatic push/migration/activation follows PR5. Hosted authorization/private Storage, Tracker queries, physical PWA and PR7 5/15/30/40-user checks remain separate. Historical sequence failure remains recorded; never reset or replay an uncertain write automatically.
+
 ## Release preparation checklist
 
-- [ ] Complete PR5 essential preservation/concurrency/recovery verification and the focused release delta reconciliation above. Refresh actual Git/remote/pending baseline under release authorization; no final application publication SHA is established for this batch.
+- [x] Complete PR5 essential isolated preservation/concurrency/recovery verification; retain the hosted release delta gates above. Refresh actual Git/remote/pending baseline under release authorization; no final application publication SHA is established for this batch.
 - [ ] Freshly verify whether the documented Preview 0029/30 predecessor still holds; regular-local 0037/38 evidence does not establish hosted state. Refuse a partial/different ledger; never replay against an installed final ledger. [DATABASE](DATABASE.md) owns the state/grant summary.
 - [x] Prepare exact-source 0029-to-0037 support in existing operators, retaining historical 0030/0033 contracts; offline preparation only. Reuse accepted evidence and verify only the release delta.
 - [ ] Establish separate migration execution authorization, verified target/runtime/operator identity and TLS, private backup/recovery readiness, incompatible-writer exclusion, minimum grants and independent post-apply ledger/catalog/preservation checks.

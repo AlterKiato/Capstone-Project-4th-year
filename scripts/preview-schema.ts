@@ -125,7 +125,7 @@ async function verifySchema(client: postgres.Sql, mode: PreviewSchemaMode, local
                 const actual = columns.find(c => c.name === expected.name); assert.ok(actual);
                 assert.equal(actual.not_null, expected.notNull); assert.equal(actual.default_collation, true);
                 if (catalogOnly) { assert.equal(actual.attidentity, ''); assert.equal(actual.attgenerated, ''); }
-                const type = expected.type === "serial" ? "integer" : expected.type.replace(/^varchar/, "character varying")
+                const type = expected.type === "serial" ? "integer" : expected.type.replace(/^varchar/, "character varying").replace(/^numeric\((\d+), (\d+)\)$/, "numeric($1,$2)")
                     .replace(/^timestamp with time zone/, "timestamp with time zone").replace(/^timestamp$/, "timestamp without time zone");
                 assert.equal(actual.type, type, `${table.name}.${expected.name} type`);
                 if (expected.type === "serial") {
