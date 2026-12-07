@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useRef, useState } from "react";
 import { readRevisionsAction, respondToRevisionAction } from "@/lib/actions/revision.action";
 import { revisionCounts, type RevisionChecklist as Checklist } from "@/lib/revisions";
@@ -6,6 +6,7 @@ import { revisionPrecondition, type RevisionPrecondition } from "@/lib/revision-
 import ContextHelp from "./context-help";
 import ReloadControl from "./reload-control";
 import RevisionEditor from "./revision-editor";
+import { PanelSkeleton } from "./dashboard-skeleton";
 import styles from "./revisions.module.css";
 
 export type RevisionDraft = { value: string; expectedRevision: number; kind?: "stale" | "closed" | "unavailable" | "uncertain" | "validation" };
@@ -118,7 +119,7 @@ export default function RevisionChecklist({ paperId, submissionId, submissionReq
                 {row.reference && <p>{row.reference}</p>}<p className={styles.text}>{row.response.actionTaken}</p>
                 <p className="form-help">Created by {row.response.creatorName} · Last edited by {row.response.editorName} · Frozen</p></article>)}
         </div>}
-        {loading ? <p role="status">Loading revisions…</p> : !data ? <p role="alert">Revisions are unavailable. Check the latest responses before continuing.</p>
+        {loading && !data ? <PanelSkeleton label="Loading revisions…" rows={3} /> : !data ? <p role="alert">Revisions are unavailable. Check the latest responses before continuing.</p>
             : frozenOnly ? !data.frozenResponses.length && <p>No official revision responses were frozen with this manuscript.</p>
             : !data.cycles.length ? <p>No finalized revision items for this {submissionId ? "version" : "project"}.</p>
             : !data.canManage ? <RevisionEditor paperId={paperId} data={data} drafts={drafts} pending={pending}

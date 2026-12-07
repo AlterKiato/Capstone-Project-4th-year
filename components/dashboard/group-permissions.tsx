@@ -7,6 +7,7 @@ import { appointGroupLeaderAction, convertGroupPermissionsAction, delegateGroupP
 import ResearchDialog from "./research-dialog";
 import ContextHelp from "./context-help";
 import NavigationIcon from "./navigation-icon";
+import { PanelSkeleton } from "./dashboard-skeleton";
 import styles from "./group-permissions.module.css";
 
 const permissions: [GroupPermission, string][] = [["can_manage_tasks", "Manage Tasks"], ["can_submit_pdfs", "Submit PDFs"], ["can_send_messages", "Send Messages"]];
@@ -53,7 +54,9 @@ export default function GroupPermissions({ groupId, mainAdviser, embedded = fals
         return result;
     }
     const panelClass = `${embedded ? "" : "dashboard-panel"} ${styles.panel}`;
-    if (!data) return <section className={panelClass}><p role={loading ? "status" : "alert"}>{loading ? "Loading group permissions…" : notice}</p>{!loading && <button onClick={() => startTransition(async () => { await load(); })}>Retry</button>}</section>;
+    if (!data) return loading
+        ? <section className={panelClass}><PanelSkeleton label="Loading group permissions…" rows={3} /></section>
+        : <section className={panelClass}><p role="alert">{notice}</p><button type="button" className={styles.secondary} onClick={() => startTransition(async () => { await load(); })}>Retry</button></section>;
     const legacy = data.mode === "legacy";
     const leader = data.members.find(m => m.isLeader);
     const Heading = embedded ? "h3" : "h2";

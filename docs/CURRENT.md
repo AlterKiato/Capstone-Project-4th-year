@@ -4,6 +4,20 @@ Updated: 2026-12-07 (Asia/Manila).
 
 ## Current assignment and next action
 
+**U1 + U1.1 (Dashboard and Research Tracker Skeleton Loading Standardization) are owner-accepted and closed locally (2026-12-07) on `feature/development`.** Baseline: `f2f15ce2edcfb66885ea7023c0239e26e722c0f0`. Combined owner acceptance: **15/15 PASS** (U1: 9/9 PASS; U1.1: 6/6 PASS).
+
+Scope covered:
+- **U1:** Extended `DashboardSkeleton` (`components/dashboard/dashboard-skeleton.tsx` / `.module.css`) with `"group"`, `"messages"`, `"repository"`, `"announcements"`, and `"reports"` variants plus reusable `PanelSkeleton`, wired into `student/group/loading.tsx`, `student/loading.tsx`, `student/messages/page.tsx` `<Suspense>`, `repository/loading.tsx`, `announcements/loading.tsx`, `adviser/reports/loading.tsx`, `GroupPermissions` (including `styles.secondary` on `Retry`), and `RevisionChecklist`.
+- **U1.1:** Added `ProgressCardSkeleton` and `TrackerTabSkeleton` in `DashboardSkeleton` and wired them into initial loading (`!data` / `!progress`) across Student Research Progress (`research-progress.tsx`), MRA Tracker Overview, Verification, and Template tabs (`research-tracker.tsx`, `research-tracker-templates.tsx`), and RA Active-group Research Progress (`research-tracker.tsx`, `research-progress.tsx`).
+- **Accessibility & preserved behavior:** Accessible `role="status"` announcements, `aria-hidden="true"` placeholders, and `@media (prefers-reduced-motion: reduce)` support. Existing background updates (including T1.2 in-page Tracker filtering, sorting, and non-blocking `"Updating results…"` status), mutations, PDF retrieval/signing, error alerts, and authorization remain unchanged. No database, schema, migration, or dependency changes were introduced.
+- **Verification:** TypeScript (`npx tsc --noEmit`), affected ESLint, and `git diff --check` passed during U1 and U1.1; automated live-browser verification was **NOT TESTED** (owner local acceptance verified).
+
+Remaining pending U2 assignments (not implemented during U1/U1.1 consolidation):
+- **U2.1:** Evaluation page visual refinement.
+- **U2.2:** RA notification button decorative border removal.
+- **U2.3:** Student Project Management redundant descriptions.
+- **U2.4:** Compact group-name edit icon within MRA/RA Research Group accordions, subject to existing authorization.
+
 **T1 (Research Tracker and Student Academic Status Refinement) is owner-accepted and closed locally (2026-12-07) on `feature/development`.** Baseline: `369a40ffee704a57d96cc81e815035366d95d70a`. Owner acceptance: **20/20 PASS** (T1.1 + T1.2: 8/8 PASS; T1.3: 6/6 PASS; Final Requirements Polish: 6/6 PASS; remaining observations: **None**). Separate authenticated hydration verification: **PASS** after a fresh authenticated reload; the original disclosure hydration cause remains unconfirmed, and no hydration workaround or additional source correction was necessary. Print preview passed owner acceptance; physical printing and actual Save as PDF output remain unverified unless separately established. Student Tracker was intentionally left unchanged.
 
 Scope covered: MRA/RA Research Tracker layout consistency, complete authorized cohort dropdown options, automatic cohort filtering, server-side sorting before pagination, dedicated sorting arrow controls, in-page query updates without disruptive Tracker remounting, browser history synchronization, Student Academic Status `<details>` containment, unique project-based sibling component keys, Student-friendly eligibility messages, formal printable eligibility messages (`Remaining Requirements`), visible semantic bullet lists (`list-style: disc`) in both interfaces, and clearance form print-media styling. T1.2 introduced only authorized read-only query extensions (cohort options and server-side sorting before pagination); no schema, migration, or authorization changes were introduced.

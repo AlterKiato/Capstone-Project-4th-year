@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { readResearchProgressAction, mutateResearchProgressAction } from "@/lib/actions/research-progress.action";
 import { milestoneCompleted, milestoneOverdue, milestoneStatus, researchProgressSummary, type ProgressMilestone, type ResearchProgress as Progress } from "@/lib/research-progress";
@@ -7,6 +7,7 @@ import { taskDueDate } from "@/lib/workspace/task-board-view";
 import ResearchDialog from "./research-dialog";
 import ReloadControl from "./reload-control";
 import NavigationIcon from "./navigation-icon";
+import { ProgressCardSkeleton } from "./dashboard-skeleton";
 import VerifiedMilestoneRing from "./verified-milestone-ring";
 import studentStyles from "./student-research-tracker.module.css";
 import styles from "./research-tracker.module.css";
@@ -45,7 +46,8 @@ function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMil
         verify: "Verify manuscript requirement", request: "Request completion verification", "verify-manual": "Verify manual requirement", return: "Return verification request" };
     return <section ref={panel} data-quick-progress={student && quick ? "" : undefined} className={`dashboard-panel ${styles.panel} ${student ? `${studentStyles.progress} ${!quick ? studentStyles.fullProgress : ""}` : ""}`} aria-labelledby={id} aria-busy={loading}>
         <div className={styles.toolbar}><h2 id={id}>{targetMilestoneId ? "Review milestone" : "Research Progress"}</h2>{showReload && <ReloadControl label="Reload progress" loading={loading} onClick={() => { if (!panel.current || confirmResearchNavigation(panel.current)) refresh(); }} />}</div>
-        <p role={student && message && !loading ? "alert" : "status"} aria-live="polite">{loading ? "Loading research progress…" : message}</p>
+        {loading && !progress ? <ProgressCardSkeleton label="Loading research progress…" student={student} quick={quick} />
+            : <p role={student && message && !loading ? "alert" : "status"} aria-live="polite">{loading ? "Updating research progress…" : message}</p>}
         {progress && summary && !modal && <>
             {progress.paper && targetMilestoneId && <p><strong>{progress.paper.title}</strong> · {progress.paper.groupName}</p>}
             {!targetMilestoneId && (student ? summary.total ? <div data-quick-summary={quick ? "" : undefined} className={`${studentStyles.progressSummary} ${quick ? studentStyles.quickSummary : ""}`}>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useId, useState } from "react";
 import { readResearchTrackerAction } from "@/lib/actions/research-tracker.action";
 import type { TrackerDirectory } from "@/lib/services/research-tracker.service";
@@ -8,6 +8,7 @@ import ResearchTrackerTemplates from "./research-tracker-templates";
 import ReloadControl from "./reload-control";
 import NavigationIcon from "./navigation-icon";
 import TrackerProgressDialog from "./tracker-progress-dialog";
+import { TrackerTabSkeleton } from "./dashboard-skeleton";
 import styles from "./research-tracker.module.css";
 import { useRouter } from "next/navigation";
 import { trackerHref, type TrackerLocation } from "@/lib/utils/tracker-navigation";
@@ -149,7 +150,8 @@ export default function ResearchTracker({ main, canConfigure = main, initialPape
                 <div className={styles.filterActions}><button type="submit" disabled={loading}>Apply cohort filters</button><ReloadControl label="Reload Tracker" loading={loading} onClick={reload} /></div>
                 </div>
             </form>}
-            <p className={loading && data ? styles.loadingStatus : undefined} role="status" aria-live="polite">{loading ? data ? "Updating results…" : "Loading Research Tracker…" : error}</p>
+            {loading && !data ? <TrackerTabSkeleton label="Loading Research Tracker…" tab={tab} main={main} />
+                : <p className={loading && data ? styles.loadingStatus : undefined} role="status" aria-live="polite">{loading ? "Updating results…" : error}</p>}
             {data && <section className={`dashboard-panel ${styles.panel}`} data-tracker-main={main || undefined} aria-busy={loading || undefined} aria-label={tab === "queue" ? "Verification queue" : "Research overview"}>
                 <h2>{main ? tab === "queue" ? "Verification Priorities" : "Active-group Research Progress" : "Your active-group research progress"}</h2>
                 {main && <p className="form-help">{tab === "queue" ? "Manual requests and approved manuscript evidence awaiting verification. " : "Verified milestones across all active-group papers in these cohorts. "}Overdue uses Manila dates and is independent of verification.</p>}

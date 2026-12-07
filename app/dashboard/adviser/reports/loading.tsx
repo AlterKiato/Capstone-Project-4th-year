@@ -1,3 +1,5 @@
+import DashboardSkeleton from "@/components/dashboard/dashboard-skeleton";
+
 export default function LoadingSupervisionReport() {
-    return <main className="dashboard-page" aria-busy="true"><p role="status">Loading research supervision summary…</p></main>;
+    return <DashboardSkeleton page="reports" />;
 }

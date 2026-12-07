@@ -1,9 +1,10 @@
-﻿"use client";
+"use client";
 import { useEffect, useId, useState } from "react";
 import { readResearchMilestoneTemplatesAction, mutateResearchMilestoneTemplateAction } from "@/lib/actions/research-milestone-template.action";
 import ResearchDialog from "./research-dialog";
 import ReloadControl from "./reload-control";
 import NavigationIcon from "./navigation-icon";
+import { TrackerTabSkeleton } from "./dashboard-skeleton";
 import styles from "./research-tracker.module.css";
 import ResearchTrackerImport, { TrackerWorkbookDownload } from "./research-tracker-import";
 import { taskDueDate } from "@/lib/workspace/task-board-view";
@@ -29,7 +30,8 @@ export default function ResearchTrackerTemplates() {
         <header className={styles.templateHeader}><div><h2 id={id}>Institutional templates</h2><p>Import requirements from Excel, review the Draft, then activate for future papers.</p></div>
             <div className={`${styles.actions} ${styles.templateEntryActions}`}><button type="button" onClick={() => setImportTarget("create")}>Import Excel</button><TrackerWorkbookDownload /><ReloadControl label="Reload templates" loading={loading} onClick={reload} /></div></header>
         <details className={styles.templateGate}><summary>{activationReady ? "Local activation available" : "Activation guarded"}</summary><p>{activationReady ? "Review requirements before activating. Existing papers will not change." : "Drafts can be prepared and reviewed. Activation remains unavailable pending operational release prerequisites."} Active and Historical templates are read-only; create a Draft revision to change requirements for future papers.</p></details>
-        <p role={error ? "alert" : "status"}>{loading ? "Loading templates…" : error}</p>
+        {loading && !data ? <TrackerTabSkeleton label="Loading templates…" tab="templates" main />
+            : <p className={loading && data ? styles.loadingStatus : undefined} role={error ? "alert" : "status"}>{loading ? "Updating templates…" : error}</p>}
         {data && <>
             {!data.rows.length && !selected ? <div className={styles.templateEmpty}><h3>No templates yet</h3><p>Download the Excel template to prepare your requirements, then choose Import Excel.</p></div> : <div className={styles.templateLayout}>
             <aside className={styles.templateLibrary} aria-label="Template library"><div className={styles.templateLibraryHeading}><h3>Templates</h3><span>{data.rows.length} on this page</span></div>
