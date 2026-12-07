@@ -87,7 +87,10 @@ export default function EvaluationTemplateManager({ initial }: { initial: Templa
                 {!error && <span className="form-help">{visible.length} {visible.length === 1 ? "template" : "templates"} shown</span>}</div>
             {error && <p className="form-message" role="alert">{error}</p>}
             <p role="status" className="form-help">{pending ? "Loading templates…" : notice}</p>
-            {!error && !visible.length && <p>No {showArchived ? "saved" : "active"} templates. Create one to reuse its criteria and rating scale.</p>}
+            {!error && !pending && !visible.length && <div className={styles.emptyState}>
+                <h3>{showArchived ? "No saved templates" : "No active templates"}</h3>
+                <p className="form-help">Create a template to reuse evaluation criteria and rating scales.</p>
+            </div>}
             <ul className={`${styles.list} ${styles.templateGrid}`}>{visible.map(row => <li key={row.id} data-archived={!!row.archivedAt}>
                 <div className={styles.rowText}><div className={styles.cardHeading}><NavigationIcon name="checklist" size={20} /><span className={styles.templateState}>{row.archivedAt ? "Archived" : "Active"}</span></div><h3>{row.name}</h3><p className="form-help">{row.criteria.length} {row.criteria.length === 1 ? "criterion" : "criteria"} · {row.scale.levels.length} rating levels (1–{row.scale.levels.length}){row.archivedAt ? " · Archived" : ""}</p></div>
                 {!row.archivedAt && <div className={styles.rowActions}>

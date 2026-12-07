@@ -99,7 +99,7 @@ export default function AdviserGroups({ groups, canManage = false }: { groups: G
                         <ul className={styles.compactGroupList} aria-label="Research groups">{filtered.map(group => {
                             const statusClass = group.status === "active" ? styles.statusActive : styles.statusInactive;
                             return <li key={group.id} className={styles.compactGroupRow}>
-                                <div className={styles.compactIdentity}><strong>{value(group.groupName)}</strong><span className={`${styles.statusIndicator} ${statusClass}`}><span aria-hidden="true" />{value(group.status)}</span></div>
+                                <div className={styles.compactIdentity}><div className={styles.groupTitleRow}><strong>{value(group.groupName)}</strong>{group.status === "active" && <GroupNameControl groupId={group.id} name={group.groupName} />}</div><span className={`${styles.statusIndicator} ${statusClass}`}><span aria-hidden="true" />{value(group.status)}</span></div>
                                 <dl className={styles.compactDetails}>
                                     <div><dt>Cohort</dt><dd>{value(group.strand)} · {value(group.section)} · {value(group.schoolYear)}</dd></div>
                                     <div><dt>Members / Projects</dt><dd>{group.members.length} {group.members.length === 1 ? "member" : "members"} · {group.projects.length} {group.projects.length === 1 ? "project" : "projects"}</dd></div>
@@ -130,7 +130,7 @@ function GroupTableRows({ group, expanded, statusClass, onToggle, onManage, canM
 }) {
     return <>
         <tr>
-            <td data-label="Group"><div className={styles.groupIdentity}><strong>{value(group.groupName)}</strong><span className={`${styles.statusIndicator} ${statusClass}`}><span aria-hidden="true" />{value(group.status)}</span></div></td>
+            <td data-label="Group"><div className={styles.groupIdentity}><div className={styles.groupTitleRow}><strong>{value(group.groupName)}</strong>{group.status === "active" && <GroupNameControl groupId={group.id} name={group.groupName} />}</div><span className={`${styles.statusIndicator} ${statusClass}`}><span aria-hidden="true" />{value(group.status)}</span></div></td>
             <td data-label="Cohort"><div className={styles.academicSummary}><span>{value(group.strand)}</span><span>{value(group.section)} · {value(group.schoolYear)}</span></div></td>
             <td data-label="Members / Projects"><div className={styles.countSummary}><span>{group.members.length} {group.members.length === 1 ? "member" : "members"}</span><span>{group.projects.length} {group.projects.length === 1 ? "project" : "projects"}</span></div></td>
             <td data-label="Leadership"><div className={styles.leadershipSummary}>
@@ -149,7 +149,6 @@ function GroupTableRows({ group, expanded, statusClass, onToggle, onManage, canM
 function GroupProjects({ group, canManage }: { group: Group; canManage: boolean }) {
     return <section className={styles.projectPanel} aria-label={`Research projects for ${group.groupName}`}>
         {canManage && <GroupResearchAdviser groupId={group.id} summary={group.researchAdviserName ?? "Directly Managed by MRA"} />}
-        {group.status === "active" && <GroupNameControl groupId={group.id} name={group.groupName} />}
         <div className={styles.projectPanelHeading}><h3>Research projects</h3><span>{group.projects.length} {group.projects.length === 1 ? "project" : "projects"}</span></div>
         {!group.projects.length ? <p className={styles.projectEmpty}>This group has no research projects yet.</p>
             : <ul className={styles.projectList}>{group.projects.map(project => <li key={project.id}>

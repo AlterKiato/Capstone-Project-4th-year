@@ -2,6 +2,7 @@ import Link from "next/link";
 import DashboardHeader from "@/components/dashboard/dashboard-header";
 import EvaluationTemplateManager from "@/components/dashboard/evaluation-template-manager";
 import styles from "@/components/dashboard/adviser-submissions.module.css";
+import evalStyles from "@/components/dashboard/evaluation-templates.module.css";
 import { requireRole } from "@/lib/auth/authorization";
 import { getCurrentReviewAdviser } from "@/lib/auth/research-adviser";
 import { ROLE_IDS } from "@/lib/auth/roles";
@@ -19,7 +20,7 @@ export default async function EvaluationCriteriaPage() {
     </main>;
     const { listEvaluationTemplates } = await import("@/lib/services/evaluation-template.service");
     const initial = await listEvaluationTemplates({ includeArchived: true });
-    return <main className={`dashboard-page ${styles.page}`}>
+    return <main className={`dashboard-page ${styles.page} ${evalStyles.evaluationPage}`}>
         <DashboardHeader title="Evaluation criteria" email={main.email} portalLabel="Adviser workspace" description="Manage research evaluation criteria and templates." />
         <EvaluationTemplateManager initial={initial} />
     </main>;

@@ -30,6 +30,11 @@
 .groupTable td:last-child { text-align: right; }
 .groupIdentity, .academicSummary, .countSummary, .leadershipSummary { display: grid; gap: .35rem; min-width: 0; }
 .groupIdentity strong { line-height: 1.25; }
+.groupTitleRow { display: flex; align-items: center; gap: .25rem; min-width: 0; }
+.renameButton { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; padding: .5rem; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--muted); cursor: pointer; }
+.renameButton:hover:not(:disabled) { background: var(--surface-hover); color: var(--action); }
+.renameButton:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.renameButton:disabled { opacity: .55; cursor: not-allowed; }
 .academicSummary span, .countSummary span, .leadershipSummary span { color: var(--muted); font-size: .875rem; }
 .leadershipSummary .assignedAdviser { font-size: .8125rem; }
 .leadershipSummary .assignedAdviser strong { color: var(--heading); font-weight: 600; }

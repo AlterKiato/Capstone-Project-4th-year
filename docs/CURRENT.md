@@ -4,6 +4,17 @@ Updated: 2026-12-07 (Asia/Manila).
 
 ## Current assignment and next action
 
+**U2 (Evaluation and Research Management UI Consistency) is owner-accepted and closed locally (2026-12-07) on `feature/development`.** Baseline: `db68d97c20abbf8427954c159991cae88c7bf254`. Combined owner acceptance: **12/12 PASS** (U2.1: 6/6 PASS; U2.2–U2.4: 6/6 PASS).
+
+Scope covered:
+- **U2.1 (Evaluation Page):** Removed `:global([data-shell-variant="main-inset"])` scoping from `components/dashboard/evaluation-templates.module.css` and added `.evaluationPage > header` on `app/dashboard/adviser/evaluation-criteria/page.tsx` so RA matches MRA's unboxed editorial `Source Serif 4` layout and controls; refined the empty state in `components/dashboard/evaluation-template-manager.tsx`.
+- **U2.2 (RA Notification Button):** Set `border: 0; background: transparent;` directly on `.trigger` in `components/dashboard/notification-bell.module.css` and removed the `data-shell-variant` restriction so RA matches MRA, Student, and Admin while preserving unread badge, 44x44 target, hover/focus states, and dropdown behavior.
+- **U2.3 (Student Project Management):** Consolidated repeated per-row Group Leader permission descriptions into a single concise header/footer note in `components/dashboard/student-project-management.tsx`, preserving ineligible-status blockers and existing archiving/restoration rules.
+- **U2.4 (Group Name Edit Control):** Replaced the prominent `Edit group name` text button in `components/dashboard/research-adviser-controls.tsx` with a compact 44x44 pencil icon button (`aria-label="Edit group name"`, `event.stopPropagation()`) beside the group title in both desktop and mobile views of `components/dashboard/adviser-groups.tsx` / `.module.css` for active groups, preserving existing MRA/RA rename authorization.
+- **Verification & limitations:** TypeScript (`npx tsc --noEmit`), affected ESLint, and `git diff --check` passed during U2.1 and U2.2–U2.4; automated live-browser verification was **NOT TESTED** (owner local acceptance verified). Preserved the unresolved `tests/e1b-evaluation-templates.unit.cjs` pre-edit baseline (**3/12 PASS**, 9 unresolved failures; post-edit suite not rerun) and all previously documented pre-release verification backlog items. No database, schema, migration, authorization, or dependency changes were introduced.
+
+**Approved next direction (not yet implemented):** U3-P illustration planning is owner-approved, including all proposed Student/MRA/RA/Auth placements, 30% preferred opacity, lightweight inline SVG assets, and strict Admin exclusion.
+
 **U1 + U1.1 (Dashboard and Research Tracker Skeleton Loading Standardization) are owner-accepted and closed locally (2026-12-07) on `feature/development`.** Baseline: `f2f15ce2edcfb66885ea7023c0239e26e722c0f0`. Combined owner acceptance: **15/15 PASS** (U1: 9/9 PASS; U1.1: 6/6 PASS).
 
 Scope covered:
