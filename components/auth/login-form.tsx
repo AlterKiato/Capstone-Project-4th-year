@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
+import DemoStudentSelector from "./demo-student-selector";
 
 import { loginAction } from "@/lib/actions/auth.action";
 
@@ -17,7 +18,9 @@ const initialState: ServiceResult<AuthUser> = {
 /**
  * Displays the login form and handles login form submission.
  */
-export default function LoginForm() {
+export default function LoginForm({ demoStudentsEnabled = false }: { demoStudentsEnabled?: boolean }) {
+    const emailInput = useRef<HTMLInputElement>(null);
+    const passwordInput = useRef<HTMLInputElement>(null);
     const [showPassword, setShowPassword] = useState(false);
     const [state, formAction, isPending] = useActionState(
         loginAction,
@@ -34,6 +37,7 @@ export default function LoginForm() {
 
                 <input
                     id="email"
+                    ref={emailInput}
                     name="email"
                     type="email"
                     autoComplete="username"
@@ -49,6 +53,7 @@ export default function LoginForm() {
                 <div className="auth-password-field">
                     <input
                         id="password"
+                        ref={passwordInput}
                         name="password"
                         type={showPassword ? "text" : "password"}
                         autoComplete="current-password"
@@ -81,6 +86,14 @@ export default function LoginForm() {
             >
                 {isPending ? "Logging in..." : "Login"}
             </button>
+            {demoStudentsEnabled && <DemoStudentSelector disabled={isPending} onUse={account => {
+                if (emailInput.current && passwordInput.current) {
+                    emailInput.current.value = account.email;
+                    passwordInput.current.value = account.password;
+                    setShowPassword(false);
+                    emailInput.current.focus();
+                }
+            }} />}
         </form>
     );
 }

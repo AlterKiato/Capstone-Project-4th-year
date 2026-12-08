@@ -19,6 +19,7 @@ Consolidated: 2026-12-04. Start with [CURRENT](CURRENT.md), the assignment and [
 
 | Task | Specialized reference |
 | --- | --- |
+| Temporary Preview Student login selector | [DEMO-LOGIN configuration and evidence](DEMO_LOGIN.md) |
 | Tracker academic rules | [Specification](RESEARCH_TRACKER_DEVELOPMENT_SPEC.md), [RT-B handoff](RT_B_IMPLEMENTATION_HANDOFF.md) |
 | Tracker operational cutover/activation | [RT-C](RT_C_OPERATIONAL_READINESS.md); current incompatibilities in DEPLOYMENT/DATABASE take precedence over old pins/next actions |
 | Official revisions, Notes associations and Adviser inspection | [REV-A/B/C handoff](REV_A_OFFICIAL_REVISION_FOUNDATION.md); [legacy revision contract](R2_LEAN_REVISION_MANAGEMENT.md) only for preserved historical behavior |

@@ -8,6 +8,7 @@ import { GoogleLogin } from "@/components/auth/google-controls";
 import { googleFeedback } from "@/lib/auth/google-feedback";
 import { headers } from "next/headers";
 import { localDeveloperAccessEnabled, localDeveloperRequestAllowed } from "@/lib/auth/local-developer-access";
+import { demoStudentAccounts } from "@/lib/auth/demo-student-accounts";
 
 /**
  * Login page.
@@ -34,7 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <main className="auth-page">
                 <h1>Welcome back</h1>
                 <p className="dashboard-welcome">Sign in to your research workspace.</p>
-                <LoginForm />
+                <LoginForm demoStudentsEnabled={!!demoStudentAccounts(process.env, (await headers()).get("host"))} />
                 {googleAuthConfiguration() && <GoogleLogin />}
                 {feedback && <p className="form-message" role="status">{feedback}</p>}
                 <p className="auth-switch">Need a Student account? <Link href="/register">Create an account</Link></p>

@@ -1,0 +1,10 @@
+.selector { min-width: 0; }
+.selector .quiet { width: auto; min-height: 44px; padding: .5rem; border: 0; background: transparent; color: var(--muted); font-size: .875rem; font-weight: 500; }
+.selector .quiet:hover { color: var(--foreground); background: var(--surface-hover); }
+.panel { display: grid; gap: .5rem; padding-top: .5rem; border-top: 1px solid var(--border-subtle); }
+.panel p { margin: 0; }
+.panel label { margin: .25rem 0 0; }
+.panel input, .panel select { min-width: 0; width: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+.selector .use { width: auto; min-height: 44px; justify-self: start; background: var(--surface); color: var(--action); border: 1px solid var(--input-border); font-size: .875rem; }
+.selector .use:hover:not(:disabled) { background: var(--surface-hover); }
