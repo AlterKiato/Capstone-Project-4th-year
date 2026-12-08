@@ -1,6 +1,7 @@
 "use client";
 import { useDesktopTools } from "./platform-availability";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { usePageRefresh } from "@/lib/hooks/use-page-refresh";
 import { readResearchTrackerAction } from "@/lib/actions/research-tracker.action";
 import type { TrackerDirectory } from "@/lib/services/research-tracker.service";
 import MainResearchProgress from "./main-research-progress";
@@ -51,6 +52,7 @@ export default function ResearchTracker({ main, canConfigure: authorizedConfigur
     const [data, setData] = useState<TrackerDirectory | null>(null), [error, setError] = useState("");
     const [paperId, setPaperId] = useState(initialPaperId), [version, setVersion] = useState(0), [loading, setLoading] = useState(true);
     const { page, schoolYear, strand, section, archived, sortBy, sortDirection } = query;
+    const reads = useRef(0);
     const cohortRows = data?.filterOptions?.cohorts ?? [];
     const schoolYearOptions = [...new Set(cohortRows.map(row => row.schoolYear))].sort((a, b) => b.localeCompare(a));
     const strandOptions = [...new Set(cohortRows.map(row => row.strand))].sort((a, b) => a.localeCompare(b));
@@ -60,11 +62,14 @@ export default function ResearchTracker({ main, canConfigure: authorizedConfigur
     useEffect(() => {
         if (tab === "templates") return;
         let active = true;
+        reads.current++;
         readResearchTrackerAction({ page, schoolYear, strand, section, archived, view: tab, sortBy, sortDirection, includeCohortOptions: canConfigure && tab === "overview" }).then(result => {
             if (!active) return; setData(result.success ? result.data : null); setError(result.success ? "" : result.message); setLoading(false);
-        }).catch(() => { if (active) { setData(null); setError("Tracker could not be loaded. Reload to try again."); setLoading(false); } });
+        }).catch(() => { if (active) { setData(null); setError("Tracker could not be loaded. Reload to try again."); setLoading(false); } }).finally(() => { reads.current--; });
         return () => { active = false; };
     }, [tab, page, schoolYear, strand, section, archived, sortBy, sortDirection, canConfigure, version]);
+    usePageRefresh(() => { setVersion(value => value + 1); }, tab === "overview" && !paperId,
+        () => !loading && reads.current === 0, JSON.stringify(query));
     useEffect(() => {
         if (!main || !authorizedConfigure) return;
         function restoreFromHistory() {

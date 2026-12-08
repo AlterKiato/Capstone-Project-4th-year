@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { usePageRefresh } from "@/lib/hooks/use-page-refresh";
 import { useRouter } from "next/navigation";
 import { readResearchTrackerAction } from "@/lib/actions/research-tracker.action";
 import { appendStudentTrackerProjects, selectedStudentTrackerProject, type StudentTrackerProject } from "@/lib/student-tracker-view";
@@ -21,8 +22,10 @@ export default function StudentResearchTracker({ studentId, initialProject, init
     const [state, setState] = useState<ProjectState>(empty), [loading, setLoading] = useState(true);
     const [request, setRequest] = useState({ page: 1, attempt: 0 });
     const [progressVersion, setProgressVersion] = useState(0);
+    const reads = useRef(0);
     useEffect(() => {
         let active = true;
+        reads.current++;
         // Same authorized source and 25-project server bound; no Student cohort filters.
         readResearchTrackerAction({ page: request.page, view: "overview" }).then(result => {
             if (!active) return;
@@ -30,9 +33,11 @@ export default function StudentResearchTracker({ studentId, initialProject, init
                 page: request.page, hasMore: result.data.hasMore, loaded: true, error: "" }));
             else setState(previous => ({ ...previous, error: result.message }));
             setLoading(false);
-        }).catch(() => { if (active) { setState(previous => ({ ...previous, error: "Research projects could not be loaded. Reload to try again." })); setLoading(false); } });
+        }).catch(() => { if (active) { setState(previous => ({ ...previous, error: "Research projects could not be loaded. Reload to try again." })); setLoading(false); } }).finally(() => { reads.current--; });
         return () => { active = false; };
     }, [request]);
+    usePageRefresh(() => { setRequest(current => ({ ...current, attempt: current.attempt + 1 })); }, request.page === 1,
+        () => !loading && reads.current === 0 && !switching);
     const project = invalidPaperTarget ? undefined : selectedStudentTrackerProject(state.projects, initialPaperId, state.hasMore) ?? initialProject;
     const missingSelection = invalidPaperTarget || initialPaperId !== undefined && !project;
     function reload() { setLoading(true); setState(empty); setRequest(current => ({ page: 1, attempt: current.attempt + 1 })); }
@@ -62,6 +67,6 @@ export default function StudentResearchTracker({ studentId, initialProject, init
                 setLoading(true); setRequest(current => ({ page: state.page + 1, attempt: current.attempt + 1 }));
             }}>Load more projects</button>}
         </section>
-        {project && <ResearchProgress key={project.id} paperId={project.id} presentation="student" refreshKey={progressVersion} showReload={false} />}
+        {project && <ResearchProgress key={project.id} paperId={project.id} presentation="student" refreshKey={progressVersion} showReload={false} autoRefresh />}
     </div>;
 }

@@ -30,7 +30,9 @@ const environment = () => ({ NODE_ENV: 'production', VERCEL: '1', VERCEL_ENV: 'p
     VERCEL_DEPLOYMENT_ID: 'dpl_SYNTHETIC', VERCEL_PROJECT_ID: 'prj_SYNTHETIC', VERCEL_GIT_COMMIT_REF: 'feature/development',
     VERCEL_GIT_PROVIDER: 'github', VERCEL_GIT_REPO_OWNER: 'AlterKiato', VERCEL_GIT_REPO_SLUG: 'Capstone-Project-4th-year',
     VERCEL_BRANCH_URL: origin.slice('https://'.length), VERCEL_GIT_COMMIT_SHA: 'b'.repeat(40),
-    GROQ_DEMO_ENABLED: '1', GROQ_DEMO_ALLOWED_USER_IDS: '10,20', GROQ_API_KEY: 'SYNTHETIC_NOT_A_CREDENTIAL' });
+    GROQ_DEMO_ENABLED: '1', GROQ_DEMO_ALLOWED_USER_IDS: '10,20', GROQ_API_KEY: 'SYNTHETIC_NOT_A_CREDENTIAL',
+    GROQ_DEMO_APPROVAL_JSON: JSON.stringify({ adultSyntheticAccountsConfirmed: true, startsAt: new Date(instant).toISOString(),
+        expiresAt: new Date(instant+86400000).toISOString(), syntheticSubmissionIds: [11] }) });
 const rest = load('lib/ai/groq-rest.ts', { '@/lib/ai/groq-key': { loadGroqConfiguration: forbidden },
     '@/lib/ai/groq-provider': { getGroqAvailability: () => ({ enabled: false }) } });
 const research = load('lib/ai/groq-research-pilot.ts', { '@/lib/ai/groq-rest': rest });
@@ -49,7 +51,7 @@ const wire = value => new Response(JSON.stringify({ choices: [{ finish_reason: '
 } }] }), { headers: { 'content-type': 'application/json' } });
 function harness() {
     const state = { env: environment(), now: instant, actor: { userId: 20, roleId: 2 }, active: true, currentRole: 2,
-        main: 20, scope: true, origin, site: 'same-origin', rows: [], quotaFail: false, releaseFail: false,
+        main: 20, ra: false, scope: true, origin, site: 'same-origin', rows: [], quotaFail: false, releaseFail: false,
         calls: 0, reserved: 0, usageReads: 0, response: null, afterReserve: null, afterFetch: null };
     class Clock extends Date { static now() { return state.now; } }
     const config = load('lib/ai/developer-evaluation-config.ts', {}, { process: { env: state.env }, Date: Clock });
@@ -61,6 +63,8 @@ function harness() {
         '@/lib/auth/account-principal': principal });
     const main = load('lib/auth/main-adviser.ts', { '@/lib/auth/current-account': current,
         '@/lib/repositories/research-supervision.repository': { findCurrentMainAdviserId: async () => state.main } });
+    const review = load('lib/auth/research-adviser.ts', { './current-account': current, './main-adviser': main,
+        '@/lib/repositories/research-adviser.repository': { findCurrentResearchAdviser: async () => state.ra ? { position: 1 } : null } });
     const repository = {
         async reservePilotAttempt(userId, window) {
             state.reserved++;
@@ -89,8 +93,8 @@ function harness() {
     const service = load('lib/services/developer-ai-evaluation.service.ts', {
         'next/headers': { headers: async () => ({ get: key => key === 'origin' ? state.origin : key === 'sec-fetch-site' ? state.site : null }) },
         '@/lib/ai/developer-evaluation-config': config, '@/lib/auth/current-account': current, '@/lib/auth/main-adviser': main,
-        '@/lib/repositories/adviser-submission.repository': { canAccessResearchDemoSubmission: async (id, actor) => state.scope && id === 11 && actor === state.main },
-        '@/lib/repositories/co-adviser.repository': { canAccessResearchDemoAssignment: async (actor, assignment, submission) => state.scope && actor === state.actor?.userId && actor !== state.main && assignment === 41 && submission === 11 },
+        '@/lib/auth/research-adviser': review,
+        '@/lib/repositories/adviser-submission.repository': { canAccessResearchDemoSubmission: async (id, actor) => state.scope && id === 11 && (actor === state.main || state.ra) },
         '@/lib/auth/ai-pilot-limits': quota, '@/lib/repositories/ai-pilot-quota.repository': repository,
         '@/lib/ai/groq-research-pilot': research, '@/lib/ai/groq-rest': rest, '@/lib/ai/pilot-fixtures': fixtures,
     }, { process: { env: state.env }, fetch: async (url, init) => {
@@ -109,7 +113,7 @@ function harness() {
         availability: action.getDeveloperEvaluationAvailabilityAction };
 }
 
-test('only enabled trusted project/repository/branch Preview metadata qualify; no manifest or SHA entry', () => {
+test('trusted project/repository/branch Preview metadata remain mandatory alongside temporary approval', () => {
     assert.ok(harness().config());
     const changes = [ ['NODE_ENV','development'], ['NODE_ENV','test'], ['VERCEL','0'], ['VERCEL_ENV','production'],
         ['VERCEL_ENV','development'], ['VERCEL_TARGET_ENV','production'], ['CI','1'], ['VERCEL_PROJECT_ID','spoofed'],
@@ -173,12 +177,49 @@ test('strict selectors reject arbitrary prompts/models/payloads and wrong task/q
     }
 });
 
-test('Main and exact assigned Co get validated fictional writing output; no academic or governance operations', async () => {
-    for (const co of [false, true]) {
-        const h = harness(); if (co) h.state.main = 30;
-        const result = await h.run({ ...request, ...(co ? { assignmentId: 41 } : {}) });
+test('current MRA and assigned RA get fictional writing output; retired Co scope never grants access', async () => {
+    for (const ra of [false, true]) {
+        const h = harness(); if (ra) { h.state.main = 30; h.state.ra = true; }
+        const result = await h.run(request);
         assert.equal(result.mode, 'generated'); assert.equal(result.feature, 'adviser'); assert.equal(result.answer.suggestion, writing.suggestion);
         assert.equal(h.state.calls, 1); assert.equal(h.state.rows.length, 1); assert.equal(h.state.rows[0].released, true);
+    }
+    for (const ra of [false,true]) {
+        const h = harness(); h.state.main = 30; h.state.ra = ra;
+        assert.equal((await h.run({ ...request, assignmentId:41 })).mode,'unavailable'); assert.equal(h.state.calls,0);
+    }
+    const unassigned = harness(); unassigned.state.main = 30; unassigned.state.ra = true; unassigned.state.scope = false;
+    assert.equal((await unassigned.run(request)).mode,'unavailable'); assert.equal(unassigned.state.reserved,0);
+});
+
+test('temporary adult-synthetic operator approval is default-off, bounded, strict and expires automatically', async () => {
+    const valid = JSON.parse(environment().GROQ_DEMO_APPROVAL_JSON);
+    for (const value of [undefined,'{bad','null',JSON.stringify({...valid,adultSyntheticAccountsConfirmed:false}),
+        JSON.stringify({...valid,expiresAt:new Date(instant).toISOString()}),
+        JSON.stringify({...valid,startsAt:new Date(instant+1).toISOString()}),
+        JSON.stringify({...valid,expiresAt:new Date(instant+86400001).toISOString()}),
+        JSON.stringify({...valid,syntheticSubmissionIds:[11,11]}),JSON.stringify({...valid,syntheticSubmissionIds:[]}),
+        JSON.stringify({...valid,clientAssertion:true})]) {
+        const h=harness();h.state.env.GROQ_DEMO_APPROVAL_JSON=value;
+        assert.equal(h.config(),null); assert.equal((await h.availability(request)).available,false);
+        assert.equal((await h.run(adminRequest)).mode,'unavailable');assert.equal(h.state.reserved,0);assert.equal(h.state.calls,0);
+    }
+    const edge=harness();edge.state.now=instant+86400000;
+    assert.equal((await edge.run(request)).mode,'unavailable');assert.equal(edge.state.calls,0);
+});
+
+test('non-approved manuscript contexts and client synthetic claims deny; expiration/revocation is rechecked', async () => {
+    for(const input of [{...request,submissionId:12},{...request,excerpt:'real manuscript text'},
+        {...request,synthetic:true},{...adminRequest,report:'real institutional report'}]) {
+        const h=harness();assert.equal((await h.run(input)).mode,'unavailable');assert.equal(h.state.calls,0);assert.equal(h.state.reserved,0);
+    }
+    for(const stage of ['afterReserve','afterFetch']) {
+        for(const change of [s=>{s.now=instant+86400000;},s=>{s.env.GROQ_DEMO_APPROVAL_JSON=JSON.stringify({
+            ...JSON.parse(s.env.GROQ_DEMO_APPROVAL_JSON),syntheticSubmissionIds:[12]});},s=>{s.ra=false;}]) {
+            const h=harness();h.state.main=30;h.state.ra=true;h.state[stage]=()=>change(h.state);
+            assert.equal((await h.run(request)).mode,'unavailable');assert.equal(h.state.calls,stage==='afterFetch'?1:0);
+            assert.equal(h.state.rows[0].released,true);
+        }
     }
 });
 
@@ -226,7 +267,10 @@ test('reusable daily budget allows more than two attempts, counts failures and p
     h.state.now += 120000; await h.run(adminRequest); assert.equal(h.state.calls, 4);
     h.state.now += 120000; await h.run(adminRequest); assert.equal(h.state.calls, 4, 'Account daily ceiling is three');
     assert.equal((await h.availability(adminRequest)).budget.remaining, 0);
-    h.state.now += 86400000; await h.run(adminRequest); assert.equal(h.state.calls, 5, 'UTC daily reset; ledger history retained');
+    h.state.now += 86400000;
+    h.state.env.GROQ_DEMO_APPROVAL_JSON = JSON.stringify({ adultSyntheticAccountsConfirmed:true, startsAt:new Date(h.state.now).toISOString(),
+        expiresAt:new Date(h.state.now+3600000).toISOString(), syntheticSubmissionIds:[11] });
+    await h.run(adminRequest); assert.equal(h.state.calls, 5, 'New authorized demo window; UTC daily reset retains ledger history');
 });
 
 test('global daily cap, quota outages, missing key, and global concurrent slot fail closed', async () => {

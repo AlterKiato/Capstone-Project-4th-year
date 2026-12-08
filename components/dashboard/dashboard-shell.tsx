@@ -11,6 +11,7 @@ import DashboardBottomNavigation from "./dashboard-bottom-navigation";
 import DashboardDesktopNavbar from "./dashboard-desktop-navbar";
 import NavigationIcon from "./navigation-icon";
 import NotificationBell from "./notification-bell";
+import AutomaticPageRefresh from "./automatic-page-refresh";
 import ThemeSelector from "@/components/theme-selector";
 import LogoutButton from "@/components/auth/logout-button";
 import Sheet from "@/components/ui/sheet";
@@ -136,6 +137,7 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
     }, []);
 
     return <div className={styles.shell} data-shell-variant={student ? "student-inset" : admin ? "admin-inset" : mainAdviser ? "main-inset" : undefined} data-desktop-navigation={navbar ? "navbar" : undefined} data-wide-content={wideContent || undefined} data-overview={student && pathname === "/dashboard/student" || undefined} data-display-mode={displayMode} data-navigation-profile={profile} data-sidebar-mode={mode} data-messaging-route={messagesRoute}>
+        <AutomaticPageRefresh />
         {navbar && profile !== "mobile" ? <DashboardDesktopNavbar links={links} mainAdviser={mainAdviser} /> : null}
         <aside ref={sidebar} className={styles.sidebar} aria-label="Workspace sidebar" onMouseOver={event => showRailLabel(event.target)} onFocus={event => showRailLabel(event.target)}>
             <div className={styles.sidebarHeader}>

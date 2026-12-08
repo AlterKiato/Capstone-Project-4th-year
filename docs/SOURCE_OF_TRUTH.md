@@ -54,6 +54,8 @@ Supabase Data API stays disabled. Secrets are server-only. Keep recipient-owned 
 
 ## Retained specialized contracts
 
+**Temporary synthetic AI demonstration (AI-DEMO, 2026-12-08):** the owner authorizes source preparation of the existing Preview-only Groq demonstration for explicitly allowlisted, operator-confirmed adult synthetic Admin/MRA/RA identities, not institutional activation. A server-only approval window (maximum 24 hours) and reviewed submission-version roster fail closed before start/at expiry; current account/role/MRA/RA/group authorization and existing quotas remain mandatory. Only bundled fictional writing input or fixed synthetic report bands may reach Groq. Students, real manuscripts/reports, Production and client synthetic assertions remain excluded. Normal institutional consent/eligibility/code gates stay unchanged. [AI-DEMO handoff](AI_DEMO_TEMPORARY_ACTIVATION.md) owns configuration, procedures, tests and limits; no hosted activation/publication is authorized by this source checkpoint.
+
 Use [INDEX](INDEX.md) to select the existing Tracker/revision, upload, Google/OTP, push, announcement, reporting and AI specifications. [Detailed legacy reference](SOURCE_OF_TRUTH_UPDATED.md) retains exact policy wording, research/license evaluation and dated evidence at stable anchors; its superseded status/next-action text is historical. No contract is discarded merely because it is summarized here. Current contradictions are resolved by the owner assignment, this document and the relevant later approved specialized contract; report unresolved ambiguity instead of silently changing behavior.
 
 ## Official external academic results (AC-A.1, 2026-12-05)

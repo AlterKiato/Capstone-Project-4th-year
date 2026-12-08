@@ -3,8 +3,8 @@ import { headers } from "next/headers";
 import { getDeveloperEvaluationConfiguration } from "@/lib/ai/developer-evaluation-config";
 import { getCurrentAccount } from "@/lib/auth/current-account";
 import { getCurrentMainAdviser } from "@/lib/auth/main-adviser";
+import { getCurrentReviewAdviser } from "@/lib/auth/research-adviser";
 import { canAccessResearchDemoSubmission } from "@/lib/repositories/adviser-submission.repository";
-import { canAccessResearchDemoAssignment } from "@/lib/repositories/co-adviser.repository";
 import { reserveAIPilotAttempt } from "@/lib/auth/ai-pilot-limits";
 import { getPilotDailyUsage } from "@/lib/repositories/ai-pilot-quota.repository";
 import { createGroqResearchPilotTransport } from "@/lib/ai/groq-research-pilot";
@@ -28,9 +28,12 @@ async function authorize(request: DeveloperEvaluationRequest, config: Configurat
     if (!actor || actor.roleId !== expectedRole || !config.allowedUserIds.includes(actor.userId)) return null;
     let main = false;
     if (request.feature === "adviser") {
+        // Operator-reviewed exact synthetic versions only. This does not grant
+        // access: current MRA/RA and current group scope are still mandatory.
+        if (!config.approval.syntheticSubmissionIds.includes(request.submissionId)) return null;
         main = !!await getCurrentMainAdviser(actor.userId);
-        const allowed = main ? request.assignmentId === undefined && await canAccessResearchDemoSubmission(request.submissionId, actor.userId)
-            : request.assignmentId !== undefined && await canAccessResearchDemoAssignment(actor.userId, request.assignmentId, request.submissionId);
+        const allowed = !!await getCurrentReviewAdviser(actor.userId) && request.assignmentId === undefined &&
+            await canAccessResearchDemoSubmission(request.submissionId, actor.userId);
         if (!allowed) return null;
     }
     return { userId: actor.userId, roleId: actor.roleId, main };

@@ -14,15 +14,16 @@ import VerifiedMilestoneRing from "./verified-milestone-ring";
 import studentStyles from "./student-research-tracker.module.css";
 import styles from "./research-tracker.module.css";
 import { confirmResearchNavigation } from "@/lib/utils/research-navigation";
+import { usePageRefresh } from "@/lib/hooks/use-page-refresh";
 
 type Operation = ProgressMutation["operation"];
-export default function ResearchProgress({ paperId, onChanged, presentation = "default", quick = false, embedded = false, targetMilestoneId, refreshKey = 0, showReload = true, returnHref }: {
-    paperId: number; onChanged?: () => void; presentation?: "default" | "student"; quick?: boolean; embedded?: boolean; targetMilestoneId?: number; refreshKey?: number; showReload?: boolean; returnHref?: string;
+export default function ResearchProgress({ paperId, onChanged, presentation = "default", quick = false, embedded = false, targetMilestoneId, refreshKey = 0, showReload = true, returnHref, autoRefresh = false }: {
+    paperId: number; onChanged?: () => void; presentation?: "default" | "student"; quick?: boolean; embedded?: boolean; targetMilestoneId?: number; refreshKey?: number; showReload?: boolean; returnHref?: string; autoRefresh?: boolean;
 }) {
-    return <ProgressPanel key={`${paperId}:${targetMilestoneId ?? "all"}:${refreshKey}`} paperId={paperId} onChanged={onChanged} student={presentation === "student"} quick={quick} embedded={embedded} targetMilestoneId={targetMilestoneId} showReload={showReload} returnHref={returnHref} />;
+    return <ProgressPanel key={`${paperId}:${targetMilestoneId ?? "all"}:${refreshKey}`} paperId={paperId} onChanged={onChanged} student={presentation === "student"} quick={quick} embedded={embedded} targetMilestoneId={targetMilestoneId} showReload={showReload} returnHref={returnHref} autoRefresh={autoRefresh} />;
 }
-function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMilestoneId, showReload, returnHref }: {
-    paperId: number; onChanged?: () => void; student: boolean; quick: boolean; embedded: boolean; targetMilestoneId?: number; showReload: boolean; returnHref?: string;
+function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMilestoneId, showReload, returnHref, autoRefresh }: {
+    paperId: number; onChanged?: () => void; student: boolean; quick: boolean; embedded: boolean; targetMilestoneId?: number; showReload: boolean; returnHref?: string; autoRefresh: boolean;
 }) {
     const desktop = useDesktopTools();
     const id = useId();
@@ -31,14 +32,18 @@ function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMil
     const [message, setMessage] = useState("");
     const [modal, setModal] = useState<{ operation: Operation; row?: ProgressMilestone } | null>(null);
     const [reload, setReload] = useState(0);
+    const reads = useRef(0);
     useEffect(() => {
         let active = true;
+        reads.current++;
         readResearchProgressAction({ paperId }).then(result => {
             if (!active) return;
             setProgress(result.success ? result.data ?? null : null); setMessage(result.success ? "" : result.message); setLoading(false);
-        }).catch(() => { if (active) { setMessage("Research progress could not be loaded. Reload to try again."); setLoading(false); } });
+        }).catch(() => { if (active) { setMessage("Research progress could not be loaded. Reload to try again."); setLoading(false); } }).finally(() => { reads.current--; });
         return () => { active = false; };
     }, [paperId, reload]);
+    usePageRefresh(() => { setReload(value => value + 1); }, autoRefresh && !modal,
+        () => !loading && reads.current === 0, String(paperId));
     function refresh() { setLoading(true); setProgress(null); setModal(null); setReload(value => value + 1); }
     function saved() { refresh(); onChanged?.(); }
     const summary = progress ? researchProgressSummary(progress) : null;

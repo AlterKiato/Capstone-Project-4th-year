@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePageRefresh } from "@/lib/hooks/use-page-refresh";
 import { readResearchProgressAction } from "@/lib/actions/research-progress.action";
 import { researchProgressSummary, type ResearchProgress } from "@/lib/research-progress";
 import { taskDueDate } from "@/lib/workspace/task-board-view";
@@ -15,14 +16,17 @@ export default function ResearchProgressWidget({ project }: { project?: { id: nu
     const [state, setState] = useState<{ data?: ResearchProgress; error?: string } | null>(null);
     const [attempt, setAttempt] = useState(0);
     const paperId = project?.id;
+    const reads = useRef(0);
     useEffect(() => {
         if (!paperId) return;
         let active = true;
+        reads.current++;
         readResearchProgressAction({ paperId }).then(result => {
             if (active) setState(result.success && result.data ? { data: result.data } : { error: result.message });
-        }).catch(() => { if (active) setState({ error: "Research progress could not be loaded." }); });
+        }).catch(() => { if (active) setState({ error: "Research progress could not be loaded." }); }).finally(() => { reads.current--; });
         return () => { active = false; };
     }, [paperId, attempt]);
+    usePageRefresh(() => { setAttempt(value => value + 1); }, !!paperId, () => reads.current === 0, String(paperId));
     const summary = state?.data ? researchProgressSummary(state.data) : null;
     return <section className={`dashboard-panel ${common.widget}`} aria-labelledby="research-progress-widget-heading">
         <div className={common.heading}>
