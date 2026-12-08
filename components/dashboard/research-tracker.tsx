@@ -1,4 +1,5 @@
 "use client";
+import { useDesktopTools } from "./platform-availability";
 import { useEffect, useId, useState } from "react";
 import { readResearchTrackerAction } from "@/lib/actions/research-tracker.action";
 import type { TrackerDirectory } from "@/lib/services/research-tracker.service";
@@ -37,10 +38,12 @@ function parseTrackerQuery(search: string): TrackerQueryState {
         sortDirection: params.get("sortDirection") === "desc" ? "desc" : "asc",
     };
 }
-export default function ResearchTracker({ main, canConfigure = main, initialPaperId, initialMilestoneId, initialView = "overview", initialQuery }: {
+export default function ResearchTracker({ main, canConfigure: authorizedConfigure = main, initialPaperId, initialMilestoneId, initialView = "overview", initialQuery }: {
     main: boolean; canConfigure?: boolean; initialPaperId?: number; initialMilestoneId?: number; initialView?: "overview" | "queue" | "templates";
     initialQuery?: TrackerQueryState;
 }) {
+    const desktop = useDesktopTools();
+    const canConfigure = authorizedConfigure && desktop;
     const router = useRouter();
     const id = useId();
     const [tab, setTab] = useState<"overview" | "queue" | "templates">(main ? initialView === "templates" && !canConfigure ? "overview" : initialView : "overview");
@@ -63,7 +66,7 @@ export default function ResearchTracker({ main, canConfigure = main, initialPape
         return () => { active = false; };
     }, [tab, page, schoolYear, strand, section, archived, sortBy, sortDirection, canConfigure, version]);
     useEffect(() => {
-        if (!main || !canConfigure) return;
+        if (!main || !authorizedConfigure) return;
         function restoreFromHistory() {
             const params = new URLSearchParams(window.location.search);
             const requestedPaper = params.get("paper");
@@ -79,7 +82,7 @@ export default function ResearchTracker({ main, canConfigure = main, initialPape
         }
         window.addEventListener("popstate", restoreFromHistory);
         return () => window.removeEventListener("popstate", restoreFromHistory);
-    }, [main, canConfigure]);
+    }, [main, authorizedConfigure]);
     function reload() { if (!confirmResearchNavigation()) return; setLoading(true); setData(null); setVersion(v => v + 1); }
     function updateOverviewFilter(patch: Pick<TrackerLocation, "schoolYear" | "strand" | "section" | "archived">) {
         updateOverviewQuery(patch);
@@ -121,7 +124,7 @@ export default function ResearchTracker({ main, canConfigure = main, initialPape
     }, [main, loading, data, tab, page, query, router]);
     return <div className={styles.panel} data-tracker-main={main || undefined}>
         <ResearchNavigationGuard />
-        {main && <nav className={styles.tabs} aria-label="Research Tracker views">{(["overview", "queue", ...(canConfigure ? ["templates" as const] : [])] as const).map(value => <button key={value} type="button" aria-pressed={tab === value} onClick={() => changeTab(value)}>
+        {main && desktop && <nav className={styles.tabs} aria-label="Research Tracker views">{(["overview", "queue", ...(canConfigure ? ["templates" as const] : [])] as const).map(value => <button key={value} type="button" aria-pressed={tab === value} onClick={() => changeTab(value)}>
             {value === "overview" ? "Overview" : value === "queue" ? "Verification queue" : "Template management"}</button>)}</nav>}
         {tab === "templates" ? <ResearchTrackerTemplates /> : <>
             {canConfigure && tab === "overview" ? <div className={styles.filters} role="group" aria-label="Filter research overview">

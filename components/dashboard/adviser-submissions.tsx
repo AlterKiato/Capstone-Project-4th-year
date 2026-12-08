@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useDesktopTools } from "./platform-availability";
 import { useMemo, useState } from "react";
 import { filterAdviserProjects, groupAdviserSubmissions, matchesSubmissionFilter, submissionDetailsHref, type SubmissionDirectoryItem, type SubmissionFilter } from "@/lib/utils/adviser-submissions";
 import SubmissionStatus from "./submission-status";
@@ -12,8 +13,9 @@ export function SubmissionDate({ value }: { value: string }) {
 }
 
 function VersionRow({ item }: { item: SubmissionDirectoryItem }) {
+    const desktop = useDesktopTools();
     return <div className={styles.versionRow}><div className={styles.versionMeta}><strong>{item.version}</strong><SubmissionStatus status={item.status} /><span className="form-help"><SubmissionDate value={item.submittedAt} /></span></div>
-        <Link className={`${styles.link} context-row`} href={submissionDetailsHref(item.id)} aria-label={`View Details: ${item.researchTitle}, ${item.version}`} title={`View details for ${item.researchTitle}, ${item.version}`}><NavigationIcon name="eye" size={18} /></Link></div>;
+        <Link className={`${styles.link} context-row`} href={submissionDetailsHref(item.id)} aria-label={`${desktop ? "View Details" : "AI Assistant"}: ${item.researchTitle}, ${item.version}`} title={`View details for ${item.researchTitle}, ${item.version}`}><NavigationIcon name="eye" size={18} />{!desktop && "AI Assistant"}</Link></div>;
 }
 
 export default function AdviserSubmissions({ submissions }: { submissions: SubmissionDirectoryItem[] }) {

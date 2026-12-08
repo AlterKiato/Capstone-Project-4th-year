@@ -1,5 +1,6 @@
 import { readAcademicPresentation } from "@/lib/services/academic-presentation.service";
 import AcademicStatusSummary from "@/components/dashboard/academic-status-summary";
+import { DesktopWorkspace } from "@/components/dashboard/platform-availability";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAdviserReviewDetails } from "@/lib/services/adviser-submissions-ui.service";
@@ -55,7 +56,7 @@ export default async function AdviserSubmissionDetailsPage({ params, searchParam
         {academicResults.success ? <AcademicEvaluationResults embedded latestVersion={clearanceEligibility?.success ? clearanceEligibility.data.eligibility.finalManuscript?.version : undefined} key={submission.paperId} initial={academicResults.data} submissionId={submission.id}>{clearanceDecision}</AcademicEvaluationResults>
             : <><section><h2>Official Academic Evaluation</h2><p role="alert" className="form-message">{academicResults.message}</p></section>{clearanceDecision}</>}
     </div> : academicSummary ? <AcademicStatusSummary data={academicSummary} /> : <p role="status">Academic status is unavailable.</p>;
-    return <ReviewDraftBoundary key={submission.id}><OfficialFeedbackDraft><RevisionDraftProvider><AdviserResearchAssistant submissionId={submission.id}><main className={`dashboard-page research-workspace ${styles.page} ${styles.detailPage} ${workspace.page}`}>
+    return <ReviewDraftBoundary key={submission.id}><OfficialFeedbackDraft><RevisionDraftProvider><AdviserResearchAssistant submissionId={submission.id}><DesktopWorkspace><main className={`dashboard-page research-workspace ${styles.page} ${styles.detailPage} ${workspace.page}`}>
         <p><Link href={returnTo ?? "/dashboard/adviser/submissions"} className="research-back context-back"><span aria-hidden="true">←</span>{returnTo ? "Back to Tracker" : "Back to Submissions"}</Link></p>
         <DashboardHeader title={submission.researchTitle} email={details.email} portalLabel={details.isMain ? "Main Adviser workspace" : "Research Adviser workspace"} description={submission.groupName} />
         <div className={workspace.summary}><SubmissionStatus status={submission.status} /></div>
@@ -88,5 +89,5 @@ export default async function AdviserSubmissionDetailsPage({ params, searchParam
             </div>
             </ReviewTabs>
         </ReviewWorkspace>
-    </main></AdviserResearchAssistant></RevisionDraftProvider></OfficialFeedbackDraft></ReviewDraftBoundary>;
+    </main></DesktopWorkspace></AdviserResearchAssistant></RevisionDraftProvider></OfficialFeedbackDraft></ReviewDraftBoundary>;
 }

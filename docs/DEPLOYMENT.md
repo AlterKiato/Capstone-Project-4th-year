@@ -2,6 +2,12 @@
 
 Updated: 2026-12-07. PR4 tooling preparation through 0037 and PR5 isolated PostgreSQL verification are complete within their recorded limits; hosted execution remains NOT TESTED. This is an operating entry point, not authorization to connect, migrate, stage, commit, push, configure or deploy. Publication remains on hold for the owner's additional functional implementation and separate release authorization.
 
+## PR6-C publication overlay (2026-12-08)
+
+The owner authorizes selective consolidation, one normal `feature/development` push and protected Preview publication of accepted PR6-PWA.1/2/3 plus the prepared `.vercelignore`. Existing owner-reported core 12/12, Desktop PWA PASS and specialization 16/16 PASS are reused. [CURRENT](CURRENT.md) owns status and remaining PR7/Production responsibilities; historical migration preparation below is not a request to rerun infrastructure work.
+
+Fresh CLI project inspection reports Production branch `main`, expected repository and Node 24.x. Before pushing, reconfirm the target routing; observe the Git-triggered deployment, require Preview, Ready and exact release SHA, and report the immutable URL. A Production or uncertain target stops release. No duplicate CLI deployment, main merge, credentials/pooler/configuration change, migration, database/Storage operation, provider activation or PR7 execution. Preserve unrelated dirty `AGENTS.md` rather than demanding a broad clean/reset. Run TypeScript, affected ESLint and staged diff checks for the exact consolidation; reuse accepted regression evidence. Hosted delta acceptance is bounded and owner-led, per the [handoff](PR6_PWA3_PLATFORM_SPECIALIZATION.md#pr6-c-consolidation-and-release-handoff).
+
 ## Local development
 
 Use README setup and private environment configuration. Preserve the regular local database and its verified installed 0037 / 38-entry state; do not reseed/reset or rerun migrations as onboarding. No migration runs during app startup/build. Use existing focused checks for changed behavior, and keep credentials/backups outside Git.

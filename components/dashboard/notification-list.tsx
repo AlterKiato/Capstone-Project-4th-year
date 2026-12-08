@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AvailabilityLink as Link } from "@/components/dashboard/platform-availability";
 import { notificationTarget, notificationTime } from "@/lib/constants/notification";
 import styles from "./notification-list.module.css";
 import NavigationIcon from "./navigation-icon";

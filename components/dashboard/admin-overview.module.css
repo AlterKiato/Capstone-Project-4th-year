@@ -34,7 +34,7 @@
     .metrics, .charts { gap: .75rem; }
     .accountSummaryHeader { margin-bottom: 1rem; }
 }
-@media (max-width: 380px) { .metrics { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 375px) { .metrics { grid-template-columns: minmax(0, 1fr); } }
 
 /* Overview composition stays local; shared report metrics retain their treatment. */
 .overview { display: grid; gap: 2rem; }
@@ -110,7 +110,11 @@
     .workspace, .analysis, .updates, .overview .charts { gap: 1rem; }
     .overview .updates { gap: 1rem; }
     .overview .section, .overview .updates > :global([data-announcement-variant="admin"]) { padding: 1rem; }
-    .overview .metrics dd:first-of-type { font-size: 2rem; }
+    .overview .metrics { gap: .75rem 1rem; padding-block: 1rem; }
+    .overview .metrics > div { padding: 0; border-top: 0; }
+    .overview .metrics > div + div { border-inline-start: 0; }
+    .overview .metrics > div:nth-child(n+3) { padding-top: .75rem; border-top: 1px solid var(--border); }
+    .overview .metrics dd:first-of-type { font-size: 1.625rem; margin-block: .375rem; }
     .overview .assistanceEntry { padding-top: .75rem; }
     .overview .activities li { grid-template-columns: 1rem minmax(0, 1fr); }
     .overview .activities time { grid-column: 2; grid-row: 2; text-align: left; }
@@ -119,7 +123,8 @@
     .overview .assistanceEntry { grid-template-columns: 2.25rem minmax(0, 1fr); align-items: start; }
     .overview .assistanceEntry :global(a.context-detail) { grid-column: 2; justify-self: start; }
 }
-@media (max-width: 380px) {
-    .overview .metrics > div { padding-inline: 0; border-inline-start: 0; }
-    .overview .metrics > div + div { padding-top: 1.25rem; border-top: 1px solid var(--border); }
+@media (max-width: 375px) {
+    .overview .metrics { row-gap: .75rem; }
+    .overview .metrics > div { padding: 0; }
+    .overview .metrics > div + div { padding-top: .75rem; border-inline-start: 0; border-top: 1px solid var(--border); }
 }

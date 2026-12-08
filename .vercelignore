@@ -1,0 +1,47 @@
+# Dependencies and build outputs
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+
+# Environment files, credentials, and private config
+.env
+.env.*
+*.pem
+*.key
+
+# Local Vercel state and VCS/IDE/tooling
+.vercel
+.git
+.github
+.vscode
+.agents
+.codex
+.fallow
+.impeccable
+
+# Test outputs, reports, and test suites
+test-results
+playwright-report
+blob-report
+playwright
+playwright.config.ts
+tests
+
+# Documentation and local-only files
+docs
+Documents
+AGENTS.md
+CLAUDE.md
+DESIGN.md
+README.md
+
+# Logs and OS files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.DS_Store

@@ -6,7 +6,7 @@ import CompactBarChart from "./compact-bar-chart";
 import DonutChart, { researchStatusColor } from "./donut-chart";
 import chartStyles from "./native-charts.module.css";
 import ContextHelp from "./context-help";
-import Link from "next/link";
+import { AvailabilityLink as Link } from "@/components/dashboard/platform-availability";
 
 export function AdminUserDistribution({ stats }: { stats: Pick<AdminDashboardStats, "usersByRole" | "studentAffiliation" | "papersByStatus"> }) {
     return <div className={`${chartStyles.pair} ${styles.charts}`}>

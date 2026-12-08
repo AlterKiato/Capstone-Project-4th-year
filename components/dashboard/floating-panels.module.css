@@ -19,9 +19,9 @@
 .panel[data-floating-panel="messages"][data-paired="true"] { right: calc(24px + env(safe-area-inset-right, 0px) + 416px + 16px); width: min(370px, calc(100dvw - 48px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 416px - 16px)); }
 :global(body:has([data-floating-dock][data-tools="2"])) .panel { --floating-tools-height: 106px; }
 .panel[data-floating-panel] > header { cursor: default; touch-action: auto; }
+:global(body:has([data-navigation-profile="mobile"])) .dock { bottom: calc(var(--bottom-navigation-height, 72px) + 16px + env(safe-area-inset-bottom, 0px) + var(--messaging-keyboard-offset, 0px)); }
+:global(body:has([data-navigation-profile="mobile"])) .panel[data-floating-panel] { --floating-navigation: var(--bottom-navigation-height, 72px); }
 @media (max-width: 767px) {
     .dock { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--messaging-keyboard-offset, 0px)); }
     .panel[data-floating-panel] { --floating-margin: 16px; padding-bottom: 0; }
-    :global(body:has([data-navigation-profile="mobile"])) .dock { bottom: calc(72px + 16px + env(safe-area-inset-bottom, 0px) + var(--messaging-keyboard-offset, 0px)); }
-    :global(body:has([data-navigation-profile="mobile"])) .panel { --floating-navigation: 72px; }
 }

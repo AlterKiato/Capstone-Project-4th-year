@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AvailabilityLink as Link } from "@/components/dashboard/platform-availability";
 import { notificationTarget, notificationTime, notificationHistoryHref } from "@/lib/constants/notification";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";

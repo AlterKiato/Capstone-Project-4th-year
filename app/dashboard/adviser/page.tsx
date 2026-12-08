@@ -1,6 +1,6 @@
 import LatestAnnouncement from "@/components/dashboard/latest-announcement";
 import DashboardHeader from "@/components/dashboard/dashboard-header";
-import Link from "next/link";
+import { AvailabilityLink as Link } from "@/components/dashboard/platform-availability";
 import NavigationIcon from "@/components/dashboard/navigation-icon";
 import styles from "@/components/dashboard/adviser-overview.module.css";
 import { getAdviserDashboard } from "@/lib/services/adviser-dashboard.service";

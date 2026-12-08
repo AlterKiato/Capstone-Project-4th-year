@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { PlatformRoute } from "./platform-availability";
+import { desktopToolsAvailable, mobileRouteAvailable } from "@/lib/pwa/feature-availability";
 import BrandIdentity from "@/components/brand-identity";
 import { usePathname } from "next/navigation";
 import { mobileNavigation, withAdviserReports, type DashboardLink } from "@/lib/constants/dashboard-navigation";
@@ -8,6 +10,8 @@ import DashboardNavigation from "./dashboard-navigation";
 import DashboardBottomNavigation from "./dashboard-bottom-navigation";
 import DashboardDesktopNavbar from "./dashboard-desktop-navbar";
 import NavigationIcon from "./navigation-icon";
+import NotificationBell from "./notification-bell";
+import ThemeSelector from "@/components/theme-selector";
 import LogoutButton from "@/components/auth/logout-button";
 import Sheet from "@/components/ui/sheet";
 import { useDisplayMode, usePwaPlatform } from "@/lib/pwa/use-display-mode";
@@ -36,9 +40,11 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
     const admin = roleId === ROLE_IDS.ADMIN;
     const mainAdviser = roleId === ROLE_IDS.ADVISER && canViewAdviserReports;
     const inset = student || admin || mainAdviser;
-    const links = withAdviserReports(initialLinks, roleId, canViewAdviserReports);
+    const allLinks = withAdviserReports(initialLinks, roleId, canViewAdviserReports);
     const displayMode = useDisplayMode();
     const platform = usePwaPlatform();
+    const desktopTools = desktopToolsAvailable(roleId, platform);
+    const links = allLinks.filter(link => desktopTools || mobileRouteAvailable(roleId, link.href));
     const { primary, secondary } = mobileNavigation(links);
     const profile = navigationProfile(displayMode, platform, primary.length > 0);
     const navbar = admin || roleId === ROLE_IDS.ADVISER;
@@ -148,9 +154,15 @@ export default function DashboardShell({ links: initialLinks, canViewAdviserRepo
             <div className={styles.menuRow}>
                 <button ref={menu} className={styles.mobileToggle} type="button" aria-label="Open navigation menu" title="Open navigation menu" aria-haspopup="dialog" aria-expanded={open} onClick={openDrawer}>
                     <NavigationIcon name="menu" />
-                </button><span className={styles.menuBrand}>ThesiSHS AI</span>
+                </button>
+                <span className={styles.menuBrand} aria-label={`ThesiSHS AI, ${portalLabel}`}><BrandIdentity subtitle={portalLabel} /></span>
+                <div className={styles.menuControls}>
+                    <NotificationBell />
+                    <ThemeSelector />
+                </div>
             </div>
-            {children}
+            {!desktopTools && <p className="form-help">Advanced tools are available on desktop.</p>}
+            <PlatformRoute href={/^\/dashboard\/adviser\/submissions\/[^/]+$/.test(pathname) ? "/dashboard/adviser/submissions" : pathname}>{children}</PlatformRoute>
         </div>
         {profile === "mobile" ? <DashboardBottomNavigation primary={primary} secondary={secondary} open={open} onMore={openDrawer} /> : null}
         {inset && <span ref={railLabel} popover="manual" aria-hidden="true" className={styles.railLabel} />}

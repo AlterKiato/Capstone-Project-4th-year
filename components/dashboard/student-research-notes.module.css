@@ -77,8 +77,8 @@
 .noteDialog .warning { margin-block: .75rem; max-height: 35dvh; overflow-y: auto; }
 @container (min-width: 48rem) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
-    .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tabs button { width: 100%; }
+    .tabs { display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: 1rem; }
+    .tabs button { width: auto; flex: 0 1 auto; }
     .controls { display: flex; }
     .noteDialog.editorDialog, .noteDialog.compactDialog { width: calc(100% - 1rem); padding: 1rem; }
     .details dl > div { grid-template-columns: minmax(0, 1fr); gap: .125rem; }

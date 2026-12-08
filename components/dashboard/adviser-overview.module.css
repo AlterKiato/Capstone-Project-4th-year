@@ -22,8 +22,9 @@
 .action { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0; font-weight: 600; }
 .empty { margin-top: 1rem; }
 @media (max-width: 640px) {
-    .metrics { grid-template-columns: 1fr; gap: .75rem; }
-    .metrics > div { padding: 1rem; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .metrics > div { padding: .875rem; }
+    .metrics > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .section { padding: 1rem; }
     .row { flex-direction: column; align-items: flex-start; gap: .25rem; }
 }
@@ -294,15 +295,22 @@
     .overview[data-overview="adviser"] .workspaceLinks { gap: 1rem; }
     .overview[data-overview="adviser"] .section:global(.dashboard-panel),
     .overview[data-overview="adviser"] :global([data-announcement-variant="adviser"]) { padding: 1rem; }
-    .overview[data-overview="adviser"] .metrics dd:first-of-type { font-size: 2rem; }
+    .overview[data-overview="adviser"] .metrics { gap: .75rem 1rem; padding-block: 1rem; }
+    .overview[data-overview="adviser"] .metrics > div { padding: 0; border-top: 0; }
+    .overview[data-overview="adviser"] .metrics > div + div { border-inline-start: 0; }
+    .overview[data-overview="adviser"] .metrics > div:nth-child(n+3) { padding-top: .75rem; border-top: 1px solid var(--border); }
+    .overview[data-overview="adviser"] .metrics dd:first-of-type { font-size: 1.625rem; margin-block: .375rem; }
+    .overview[data-overview="adviser"] [aria-labelledby="institutional-progress-heading"] :global([class*="stats"]) > div { padding: .5rem 0; border-inline-start: 0; }
+    .overview[data-overview="adviser"] [aria-labelledby="institutional-progress-heading"] :global([class*="stats"]) > div:nth-child(n+3) { padding-top: .75rem; border-top: 1px solid var(--border-subtle); }
     .overview[data-overview="adviser"] .sectionHeader { align-items: flex-start; flex-direction: column; }
     .overview[data-overview="adviser"] .sectionHeader h2 { flex: none; }
     .overview[data-overview="adviser"] .row { flex-direction: column; align-items: flex-start; gap: .75rem; }
     .overview[data-overview="adviser"] .workspaceEntry { grid-template-columns: 2.25rem minmax(0, 1fr); align-items: start; }
     .overview[data-overview="adviser"] .workspaceEntry :global(a.context-detail) { grid-column: 2; justify-self: start; }
 }
-@media (max-width: 380px) {
-    .overview[data-overview="adviser"] .metrics { grid-template-columns: minmax(0, 1fr); }
-    .overview[data-overview="adviser"] .metrics > div { padding-inline: 0; border-inline-start: 0; }
-    .overview[data-overview="adviser"] .metrics > div + div { padding-top: 1.25rem; border-top: 1px solid var(--border); }
+@media (max-width: 375px) {
+    .metrics { grid-template-columns: minmax(0, 1fr); }
+    .overview[data-overview="adviser"] .metrics { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
+    .overview[data-overview="adviser"] .metrics > div { padding: 0; }
+    .overview[data-overview="adviser"] .metrics > div + div { padding-top: .75rem; border-inline-start: 0; border-top: 1px solid var(--border); }
 }

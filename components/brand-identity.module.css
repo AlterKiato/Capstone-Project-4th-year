@@ -6,4 +6,4 @@
 :global(:root[data-theme="dark"]) .mark .dark { display: block; }
 .text { display: var(--brand-text-display, block); min-width: 0; }
 .wordmark { display: block; font-family: var(--font-editorial); font-size: var(--brand-wordmark-size, 1.625rem); font-weight: 600; line-height: 1.2; white-space: var(--brand-wordmark-wrap, nowrap); }
-.description { display: block; margin-top: .375rem; color: var(--muted); font-size: var(--brand-description-size, .625rem); font-weight: 600; line-height: 1.5; text-transform: uppercase; }
+.description { display: block; margin-top: var(--brand-description-margin, .375rem); color: var(--muted); font-size: var(--brand-description-size, .625rem); font-weight: 600; line-height: 1.5; text-transform: uppercase; white-space: var(--brand-description-wrap, normal); overflow: hidden; text-overflow: ellipsis; }

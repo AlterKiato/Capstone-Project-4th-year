@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { useDesktopTools, AvailabilityLink } from "./platform-availability";
 import { useEffect, useId, useRef, useState } from "react";
 import { readResearchProgressAction, mutateResearchProgressAction } from "@/lib/actions/research-progress.action";
 import { milestoneCompleted, milestoneOverdue, milestoneStatus, researchProgressSummary, type ProgressMilestone, type ResearchProgress as Progress } from "@/lib/research-progress";
@@ -11,7 +13,6 @@ import { ProgressCardSkeleton } from "./dashboard-skeleton";
 import VerifiedMilestoneRing from "./verified-milestone-ring";
 import studentStyles from "./student-research-tracker.module.css";
 import styles from "./research-tracker.module.css";
-import Link from "next/link";
 import { confirmResearchNavigation } from "@/lib/utils/research-navigation";
 
 type Operation = ProgressMutation["operation"];
@@ -23,6 +24,7 @@ export default function ResearchProgress({ paperId, onChanged, presentation = "d
 function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMilestoneId, showReload, returnHref }: {
     paperId: number; onChanged?: () => void; student: boolean; quick: boolean; embedded: boolean; targetMilestoneId?: number; showReload: boolean; returnHref?: string;
 }) {
+    const desktop = useDesktopTools();
     const id = useId();
     const panel = useRef<HTMLElement>(null);
     const [progress, setProgress] = useState<Progress | null>(null), [loading, setLoading] = useState(true);
@@ -61,7 +63,7 @@ function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMil
                 : <p className={styles.summary}>{summary.total ? `${summary.completed} / ${summary.total} verified · ${Math.round(summary.percent ?? 0)}%` : "Not configured"}</p>)}
             {!quick && !targetMilestoneId && <p className="form-help">Deadlines use Manila dates. Overdue and verified completion are independent.</p>}
             {progress.readOnly && <p role="status">Archived research progress is read-only.</p>}
-            {progress.canCreate && !targetMilestoneId && <button type="button" onClick={() => setModal({ operation: "create" })}>Create requirement</button>}
+            {desktop && progress.canCreate && !targetMilestoneId && <button type="button" onClick={() => setModal({ operation: "create" })}>Create requirement</button>}
             {targetMilestoneId && !progress.milestones.some(row => row.id === targetMilestoneId) && <p role="alert">This milestone is unavailable for the selected paper. Return to the queue and reload.</p>}
             <Requirements className={`${styles.requirements} ${student ? studentStyles.requirements : ""}`}>{progress.milestones.filter(row => !targetMilestoneId || row.id === targetMilestoneId).map(row => <li key={row.id} data-completed={student && quick ? milestoneCompleted(row) : undefined}>
                 <div data-milestone-overview={student && quick ? "" : undefined} className={student ? studentStyles.rowOverview : undefined}>
@@ -72,12 +74,12 @@ function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMil
                     {!student && row.baselineDueDate && row.baselineDueDate !== (row.effectiveDueDate ?? row.dueDate) && <> · Baseline: <time dateTime={row.baselineDueDate}>{taskDueDate(row.baselineDueDate)}</time></>}</p>
                 {!student && row.extensionReason && <p className={styles.prose}>Extension reason: {row.extensionReason}</p>}
                 {row.evidence && <p>Evidence: {row.evidence.version} · {row.evidence.status}</p>}
-                {progress.canManage && row.evidence && <Link href={`/dashboard/adviser/submissions/${row.evidence.id}?returnTo=${encodeURIComponent(returnHref ?? `/dashboard/adviser/tracker?paper=${paperId}`)}`}>Review linked manuscript →</Link>}
+                {progress.canManage && row.evidence && <AvailabilityLink href={`/dashboard/adviser/submissions/${row.evidence.id}?returnTo=${encodeURIComponent(returnHref ?? `/dashboard/adviser/tracker?paper=${paperId}`)}`}>Review linked manuscript →</AvailabilityLink>}
                 {!student && row.verifiedAt && <p>Verified <time dateTime={row.verifiedAt}>{new Date(row.verifiedAt).toLocaleString("en-PH", { timeZone: "Asia/Manila" })}</time></p>}
                 {!student && row.pendingAttempt && <p className={styles.prose}>Student request: {row.pendingAttempt.notes}</p>}
                 {student && row.attempts?.[0]?.state === "Returned" && !milestoneCompleted(row) && <p className={studentStyles.returned}>Returned: {row.attempts[0].returnReason}</p>}
-                {row.canMutate && <div className={`${styles.actions} ${student ? studentStyles.rowActions : ""}`}>{progress.canManage ? <>
-                    {progress.canConfigure && !targetMilestoneId && <><button type="button" onClick={() => setModal({ operation: "edit", row })}>Edit {row.title}</button>
+                {row.canMutate && desktop && <div className={`${styles.actions} ${student ? studentStyles.rowActions : ""}`}>{progress.canManage ? <>
+                    {desktop && progress.canConfigure && !targetMilestoneId && <><button type="button" onClick={() => setModal({ operation: "edit", row })}>Edit {row.title}</button>
                     <button type="button" onClick={() => setModal({ operation: "extend", row })}>Extend deadline</button></>}
                     {!milestoneCompleted(row) && <button type="button" disabled={row.verificationType !== "manual" && row.evidence?.status !== "Approved"}
                         onClick={() => setModal({ operation: row.verificationType === "manual" ? "verify-manual" : "verify", row })}>Verify completion</button>}
@@ -93,7 +95,7 @@ function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMil
                 </div>
                 <div className={student ? studentStyles.disclosures : undefined}>
                 {student && <details><summary>Requirement details</summary><div className={studentStyles.detailBody}><RequirementDescription row={row} />
-                    {row.canMutate && !progress.canManage && milestoneCompleted(row) && row.verificationType === "manuscript" && approved.some(evidence => evidence.id !== row.submissionId) && <button type="button" className={studentStyles.milestoneAction} aria-label={`Replace evidence for ${row.title}`} onClick={() => setModal({ operation: "link", row })}><NavigationIcon name="link" size={18} />Replace evidence</button>}
+                    {row.canMutate && desktop && !progress.canManage && milestoneCompleted(row) && row.verificationType === "manuscript" && approved.some(evidence => evidence.id !== row.submissionId) && <button type="button" className={studentStyles.milestoneAction} aria-label={`Replace evidence for ${row.title}`} onClick={() => setModal({ operation: "link", row })}><NavigationIcon name="link" size={18} />Replace evidence</button>}
                     {!quick && <><p>{row.verificationType === "manual" ? "Manual verification" : "Approved manuscript evidence"}</p>
                     {row.baselineDueDate && row.baselineDueDate !== (row.effectiveDueDate ?? row.dueDate) && <p>Original deadline: {taskDueDate(row.baselineDueDate)}</p>}
                     {row.extensionReason && <p className={styles.prose}>Extension: {row.extensionReason}</p>}
@@ -109,7 +111,7 @@ function ProgressPanel({ paperId, onChanged, student, quick, embedded, targetMil
             </li>)}</Requirements>
             {!quick && progress.historyLimited && <p className="form-help">Showing the latest 100 historical attempts for this paper, plus current and pending references. Earlier records remain preserved.</p>}
         </>}
-        {modal && progress && <ResearchDialog embedded={embedded} title={titles[modal.operation]} submitLabel={modal.operation === "verify" || modal.operation === "verify-manual" ? "Confirm verification" : "Save"}
+        {desktop && modal && progress && <ResearchDialog embedded={embedded} title={titles[modal.operation]} submitLabel={modal.operation === "verify" || modal.operation === "verify-manual" ? "Confirm verification" : "Save"}
             showCancel initialFocus="first" onClose={() => setModal(null)} onSuccess={saved} action={async form => {
                 const base = { operation: modal.operation, paperId, ...(modal.row ? { milestoneId: modal.row.id, expectedRevision: modal.row.revision } : {}) };
                 const fields = modal.operation === "create" || modal.operation === "edit" ? { title: form.get("title"), description: form.get("description"),

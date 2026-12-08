@@ -173,8 +173,10 @@
     .permissionTable tr { margin-bottom: .75rem; border: 1px solid var(--border); border-radius: .5rem; padding: .5rem; }
     .permissionTable td { border: 0; padding: .35rem; }
     .permissionTable td::before { content: attr(data-label) ": "; display: block; color: var(--muted); font-size: .75rem; }
-    .permissionControl { justify-content: space-between; }
-    .permissionControl span { order: -1; }
+    .permissionTable td:first-child::before,
+    .permissionTable td:has(.permissionControl)::before { display: none; }
+    .permissionControl { justify-content: space-between; width: 100%; gap: .75rem; }
+    .permissionControl span { order: -1; min-width: 0; overflow-wrap: break-word; }
 }
 
 /* UI-06D current Main presentation; existing management and responsive layouts remain. */
@@ -210,7 +212,8 @@
 .managementBody::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .managementBody:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
 .managementFooter { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.5rem; border-top: 1px solid var(--border); background: var(--surface); }
-.managementFooter p { margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.managementFooter p { flex: 1; min-width: 0; margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.5; overflow-wrap: anywhere; }
+.managementFooter button { flex-shrink: 0; min-width: 5.5rem; white-space: nowrap; text-align: center; }
 .managementDialog button, .createDialog button { min-height: 44px; max-width: 100%; padding: .5rem .875rem; border-radius: var(--radius-control); font-size: .875rem; font-weight: 650; line-height: 1.4; }
 .managementDialog button:focus-visible, .createDialog button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .managementDialog button:disabled { opacity: .55; cursor: not-allowed; }
@@ -253,7 +256,7 @@
     .managementDialog.managementDialog { width: calc(100vw - 1rem); height: calc(100dvh - 1rem); max-height: calc(100dvh - 1rem); }
     .managementHeader.managementHeader, .managementBody { padding: 1rem; }
     .managementDialog .managementTabs { padding-inline: .75rem; gap: .125rem; }
-    .managementTabs button { padding-inline: .375rem; font-size: .8125rem; }
+    .managementTabs button { padding-inline: .375rem; font-size: .8125rem; white-space: nowrap; }
     .managementFooter { padding: .75rem 1rem; }
     .managementBody .membersDirectory { grid-template-columns: minmax(0, 1fr); }
     .managementBody .studentToolbar { grid-template-columns: minmax(0, 1fr) auto; }
@@ -264,6 +267,10 @@
     .createDialog.createDialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
     .createFields { grid-template-columns: minmax(0, 1fr); }
     .createFields input { font-size: 1rem; }
+}
+@media (max-width: 520px) {
+    .managementFooter { flex-direction: column; align-items: stretch; gap: .5rem; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom, 0px)); }
+    .managementFooter button { width: 100%; justify-content: center; }
 }
 @media (forced-colors: active), (prefers-contrast: more) { .managementBody { scrollbar-width: auto; } .managementBody::-webkit-scrollbar { display: revert; width: revert; height: revert; } }
 

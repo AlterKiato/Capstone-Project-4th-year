@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useDesktopTools } from "./platform-availability";
 import BulkResearchAdviserAssignment from "./bulk-research-adviser-assignment";
 import CreateResearchGroupDialog from "./create-research-group-dialog";
 import { GroupNameControl, GroupResearchAdviser } from "./research-adviser-controls";
@@ -24,7 +25,9 @@ const name = (student: { firstName: string; lastName: string }) => `${student.fi
 const value = (text: string) => text.trim() || "Not provided";
 const normalize = (text: string) => text.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 
-export default function AdviserGroups({ groups, canManage = false }: { groups: Group[]; canManage?: boolean }) {
+export default function AdviserGroups({ groups, canManage: authorizedManage = false }: { groups: Group[]; canManage?: boolean }) {
+    const desktop = useDesktopTools();
+    const canManage = authorizedManage && desktop;
     const router = useRouter();
     const [refreshing, startRefresh] = useTransition();
     const refresh = () => startRefresh(() => router.refresh());

@@ -1,7 +1,7 @@
 .board { margin-top: 0; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
-.toolbar { margin-block: .25rem 1.25rem; gap: .75rem; }
+.toolbar { align-items: center; margin-block: .25rem 1rem; gap: .75rem; }
 .toolbar h2 { margin: 0; font-family: var(--font-editorial); font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.3; }
-.toolbar > button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem .875rem; font-size: .875rem; font-weight: 650; line-height: 1.4; }
+.toolbar.toolbar > button { width: auto; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: .375rem; min-height: 44px; padding: .5rem .875rem; font-size: .875rem; font-weight: 650; line-height: 1.4; }
 .projectTitle { grid-column: 1 / -1; font-size: 1.05rem; font-weight: 650; overflow-wrap: anywhere; margin-bottom: 0; }
 .notice { margin: .5rem 0; }
 .notice:empty { margin: 0; }

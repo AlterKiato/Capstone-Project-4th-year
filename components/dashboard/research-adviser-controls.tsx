@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useDesktopTools } from "./platform-availability";
 import { useRouter } from "next/navigation";
 import ResearchDialog from "./research-dialog";
 import { assignResearchAdviserAction, designateResearchAdviserAction, getGroupResearchAdviserAction } from "@/lib/actions/research-supervision.action";
@@ -10,8 +11,10 @@ import NavigationIcon from "./navigation-icon";
 import { renameAdviserGroupAction } from "@/lib/actions/research-supervision.action";
 
 export function GroupNameControl({ groupId, name }: { groupId: number; name: string }) {
+    const desktop = useDesktopTools();
     const router = useRouter();
     const [open, setOpen] = useState(false), [blocked, setBlocked] = useState(false);
+    if (!desktop) return null;
     return <><button type="button" className={groupStyles.renameButton} disabled={blocked} aria-label="Edit group name" title="Edit group name" onClick={event => { event.stopPropagation(); setOpen(true); }}><NavigationIcon name="pencil" size={16} /></button>
         {open && <ResearchDialog title="Edit group name" showCancel submitLabel="Confirm name" submitDisabled={blocked}
             onClose={() => setOpen(false)} onSuccess={() => { setOpen(false); router.refresh(); }} action={async form => {

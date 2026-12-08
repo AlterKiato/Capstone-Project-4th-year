@@ -55,7 +55,7 @@
 .history > li { border-top: 1px solid var(--border); }
 .row { width: 100%; display: grid; grid-template-columns: 3rem minmax(0, 1fr) 11rem 3rem; align-items: center; gap: .75rem; padding: .85rem .25rem; border: 0; border-radius: 0; background: transparent; color: var(--foreground); text-align: left; }
 .row .badge { justify-self: start; }
-.expandLabel { color: var(--action); font-size: .875rem; text-align: right; }
+.expandLabel { display: inline-flex; align-items: center; justify-content: flex-end; justify-self: end; color: var(--action); font-size: .875rem; text-align: right; }
 .row:hover:not(:disabled) { background: var(--surface-hover); }
 .row time { color: var(--muted); font-size: .875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
 .body { padding: .5rem .25rem 1rem; }
@@ -107,13 +107,13 @@ dialog.dialog { box-shadow: var(--workspace-shadow); }
     .projectSummary > button { width: 100%; }
     .toolbar { align-items: stretch; }
     .toolbar > button, .selector { width: 100%; }
-    .researchTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
-    .researchTabs button { width: 100%; padding-inline: .35rem; }
+    .researchTabs { display: flex; flex-wrap: wrap; gap: .375rem; width: auto; }
+    .researchTabs button { width: auto; padding-inline: .75rem; }
     .dialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); padding: 1rem; }
     .row { grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .75rem; }
     .row time { grid-column: 1 / -1; grid-row: 2; padding-right: 3.5rem; }
     .row .badge { grid-column: 2; grid-row: 1; justify-self: end; max-width: 11rem; }
-    .row .expandLabel { grid-column: 2; grid-row: 2; }
+    .row .expandLabel { grid-column: 2; grid-row: 2; justify-self: end; }
     .feedbackDialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); padding: 1rem; }
 }
 
@@ -145,7 +145,7 @@ dialog.dialog { box-shadow: var(--workspace-shadow); }
 }
 
 /* Match the submissions card to the refined project-control presentation. */
-.submissionToolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.25rem; }
+.submissionToolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; margin-bottom: 1rem; }
 .submissionActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .submissionsPanel .researchTabs { gap: .375rem; padding: 0; border: 0; }
 .submissionsPanel .researchTabs button { min-height: 44px; padding: .5rem .75rem; border: 0; border-radius: var(--radius-control); font-size: .875rem; font-weight: 600; line-height: 1.4; }
@@ -155,7 +155,7 @@ dialog.dialog { box-shadow: var(--workspace-shadow); }
 .submissionActions > .primary { background: var(--action); color: var(--on-action); border-color: var(--action); }
 .submissionActions > .primary:hover:not(:disabled) { background: var(--action-hover); }
 .submissionActions > button:disabled { opacity: .5; }
-@media (max-width: 640px) { .submissionActions { margin-left: auto; } }
+@media (max-width: 640px) { .submissionActions { margin-left: 0; } }
 .submissionsPanel .historyHeading,
 .submissionsPanel .tabPanel > section > div:first-child > :is(h2, h3) { margin: 0 0 .75rem; font-family: var(--font-editorial); font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.3; }
 .submissionsPanel .tabPanel > p { margin: .75rem 0 0; color: var(--muted); }

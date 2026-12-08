@@ -55,6 +55,18 @@
 :global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .header[data-variant="hero"] h1.greeting { font-size: clamp(1.375rem, 2.5vw, 1.75rem); }
 :global(:is([data-shell-variant="admin-inset"], [data-shell-variant="main-inset"])) .header[data-variant="hero"] .description { margin-top: .375rem; }
 
+@media (max-width: 1023px) {
+    .controls > :not(.heroIllustration) { display: none; }
+    .controls:not(:has(.heroIllustration)) { display: none; }
+    .header:not(:has(.heroIllustration)) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+    .header { grid-template-columns: minmax(0, 1fr); margin-bottom: 1rem; }
+    .controls { display: none; }
+}
+:global(:is([data-navigation-profile="mobile"], [data-sidebar-mode="hidden"])) .controls > :not(.heroIllustration) { display: none; }
+:global(:is([data-navigation-profile="mobile"], [data-sidebar-mode="hidden"])) .controls:not(:has(.heroIllustration)) { display: none; }
+:global(:is([data-navigation-profile="mobile"], [data-sidebar-mode="hidden"])) .header:not(:has(.heroIllustration)) { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) {
     :global([data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .header { grid-template-columns: minmax(0, 1fr) auto; }
     :global([data-desktop-navigation="navbar"]:not([data-navigation-profile="mobile"])) .controls > :not(.heroIllustration) { display: none; }
