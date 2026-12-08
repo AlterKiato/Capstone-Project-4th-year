@@ -29,6 +29,7 @@ Consolidated: 2026-12-04. Start with [CURRENT](CURRENT.md), the assignment and [
 | Private PDF/upload lifecycle | `lib/uploads/`, `lib/services/submission.service.ts`, affected private-Storage/upload sections in the detailed references below; preserve signed-capability and uncertain-write limits |
 | Preview operating procedures / fixture/configuration facts | [Playbook](THESISHS_PREVIEW_DEPLOYMENT_PLAYBOOK.md), [baseline](VERCEL_PREVIEW_BASELINE.md), affected [prevention entry](PHASE10_S34B1_PREVIEW_OPERATOR.md#preview-prevention-register) |
 | Publication/reporting/academic catalog | [WP3 closure](WP3_CONSOLIDATED_CLOSURE.md), [WP4 closure](WP4_CONSOLIDATED_CLOSURE.md), [WP4-G](WP4_G_CONSOLIDATED_CLOSURE.md), [activity export](WP3_B_ACTIVITY_LOG_EXPORTS.md) |
+| Concurrent-user testing / retained synthetic fixtures | [PR7 execution and owner-accepted closure](PR7_CONCURRENT_USER_RESULT.md), [prepared workload/guards](PR7_CONCURRENT_USER_HANDOFF.md); 30-user target / 36-user headroom, bounded Preview evidence |
 | Future sequencing | [Roadmap](THESISHS_PROPOSED_DEVELOPMENT_SEQUENCE.md); CURRENT owns the actual next assignment |
 | External Skill provenance | [Integration record](EXTERNAL_SKILLS_INTEGRATION.md); load only an applicable Skill |
 
